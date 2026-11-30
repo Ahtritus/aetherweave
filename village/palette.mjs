@@ -61,12 +61,17 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
   const presets=$('composePresets');presets.replaceChildren();
   for(const [name,formula] of [['Lift yourself','MOVE SELF UP'],['Lift target','MOVE TARGET UP'],['Hold target','HOLD TARGET'],['Light yourself','EMIT LIGHT AT SELF']]){
    if(!formula.split(' ').every(w=>getProgress().words.includes(w)))continue;
-   const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>append(formula);presets.append(b);
+   const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{
+    const field=$('spellFormula'),prior=field.value.trimEnd();
+    field.setSelectionRange(field.value.length,field.value.length);
+    append(prior&&!/(?:\bTHEN|;)$/i.test(prior)?'THEN '+formula:formula);
+   };presets.append(b);
   }
  }
  $('chainSpell').onclick=()=>append('THEN');
- $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
+ $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
  function compositionPreview(){
+  if(!$('spellFormula').value.trim()){$('composePreview').textContent='';return;}
   try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target);$('composePreview').textContent=SpellEngine.explain(plan,getObjects());}
   catch(error){$('composePreview').textContent=error.message;}
  }
@@ -168,7 +173,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
   const name=$('spellName').value.trim(), source=$('spellFormula').value.trim();
   try{
    if(!name||!source)throw Error('Enter a name and a formula.');
-   save(name,source,editingId);e.currentTarget.reset();editingId=null;$('saveRecipeButton').textContent='Save spell';showSpells();onChange();
+   save(name,source,editingId);e.currentTarget.reset();compositionPreview();editingId=null;$('saveRecipeButton').textContent='Save spell';showSpells();onChange();
    $('glossaryNote').textContent='Saved '+name+'. Press K to find it.';
   }catch(error){$('glossaryNote').textContent=error.message;}
  };

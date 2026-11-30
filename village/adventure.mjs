@@ -111,6 +111,12 @@ export function restoreProgress(raw,seed=7){
   if(!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
   if(Array.isArray(p.loot))n.loot=p.loot.filter(l=>l&&typeof l.id==='string'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.items&&Object.entries(l.items).every(([k,v])=>itemNames[k]&&Number.isInteger(v)&&v>0&&v<100)).slice(0,64).map(l=>({...l,word:SpellCompiler.words.includes(l.word)?l.word:undefined}));
   if(p.event&&['fire','caravan'].includes(p.event.type)&&Number.isFinite(p.event.until))n.event={type:p.event.type,until:p.event.until,id:String(p.event.id||'event')};
+  // Restore previously collected contract supplies if a legacy save lost them.
+  for(const [item,needed,flag] of [['fang',2,'fangs'],['spore',1,'apothecary'],['core',1,'warden']]){
+   if(n.flags[flag])continue;
+   const collected=enemies.filter(e=>n.defeated.includes(e.id)&&!n.loot.some(l=>l.id==='loot_'+e.id)).reduce((sum,e)=>sum+(e.drop[item]||0),0);
+   n.bag[item]=Math.max(n.bag[item]||0,Math.min(needed,collected));
+  }
   return n;
  }catch{return newProgress(seed);}
 }
@@ -192,10 +198,22 @@ export function sellParts(p){
 }
 export function objective(p){
  if(!p.flags.contract)return {title:'The last medicine cart',hint:'Wolves turned back the medicine cart. Find Sera at the guild before you buy supplies.',target:'sera',label:'Meet Sera',area:'Town square'};
- if(!p.flags.fangs)return {title:'Teeth in the Greywood',hint:(p.flags.missedCart?'The infirmary missed its delivery. Beds now cost 8 crowns. ':p.flags.cartMended?'Alden’s wheel got the cart rolling. ':p.flags.underwrite?'The escort got Ada’s medicine through. ':'Get Ada’s medicine through by 18:00. Hire an escort or raise the cart with Lift. ')+'Bring 2 duskfangs to Sera. '+Math.min(2,p.bag.fang||0)+'/2 collected. Leave by the east gate.',target:(p.bag.fang||0)>=2?'sera':'east_gate',label:(p.bag.fang||0)>=2?'Report to Sera':'East gate',area:'Greywood road'};
- if(!p.flags.apothecary)return {title:'A remedy in the wild',hint:'Take one sporecap to Ada at the apothecary.',target:(p.bag.spore||0)>0?'ada':'spore_a',label:(p.bag.spore||0)>0?'Visit Ada':'Find a sporewisp',area:'Greywood verge'};
- if(!p.flags.warden)return {title:'The old watchtower',hint:'Defeat the Emberhart and bring its heart to Sera. Fireball is your reward.',target:(p.bag.core||0)>0?'sera':'ruin_warden',label:(p.bag.core||0)>0?'Claim your reward':'Old watchtower',area:'Watchtower ruins'};
- return {title:'A road reclaimed',hint:'Try Fireball, sell spare parts, and collect words to invent your own workings.',target:'sage',label:'Study with Elowen',area:'Alderwick'};
+ const stages=[
+  ['fangs','fang',2,'Teeth in the Greywood','sera','Sera'],
+  ['apothecary','spore',1,'A remedy in the wild','ada','Ada'],
+  ['warden','core',1,'The old watchtower','sera','Sera']
+ ];
+ for(const [flag,item,count,title,person,name] of stages){
+  if(p.flags[flag])continue;
+  const held=p.bag[item]||0,area='Greywood road';
+  if(held>=count)return {title,area,target:person,label:'Visit '+name,hint:'You have the required '+itemNames[item]+'. Speak to '+name+' to claim your reward.'};
+  const drop=p.loot.find(l=>l.items[item]>0);
+  if(drop)return {title,area,target:drop.id,label:'Collect '+itemNames[item],hint:'Collect the marked spoils with F. '+held+'/'+count+' collected.'};
+  const beast=enemies.find(e=>e.drop[item]&&!p.defeated.includes(e.id));
+  if(beast)return {title,area,target:beast.id,label:'Find '+beast.name,hint:'Follow the marker to '+beast.name+' and collect its drop. '+held+'/'+count+' '+itemNames[item]+' collected.'};
+ }
+ if(!p.flags.lordReward)return {title:'An audience at the manor',area:'Alderwick',target:'lord',label:'Visit Lord Ashcombe',hint:'Report to Lord Ashcombe outside the manor to claim the town’s reward.'};
+ return {title:'A road reclaimed',hint:'The Greywood contracts are complete. Explore Alderwick and study with Elowen.',target:'sage',label:'Study with Elowen',area:'Alderwick'};
 }
 export function spawnEnemy(row){return {...row,y:0,vx:0,vy:0,vz:0,movable:true,radius:row.type==='boss'?1.1:.55,combat:true,faction:'hostile',props:{HEALTH:row.hp,MASS:row.type==='boss'?90:18,TEMPERATURE:25,SPEED:0,BRIGHTNESS:12},home:{x:row.x,z:row.z},ai:'idle',timer:0,attackNo:0,stun:0,burning:0,wet:0};}
 export function stepEnemies(field,p,dt,{blocked=()=>false,notify=()=>{}}={}){

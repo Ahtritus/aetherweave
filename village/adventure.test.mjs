@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
-import {bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
+import {objective,bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
 function arena(){const s=Field.create();s.regen=0;s.objects.self.props.HEALTH=100;s.objects.self.combat=true;s.objects.self.invulnerable=0;s.objects.wolf=spawnEnemy({id:'wolf',name:'Wolf',type:'wolf',x:12,z:7,hp:80,drop:{fang:1}});return s;}
 function advance(s,seconds){for(let t=0;t<seconds;t+=.02)Field.tick(s,.02);}
 test('learned recipes work before their words; editing requires character knowledge',()=>{
@@ -105,4 +105,20 @@ test('grain survives a save in transit and only reaches shop shelves after bakin
  buyBread(p,player);assert.equal(p.bakery.loaves,11);assert.equal(p.gold,16);
  p.bakery.loaves=0;player.props.HEALTH=60;buyBread(p,player);
  assert.equal(player.props.HEALTH,60);assert.equal(p.gold,16);
+});
+
+test('early kills, uncollected spoils, trading and legacy saves lead to the final reward',()=>{
+ const p=newProgress();guild(p);
+ for(const row of enemies){
+  p.defeated.push(row.id);
+  p.loot.push({id:'loot_'+row.id,x:row.x,z:row.z,items:row.drop});
+ }
+ assert.equal(objective(p).target,'loot_wolf_a');
+ for(const l of [...p.loot])collectLoot(p,l.id);
+ sellParts(p);guild(p);assert.equal(objective(p).target,'ada');
+ p.bag.core=0;
+ const loaded=restoreProgress(JSON.stringify(p));
+ apothecary(loaded);assert.equal(objective(loaded).target,'sera');
+ guild(loaded);assert.equal(objective(loaded).target,'lord');
+ assert.ok(loaded.learned.includes('fire'));
 });

@@ -44,3 +44,8 @@ dialog{padding:22px 24px;border:1px solid #c3c9b36b;border-radius:4px;background
 @media(max-width:520px){#toolbar{top:40px;flex-direction:column}#toolbar button{padding:3px 5px}}
 #portrait.sprite-portrait>span{display:none}
 #portrait.sprite-portrait canvas{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+
+#radarButton{position:fixed;right:18px;top:56px;width:116px;padding:0;background:#20372ff2;border-color:#cab887;overflow:hidden}
+#radar{display:block;width:100%;height:auto}#bearing{display:block;font-size:11px;color:#ffdf94;padding:3px}
+#health,#targetHealth{height:12px;border:1px solid #e7b6a5;border-radius:3px}#health::-webkit-progress-value,#targetHealth::-webkit-progress-value{background:#df6258}#health::-moz-progress-bar,#targetHealth::-moz-progress-bar{background:#df6258}
+@media(max-width:760px){#radarButton{width:84px;top:45px;right:10px}}

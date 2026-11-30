@@ -209,7 +209,28 @@ $('helpButton').onclick=()=>openDialog('help');for(const d of document.querySele
 $('reset').onclick=()=>{$('confirmReset').hidden=false;};$('confirmReset').onclick=()=>{try{localStorage.removeItem(saveKey);}catch{}location.reload();};
 function journal(){const q=objective(progress);$('entries').textContent=[q.title,q.hint,'','Eastfield deliveries',freightReport(),'','Your pack',...Object.entries(progress.bag).filter(([,v])=>v>0).map(([k,v])=>v+' '+(itemNames[k]||k)),'','Your workings',...learnedRecipes(progress).map(r=>r.name),'','Words of power',progress.words.join(', '),'','People & opportunities','Elowen · town square · first projectile words','Orin · inside the Crooked Hart · a pint for a spell','Bram · northwest garden · 3 herbs for an heirloom word','Ada · Foxglove & Flint · a sporecap for a water glyph','Sera · outside the guild · contracts and monster part trade','Lord Ashcombe · manor · recognition for clearing the road','Odo · smithy · reinforced coat','Ysabet · goldsmith · aether focus','',progress.flags.warden?'Completed · the old watchtower':'Open · the old watchtower'].join('\n');openDialog('book');}
 $('journal').onclick=journal;
-function getDestination(){const q=objective(progress);return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
+let waypoint=null;
+const routes=$('destination');
+routes.add(new Option('Current quest',''));
+for(const e of registry.filter(e=>e.talkable))routes.add(new Option(e.name+' · '+e.kind,e.id));
+for(const b of buildings)routes.add(new Option(b.name,'place_'+b.id));
+routes.onchange=()=>{waypoint=routes.value;drawMap();};
+$('radarButton').onclick=()=>$('mapButton').click();
+function drawRadar(){
+ const ctx=$('radar').getContext('2d'),dest=getDestination(),scale=2;
+ ctx.fillStyle='#243d33';ctx.fillRect(0,0,160,160);
+ const x=v=>80+(v-player.x)*scale,z=v=>80+(v-player.z)*scale;
+ ctx.fillStyle='#a99670';ctx.fillRect(0,z(0)-3,160,6);ctx.fillRect(x(0)-3,0,6,160);
+ ctx.fillStyle='#778977';for(const b of buildings)ctx.fillRect(x(b.x-b.w/2),z(b.z-b.d/2),b.w*scale,b.d*scale);
+ for(const e of enemyVisuals.values()){if(!e.g.visible)continue;ctx.fillStyle='#ff877a';ctx.fillRect(x(e.g.position.x)-2,z(e.g.position.z)-2,4,4);}
+ if(dest){
+  const dx=x(dest.x)-80,dz=z(dest.z)-80,k=Math.min(1,62/(Math.hypot(dx,dz)||1));
+  ctx.save();ctx.translate(80+dx*k,80+dz*k);ctx.rotate(Math.atan2(dx,-dz));ctx.fillStyle='#ffdb79';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
+  $('bearing').textContent=dest.name+' · '+Math.round(distance(dest))+' m';
+ }
+ ctx.save();ctx.translate(80,80);ctx.rotate(Math.PI-heading);ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();ctx.fillText('N',76,13);
+}
+function getDestination(){if(waypoint){const b=buildings.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,x:b.x,z:b.z+b.d/2+1}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=objective(progress);return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
 function drawMap(){const c=$('mapCanvas'),ctx=c.getContext('2d'),sx=x=>55+(x+50)*3.8,sz=z=>225+z*3.6;ctx.fillStyle='#263e39';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#496050';ctx.fillRect(sx(-45),sz(-45),90*3.8,90*3.6);ctx.strokeStyle='#b0a88a';ctx.lineWidth=2;ctx.strokeRect(sx(-45),sz(-45),90*3.8,90*3.6);ctx.strokeStyle='#ae9c77';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(sx(-44),sz(0));ctx.lineTo(sx(128),sz(0));ctx.moveTo(sx(0),sz(-44));ctx.lineTo(sx(0),sz(44));ctx.stroke();ctx.font='12px Georgia';ctx.textAlign='center';for(const b of buildings){ctx.fillStyle='#8e927c';ctx.fillRect(sx(b.x-b.w/2),sz(b.z-b.d/2),b.w*3.8,b.d*3.6);ctx.fillStyle='#f0e1bd';ctx.fillText(({guild:'Guild',exchange:'Exchange',manor:'Manor',smith:'Smithy',herbalist:'Garden'})[b.id]||b.role,sx(b.x),sz(b.z)-7);}ctx.fillStyle='#e7dab5';ctx.font='16px Georgia';ctx.fillText('Greywood',sx(85),sz(-36));ctx.font='12px Georgia';ctx.fillText('East gate',sx(45),sz(7));ctx.fillText('Old watchtower',sx(112),sz(-15));ctx.fillText('N',sx(-48),24);for(const e of Object.values(objects).filter(o=>o.faction==='hostile'&&o.props.HEALTH>0)){ctx.beginPath();ctx.arc(sx(e.x),sz(e.z),e.type==='boss'?5:3,0,Math.PI*2);ctx.fillStyle='#e79b7d';ctx.fill();}const dest=getDestination();if(dest){ctx.strokeStyle='#efd08d';ctx.beginPath();ctx.arc(sx(dest.x),sz(dest.z),8,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#c2ecf5';ctx.beginPath();ctx.arc(sx(player.x),sz(player.z),5,0,Math.PI*2);ctx.fill();ctx.fillText('You',sx(player.x),sz(player.z)+18);}
 $('mapButton').onclick=()=>{drawMap();openDialog('map');};$('track').onclick=()=>{const d=getDestination();trackingUntil=performance.now()+10000;if(d)say(d.name+' · '+Math.round(distance(d))+' m. The gold marker is shown for ten seconds; M opens the map.');};questPin.onclick=()=>{const e=getDestination();if(e?.g)select(e);$('track').click();};
 let tabIndex=-1;
@@ -219,7 +240,7 @@ let hudSlots='',interiorName='';
 function refreshHUD(){
  $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
  bakery(progress);restock(market(progress).tonic===4);const clock=villageClock(progress);$('clock').textContent='Day '+clock.day+' · '+String(clock.hour).padStart(2,'0')+':'+String(clock.minute).padStart(2,'0');
- const q=objective(progress),dest=getDestination();$('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=q.label+(dest?' · '+Math.round(distance(dest))+' m':'');$('district').textContent=interiorName||(player.x>100?'Old watchtower':player.x>48?'Greywood frontier':player.z<-22?'Manor & Eastfield':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=progress.flags.warden?'The road is yours':'Adventurers’ Guild';$('camera').textContent=mode==='follow'?'V · Overhead view':'V · Follow view';
+ const q=objective(progress),dest=getDestination();$('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=(waypoint?dest.name:q.label)+(dest?' · '+Math.round(distance(dest))+' m':'');$('district').textContent=interiorName||(player.x>100?'Old watchtower':player.x>48?'Greywood frontier':player.z<-22?'Manor & Eastfield':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=progress.flags.warden?'The road is yours':'Adventurers’ Guild';$('camera').textContent=mode==='follow'?'V · Overhead view':'V · Follow view';
  const key=progress.slots.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
  if(hudSlots!==key){
   hudSlots=key;$('hotbar').replaceChildren();
@@ -233,7 +254,7 @@ function refreshHUD(){
  }
  $('interactionHint').textContent=!$('panel').hidden?'Esc · Leave conversation':nearby?'F · '+(promptFor(nearby)):mode==='follow'?'W / S move · A / D turn · Q / E strafe':'WASD move · F interact';
  if(!feedbackUntil)$('feedback').textContent=q.hint;
- if(selected?.combat){$('target').hidden=selected.props.HEALTH<=0;$('targetName').textContent=selected.name;$('targetHealth').max=selected.hp;$('targetHealth').value=selected.props.HEALTH;}
+ const foe=selected?.faction==='hostile'&&selected.props.HEALTH>0?selected:nearestEnemy();$('target').hidden=!foe;if(foe){$('targetName').textContent=foe.name+' · '+Math.ceil(foe.props.HEALTH)+' / '+foe.hp;$('targetHealth').max=foe.hp;$('targetHealth').value=foe.props.HEALTH;}
  const ev=progress.event;$('event').hidden=!ev;if(ev){$('eventTitle').textContent=ev.type==='fire'?'Trouble at the market':'Caravan on the east road';$('eventHint').textContent=ev.type==='fire'?'Select the fire by the square and cast Water Blast.':'Two wolves have stopped a merchant cart just outside the gate. Clear the road for a reward.';}
 }
 field.onImpact=(victim,damage)=>{sound.cue('hit');if(victim.id==='dummy'){victim.props.HEALTH=10000;say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');}else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Space to dodge; R to heal.');else if(victim.combat){victim.flashUntil=field.time+.15;if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact');}};
@@ -332,7 +353,7 @@ function frame(now){
  renderer.domElement.classList.toggle('aiming',!!hovered);
  function targetTag(tag,e,prefix){tag.hidden=!e;if(e){tag.textContent=prefix+e.name;positionPin(tag,e.x,(e.y||0)+(e.talkable?2.8:1.6),e.z);}}
  targetTag(hoverTag,hovered!==selected&&hovered!==nearby?hovered:null,'');targetTag(lockTag,selected!==conversation&&selected!==nearby&&selected?.g?.visible&&selected.props?.HEALTH!==0&&objects[selected.id]?selected:null,'◆ ');
- const dest=getDestination();positionPin(questPin,dest?.x||0,2.8,dest?.z||0,!!dest&&trackingUntil>now,true);questPin.textContent=objective(progress).label+(dest?' · '+Math.round(distance(dest))+' m':'');
+ const dest=getDestination();positionPin(questPin,dest?.x||0,2.8,dest?.z||0,!!dest&&trackingUntil>now,true);questPin.textContent=(waypoint?dest.name:objective(progress).label)+(dest?' · '+Math.round(distance(dest))+' m':'');
  nearby=registry.filter(e=>!e.combat && !(e.kind==='Garden'&&progress.flags[e.id]) && inReach(e)).sort((a,b)=>distance(a)-distance(b))[0];
  if(nearby&&!conversation&&!paused){
   const prompt='F · '+promptFor(nearby);
@@ -345,7 +366,7 @@ function frame(now){
  const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
  scene.background.copy(nightSky).lerp(daySky,daylight);scene.fog.color.copy(scene.background);sun.intensity=.32+2.25*daylight;sun.position.x=player.x-35*Math.cos((hour-6)*Math.PI/12);sun.position.y=18+30*daylight;
  sun.color.setHSL(.07+.045*daylight,.6,.67+.17*daylight);sound.update(paused,player.x>47,daylight);
- if(feedbackUntil&&now>feedbackUntil)feedbackUntil=0;if(now>uiAt){refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}renderer.render(scene,camera);
+ if(feedbackUntil&&now>feedbackUntil)feedbackUntil=0;if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}renderer.render(scene,camera);
 }
 updateLoot();refreshHUD();$('loading').hidden=true;$('view').focus({preventScroll:true});requestAnimationFrame(frame);
 
