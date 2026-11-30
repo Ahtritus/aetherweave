@@ -10,8 +10,8 @@ export function followInput(heading,{forward=0,turn=0,strafe=0},dt){
  const length=Math.hypot(x,z);if(length>1){x/=length;z/=length;}
  return {heading,x,z,moving:length>0};
 }
-export function followPose(player,heading,distance=11,pitch=.46){
+export function followPose(player,heading,distance=9.5,pitch=.46,elevation=0){
  const x=Math.sin(heading),z=Math.cos(heading),flat=distance*Math.cos(pitch);
  return {eye:{x:player.x-x*flat,y:(player.y||0)+1.45+distance*Math.sin(pitch),z:player.z-z*flat},
-  look:{x:player.x+x*1.3,y:(player.y||0)+1.25,z:player.z+z*1.3}};
+  look:{x:player.x+x*6,y:(player.y||0)+1.42+Math.tan(elevation)*14,z:player.z+z*6}};
 }

@@ -26,6 +26,24 @@ export function villageClock(p){
  const minutes=Math.floor(8*60+p.playTime*2);
  return {day:1+Math.floor(minutes/1440),hour:Math.floor(minutes/60)%24,minute:minutes%60};
 }
+export function drawAether(p,caster,source){
+ const key=source==='well'?'wellDay':'headwaterDay';
+ const day=villageClock(p).day;
+ if(p[key]===day)return 'The stone is cold. Its aether returns at 08:00.';
+ const gain=Math.min(50-caster.props.AETHER,(source==='well'?12:20)+(p.flags.focus?5:0));
+ if(gain<=0)return 'Your aether reserve is full. Leave the charge in the stone.';
+ p[key]=day;caster.props.AETHER+=gain;
+ return 'The stone cools in your hand. Recovered '+Number(gain.toFixed(1))+' aether.';
+}
+export function restAtInn(p,caster,room){
+ const cost=room?(p.flags.missedCart?8:5):0;
+ if(p.gold<cost)return 'You need '+cost+' crowns.';
+ p.gold-=cost;
+ p.playTime=(Math.floor(p.playTime/720)+1)*720;
+ if(room){caster.props.HEALTH=100;caster.props.AETHER=50;}
+ const late=checkMedicineDeadline(p)?' The infirmary bell rings. The medicine missed its run.':'';
+ return (room?'You wake at 08:00 with full vitality and aether.':'You wake by the hearth at 08:00. The well has gathered a fresh charge.')+late;
+}
 export function bakery(p){
  const tick=Math.floor(p.playTime/10);
  const b=p.bakery??={tick,grain:2,cargo:0,flour:0,loaves:4};
@@ -34,7 +52,7 @@ export function bakery(p){
    case 1: b.grain=Math.min(8,b.grain+3);break;
    case 2: {
     const capacity=p.flags.fangs||p.flags.underwrite||p.flags.cartMended?3:1;
-    b.cargo=Math.min(b.grain,capacity,6-b.flour);b.grain-=b.cargo;break;
+    b.cargo=Math.min(b.grain,Math.min(3,capacity+(p.flags.millAwake?1:0)),6-b.flour);b.grain-=b.cargo;break;
    }
    case 9: b.flour+=b.cargo;b.cargo=0;break;
    case 10: {
@@ -98,11 +116,13 @@ export function restoreProgress(raw,seed=7){
     for(const k of ['tick',...Object.keys(limits)])stock[k]=saved[k];
    }
   }
+  for(const key of ['wellDay','headwaterDay'])if(Number.isInteger(p[key])&&p[key]>=1&&p[key]<=villageClock(n).day)n[key]=p[key];
   if(Number.isFinite(p.cartDeadline))n.cartDeadline=p.cartDeadline;
   if(Number.isInteger(p.marketDay)&&Number.isInteger(p.chargeLots)){n.marketDay=p.marketDay;n.chargeLots=Math.max(0,Math.min(8,p.chargeLots));}
   for(const k of ['learned','words','defeated'])if(Array.isArray(p[k]))n[k]=[...new Set(p[k].filter(v=>typeof v==='string'))];
   n.learned=n.learned.filter(k=>recipes[k]);n.words=n.words.filter(w=>SpellCompiler.words.includes(w));
   if(Array.isArray(p.custom))n.custom=p.custom.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('custom_')&&typeof r.name==='string'&&typeof r.formula==='string'&&r.formula.length<=4000).slice(0,32);
+  if(n.custom.some(recipe=>recipe.id===p.tutorialRecipe))n.tutorialRecipe=p.tutorialRecipe;
   if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
@@ -128,13 +148,13 @@ export function assertKnowledge(p,formula){
  const missing=words.filter(w=>!p.words.includes(w));
  if(missing.length)throw Error('Learn these words of power first: '+missing.join(', ')+'. Named spells can be cast without them.');
 }
-export function prepareCast(p,objects,target,{id,source}){
+export function prepareCast(p,objects,target,{id,source,aimProjectiles=false}){
  const recipe=id?learnedRecipes(p).find(s=>s.id===id):null;
  if(id&&!recipe)throw Error('You have not learned that spell yet. Visit a teacher or complete a contract.');
  const formula=recipe?.formula || spellSource(source||'',p.bindings,SpellCompiler);
  // An acquired recipe is an explicit capability, not permission to author unknown words.
  if(!recipe || recipe.id.startsWith('custom_'))assertKnowledge(p,formula);
- const plan=SpellCompiler.compile(formula,objects,target);
+ const plan=SpellCompiler.compile(formula,objects,target,{aimProjectiles});
  if(plan.interval||plan.body.length>8||plan.body.some(n=>!['PROJECT','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))throw Error('Prepare up to eight direct actions. Use the workbench for scheduled programs.');
  return plan;
 }
@@ -158,9 +178,9 @@ export function collectLoot(p,id){
  return Object.entries(l.items).map(([k,v])=>v+' '+itemNames[k]).join(', ')+(fresh.length?' · Word of power learned: '+fresh.join(', '):'');
 }
 export function guild(p){
- if(!p.flags.contract){p.flags.contract=true;checkMedicineDeadline(p);return 'Sera: The medicine cart lost a horse at the ford. The infirmary needs its delivery by the next 18:00 or Tomas must hire a night nurse. Bring two duskfangs to clear the road. Pay six crowns for outriders, or ask Elowen for Lift and raise the broken cart so Alden can fit a wheel. Your field grimoire already holds Magic Missile and Force Push; use 1 and 2. I’ll teach you Water Blast when you return.';}
+ if(!p.flags.contract){p.flags.contract=true;checkMedicineDeadline(p);return 'Sera: The medicine cart lost a horse at the ford. The infirmary needs its delivery by the next 18:00 or Tomas must hire a night nurse. Bring two duskfangs to clear the road. Pay six crowns for outriders, or ask Elowen for Lift and raise the broken cart so Alden can fit a wheel. Your field grimoire already holds Magic Missile and Force Push; press 1 or 2 to equip them, then aim and fire. I’ll teach you Water Blast when you return.';}
  if(!p.flags.fangs){
-  if((p.bag.fang||0)<2)return 'Sera: Bring two duskfangs from wolves beyond the east gate. Tab selects the nearest beast; 1 casts Magic Missile.';
+  if((p.bag.fang||0)<2)return 'Sera: Bring two duskfangs from wolves beyond the east gate. Press 1 for Magic Missile, aim at a beast and fire.';
   p.bag.fang-=2;p.gold+=14;p.flags.fangs=true;learn(p,'water');know(p,'PROJECT','AETHER');
   return 'Contract complete · 14 crowns. Learned Water Blast (3), and the words PROJECT and AETHER. Ask Ada at the apothecary about the forest spores.';
  }
@@ -196,7 +216,25 @@ export function sellParts(p){
  }
  p.gold+=total;return count?'Sold '+count+' monster parts for '+total+' crowns. Contract supplies were kept.':'No spare monster parts to sell. Supplies needed for your current contracts are kept.';
 }
+export function advanceRiver(p,brightness,counterweightHeight){
+ if(!p.flags.millAwake && brightness>=13.5){
+  bakery(p);
+  p.flags.millAwake=true;
+  return 'One tooth catches, then the whole wheel turns. Kit hooks a second grain sling to the mill hoist. A brass map rolls into view on the rim.';
+ }
+ if(p.flags.millAwake && !p.flags.riverReturned && counterweightHeight>=1){
+  p.flags.riverReturned=true;
+  return 'Water breaks through the socket. One by one the road lamps catch, all the way home. For the first time in six lifetimes, Alderwick draws from both ends of its river.';
+ }
+}
+export function tideObjective(p){
+ if(!p.flags.millAwake)return {title:'The river overhead',hint:'Something green moves above the roofs. Below it, a glass eye faces the empty millrace. Its rim catches your reflection.',target:'mill_eye',label:'Find the glass eye',area:'Town square'};
+ if(!p.flags.riverReturned&&!p.learned.includes('lift'))return {title:'A word for weight',hint:'The brass map shows a counterweight at the old watchtower. Speak to Elowen in the square to learn Lift before you go.',target:'sage',label:'Meet Elowen',area:'Town square'};
+ if(!p.flags.riverReturned)return {title:'The missing reach',hint:'The mill wheel turns. Its brass map ends at the old watchtower, beside a drawing of a stone hanging in midair. Elowen knows the millers’ words for moving weight.',target:'headstone',label:'Trace the old river',area:'Old watchtower'};
+ return {title:'Water under Alderwick',hint:'Both ends of the race are open. The old counterweight gathers a charge by each dawn. Draw it when you travel east.',target:'mill_eye',label:'Visit the millrace',area:'Town square'};
+}
 export function objective(p){
+ if(!p.flags.contract&&!p.flags.riverReturned)return tideObjective(p);
  if(!p.flags.contract)return {title:'The last medicine cart',hint:'Wolves turned back the medicine cart. Find Sera at the guild before you buy supplies.',target:'sera',label:'Meet Sera',area:'Town square'};
  const stages=[
   ['fangs','fang',2,'Teeth in the Greywood','sera','Sera'],
@@ -215,7 +253,7 @@ export function objective(p){
  if(!p.flags.lordReward)return {title:'An audience at the manor',area:'Alderwick',target:'lord',label:'Visit Lord Ashcombe',hint:'Report to Lord Ashcombe outside the manor to claim the town’s reward.'};
  return {title:'A road reclaimed',hint:'The Greywood contracts are complete. Explore Alderwick and study with Elowen.',target:'sage',label:'Study with Elowen',area:'Alderwick'};
 }
-export function spawnEnemy(row){return {...row,y:0,vx:0,vy:0,vz:0,movable:true,radius:row.type==='boss'?1.1:.55,combat:true,faction:'hostile',props:{HEALTH:row.hp,MASS:row.type==='boss'?90:18,TEMPERATURE:25,SPEED:0,BRIGHTNESS:12},home:{x:row.x,z:row.z},ai:'idle',timer:0,attackNo:0,stun:0,burning:0,wet:0};}
+export function spawnEnemy(row){return {...row,y:0,vx:0,vy:0,vz:0,movable:true,radius:row.type==='boss'?1.1:.55,hitHeight:row.type==='boss'?3.3:row.type==='spore'?2:1.35,combat:true,faction:'hostile',props:{HEALTH:row.hp,MASS:row.type==='boss'?90:18,TEMPERATURE:25,SPEED:0,BRIGHTNESS:12},home:{x:row.x,z:row.z},ai:'idle',timer:0,attackNo:0,stun:0,burning:0,wet:0};}
 export function stepEnemies(field,p,dt,{blocked=()=>false,notify=()=>{}}={}){
  const player=field.objects.self;p.playTime+=dt;
  player.invulnerable=Math.max(0,(player.invulnerable||0)-dt);

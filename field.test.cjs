@@ -34,3 +34,28 @@ test("walking, regeneration, capacity and scarcity",()=>{
  s.objects.self.props.AETHER=50;s.stock=50;const fullPrice=Field.tradePrice(s);Field.tick(s,.1);
  assert.equal(s.stock,50);assert.equal(s.objects.self.props.AETHER,50);s.stock=10;assert.ok(Field.tradePrice(s)>fullPrice);
 });
+
+test("free aim travels through empty space and only hits what crosses the shot",()=>{
+ const s=Field.create(),self=s.objects.self;
+ const spell=SpellCompiler.compile("PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m",s.objects,undefined,{aimProjectiles:true}).body[0];
+ const foe={id:"foe",x:self.x+6,y:0,z:self.z+3,faction:"hostile",combat:true,props:{HEALTH:40}};
+ s.objects.foe=foe;
+ const aim={dx:1,dy:0,dz:0},cost=Field.quote(s,spell,aim).cost;
+ Field.cast(s,spell,aim);
+ assert.equal(self.props.AETHER,40-cost);
+ Field.tickShots(s,.24);
+ assert.equal(foe.props.HEALTH,40);
+ foe.z=self.z;
+ Field.cast(s,spell,{...aim,dy:1});
+ Field.tickShots(s,.34);
+ assert.equal(foe.props.HEALTH,40);
+ s.shotBlocked=x=>x>=self.x+2;
+ Field.cast(s,spell,aim);
+ Field.tickShots(s,.24);
+ assert.equal(foe.props.HEALTH,40);
+ assert.ok(s.impacts.length>0);
+ delete s.shotBlocked;
+ Field.cast(s,spell,aim);
+ Field.tickShots(s,.24);
+ assert.equal(foe.props.HEALTH,20);
+});

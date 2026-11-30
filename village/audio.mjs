@@ -1,49 +1,91 @@
-const melody=[0,7,10,7,5,2,0,null,3,7,12,10,7,3,2,null];
-export function soundscape(button){
- let ctx,bus,next=0,beat=0,enabled=true,lastPaused=false,windGain,lastWild=false,nextCall=0;
+const musicVolume={prologue:.46,town:.27,greywood:.31,combat:.44};
+const cues={
+ step:[.32,'footstep00','footstep01','footstep02','footstep03'],
+ dodge:[.5,'cloth3'],hit:[.64,'chop'],trade:[.43,'handleCoins'],select:[.3,'bookFlip1'],
+ AETHER:[.55,'magical_2'],FORCE:[.5,'magical_3'],WATER:[.52,'magical_6'],HEAT:[.6,'magical_4'],
+ EMIT:[.52,'magical_1'],utility:[.52,'magical_5'],discovery:[.72,'magical_7'],
+ wolf:[.38,'cloth3'],spore:[.36,'magical_6'],boss:[.48,'magical_4']
+};
+const url=name=>new URL('./assets/audio/'+name+'.ogg',import.meta.url);
+
+export function soundscape(...buttons){
+ let enabled=true,unlocked=false,track='prologue',duck=1,lastUpdate=performance.now(),context,sfxGain;
+ const music=new Map(),buffers=new Map();
  try{enabled=localStorage.getItem('alderwick.sound')!=='off';}catch{}
- function label(){button.textContent=enabled?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(enabled));}
+ function label(){
+  for(const button of buttons){
+   button.textContent=enabled?(unlocked?'Sound on':'Play audio'):'Sound off';
+   button.setAttribute('aria-pressed',String(enabled&&unlocked));
+  }
+ }
+ function startMusic(){
+  if(!enabled||!unlocked||document.hidden)return;
+  let audio=music.get(track);
+  if(!audio){
+   audio=new Audio(url(track));audio.loop=track!=='prologue';audio.volume=0;
+   music.set(track,audio);
+  }
+  if(audio.paused&&!audio.ended)audio.play().catch(()=>{});
+ }
  function unlock(){
   if(!enabled)return;
-  const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
-  if(!ctx){ctx=new Context();bus=ctx.createGain();bus.gain.value=.22;bus.connect(ctx.destination);
-   const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),samples=buffer.getChannelData(0);
-   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-   const wind=ctx.createBufferSource(),leaves=ctx.createBiquadFilter();
-   wind.buffer=buffer;wind.loop=true;leaves.type='bandpass';leaves.frequency.value=720;leaves.Q.value=.55;
-   windGain=ctx.createGain();windGain.gain.value=0;wind.connect(leaves);leaves.connect(windGain);windGain.connect(bus);wind.start();}
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- }
- function tone(hz,at,length,type,volume,end=hz){
-  const osc=ctx.createOscillator(),env=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(hz,at);osc.frequency.exponentialRampToValueAtTime(end,at+length);
-  env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(volume,at+.016);env.gain.exponentialRampToValueAtTime(.0001,at+length);
-  osc.connect(env);env.connect(bus);osc.start(at);osc.stop(at+length+.02);osc.onended=()=>{osc.disconnect();env.disconnect();};
- }
- document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
- button.onclick=()=>{enabled=!enabled;try{localStorage.setItem('alderwick.sound',enabled?'on':'off');}catch{}unlock();if(bus)bus.gain.value=enabled?.22:0;label();};label();
- return {update(paused,wild,daylight){
-  if(!ctx||ctx.state!=='running'||!enabled)return;
-  if(paused!==lastPaused){bus.gain.setTargetAtTime(paused?0:.22,ctx.currentTime,.06);lastPaused=paused;}
-  if(wild!==lastWild){windGain.gain.setTargetAtTime(wild?.15:0,ctx.currentTime,.55);lastWild=wild;}
-  if(!paused&&wild&&ctx.currentTime>=nextCall){
-   const at=ctx.currentTime;
-   if(daylight>.35){
-    tone(1730,at,.13,'sine',.09,2250);tone(2150,at+.19,.18,'sine',.075,1580);
-   }else{
-    tone(368,at,.34,'sine',.2,305);tone(318,at+.47,.46,'sine',.16,262);
-   }
-   nextCall=at+5+Math.random()*6;
+  if(!unlocked){unlocked=true;label();}
+  startMusic();
+  context??=new AudioContext();
+  if(!sfxGain){
+   sfxGain=context.createGain();sfxGain.connect(context.destination);
+   const names=new Set(Object.values(cues).flatMap(([, ...files])=>files));
+   for(const name of names)fetch(url(name)).then(res=>{
+    if(!res.ok)throw Error('Missing audio: '+name);
+    return res.arrayBuffer();
+   }).then(bytes=>context.decodeAudioData(bytes)).then(buffer=>buffers.set(name,buffer)).catch(console.warn);
   }
-  if(paused||ctx.currentTime<next)return;
-  const root=wild?146.83:196,n=melody[beat%16],now=ctx.currentTime;
-  if(n!==null)tone(root*2**(n/12),now,.62,'triangle',.24);
-  if(beat%4===0)tone(root*(beat%16<8?.5:.375),now,1.5,'sine',.32);
-  beat++;next=now+(wild?.36:.49);
+  sfxGain.gain.value=1;
+  if(context.state==='suspended')context.resume().catch(()=>{});
+ }
+ function unlockFromInput(event){
+  if(!(event.target instanceof Node)||!buttons.some(button=>button.contains(event.target)))unlock();
+ }
+ document.addEventListener('pointerdown',unlockFromInput);
+ document.addEventListener('keydown',unlockFromInput);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)for(const audio of music.values())audio.pause();
+  else startMusic();
+ });
+ for(const button of buttons)button.onclick=()=>{
+  if(enabled&&!unlocked){unlock();return;}
+  enabled=!enabled;
+  try{localStorage.setItem('alderwick.sound',enabled?'on':'off');}catch{}
+  if(enabled)unlock();
+  else{
+   for(const audio of music.values()){audio.volume=0;audio.pause();}
+   if(sfxGain)sfxGain.gain.value=0;
+  }
+  label();
+ };
+ label();
+ return {update(next,paused){
+  const now=performance.now(),blend=1-Math.exp(-Math.min(100,now-lastUpdate)/520);lastUpdate=now;
+  duck=paused?.35:1;
+  if(next!==track){
+   track=next;
+   if(track==='prologue'&&music.has(track))music.get(track).currentTime=0;
+   startMusic();
+  }
+  if(!enabled||document.hidden)return;
+  for(const [name,audio] of music){
+   const volume=name===track?musicVolume[name]*duck:0;
+   audio.volume+=(volume-audio.volume)*blend;
+   if(name!==track&&audio.volume<.005&&!audio.paused)audio.pause();
+  }
  },cue(kind){
-  if(!enabled||!ctx||ctx.state!=='running')return;
-  const tells={wolf:[118,63,.4,'sawtooth'],spore:[450,820,.55,'sine'],boss:[95,44,.8,'triangle']};
-  if(tells[kind]){const [a,b,length,wave]=tells[kind];tone(a,ctx.currentTime,length,wave,.22,b);return;}
-  const pitches={cast:[310,870],hit:[160,52],step:[86,49],trade:[660,990],select:[470,630],dodge:[180,70]};
-  const [a,b]=pitches[kind];tone(a,ctx.currentTime,kind==='cast'?.32:.13,kind==='hit'?'triangle':'sine',kind==='step'?.12:.48,b);
+  if(!enabled||context?.state!=='running')return;
+  const [volume,...names]=cues[kind]||cues.utility;
+  const buffer=buffers.get(names[Math.floor(Math.random()*names.length)]);
+  if(!buffer)return;
+  const voice=context.createBufferSource(),gain=context.createGain();
+  voice.buffer=buffer;voice.playbackRate.value=.93+Math.random()*.14;gain.gain.value=volume;
+  voice.connect(gain);gain.connect(sfxGain);voice.start();
+  voice.onended=()=>{voice.disconnect();gain.disconnect();};
  }};
 }

@@ -34,7 +34,7 @@
         if(n.op==="LET") add("Remember "+measure(n.expr)+" as "+n.name.toLowerCase()+".");
         if(n.op==="SENSE") add("Read "+measure(n.expr)+".");
         const range=n.reach!==10?" within "+n.reach+" m":"";
-        if(n.op==="PROJECT") add("Project "+n.strength+" J of "+n.resource.toLowerCase()+" at "+name(n.id)+" over "+n.duration+" s (reach "+n.reach+" m)." );
+        if(n.op==="PROJECT") add("Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m)." );
         if(n.op==="EMIT") add("Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");

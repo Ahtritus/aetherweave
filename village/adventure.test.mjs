@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
-import {objective,bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
+import {drawAether,restAtInn,objective,bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
 function arena(){const s=Field.create();s.regen=0;s.objects.self.props.HEALTH=100;s.objects.self.combat=true;s.objects.self.invulnerable=0;s.objects.wolf=spawnEnemy({id:'wolf',name:'Wolf',type:'wolf',x:12,z:7,hp:80,drop:{fang:1}});return s;}
 function advance(s,seconds){for(let t=0;t<seconds;t+=.02)Field.tick(s,.02);}
 test('learned recipes work before their words; editing requires character knowledge',()=>{
@@ -121,4 +121,41 @@ test('early kills, uncollected spoils, trading and legacy saves lead to the fina
  apothecary(loaded);assert.equal(objective(loaded).target,'sera');
  guild(loaded);assert.equal(objective(loaded).target,'lord');
  assert.ok(loaded.learned.includes('fire'));
+});
+
+test('the high river responds to measured light and displacement and keeps feeding the mill after reload',async()=>{
+ const {advanceRiver,tideObjective}=await import('./adventure.mjs');
+ const s=arena(),p=newProgress(),stone=s.objects.stone;
+ stone.props.MASS=48;
+ assert.equal(advanceRiver(p,12,2),undefined);
+ const light=prepareCast(p,s.objects,'self',{id:'lantern'}).body[0];
+ Field.cast(s,light);advance(s,.04);
+ assert.ok(advanceRiver(p,s.objects.self.props.BRIGHTNESS,0));
+ p.playTime=20;assert.equal(bakery(p).cargo,2);
+ know(p,'MOVE','UP');
+ Field.cast(s,prepareCast(p,s.objects,'stone',{source:'MOVE TARGET UP'}).body[0]);
+ advance(s,1.5);assert.ok(advanceRiver(p,12,stone.y));
+ const loaded=restoreProgress(JSON.stringify(p));
+ assert.equal(tideObjective(loaded).title,'Water under Alderwick');
+ assert.equal(advanceRiver(loaded,50,3),undefined);
+});
+
+test('aether draws persist for the day and hearth rest advances to a fresh charge',()=>{
+ const field=arena(),caster=field.objects.self;
+ const p=newProgress();
+ p.gold=0;caster.props.AETHER=0;
+ advance(field,30);
+ assert.equal(caster.props.AETHER,0);
+ drawAether(p,caster,'well');
+ assert.equal(caster.props.AETHER,12);
+ const restored=restoreProgress(JSON.stringify(p));
+ drawAether(restored,caster,'well');
+ assert.equal(caster.props.AETHER,12);
+ restAtInn(restored,caster,true);
+ assert.equal(restored.playTime,0);
+ restAtInn(restored,caster,false);
+ assert.equal(restored.playTime,720);
+ assert.equal(caster.props.AETHER,12);
+ drawAether(restored,caster,'well');
+ assert.equal(caster.props.AETHER,24);
 });

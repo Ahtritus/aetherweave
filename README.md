@@ -11,24 +11,24 @@ Open [Alderwick](http://127.0.0.1:8128/?seed=7). The static server uses port 812
 A seed selects a repeatable town layout and a separate local adventure save.
 
 ## Play
-- WASD or arrows move relative to the camera in both views. In follow view, right-drag or use Q/E to rotate the camera. Shift runs; Space dodges; R drinks a healing tonic.
-- Hover for a name and highlight. Click a person, beast, yourself or a movable prop to set the casting target. Lift shows a ground shadow, a rising ring and the height in metres.
-- Use Sound in the toolbar to toggle the synthesized score and effects. Audio starts after the first interaction.
-- Click a beast or press Tab to cycle nearby visible enemies. Keys 1–4 cast prepared spells immediately; the hotbar also works with clicks.
-- Press F at the world prompt or click a nearby person, herb patch, or loot drop to interact. Read dialogue and choose services in the bottom panel; Escape closes a conversation. Talking does not automatically buy a shop's first item.
+- WASD or arrows move relative to the camera in both views. In follow view, click the world to lock the mouse and look around. Esc releases the cursor. Q/E also rotate the camera. Shift runs; Space dodges; R drinks a healing tonic.
+- Hover for a name and highlight. Right-click a person or prop to mark it for a utility spell. Lift shows a ground shadow, a rising ring and the height in metres.
+- Use Sound to toggle the recorded score and effects. The music changes between the prologue, town, forest and combat. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
+- Press 1–4 to cast and equip a spell. Click a hotbar slot to equip it. Left-click or press Enter to cast the equipped spell. Projectiles travel along the reticle and can miss or hit a wall.
+- Press F at the world prompt to interact with a nearby person, herb patch, or loot drop. Read dialogue and choose services in the bottom panel; Escape closes a conversation. Talking does not automatically buy a shop's first item.
 - K opens the casting palette. G opens the grimoire: inspect formulas, prepare learned spells, collect words of power, assign word shortcuts, and save your own recipes.
 - J opens the journal; M opens the town/forest map.
-- V switches between a perspective follow camera and an orthographic overhead view. The wheel zooms. In follow view you can orbit while moving, talking, or aiming.
+- V switches between a perspective follow camera and an orthographic overhead view. The wheel zooms. In follow view, movement and projectiles follow your aim.
 - Dialogs pause the single-player world. Help (?) contains controls and a two-step new-adventure action.
 
-The HUD uses one bottom dialogue/instruction panel and compact top-left stats. Names and choices share the dialogue panel; the hotbar is compact, and persistent building/enemy/loot text labels are hidden. Request a destination marker from the bottom panel to show it for ten seconds, or use the map. Spell visuals are resource-specific: an arcane dart and starburst, a force wave and shock rings, a water stream and splash, and a fireball with flame/ember trails and an explosion. Named and authored spells share those same visual rules.
+The gold objective marker stays visible as you travel and guides you through the east gate for objectives outside town. Click it or press M for the map. New adventures start with the field lessons. You can replay them from Help.
 
 ## Your first adventure
 Your field grimoire begins with Magic Missile, Force Push, and Lantern. Elowen in the square teaches the first authoring words and Lift. The nearby practice dummy is a safe place to try casting.
 
 The medicine cart beside the square has lost a wheel. Sera can send outriders for six crowns, or you can study Lift with Elowen, select the cart and raise its bed for Alden. Either gets medicine through and drops the tonic price from six crowns to four. Clearing the wolves also restores supply. Once you accept Sera’s contract, missing the next 18:00 delivery leaves the inn funding a night nurse. A bed then costs eight crowns.
 
-The village clock starts at 08:00 and advances two game minutes per second of simulation. Rest at the inn to reach the next morning. Ivo buys ten aether for a crown while he has rack space and sells sealed cells at prices that reflect stock and the road. Cells restock at 08:00. The clock, cart outcome, and remaining cells survive reloads.
+The village clock starts at 08:00 and advances two game minutes per second of simulation. Rest at the inn to reach the next morning. Ivo buys ten aether for a crown while he has rack space and sells sealed cells at prices that reflect stock and the road. Cells restock at 08:00. Aether stays spent until replenished. The town well and restored counterweight each hold one charge per dawn. A bed restores all aether and vitality. Sleeping by the inn hearth advances to dawn and lets you draw from the well again. The clock, charge use, cart outcome, and remaining cells survive reloads.
 
 Speak with Sera outside the Adventurers' Guild, southeast of the square. Hunt wolves beyond the east gate, collect two duskfangs, and return for Water Blast and a payment. Ada at Foxglove & Flint then needs a sporecap; her reward includes the word WATER. The final guild contract leads to the Emberhart in the old watchtower and rewards Fireball. Spare monster parts can be sold at the guild, which keeps supplies needed for unfinished contracts.
 
@@ -41,7 +41,7 @@ For example, after studying with Elowen:
 ~~~text
 PROJECT AETHER AT TARGET WITH 12 J FOR 0.2 s WITHIN 20 m
 ~~~
-Save it with a name and prepare it in a slot. TARGET resolves to your current target each time you cast. Quick sequences PA, PF, PW, and PH project aether, force, water, and heat; the corresponding words still need to be learned for manual use. Existing light, movement, sensing, holding, and transfer shorthand remains supported.
+Save it with a name and prepare it in a slot. PROJECT follows your reticle in Alderwick. Utility spells use your marked object when their formula says TARGET. Quick sequences PA, PF, PW, and PH project aether, force, water, and heat. Learn the corresponding words to write the formulas yourself.
 
 Every known word starts with a default, editable key. Existing assignments are preserved when loading an older save, and new words get keys as they are learned. Full word tiles, quick-start phrases, a live spell reading and **Next action (THEN)** help assemble chains. Spaced keys are supported alongside compact legacy shorthand and full formulas. For example, with the default bindings, `M T U` means `MOVE TARGET UP`. Omitted force/duration use deterministic defaults scaled to the target's mass, so that simple lift also works on a person. Explicit quantities still override those defaults.
 

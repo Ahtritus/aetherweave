@@ -49,3 +49,41 @@ dialog{padding:22px 24px;border:1px solid #c3c9b36b;border-radius:4px;background
 #radar{display:block;width:100%;height:auto}#bearing{display:block;font-size:11px;color:#ffdf94;padding:3px}
 #health,#targetHealth{height:12px;border:1px solid #e7b6a5;border-radius:3px}#health::-webkit-progress-value,#targetHealth::-webkit-progress-value{background:#df6258}#health::-moz-progress-bar,#targetHealth::-moz-progress-bar{background:#df6258}
 @media(max-width:760px){#radarButton{width:84px;top:45px;right:10px}}
+
+#prologue {
+ width:min(820px,calc(100vw - 28px));
+ max-height:calc(100dvh - 28px);
+ padding:0; overflow:auto; background:#172826; color:#f2ead7;
+ border:1px solid #a39067; box-shadow:0 24px 95px #071714d9;
+}
+#prologue::backdrop {background:#101f1fe0;}
+.prologue-art {display:block;width:100%;height:clamp(155px,38dvh,350px);object-fit:cover;object-position:50% 42%;background:#405e58;}
+.prologue-copy {padding:clamp(18px,4vw,32px) clamp(20px,5vw,46px) 22px;}
+.prologue-copy h2 {font-size:clamp(31px,5vw,52px);color:#efdaaa;line-height:1.07;}
+.prologue-copy p {font:clamp(15px,2vw,18px)/1.5 Georgia,serif;max-width:66ch;margin:14px 0;}
+.prologue-copy em {color:#9cddd0;}
+.prologue-actions {display:flex;align-items:center;gap:10px;margin:21px 0 13px;}
+.prologue-actions form button {background:#e3cc96;color:#1e2e28;border:1px solid #f3ddb0;font-weight:650;padding:9px 16px;}
+.prologue-actions form button:hover {background:#f2dda7;}
+#mana[data-low]::-webkit-progress-value {background:#e8b885;}
+#mana[data-low]::-moz-progress-bar {background:#e8b885;}
+
+#reticle {position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;width:23px;height:23px;color:#fff4d7;filter:drop-shadow(0 1px 2px #172222);}
+#reticle::before,#reticle::after {content:"";display:block;position:absolute;inset:50% auto auto 50%;background:currentColor;transform:translate(-50%,-50%);}
+#reticle::before {width:17px;height:2px;}
+#reticle::after {width:2px;height:17px;}
+#reticle.on-target {color:#ffe8a4;}
+#reticle.hit {color:#a8f8dc;transform:translate(-50%,-50%) rotate(45deg);}
+#view canvas.mouse-aim {cursor:none;}
+#hotbar button.equipped {border-color:#f5d596;background:#3c5141;box-shadow:inset 0 0 0 1px #f5d59655;}
+#lessonActions {margin-top:8px;display:flex;gap:8px;}
+#lessonActions[hidden] {display:none;}
+#lessonActions button {font-size:11px;padding:4px 8px;}
+#lessonAction {background:#dbc38b;color:#243830;}
+#spellLesson {width:min(560px,calc(100vw - 30px));}
+#lessonForm {display:grid;gap:9px;}
+#lessonForm label {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#lessonForm pre {white-space:pre-wrap;color:#e9d4a7;margin:5px 0;}
+#lessonForm p {margin:0;}
+#lessonForm button {justify-self:start;}
+#lessonError:empty {display:none;}

@@ -2,6 +2,7 @@ import * as T from '../node_modules/three/build/three.module.js';
 
 const white=0xf1f7ff;
 const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1);
+const spellColors={AETHER:0xb6a0ff,FORCE:0xbaf1b0,WATER:0x7ce8fd,HEAT:0xffaf63,EMIT:0xffdf94};
 function material(color,opacity=1){return new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});}
 function mesh(g,geometry,color,scale=[1,1,1],position=[0,0,0],opacity=1){
  const m=new T.Mesh(geometry,material(color,opacity));m.scale.set(...scale);m.position.set(...position);g.add(m);return m;
@@ -47,20 +48,54 @@ function impactVisual(e){
  }
  return g;
 }
+function pulseVisual(color){
+ const g=new T.Group();
+ groundRing(g,color,1);
+ groundRing(g,white,1,.42);
+ for(let i=0;i<12;i++){
+  const spark=mesh(g,crystal,i%3===0?white:color);
+  spark.material.blending=T.AdditiveBlending;
+ }
+ return g;
+}
 export function createSpellEffects(scene){
  const entries=new Map();
+ const pulses=new Set();
+ const forward=new T.Vector3(0,0,1),direction=new T.Vector3();
  function get(key,create){if(entries.has(key))return entries.get(key);const g=create();scene.add(g);entries.set(key,g);return g;}
+ function burst(point,kind,start,duration,radius=1.5){
+  pulses.add({x:point.x,y:point.y||0,z:point.z,color:spellColors[kind]||white,start,duration,radius});
+ }
+ function drawPulse(p,field,active){
+  const age=(field.time-p.start)/p.duration;
+  if(age>=1){pulses.delete(p);return;}
+  active.add(p);
+  const g=get(p,()=>pulseVisual(p.color)),reach=(.28+age)*p.radius;
+  g.position.set(p.x,p.y,p.z);
+  g.children.forEach((m,i)=>{
+   m.material.opacity=(1-age)*(i===1?.35:.85);
+   if(i<2){m.scale.setScalar(reach*(i===0?1:.7));return;}
+   const angle=i*Math.PI/6,spread=reach*(.64+i%3*.18);
+   m.position.set(Math.cos(angle)*spread,.15+Math.sin(age*Math.PI)*(.4+i%4*.17),Math.sin(angle)*spread);
+   m.scale.set(.42, .65-age*.48, .42);
+   m.rotation.set(age*4,angle,angle);
+  });
+ }
  function update(field){
   const active=new Set();
   for(const s of field.shots){
-   active.add(s);const g=get(s,()=>shotVisual(s));g.position.set(s.x,s.y||1.1,s.z);g.rotation.y=Math.atan2(s.dx,s.dz);
+   active.add(s);const g=get(s,()=>shotVisual(s));g.position.set(s.x,s.y??1.1,s.z);
+   g.quaternion.setFromUnitVectors(forward,direction.set(s.dx,s.dy||0,s.dz).normalize());
    const age=s.travel/s.speed;
    if(s.resource==='FORCE')g.scale.setScalar(.75+Math.min(1,age*3)*.5);
    if(s.resource==='HEAT')g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
   }
   for(const e of field.impacts){
-   active.add(e);const g=get(e,()=>impactVisual(e)),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
-   g.position.set(e.x,.08,e.z);g.rotation.y=Math.atan2(e.dx||0,e.dz??1);
+   active.add(e);const g=get(e,()=>{
+    burst(e,e.resource,field.time,.38,Math.max(.85,e.radius||0));
+    return impactVisual(e);
+   }),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
+   g.position.set(e.x,Math.max(.08,e.y||0),e.z);g.rotation.y=Math.atan2(e.dx||0,e.dz??1);
    if(e.resource==='FORCE'){g.children.forEach((m,i)=>{m.scale.setScalar(Math.max(.01,(f*1.8-i*.18))*r);m.material.opacity=(1-f)*(.8-i*.15);});}
    else if(e.resource==='WATER')g.children.forEach((m,i)=>{
     if(i===0)m.scale.setScalar(.2+f*r*1.3);
@@ -72,10 +107,22 @@ export function createSpellEffects(scene){
   }
   for(const e of field.effects){
    const o=field.objects[e.id];if(!o)continue;active.add(e);
-   const g=get(e,()=>{const g=new T.Group();if(e.op==='EMIT'){mesh(g,sphere,0xffdf94,[.13,.13,.13],[0,1,0],.8);g.add(new T.PointLight(0xffdba0,7,8));}else{groundRing(g,e.resource==='WATER'?0x7ed9ed:0xd7d6a9,.65,.6);}return g;});
+   const g=get(e,()=>{
+    const g=new T.Group();
+    if(e.op==='EMIT'){
+     mesh(g,sphere,0xffdf94,[.13,.13,.13],[0,1,0],.8);
+     g.add(new T.PointLight(0xffdba0,7,8));
+     burst(o,'EMIT',field.time,.55);
+    }else if(e.op==='MOVE'||e.op==='HOLD'){
+     groundRing(g,0xc4edd7,.65,.6);
+     burst(o,'FORCE',field.time,.48);
+    }else if(e.op==='TRANSFER')groundRing(g,spellColors[e.resource]||white,.65,.6);
+    return g;
+   });
    g.position.set(o.x,o.y||0,o.z);if(e.into){const b=field.objects[e.into],f=(field.time-e.start)/(e.end-e.start);g.position.lerp(new T.Vector3(b.x,b.y||0,b.z),f);g.position.y+=Math.sin(f*Math.PI);}
   }
+  for(const pulse of pulses)drawPulse(pulse,field,active);
   for(const [key,g] of entries)if(!active.has(key)){scene.remove(g);release(g);entries.delete(key);}
  }
- return {update,dispose(){for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();}};
+ return {burst,update,dispose(){for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();pulses.clear();}};
 }

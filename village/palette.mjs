@@ -72,7 +72,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
  $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
  function compositionPreview(){
   if(!$('spellFormula').value.trim()){$('composePreview').textContent='';return;}
-  try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target);$('composePreview').textContent=SpellEngine.explain(plan,getObjects());}
+  try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target,{aimProjectiles:true});$('composePreview').textContent=SpellEngine.explain(plan,getObjects());}
   catch(error){$('composePreview').textContent=error.message;}
  }
  $('spellFormula').addEventListener('input',compositionPreview);
@@ -91,7 +91,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
    list.append(button);
   });
   const input=$('seq').value.trim(), candidate=current?.formula || input;
-  $('targetLabel').textContent='Target · '+(getObjects()[getTarget()]?.name || 'Select a target, or press Tab before opening this palette');
+  $('targetLabel').textContent='Projectiles follow your aim. Utility target · '+(getObjects()[getTarget()]?.name || 'Choose a person or object above');
   $('cast').disabled=!candidate;
   if(!input){$('spellPreview').textContent='Choose a spell, or type a sequence such as ELFS.';return;}
   try{
@@ -159,7 +159,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
   for(const spell of getRecipes()){
    const p=document.createElement('article'),title=document.createElement('strong'),hint=document.createElement('small'),actions=document.createElement('div');
    title.textContent=spell.name;hint.textContent=spell.hint||'Your own working';actions.className='recipe-actions';p.append(title,hint,actions);
-   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. TARGET follows your selection on each cast.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
+   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. PROJECT follows your aim. Utility TARGET follows your selection.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
    for(let i=0;i<4;i++){
     const button=document.createElement('button');button.textContent='Slot '+(i+1);button.classList.toggle('equipped',getProgress().slots[i]===spell.id);
     button.onclick=()=>{getProgress().slots[i]=spell.id;onChange();showSpells();};actions.append(button);

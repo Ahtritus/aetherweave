@@ -18,14 +18,21 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
-  function quote(s,n){
+  function quote(s,n,aim){
     const self=s.objects.self, obj=id=>{
       const o=s.objects[id];
       const reach=n.reach ?? n.expr?.reach;
       if(!o || distance(o,self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
       return o;
     };
-    const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr.id);
+    if(n.op==="PROJECT"&&aim){
+      const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
+      if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
+      const spec=SpellEngine.projectileSpec(n,0);
+      if(self.props.AETHER<spec.cost)throw Error(s.emptyAetherMessage||"Insufficient charge.");
+      return {cost:spec.cost,spec,vector:{dx:dx/length,dy:dy/length,dz:dz/length}};
+    }
+    const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr?.id);
     const b=n.op==="TRANSFER"?obj(n.into):null;
     const range=distance(a,self)+(b?distance(a,b):0);
     const loss=1+range*0.08;
@@ -49,15 +56,21 @@
       cost=n.op==='EMIT'?n.strength*n.duration*.009*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
       if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
     }
-    if(ae+1e-9<cost)throw Error("Insufficient charge. Visit the exchange or gather ambient aether.");
+    if(ae+1e-9<cost)throw Error(s.emptyAetherMessage||"Insufficient charge. Visit the exchange or gather ambient aether.");
     return {a,b,cost,amount};
   }
-  function cast(s,n){
-    const {a,b,cost,amount}=quote(s,n);
+  function cast(s,n,aim){
+    const {a,b,cost,amount,spec:aimedSpec,vector}=quote(s,n,aim);
     if(n.op==="PROJECT") {
-      const self=s.objects.self, d=distance(self,a),spec=SpellEngine.projectileSpec(n,d);
-      const length=Math.hypot(a.x-self.x,a.z-self.z)||1;
-      s.shots.push({...spec,x:self.x,z:self.z,y:1,dx:(a.x-self.x)/length,dz:(a.z-self.z)/length,speed:Math.max(8,d/n.duration),travel:0,range:n.reach+1,owner:'self',target:a.id});
+      const self=s.objects.self;
+      if(vector){
+        const speed=clamp(n.reach/(n.duration+.3),14,52);
+        s.shots.push({...aimedSpec,...vector,x:self.x,z:self.z,y:(self.y||0)+1.25,speed,travel:0,range:n.reach,owner:'self'});
+      }else{
+        const d=distance(self,a),spec=SpellEngine.projectileSpec(n,d);
+        const length=Math.hypot(a.x-self.x,a.z-self.z)||1;
+        s.shots.push({...spec,x:self.x,z:self.z,y:1,dx:(a.x-self.x)/length,dz:(a.z-self.z)/length,speed:Math.max(8,d/n.duration),travel:0,range:n.reach+1,owner:'self',target:a.id});
+      }
       self.props.AETHER=Math.max(0,self.props.AETHER-cost);
       return 'Cast '+n.resource.toLowerCase()+' · −'+cost.toFixed(1)+' ae';
     }
@@ -151,14 +164,23 @@
       const steps=Math.max(1,Math.ceil(shot.speed*dt/.22)),step=shot.speed*dt/steps;
       for(let i=0;i<steps&&!shot.done;i++){
         shot.x+=shot.dx*step;shot.z+=shot.dz*step;shot.travel+=step;
-        if(shot.travel>shot.range||s.shotBlocked?.(shot.x,shot.z)){shot.done=true;break;}
-        const target=Object.values(s.objects).find(o=>o.id!==shot.owner&&o.combat&&o.props.HEALTH>0&&
-          ((shot.owner==='self'&&o.faction==='hostile')||(shot.owner!=='self'&&o.id==='self'))&&Math.hypot(o.x-shot.x,o.z-shot.z)<(o.radius||.55)+.28);
+        if(shot.dy!==undefined)shot.y+=shot.dy*step;
+        if(shot.travel>shot.range){shot.done=true;break;}
+        if(shot.y<=0||s.shotBlocked?.(shot.x,shot.z)){
+          shot.done=true;
+          if(shot.dy!==undefined)addImpact(s,shot,false);
+          break;
+        }
+        const target=Object.values(s.objects).find(o=>o.id!==shot.owner&&
+          (shot.owner==='self'?(o.faction==='hostile'&&o.props.HEALTH>0)||o.projectileTarget:o.id==='self'&&o.combat&&o.props.HEALTH>0)&&
+          Math.hypot(o.x-shot.x,o.z-shot.z)<(o.radius||.55)+.28&&
+          (shot.dy===undefined||shot.y>=(o.y||0)-.18&&shot.y<=(o.y||0)+(o.hitHeight||1.65)));
         const anchor=s.objects[shot.target];
         const hit=target || (shot.owner==='self'&&anchor&&!anchor.combat&&Math.hypot(anchor.x-shot.x,anchor.z-shot.z)<.7?anchor:null);
         if(!hit)continue;
-        shot.done=true;s.impacts.push({x:shot.x,z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,radius:shot.radius||.7,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
-        const victims=shot.owner==='self'?Object.values(s.objects).filter(o=>o===hit||o.faction==='hostile'&&o.props.HEALTH>0&&Math.hypot(o.x-shot.x,o.z-shot.z)<=shot.radius):[hit];
+        shot.done=true;addImpact(s,shot,true);
+        const victims=shot.owner==='self'?Object.values(s.objects).filter(o=>o===hit||o.faction==='hostile'&&o.props.HEALTH>0&&Math.hypot(o.x-shot.x,o.z-shot.z)<=shot.radius&&
+          (shot.dy===undefined||Math.abs((o.y||0)+.75-shot.y)<=shot.radius&&!s.lineBlocked?.(shot,o))):[hit];
         for(const victim of victims){
           if(victim.id==='self'&&victim.invulnerable>0)continue;
           const damage=SpellEngine.impact(victim,shot,{dx:shot.dx,dz:shot.dz});
@@ -167,6 +189,10 @@
       }
     }
     s.shots=s.shots.filter(e=>!e.done);
+  }
+  function addImpact(s,shot,hit){
+    s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
+      radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
   }
   globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,town};
 })();

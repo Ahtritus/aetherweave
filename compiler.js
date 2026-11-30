@@ -78,7 +78,7 @@
     tokens.push({v:"<END>",line,col});
     return tokens;
   }
-  function compile(source, objects, selected) {
+  function compile(source, objects, selected, {aimProjectiles=false}={}) {
     const tokens = lex(source);
     let i = 0, depth = 0;
     const peek = () => tokens[i].v;
@@ -178,12 +178,14 @@
       if (op==="PROJECT") {
         const resource=peek();i++;
         if (!["AETHER","FORCE","WATER","HEAT"].includes(resource)) fail("Project AETHER, FORCE, WATER, or HEAT.");
-        need("AT");const id=ref();
+        need("AT");
+        const aimed=aimProjectiles && take("TARGET");
+        const id=aimed?null:ref();
         if(id==="self")fail("Choose a target other than yourself.");
         need("WITH");const strength=quantity("J",true).n;
         need("FOR");const duration=quantity("s",true).n;
         if(strength<1 || strength>60 || duration<.1 || duration>2)fail("Project 1–60 J over 0.1–2 seconds.");
-        return {op,resource,id,strength,duration,reach:reach(32)};
+        return {op,resource,id:aimProjectiles?null:id,strength,duration,reach:reach(32)};
       }
       if (op==="TRANSFER") {
         const partial=take("UPTO"); if (!partial) take("EXACTLY");

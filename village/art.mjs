@@ -18,7 +18,7 @@ export function paintedMaterial(color,kind='brush'){
   if(kind==='stone'||kind==='cobble')for(let row=-1;row<9;row++)for(let col=-1;col<7;col++){
    const x=col*46+(row%2)*23,y=row*34;c.fillStyle=noise()>.4?'#d2cebd':'#b7b8a7';c.beginPath();c.moveTo(x+4,y+3);c.lineTo(x+41,y+1);c.lineTo(x+44,y+27);c.lineTo(x+36,y+31);c.lineTo(x+3,y+29);c.closePath();c.fill();c.strokeStyle='#e7e3d170';c.lineWidth=2;c.beginPath();c.moveTo(x+5,y+5);c.lineTo(x+39,y+3);c.stroke();
   }
-  tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.NearestFilter;tex.anisotropy=2;textures.set(kind,tex);
+  tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.anisotropy=4;textures.set(kind,tex);
  }
  const m=new T.MeshStandardMaterial({color,map:tex||null,flatShading:true,roughness:.95});mats.set(key,m);return m;
 }
@@ -26,14 +26,14 @@ export function piece(g,geo,color,x,y,z,w,h,d){const m=new T.Mesh(geo,paintedMat
 export const box=(g,c,x,y,z,w,h,d)=>piece(g,cube,c,x,y,z,w,h,d);
 export const round=(g,c,x,y,z,w,h,d)=>piece(g,sphere,c,x,y,z,w,h,d);
 export const tube=(g,c,x,y,z,r,h)=>piece(g,cyl,c,x,y,z,r,h,r);
-const oak=0x61452e,stone=0xb9ad8c,plaster=0xf0d9a7;
+const oak=0x715342,stone=0xbab09e,plaster=0xe3cfb4;
 function textured(mesh,color,kind){mesh.material=paintedMaterial(color,kind);return mesh;}
 function beam(g,a,b,r=.1,color=oak){const from=new T.Vector3(...a),to=new T.Vector3(...b),v=to.clone().sub(from);const m=new T.Mesh(cyl,paintedMaterial(color,'wood'));m.scale.set(r,v.length(),r);m.position.copy(from.add(to).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());m.castShadow=true;g.add(m);return m;}
 function archShape(width,height){const s=new T.Shape(),r=width/2,y=height-r;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,y);s.absarc(0,y,r,0,Math.PI,false);s.closePath();return s;}
 function window(g,x,y,z,rot=0){
  const group=new T.Group();group.position.set(x,y,z);group.rotation.y=rot;g.add(group);
  const frame=new T.Mesh(new T.ExtrudeGeometry(archShape(1.1,1.55),{depth:.14,bevelEnabled:true,bevelSize:.04,bevelThickness:.03,bevelSegments:1,steps:1,curveSegments:10}),paintedMaterial(oak,'wood'));group.add(frame);
- const pane=new T.Mesh(new T.ShapeGeometry(archShape(.84,1.32)),new T.MeshStandardMaterial({color:0xd8ab57,emissive:0xcf8b32,emissiveIntensity:.28,roughness:.7}));pane.position.set(0,.08,.18);group.add(pane);
+ const pane=new T.Mesh(new T.ShapeGeometry(archShape(.84,1.32)),new T.MeshStandardMaterial({color:0xd8ab57,emissive:0xcf8b32,emissiveIntensity:.77,roughness:.7}));pane.position.set(0,.08,.18);group.add(pane);
  box(group,0x876039,0,.65,.23,.065,1.18,.065);box(group,0x876039,0,.63,.23,.8,.06,.06);
  for(const side of [-1,1]){const shutter=textured(box(group,0x476c71,side*.73,.55,.08,.32,1.15,.12),0x476c71,'wood');shutter.rotation.y=side*.22;}
  textured(box(group,0x765132,0,-.03,.28,1.45,.15,.47),0x765132,'wood');
@@ -75,7 +75,7 @@ export function house(g,b){
   for(let i=0;i<Math.ceil(w/2);i++)textured(box(shell,i%2?0xb9ac8b:0xc8b995,side*(1.26+i*.77),.26,d/2+.18,.73,.43,.36),stone,'stone');
  }
  beam(shell,[-w/2,h,d/2+.15],[w/2,h,d/2+.15],.19);
- const roofColor=b.id==='guild'?0x3f6794:b.id==='manor'?0x536895:b.id==='apothecary'?0x52716d:b.roof>.54?0x47778a:0xa25f42;
+ const roofColor=b.id==='guild'?0x3f6794:b.id==='manor'?0x536895:b.id==='apothecary'?0x52716d:b.roof>.54?0x52717d:0x926650;
  const run=w/2+.7,front=d/2+.7,roofY=t=>h+rise*Math.pow(1-t,1.32)+Math.pow(t,8)*.22;
  for(const side of [-1,1]){
   const pos=[],uv=[],indices=[];
@@ -93,7 +93,7 @@ export function house(g,b){
  }
  beam(shell,[0,h+rise+.03,-front-.1],[0,h+rise+.03,front+.1],.16,0x9b7443);
  // The round attic window and hanging crest break up the long front wall.
- const attic=new T.Mesh(new T.TorusGeometry(.38,.075,6,24),paintedMaterial(oak,'wood'));attic.position.set(0,h+1.12,d/2+.15);shell.add(attic);const glass=new T.Mesh(new T.CircleGeometry(.32,24),new T.MeshStandardMaterial({color:0xe3bd63,emissive:0xa56a23,emissiveIntensity:.25}));glass.position.set(0,h+1.12,d/2+.17);shell.add(glass);
+ const attic=new T.Mesh(new T.TorusGeometry(.38,.075,6,24),paintedMaterial(oak,'wood'));attic.position.set(0,h+1.12,d/2+.15);shell.add(attic);const glass=new T.Mesh(new T.CircleGeometry(.32,24),new T.MeshStandardMaterial({color:0xe3bd63,emissive:0xa56a23,emissiveIntensity:.65}));glass.position.set(0,h+1.12,d/2+.17);shell.add(glass);
  banner(shell,w/2-.65,h-.2,d/2+.31,roofColor);
  textured(box(shell,stone,-w*.29,h+1.2,-d*.22,.8,3.1,.85),stone,'stone');box(shell,0x826d53,-w*.29,h+2.8,-d*.22,1.02,.2,1.04);
  // Keep the far sides of the room standing when the camera opens the roof.
@@ -127,7 +127,7 @@ export function person(g,shade){
  return {arms,legs};
 }
 export function terrain(scene,r){
- const landMat=paintedMaterial(0x78955a,'grass').clone();if(landMat.map){landMat.map=landMat.map.clone();landMat.map.repeat.set(210,210);landMat.map.needsUpdate=true;}
+ const landMat=paintedMaterial(0x84956e,'grass').clone();if(landMat.map){landMat.map=landMat.map.clone();landMat.map.repeat.set(210,210);landMat.map.needsUpdate=true;}
  const land=new T.Mesh(new T.PlaneGeometry(2000,2000),landMat);land.rotation.x=-Math.PI/2;land.receiveShadow=true;scene.add(land);
  for(const road of [true,false]){const mat=paintedMaterial(0xc2b99b,'cobble').clone();if(mat.map){mat.map=mat.map.clone();mat.map.repeat.set(420,1.2);mat.map.needsUpdate=true;}const lane=new T.Mesh(new T.PlaneGeometry(2000,4.6),mat);lane.rotation.x=-Math.PI/2;if(!road)lane.rotation.z=Math.PI/2;lane.position.y=road?.025:.03;lane.receiveShadow=true;scene.add(lane);}
  const flowers=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),paintedMaterial(0xffffff),220),m=new T.Object3D();

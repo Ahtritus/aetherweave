@@ -1,5 +1,7 @@
+import {highRiver,tideDial} from './high-river.mjs';
+import {advanceRiver,tideObjective,drawAether,restAtInn} from './adventure.mjs';
 import {dressSquare} from './square.mjs';
-import {actorSprite} from './sprites.mjs';
+import {paintedSky,distantRidges,animateResident} from './illustrated-world.mjs';
 import {soundscape} from './audio.mjs';
 import {bakery,buyBread,market,tradeCharge,villageClock,insureCart,checkMedicineDeadline} from './adventure.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
@@ -11,16 +13,16 @@ import {setupPalette} from './palette.mjs';
 import {followInput,followPose,smoothAngle} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
 const $=id=>document.getElementById(id),seed=Number(new URLSearchParams(location.search).get('seed')||7)>>>0,saveKey='aetherweave.frontier.v2.'+seed;
-const sound=soundscape($('sound'));
+const sound=soundscape($('sound'),$('prologueSound'));
 let progress;try{progress=restoreProgress(localStorage.getItem(saveKey),seed);}catch{progress=newProgress(seed);}
 const field=Field.create(),objects=field.objects,player=objects.self;
 player.name='You';
 Object.assign(player,{x:0,z:8,combat:true,faction:'player',invulnerable:0});player.props.HEALTH=progress.hp;player.props.AETHER=progress.mana;
-field.bounds=[-150,155,-105,105];field.regen=1;
-const buildings=townLayout(progress.seed),rng=random(progress.seed+42),scene=new T.Scene();scene.background=new T.Color(0x98bbc7);scene.fog=new T.FogExp2(0x98bbc7,.0045);
-let renderer;try{renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
-renderer.setPixelRatio(Math.min(1,720/innerHeight));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
-const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,new T.HemisphereLight(0xc7e0ed,0x546c40,1.2));terrain(scene,rng);
+field.bounds=[-150,155,-105,105];field.regen=0;field.emptyAetherMessage="Not enough aether. Draw from the well, buy a cell from Ivo, or rest at the inn.";
+const buildings=townLayout(progress.seed),rng=random(progress.seed+42),scene=new T.Scene();scene.background=new T.Color(0x98bbc7);scene.fog=new T.FogExp2(0xa4a9a1,.0075);
+let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5,1080/innerHeight));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
+const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,new T.HemisphereLight(0xb4cde6,0x705345,1.12));terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
 const barrier=(x,z,w,d,id)=>boxes.push({x,z,w,d,id});
 const obstacle=(x,z,r=.32,id)=>Math.abs(x)>149||Math.abs(z)>104||blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r);
@@ -47,7 +49,7 @@ const questPin=label('Your destination','quest-pin'),nearPin=label('F · Interac
 function group(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);return g;}
 function register(e,g){if(g){e.g=g;g.userData.entity=e;pickables.push(g);}registry.push(e);return e;}
 const distance=e=>Math.hypot(e.x-player.x,e.z-player.z);
-let conversation=null,selected=null,nearby=null,feedbackUntil=0,castReady=0,pending=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},viewHeading=Math.PI,heading=Math.PI,cameraHeading=Math.PI,trackingUntil=0;
+let conversation=null,selected=null,nearby=null,feedbackUntil=0,castReady=0,pending=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},viewHeading=Math.PI,heading=Math.PI,cameraHeading=Math.PI;
 const pressed=new Set();
 function say(text){$('feedback').textContent=text;feedbackUntil=performance.now()+8500;}
 function save(){progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;try{localStorage.setItem(saveKey,JSON.stringify(progress));$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');}catch{$('saveStatus').textContent='Storage unavailable · keep this tab open';$('saveStatus').classList.add('save-error');}}
@@ -70,14 +72,14 @@ function carrierPosition(time){
  return {x:-30,z:21};
 }
 const npcActions={
- sage:()=>[['Study words of power',()=>{const fresh=know(progress,'PROJECT','AETHER','THEN','MOVE','UP','DOWN','TOWARD','AWAY','FROM');learn(progress,'lift');progress.flags.sage=true;return fresh.length?'Elowen traces the air. Learned '+fresh.join(', ')+', and Lift. Inspect Magic Missile in your grimoire and try changing its strength.':'Elowen: A learned recipe is yours to cast. Understanding its words makes it yours to change. Try a weaker, cheaper missile in your grimoire.';}]],
+ sage:()=>[['Ask why the river hangs',()=> 'Elowen rubs green grit between her fingers. “When the valley floor split, the water took its bed with it. We call the pull between the halves aether. A word gives it a direction. A spell spends the pull you have gathered.”'],['Study words of power',()=>{const fresh=know(progress,'PROJECT','AETHER','THEN','MOVE','UP','DOWN','TOWARD','AWAY','FROM');learn(progress,'lift');progress.flags.sage=true;return fresh.length?'Elowen traces the air. Learned '+fresh.join(', ')+', and Lift. Inspect Magic Missile in your grimoire and try changing its strength.':'Elowen: A learned recipe is yours to cast. Understanding its words makes it yours to change. Try a weaker, cheaper missile in your grimoire.';}]],
  sera:()=>[['Discuss guild contract',()=>guild(progress)],...(market(progress).tonic>4?[['Hire the cart an escort · 6 crowns',()=>insureCart(progress)]]:[]),['Sell spare monster parts',()=>sellParts(progress)]],
  ada:()=>[['Ask about the sporecap',()=>apothecary(progress)],['Buy tonic · '+market(progress).tonic+' crowns',buyTonic]],
  orin:()=>[[progress.flags.pint?'Talk about Ember Dart':'Buy Orin a pint · 3 crowns',()=>buyPint(progress)]],
- marta:()=>[['Buy hot stew · 3 crowns',()=>purchase(3,()=>heal(35))],['Ask about Orin',()=> 'Marta: He is at the other end of the counter. Three crowns buys him a pint and you a spell.']],
+ marta:()=>[['Buy hot stew · 3 crowns',()=>purchase(3,()=>heal(35))],['The river rhyme',()=> 'Marta sets a cup upside down. “Rain went up and the fish went too. Little white trout in a sky of blue.” My gran sang that when the mill went dry. She still salted the nets every spring.'],['Ask about Orin',()=> 'Marta: He is at the other end of the counter. Three crowns buys him a pint and you a spell.']],
  odo:()=>[[progress.flags.armour?'Inspect reinforced coat':'Reinforce coat · 10 crowns',()=>progress.flags.armour?'Odo: That coat takes twenty percent off a beast’s blow.':purchase(10,()=>{progress.flags.armour=true;return 'Coat reinforced · incoming damage reduced by 20%.';})]],
- goldsmith:()=>[[progress.flags.focus?'Inspect silver focus':'Buy silver focus · 12 crowns',()=>progress.flags.focus?'Ysabet: Your focus gathers aether more quickly.':purchase(12,()=>{progress.flags.focus=true;return 'Silver focus fitted · aether regeneration increased.';})]],
- innkeeper:()=>[['Rest until 08:00 · '+(progress.flags.missedCart?8:5)+' crowns',()=>purchase(progress.flags.missedCart?8:5,()=>{const minutes=(480+progress.playTime*2)%1440;progress.playTime+=((1920-minutes)%1440||1440)/2;player.props.HEALTH=100;player.props.AETHER=50;return checkMedicineDeadline(progress)?'You wake to the infirmary bell. The cart missed its delivery. Tomas has hired a night nurse and beds now cost eight crowns.':'A warm bed and a fresh morning. Vitality and aether restored.';})]],
+ goldsmith:()=>[[progress.flags.focus?'Inspect silver focus':'Buy silver focus · 12 crowns',()=>progress.flags.focus?'Ysabet: Your focus draws five extra aether from a charged stone.':purchase(12,()=>{progress.flags.focus=true;return 'Silver focus fitted · draw five extra aether at a charged stone.';})]],
+ innkeeper:()=>[['Rent a bed until 08:00 · '+(progress.flags.missedCart?8:5)+' crowns',()=>restAtInn(progress,player,true)],['Sleep by the hearth until 08:00',()=>restAtInn(progress,player,false)]],
  outfitter:()=>[['Buy tonic · '+market(progress).tonic+' crowns',buyTonic]],elin:()=>[['Buy fresh bread · 2 crowns',()=>buyBread(progress,player)],['Check the bakery shelves',freightReport]],
  bram:()=>[['Ask about grandmother’s stone',()=>familyQuest(progress)]],
  carrier:()=>[['Check the freight manifest',freightReport]],
@@ -86,8 +88,8 @@ const npcActions={
  lise:()=>[[progress.flags.cloak?'Inspect travelling cloak':'Buy travelling cloak · 8 crowns',()=>progress.flags.cloak?'Lise: A lighter cloak makes for a quicker journey.':purchase(8,()=>{progress.flags.cloak=true;return 'Travelling cloak equipped · move a little faster.';})]],
  lord:()=>[['Report on the Greywood',()=>{if(!progress.flags.warden)return 'Lord Ashcombe: Speak with Sera at the guild. Open the road, and this town will remember your name.';if(progress.flags.lordReward)return 'Lord Ashcombe: Alderwick owes you a debt. May the road ahead be kinder.';progress.flags.lordReward=true;progress.gold+=15;return 'Lord Ashcombe awards you fifteen crowns for reclaiming the road.';}]]
 };
-for(const row of residents){const b=buildings.find(b=>b.id===row.building),x=row.x??b.x-1+(row.offset||0),z=row.z??(row.inside?b.z+(row.zOffset||1):b.z+b.d/2+1.6),g=group(x,z),rig=actorSprite(g,row),e=register({...row,x,z,talkable:true,kind:row.role,description:row.story,actions:()=>npcActions[row.id]?.()||[['Talk',()=>row.story]]},g);e.rig=rig;if(row.id==='carrier')e.sack=round(g,0xb3915e,.42,.95,-.04,.32,.43,.28);npcVisuals.push(e);}
-for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=actorSprite(g,{id:'walker'+i,color:[0xa25943,0x697e6c,0x9e8b67,0x7d6f83,0xa0886b][i]}),stories=[
+for(const row of residents){const b=buildings.find(b=>b.id===row.building),x=row.x??b.x-1+(row.offset||0),z=row.z??(row.inside?b.z+(row.zOffset||1):b.z+b.d/2+1.6),g=group(x,z),rig=animateResident(g,dressResident(g,row)),e=register({...row,x,z,talkable:true,kind:row.role,description:row.story,actions:()=>npcActions[row.id]?.()||[['Talk',()=>row.story]]},g);e.rig=rig;if(row.id==='carrier')e.sack=round(g,0xb3915e,.42,.95,-.04,.32,.43,.28);npcVisuals.push(e);}
+for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=animateResident(g,dressResident(g,{id:'walker'+i,color:[0xa25943,0x697e6c,0x9e8b67,0x7d6f83,0xa0886b][i]})),stories=[
  ['Alden','Wheelwright','That cart came home on three wheels. Guess who has the fourth on his bench?'],
  ['Nessa','Midwife','I boiled my last clean dressing this morning. Ada needs that cart.'],
  ['Perrin','Stable hand','The grey mare came back alone. She still turns her head when a harness jingles.'],
@@ -100,18 +102,32 @@ const medicineCart=register({id:'medicine_cart',name:'Medicine cart',kind:'Apoth
  actions:()=>[['Inspect the axle',()=>market(progress).tonic===4?'The new wheel holds. Ada’s medicine is safe.':'Alden: Raise the bed half a metre and I can slip this wheel on. Click the cart, open K and cast Lift.']]},cart);
  objects.medicine_cart=medicineCart;visuals.set(medicineCart.id,cart);
 for(const e of npcVisuals){Object.assign(e,{y:0,vx:0,vy:0,vz:0,movable:true,props:{MASS:65,TEMPERATURE:37,SPEED:0,BRIGHTNESS:12}});objects[e.id]=e;}
-prop('well',4,3,g=>{tube(g,0x999a89,0,.5,0,.9,1);tube(g,0x638f96,0,1.02,0,.7,.03);for(const x of [-.9,.9])box(g,0x806344,x,1.4,0,.12,2.8,.12);box(g,0x806344,0,2.8,0,2.1,.16,.2);},'The town well. Cool water and a quiet moment.',()=>[['Drink from the well',()=>{player.props.AETHER=Math.min(50,player.props.AETHER+10);return 'A cool drink. Recovered 10 aether.';}]],{w:1.8,d:1.8});
+prop('well',4,3,g=>{tube(g,0x999a89,0,.5,0,.9,1);tube(g,0x638f96,0,1.02,0,.7,.03);for(const x of [-.9,.9])box(g,0x806344,x,1.4,0,.12,2.8,.12);box(g,0x806344,0,2.8,0,2.1,.16,.2);},'The stone at the lip of the well gathers aether overnight.',()=>[['Draw aether from the well',()=>drawAether(progress,player,'well')]],{w:1.8,d:1.8});
 prop('barrel',6,3,g=>{tube(g,0x92734d,0,.5,0,.45,1);for(const y of [.15,.8])tube(g,0x5f6359,0,y,0,.47,.08);},'An oak water barrel. A useful target for Lift.',()=>[['Inspect',()=>objects.barrel.props.VOLUME.toFixed(1)+' litres of water.']]);
 prop('crate',-5,8,g=>box(g,0xa4865d,0,.4,0,.8,.8,.8),'A loose wooden crate. Elowen can teach you to lift it.',()=>[['Inspect',()=> 'A light crate. Try Lift or write a MOVE formula.']]);
 prop('stone',7,7,g=>round(g,0x92978a,0,.3,0,.55,.3,.4),'A cool river stone.',()=>[['Touch',()=>objects.stone.props.TEMPERATURE.toFixed(1)+' °C']]);
 prop('lamp',-4,-2,g=>{tube(g,0x665c4d,0,1.3,0,.07,2.6);box(g,0xe7c486,0,2.6,0,.35,.45,.35);},'A brass street lamp.',()=>[['Inspect',()=> 'A small working keeps the crossing bright.']]);
-const dummy=prop('dummy',7,10,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Try 1 for Magic Missile, or 2 for Force Push.',()=>[['Practice casting',()=>{select(dummy);return 'Dummy selected. Press 1 or 2 to cast. Aether regenerates quickly in town.';}]],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;
+const animateSky=paintedSky(scene);distantRidges(scene);
+const animateRiver=highRiver(scene);
+let lens;
+const millEye=prop('mill_eye',1,3,g=>{lens=tideDial(g);},'A brass tide dial built over an empty channel.',()=>[['Read the miller’s marks',()=>progress.flags.millAwake?'The rim turns under your thumb. Its map shows the other gate at the old watchtower. The keeper drew its counterweight floating above its socket.':'Six generations cut their initials here. The oldest hand scratched a lamp beside the glass. The youngest added “even a borrowed flame”.']]);
+millEye.name='Millrace eye';
+const headstone=prop('headstone',109,-4,g=>{const stone=new T.Mesh(new T.OctahedronGeometry(.82),new T.MeshStandardMaterial({color:0x437477,flatShading:true}));stone.position.y=.72;g.add(stone);},'Copper grooves run down the stone into the dry riverbed.',()=>progress.flags.riverReturned?[['Draw aether from the counterweight',()=>drawAether(progress,player,'headwater')]]:[['Read the keeper’s cutting',()=> 'Two cuts in the socket, a metre apart. Above the upper cut someone carved a wave. The matching eye is back in Alderwick.']] ,{solid:false});
+headstone.name='Headwater counterweight';headstone.movable=true;headstone.props.MASS=48;
+const millWheel=new T.Group();scene.add(millWheel);millWheel.position.set(2,1.05,2.8);
+for(let i=0;i<8;i++){const spoke=box(millWheel,0x825435,0,0,0,.12,1.9,.2);spoke.rotation.z=i*Math.PI/8;}
+const roadLamps=[];
+for(const x of [13,28,44,58,74,90,106]){
+ const marker=group(x,2.6);tube(marker,0x495b61,0,.65,0,.18,1.3);
+ const flame=new T.Mesh(new T.OctahedronGeometry(.34),new T.MeshBasicMaterial({color:0x8df3cb}));flame.position.y=1.5;marker.add(flame);roadLamps.push(flame);
+}
+const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=>{return 'Aim at the dummy’s chest. Press 1 to cast Magic Missile or left-click to use the equipped spell.';}]],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
 for(let i=0;i<7;i++){const x=-34+i*1.2,z=-17,g=group(x,z);box(g,0x6d5f48,0,.1,0,.95,.2,1.4);for(let k=0;k<5;k++)round(g,0x75945e,(k%2-.5)*.4,.3,(k-2)*.2,.18,.25,.15);const id='herb_'+i;register({id,name:'Meadow herbs',kind:'Garden',x,z,description:'Bram needs three bundles.',actions:()=>[['Gather herbs',()=>{if(progress.flags[id])return 'This patch has already been gathered.';progress.flags[id]=true;progress.bag.herbs=(progress.bag.herbs||0)+1;return 'Gathered meadow herbs.';}]]},g);}
 register({id:'east_gate',name:'East gate',kind:'Town gate',x:45,z:0,description:'The Greywood road.',actions:()=>[['Read the waystone',()=> 'Wolves near the gate. Sporewisps deeper in the trees. The old watchtower farther east.']]});
 const enemyVisuals=new Map();
 function addEnemy(row){if(progress.defeated.includes(row.id)||objects[row.id])return;const e=spawnEnemy(row),g=group(e.x,e.z);const animate=creature(g,e.type);objects[e.id]=e;register(e,g);const ring=new T.Mesh(new T.RingGeometry(.85,1,40),new T.MeshBasicMaterial({color:e.type==='boss'?0xffab60:0xe69a7c,transparent:true,opacity:.65,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);const mark=label(e.name,'enemy-name');mark.hidden=true;enemyVisuals.set(e.id,{g,ring,mark,animate});}
 enemies.forEach(addEnemy);
-const avatar=group(player.x,player.z),playerRig=actorSprite(avatar,{id:'self',color:0x367786});visuals.set('self',avatar);avatar.userData.entity=player;player.g=avatar;player.hp=100;pickables.push(avatar);
+const avatar=group(player.x,player.z),playerRig=animateResident(avatar,dressResident(avatar,{id:'self',color:0x367786}),true);visuals.set('self',avatar);avatar.userData.entity=player;player.g=avatar;player.hp=100;pickables.push(avatar);
 const halo=new T.Mesh(new T.RingGeometry(.65,.72,40),new T.MeshBasicMaterial({color:0xf2d79b,side:T.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.visible=false;scene.add(halo);
 const lootVisuals=new Map();
 function updateLoot(){
@@ -124,11 +140,11 @@ function createEvent(){
  if(progress.event.type==='caravan'){
   for(let i=0;i<2;i++)addEnemy({id:progress.event.id+'_'+i,name:'Roadside duskfang',type:'wolf',x:57+i*4,z:11+i*3,hp:40,drop:{fang:1,hide:1}});
   if(!eventCart){eventCart=group(53,7);box(eventCart,0x92714c,0,.9,0,1.7,.2,2.6);for(const x of [-.85,.85])box(eventCart,0x92714c,x,1.2,0,.1,.65,2.6);for(const x of [-1,1])for(const z of [-.8,.8]){const wheel=tube(eventCart,0x5d5948,x,.55,z,.46,.14);wheel.rotation.z=Math.PI/2;}for(let i=0;i<3;i++)round(eventCart,0xb7a77e,(i%2-.5)*.65,1.25,(-1+i)*.7,.4,.4,.45);const traveller=new T.Group();traveller.position.set(-2,0,0);eventCart.add(traveller);dressResident(traveller,{color:0x918567});}
- }else if(!eventFire){eventFire=prop('event_fire',8,-2.65,g=>{for(let i=0;i<4;i++)round(g,0xf0a056,(i%2-.5)*.6,.5+i*.15,0,.23,.5,.22);},'A dropped brazier has set a market cloth alight. Water Blast can put it out.',()=>[['Call for water',()=> 'Select the fire and cast Water Blast (3). The watch will handle it if you are away.']],{solid:false});eventFire.name='Market fire';eventFire.burning=999;}
+ }else if(!eventFire){eventFire=prop('event_fire',8,-2.65,g=>{for(let i=0;i<4;i++)round(g,0xf0a056,(i%2-.5)*.6,.5+i*.15,0,.23,.5,.22);},'A dropped brazier has set a market cloth alight. Water Blast can put it out.',()=>[['Call for water',()=> 'Aim at the fire and cast Water Blast. The watch will handle it if you are away.']],{solid:false});eventFire.name='Market fire';eventFire.burning=999;eventFire.projectileTarget=true;}
 }
 createEvent();
 function finishEvent(text,reward=0){
- if(eventFire){eventFire.g.visible=false;eventFire.burning=0;if(selected===eventFire)select(null);eventFire=null;}
+ if(eventFire){eventFire.g.visible=false;eventFire.projectileTarget=false;eventFire.burning=0;if(selected===eventFire)select(null);eventFire=null;}
  if(eventCart){scene.remove(eventCart);eventCart=null;}
  if(progress.event?.type==='caravan')for(let i=0;i<2;i++){const e=objects[progress.event.id+'_'+i];if(e?.props.HEALTH>0){e.faction='retired';e.props.HEALTH=0;}}
  progress.event=null;progress.gold+=reward;nextEvent=progress.playTime+85;updateAfterAction(text);
@@ -136,17 +152,37 @@ function finishEvent(text,reward=0){
 function stepEvent(){if(progress.event){if(progress.event.type==='fire'&&eventFire&&!eventFire.burning)finishEvent('The market fire is out. The merchants thank you · 8 crowns.',8);else if(progress.event.type==='caravan'&&[0,1].every(i=>progress.defeated.includes(progress.event.id+'_'+i)))finishEvent('The caravan can move again. The merchants pay 10 crowns.',10);else if(progress.playTime>progress.event.until)finishEvent('The town watch has secured the road. Another day on the frontier.');}else if(progress.flags.fangs&&progress.playTime>=nextEvent){progress.eventCount++;progress.event={id:'road_event_'+progress.eventCount,type:progress.learned.includes('water')&&rng()>.45?'fire':'caravan',until:progress.playTime+100};createEvent();say(progress.event.type==='fire'?'A cry from the square: a market cloth is burning!':'A merchant’s cart is stranded just beyond the east gate. Wolves on the road!');save();}}
 let explicitTarget=null;
 function targetObject(){const id=explicitTarget||selected?.id;return id&&objects[id]&&objects[id].props.HEALTH!==0?objects[id]:null;}
-function nearestEnemy(){return Object.values(objects).filter(o=>o.faction==='hostile'&&o.props.HEALTH>0&&distance(o)<30&&!field.lineBlocked(player,o)).sort((a,b)=>distance(a)-distance(b))[0];}
-function ensureTarget(args={}){const current=targetObject();if(current)return current.id;const formula=learnedRecipes(progress).find(s=>s.id===args.id)?.formula||args.source||'';if(/\bPROJECT\b|^P[AFWH]$/i.test(formula)){const enemy=nearestEnemy();if(enemy){select(enemy);return enemy.id;}if(distance(dummy)<20)return dummy.id;}return undefined;}
-function castPlan(plan){if(pending)throw Error('Your previous sequence is still running.');if(field.time<castReady)throw Error('Let the last cast leave your hand.');const first=plan.body[0];Field.quote(field,first);say(Field.cast(field,first));sound.cue('cast');castReady=field.time+.38;if(first.id&&objects[first.id]&&first.id!=='self')heading=Math.atan2(objects[first.id].x-player.x,objects[first.id].z-player.z);if(plan.body.length>1)pending={nodes:plan.body.slice(1),at:field.time+(first.duration||0)};save();}
-function castSlot(i){const id=progress.slots[i];if(!id)return say('An empty slot. Prepare a spell in the grimoire (G).');try{castPlan(prepareCast(progress,objects,ensureTarget({id}),{id}));}catch(error){say(error.message);if(selected?.talkable)$('info').textContent=error.message;}}
-const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,setTarget:id=>{select(id&&id!=='self'?objects[id]:null);explicitTarget=id||null;},quote:n=>Field.quote(field,n),cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:args=>prepareCast(progress,objects,ensureTarget(args),args),save:(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId),onOpen:()=>pressed.clear(),onClose:()=>$('view').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
+function prepareFrontier(args){return prepareCast(progress,objects,targetObject()?.id,{...args,aimProjectiles:true});}
+function releaseSpell(node){
+ say(Field.cast(field,node,node.op==='PROJECT'?aimVector():undefined));
+ sound.cue(node.resource||node.op);
+ if(node.op==='PROJECT')spellEffects.burst(player,node.resource,field.time,.28);
+}
+function castPlan(plan){
+ if(pending)throw Error('Your previous sequence is still running.');
+ if(field.time<castReady)return;
+ const first=plan.body[0];releaseSpell(first);castReady=field.time+.24;
+ if(plan.body.length>1)pending={nodes:plan.body.slice(1),at:field.time+(first.duration||0)};
+ save();
+}
+let activeSlot=0;
+function equipSlot(i){
+ const spell=learnedRecipes(progress).find(r=>r.id===progress.slots[i]);
+ if(!spell){say('Prepare a learned spell in the grimoire (G).');return false;}
+ activeSlot=i;refreshHUD();
+ return true;
+}
+function castRecipe(id){
+ if(!id)return say('Choose a prepared spell with 1–4.');
+ try{castPlan(prepareFrontier({id}));}catch(error){say(error.message);}
+}
+const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,setTarget:id=>{select(id&&id!=='self'?objects[id]:null);explicitTarget=id||null;},quote:n=>Field.quote(field,n,n.op==='PROJECT'?aimVector(false):undefined),cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId),onOpen:()=>{pressed.clear();releaseAim();},onClose:()=>$('view').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
 function select(e,open=false){conversation=open?e:null;selected=e;explicitTarget=e&&objects[e.id]?e.id:null;if(e)e.result='';halo.visible=!!e;$('target').hidden=!e?.combat;showPanel();}
 function showPanel(){
  const e=conversation,open=!!e;
  $('panel').hidden=!open;$('narration').hidden=open;$('storyDock').classList.toggle('conversation',open);if(!open)return;
  $('kind').textContent=e.kind||'Greywood';$('title').textContent=e.name;$('info').textContent=e.result||e.description||'A creature of the Greywood.';
- const portrait=$('portrait');portrait.querySelector('canvas')?.remove();if(e.rig?.portrait)portrait.append(e.rig.portrait);portrait.classList.toggle('sprite-portrait',!!e.rig?.portrait);
+ const portrait=$('portrait');
  portrait.dataset.style=e.style||(e.talkable?'person':'object');portrait.style.setProperty('--coat','#'+(e.color||0x667d73).toString(16).padStart(6,'0'));
  const actions=$('actions');actions.replaceChildren();
  for(const [text,act] of e.actions?.()||[]){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{if(distance(e)>3.2||field.lineBlocked(player,e)){$('info').textContent='Walk closer to '+e.name+' with a clear path.';return;}const coins=progress.gold;updateAfterAction(act());if(coins!==progress.gold)sound.cue('trade');$('view').focus({preventScroll:true});};actions.append(b);}
@@ -160,6 +196,7 @@ function promptFor(e){
 function interact(e=nearby){
  if(!inReach(e))return say('Approach a person, supplies, or a golden monster drop.');
  heading=Math.atan2(e.x-player.x,e.z-player.z);
+ if(e.talkable){releaseAim();pressed.clear();}
  select(e,!!e.talkable);
  sound.cue('select');
  if(e.talkable){$('actions').querySelector('button')?.focus({preventScroll:true});return;}
@@ -167,10 +204,11 @@ function interact(e=nearby){
  if(action)updateAfterAction(action[1]());
 }
 $('close').onclick=()=>select(null);nearPin.onclick=()=>interact();
-const perspective=new T.PerspectiveCamera(56,innerWidth/innerHeight,.1,330),overhead=new T.OrthographicCamera();let mode='follow',camera=perspective,pitch=.46,zoom=11;
+const perspective=new T.PerspectiveCamera(56,innerWidth/innerHeight,.1,330),overhead=new T.OrthographicCamera();let mode='follow',camera=perspective,pitch=.46,zoom=9.5;
 try{if(localStorage.getItem('aetherweave.camera')==='overhead')mode='overhead';}catch{}
-const cameraZooms={follow:11,overhead:26};zoom=cameraZooms[mode];
-const ray=new T.Raycaster(),mouse=new T.Vector2();let orbiting=false,lastMouse={x:0,y:0};
+const cameraZooms={follow:9.5,overhead:26};zoom=cameraZooms[mode];
+const canvas=renderer.domElement,ray=new T.Raycaster(),mouse=new T.Vector2(),centre=new T.Vector2();
+let aiming=false,aimElevation=0,lookElevation=0,lastMouse=null;
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 const highlighted=[];
 function glow(e){
@@ -185,9 +223,9 @@ const hoverRing=halo.clone();hoverRing.material=halo.material.clone();hoverRing.
 function pointerPosition(e){
  const r=renderer.domElement.getBoundingClientRect();mouse.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);pointerHere=true;
 }
-function pick(){
- ray.setFromCamera(mouse,camera);
- const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent),true)[0];if(!hit)return null;
+function pick(aimed=false){
+ ray.setFromCamera(aimed?centre:mouse,camera);
+ const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent&&(!aimed||g!==avatar)),true)[0];if(!hit)return null;
  const previousFar=ray.far;ray.far=hit.distance-.02;
  const blocked=staticBlockers.some(({mesh,bounds})=>{
   if(!ray.ray.intersectsBox(bounds))return false;
@@ -195,23 +233,138 @@ function pick(){
   return ray.intersectObject(mesh,false).length>0;
  });
  ray.far=previousFar;if(blocked)return null;
- let g=hit.object;while(g&&!g.userData.entity)g=g.parent;return g?.userData.entity||null;
+ let g=hit.object;while(g&&!g.userData.entity)g=g.parent;return g?{entity:g.userData.entity,point:hit.point}:null;
 }
 for(const room of shells)room.bounds=new T.Box3().setFromObject(room.shell);
-renderer.domElement.addEventListener('pointerdown',e=>{pointerPosition(e);if(e.button===2){orbiting=true;lastMouse={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);return;}if(e.button===0){const target=pick();$('view').focus({preventScroll:true});if(inReach(target))interact(target);else{select(target);if(target)sound.cue('select');}}});
-renderer.domElement.addEventListener('pointerleave',()=>{pointerHere=false;});
-renderer.domElement.addEventListener('pointermove',e=>{pointerPosition(e);if(!orbiting||mode!=='follow')return;viewHeading-=(e.clientX-lastMouse.x)*.006;pitch=T.MathUtils.clamp(pitch+(e.clientY-lastMouse.y)*.004,.25,.95);lastMouse={x:e.clientX,y:e.clientY};});renderer.domElement.addEventListener('pointerup',()=>orbiting=false);
-function resize(){renderer.setSize(innerWidth,innerHeight);perspective.aspect=innerWidth/innerHeight;perspective.updateProjectionMatrix();const extent=zoom*.8;Object.assign(overhead,{left:-extent*innerWidth/innerHeight,right:extent*innerWidth/innerHeight,top:extent,bottom:-extent,near:.1,far:330});overhead.updateProjectionMatrix();}
-function toggleCamera(){cameraZooms[mode]=zoom;mode=mode==='follow'?'overhead':'follow';zoom=cameraZooms[mode];cameraHeading=viewHeading=heading;try{localStorage.setItem('aetherweave.camera',mode);}catch{}resize();say(mode==='follow'?'Follow view · WASD moves. Right-drag or Q / E rotates the camera.':'Overhead view · WASD moves across the town.');}
-$('camera').onclick=toggleCamera;window.addEventListener('resize',resize);resize();renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+Math.sign(e.deltaY)*1.4,8,32);resize();},{passive:false});
-function openDialog(id){pressed.clear();$(id).showModal();}
+function aimVector(useGeometry=true){
+ const follow=mode==='follow';
+ ray.setFromCamera(follow?centre:mouse,camera);
+ const target=useGeometry&&pick(follow);
+ const sight=ray.ray;
+ const minimum=follow?camera.position.distanceTo(avatar.position)+1.4:0;
+ const ground=sight.direction.y<-.015?-sight.origin.y/sight.direction.y:Infinity;
+ const point=target?.point||sight.at(ground>=minimum&&ground<80?ground:Math.max(18,minimum+8),new T.Vector3());
+ let dx=point.x-player.x,dz=point.z-player.z,dy=point.y-player.y-1.25;
+ if(Math.hypot(dx,dz)<.25||(follow&&dx*Math.sin(viewHeading)+dz*Math.cos(viewHeading)<.3)){
+  dx=Math.sin(viewHeading);dz=Math.cos(viewHeading);dy=Math.tan(aimElevation);
+ }
+ return {dx,dy,dz};
+}
+function releaseAim(){
+ aiming=false;lastMouse=null;
+ if(document.pointerLockElement===canvas)document.exitPointerLock();
+ $('reticle').hidden=true;
+}
+function startAim(){
+ aiming=true;lastMouse=null;$('reticle').hidden=false;
+ try{canvas.requestPointerLock?.()?.catch(()=>{});}catch{}
+}
+document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement!==canvas){releaseAim();pressed.clear();}
+});
+canvas.addEventListener('pointerdown',event=>{
+ pointerPosition(event);$('view').focus({preventScroll:true});
+ if(event.button===2){
+  const target=pick(mode==='follow'&&aiming)?.entity;
+  if(target){select(target);sound.cue('select');}
+  return;
+ }
+ if(event.button!==0)return;
+ if(mode==='follow'&&!aiming){startAim();return;}
+ castRecipe(progress.slots[activeSlot]);
+});
+canvas.addEventListener('pointerleave',()=>{pointerHere=false;lastMouse=null;});
+document.addEventListener('mousemove',event=>{
+ if(!aiming||mode!=='follow'){
+  if(event.target===canvas)pointerPosition(event);
+  return;
+ }
+ if(document.pointerLockElement!==canvas&&event.target!==canvas){lastMouse=null;return;}
+ const locked=document.pointerLockElement===canvas;
+ const dx=locked?event.movementX:lastMouse?event.clientX-lastMouse.x:0;
+ const dy=locked?event.movementY:lastMouse?event.clientY-lastMouse.y:0;
+ lastMouse={x:event.clientX,y:event.clientY};
+ viewHeading-=dx*.004;aimElevation=T.MathUtils.clamp(aimElevation-dy*.0032,-.54,.51);
+});
+function resize(){
+ const aspect=innerWidth/innerHeight,extent=zoom*.8;
+ renderer.setSize(innerWidth,innerHeight);
+ perspective.aspect=aspect;perspective.updateProjectionMatrix();
+ Object.assign(overhead,{left:-extent*aspect,right:extent*aspect,top:extent,bottom:-extent,near:.1,far:330});
+ overhead.updateProjectionMatrix();
+}
+function toggleCamera(){releaseAim();cameraZooms[mode]=zoom;mode=mode==='follow'?'overhead':'follow';zoom=cameraZooms[mode];cameraHeading=viewHeading=heading;aimElevation=lookElevation=0;try{localStorage.setItem('aetherweave.camera',mode);}catch{}resize();say(mode==='follow'?'Click the world to aim. Move the mouse to look, and click to fire.':'Overhead view · WASD moves across the town.');}
+$('camera').onclick=toggleCamera;window.addEventListener('resize',resize);resize();renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+Math.sign(e.deltaY)*1.4,mode==='follow'?6.5:8,32);resize();},{passive:false});
+function openDialog(id){releaseAim();pressed.clear();$(id).showModal();}
 $('helpButton').onclick=()=>openDialog('help');for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>$('view').focus({preventScroll:true}));
+$('readPrologue').onclick=()=>{$('help').close();openDialog('prologue');};
+$('prologue').addEventListener('close',()=>{
+ if(!progress.flags.prologueSeen){progress.flags.prologueSeen=true;save();}
+});
 $('reset').onclick=()=>{$('confirmReset').hidden=false;};$('confirmReset').onclick=()=>{try{localStorage.removeItem(saveKey);}catch{}location.reload();};
-function journal(){const q=objective(progress);$('entries').textContent=[q.title,q.hint,'','Eastfield deliveries',freightReport(),'','Your pack',...Object.entries(progress.bag).filter(([,v])=>v>0).map(([k,v])=>v+' '+(itemNames[k]||k)),'','Your workings',...learnedRecipes(progress).map(r=>r.name),'','Words of power',progress.words.join(', '),'','People & opportunities','Elowen · town square · first projectile words','Orin · inside the Crooked Hart · a pint for a spell','Bram · northwest garden · 3 herbs for an heirloom word','Ada · Foxglove & Flint · a sporecap for a water glyph','Sera · outside the guild · contracts and monster part trade','Lord Ashcombe · manor · recognition for clearing the road','Odo · smithy · reinforced coat','Ysabet · goldsmith · aether focus','',progress.flags.warden?'Completed · the old watchtower':'Open · the old watchtower'].join('\n');openDialog('book');}
+function lessonStage(){
+ const flags=progress.flags;
+ if(flags.tutorialDone||(!flags.tutorialStarted&&(flags.contract||flags.millAwake)))return null;
+ if(!flags.tutorialPractice)return 'practice';
+ if(!flags.tutorialDodge)return 'dodge';
+ return progress.tutorialRecipe&&progress.custom.some(recipe=>recipe.id===progress.tutorialRecipe)?'light':'write';
+}
+function currentObjective(){
+ switch(lessonStage()){
+  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Click the world to aim and move the mouse onto the dummy. Press 1 to cast Magic Missile, or left-click to fire the equipped spell.'};
+  case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press Space to dodge. In a fight, wait for the warning ring and move out before the strike.'};
+  case 'write':return {title:'Write your first spell',label:'Millrace eye',target:'mill_eye',hint:'A spell is a set of instructions. Choose how bright your light will be and how long it will last.'};
+  case 'light':return {title:'Bring light to the millrace',label:'Millrace eye',target:'mill_eye',hint:'Follow the gold marker to the brass eye. Stand close to the glass and cast your lesson spell. See what the mill does with the light.'};
+  default:return objective(progress);
+ }
+}
+function recordPracticeHit(){
+ if(lessonStage()==='practice'){progress.flags.tutorialPractice=true;save();refreshHUD();}
+}
+function lessonFormula(){
+ return 'EMIT LIGHT AT SELF WITH '+$('lessonBrightness').value+' lm FOR '+$('lessonDuration').value+' s';
+}
+function previewLesson(){
+ const formula=lessonFormula();
+ $('lessonFormula').textContent=formula;
+ try{
+  const plan=prepareFrontier({source:formula});
+  const cost=Field.quote(field,plan.body[0]).cost;
+  $('lessonCost').textContent='Costs '+cost.toFixed(1)+' aether. The light dims with distance.';
+ }catch(error){$('lessonCost').textContent=error.message;}
+}
+$('lessonForm').oninput=previewLesson;
+$('lessonForm').onsubmit=event=>{
+ event.preventDefault();
+ try{
+  const id=saveRecipe(progress,$('lessonName').value,lessonFormula(),objects);
+  progress.tutorialRecipe=id;
+  $('lessonError').textContent='';$('spellLesson').close();
+  waypoint=null;routes.value='';
+  updateAfterAction('Your spell is in the grimoire. Follow the gold marker to the millrace eye.');
+ }catch(error){$('lessonError').textContent=error.message;}
+};
+$('lessonAction').onclick=()=>{
+ const stage=lessonStage();
+ if(stage==='write'){previewLesson();openDialog('spellLesson');}
+ if(stage==='light')castRecipe(progress.tutorialRecipe);
+};
+$('skipLesson').onclick=()=>{
+ progress.flags.tutorialDone=true;
+ updateAfterAction('Follow the gold marker to your current quest. Replay the tutorial from Help.');
+};
+$('startLesson').onclick=()=>{
+ progress.flags.tutorialStarted=true;progress.flags.tutorialDone=false;
+ progress.flags.tutorialPractice=false;progress.flags.tutorialDodge=false;
+ delete progress.tutorialRecipe;waypoint=null;routes.value='';
+ $('help').close();save();refreshHUD();
+};
+function journal(){const q=currentObjective();$('entries').textContent=[q.title,q.hint,'','The High River',tideObjective(progress).hint,'','Eastfield deliveries',freightReport(),'','Your pack',...Object.entries(progress.bag).filter(([,v])=>v>0).map(([k,v])=>v+' '+(itemNames[k]||k)),'','Your workings',...learnedRecipes(progress).map(r=>r.name),'','Words of power',progress.words.join(', '),'','People & opportunities','Elowen · town square · first projectile words','Orin · inside the Crooked Hart · a pint for a spell','Bram · northwest garden · 3 herbs for an heirloom word','Ada · Foxglove & Flint · a sporecap for a water glyph','Sera · outside the guild · contracts and monster part trade','Lord Ashcombe · manor · recognition for clearing the road','Odo · smithy · reinforced coat','Ysabet · goldsmith · aether focus','',progress.flags.warden?'Completed · the old watchtower':'Open · the old watchtower'].join('\n');openDialog('book');}
 $('journal').onclick=journal;
 let waypoint=null;
 const routes=$('destination');
 routes.add(new Option('Current quest',''));
+for(const site of [millEye,headstone])routes.add(new Option(site.name,site.id));
 for(const e of registry.filter(e=>e.talkable))routes.add(new Option(e.name+' · '+e.kind,e.id));
 for(const b of buildings)routes.add(new Option(b.name,'place_'+b.id));
 routes.onchange=()=>{waypoint=routes.value;drawMap();};
@@ -230,18 +383,60 @@ function drawRadar(){
  }
  ctx.save();ctx.translate(80,80);ctx.rotate(Math.PI-heading);ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();ctx.fillText('N',76,13);
 }
-function getDestination(){if(waypoint){const b=buildings.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,x:b.x,z:b.z+b.d/2+1}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=objective(progress);return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
+function getDestination(){if(waypoint){const b=buildings.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,x:b.x,z:b.z+b.d/2+1}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
 function drawMap(){const c=$('mapCanvas'),ctx=c.getContext('2d'),sx=x=>55+(x+50)*3.8,sz=z=>225+z*3.6;ctx.fillStyle='#263e39';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#496050';ctx.fillRect(sx(-45),sz(-45),90*3.8,90*3.6);ctx.strokeStyle='#b0a88a';ctx.lineWidth=2;ctx.strokeRect(sx(-45),sz(-45),90*3.8,90*3.6);ctx.strokeStyle='#ae9c77';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(sx(-44),sz(0));ctx.lineTo(sx(128),sz(0));ctx.moveTo(sx(0),sz(-44));ctx.lineTo(sx(0),sz(44));ctx.stroke();ctx.font='12px Georgia';ctx.textAlign='center';for(const b of buildings){ctx.fillStyle='#8e927c';ctx.fillRect(sx(b.x-b.w/2),sz(b.z-b.d/2),b.w*3.8,b.d*3.6);ctx.fillStyle='#f0e1bd';ctx.fillText(({guild:'Guild',exchange:'Exchange',manor:'Manor',smith:'Smithy',herbalist:'Garden'})[b.id]||b.role,sx(b.x),sz(b.z)-7);}ctx.fillStyle='#e7dab5';ctx.font='16px Georgia';ctx.fillText('Greywood',sx(85),sz(-36));ctx.font='12px Georgia';ctx.fillText('East gate',sx(45),sz(7));ctx.fillText('Old watchtower',sx(112),sz(-15));ctx.fillText('N',sx(-48),24);for(const e of Object.values(objects).filter(o=>o.faction==='hostile'&&o.props.HEALTH>0)){ctx.beginPath();ctx.arc(sx(e.x),sz(e.z),e.type==='boss'?5:3,0,Math.PI*2);ctx.fillStyle='#e79b7d';ctx.fill();}const dest=getDestination();if(dest){ctx.strokeStyle='#efd08d';ctx.beginPath();ctx.arc(sx(dest.x),sz(dest.z),8,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#c2ecf5';ctx.beginPath();ctx.arc(sx(player.x),sz(player.z),5,0,Math.PI*2);ctx.fill();ctx.fillText('You',sx(player.x),sz(player.z)+18);}
-$('mapButton').onclick=()=>{drawMap();openDialog('map');};$('track').onclick=()=>{const d=getDestination();trackingUntil=performance.now()+10000;if(d)say(d.name+' · '+Math.round(distance(d))+' m. The gold marker is shown for ten seconds; M opens the map.');};questPin.onclick=()=>{const e=getDestination();if(e?.g)select(e);$('track').click();};
-let tabIndex=-1;
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(conversation&&(k==='tab'||((k===' '||k==='enter')&&e.target.closest('button'))))return;if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();pressed.add(k);if(e.repeat)return;if(k==='k')palette.open();if(k==='g')palette.glossary();if(k==='j')journal();if(k==='m')$('mapButton').click();if(k==='v')toggleCamera();if(k==='f'&&!conversation)interact();if(k==='escape')select(null);if(k==='r')useTonic();if(/^[1-4]$/.test(k))castSlot(Number(k)-1);if(k==='tab'){const list=Object.values(objects).filter(o=>o.faction==='hostile'&&o.props.HEALTH>0&&distance(o)<30&&!field.lineBlocked(player,o)).sort((a,b)=>distance(a)-distance(b));if(list.length){tabIndex=(tabIndex+1)%list.length;select(list[tabIndex]);}else say('No beasts in clear view nearby. Follow the east road into the Greywood.');}if(k===' '&&field.time>=dodgeReady){sound.cue('dodge');dodgeTime=.23;dodgeReady=field.time+1;player.invulnerable=.38;const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};heading=Math.atan2(dodgeVector.x,dodgeVector.z);}});
-document.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>pressed.clear());window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
-let hudSlots='',interiorName='';
+$('mapButton').onclick=()=>{drawMap();openDialog('map');};
+$('track').onclick=()=>{waypoint=null;routes.value='';$('mapButton').click();};
+questPin.onclick=()=>$('mapButton').click();
+function routeMarker(dest){
+ if(!dest)return null;
+ if(!waypoint&&((player.x<43&&dest.x>48)||(player.x>48&&dest.x<43)))return registry.find(e=>e.id==='east_gate');
+ return dest;
+}
+function updateQuestPin(){
+ const dest=getDestination(),marker=routeMarker(dest);
+ if(!marker){questPin.hidden=true;return;}
+ const angle=mode==='follow'?cameraHeading:Math.atan2(-22,-44);
+ const ox=marker.x-player.x,oz=marker.z-player.z;
+ const behind=ox*Math.sin(angle)+oz*Math.cos(angle)<-.5;
+ positionPin(questPin,marker.x,2.8+(marker.y||0),marker.z,!behind,true);
+ if(questPin.hidden&&behind){
+  questPin.hidden=false;questPin.classList.add('offscreen');
+  questPin.style.left=(ox*-Math.cos(angle)+oz*Math.sin(angle)>0?'87%':'13%');
+  questPin.style.top='47%';
+ }
+ const name=marker!==dest?'East gate':waypoint?dest.name:currentObjective().label;
+ questPin.textContent=(behind?'↶ ':questPin.classList.contains('offscreen')?'› ':'')+name+' · '+Math.round(distance(marker))+' m';
+}
+document.addEventListener('keydown',event=>{
+ if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey||event.altKey)return;
+ const key=event.key.toLowerCase();
+ if(conversation&&event.target.closest('button')&&[' ','enter'].includes(key))return;
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))event.preventDefault();
+ pressed.add(key);if(event.repeat)return;
+ if(key==='k')palette.open();
+ if(key==='g')palette.glossary();
+ if(key==='j')journal();
+ if(key==='m')$('mapButton').click();
+ if(key==='v')toggleCamera();
+ if(key==='f'&&!conversation)interact();
+ if(key==='escape'){releaseAim();select(null);}
+ if(key==='r')useTonic();
+ if(/^[1-4]$/.test(key)&&equipSlot(Number(key)-1))castRecipe(progress.slots[activeSlot]);
+ if(key==='enter'&&event.target===$('view'))castRecipe(progress.slots[activeSlot]);
+ if(key===' '&&field.time>=dodgeReady){
+  sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
+  const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
+  if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;feedbackUntil=0;save();refreshHUD();}
+ }
+});
+document.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{pressed.clear();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
+let hudSlots='',interiorName='',hitMarkerUntil=0;
 function refreshHUD(){
- $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
+ $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('mana').toggleAttribute('data-low',player.props.AETHER<12);$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
  bakery(progress);restock(market(progress).tonic===4);const clock=villageClock(progress);$('clock').textContent='Day '+clock.day+' · '+String(clock.hour).padStart(2,'0')+':'+String(clock.minute).padStart(2,'0');
- const q=objective(progress),dest=getDestination();$('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=(waypoint?dest.name:q.label)+(dest?' · '+Math.round(distance(dest))+' m':'');$('district').textContent=interiorName||(player.x>100?'Old watchtower':player.x>48?'Greywood frontier':player.z<-22?'Manor & Eastfield':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=progress.flags.warden?'The road is yours':'Adventurers’ Guild';$('camera').textContent=mode==='follow'?'V · Overhead view':'V · Follow view';
- const key=progress.slots.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
+ const q=currentObjective(),dest=getDestination();$('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=dest?'Map · '+Math.round(distance(dest))+' m':'Map';$('district').textContent=interiorName||(player.x>100?'Old watchtower':player.x>48?'Greywood frontier':player.z<-22?'Manor & Eastfield':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=progress.flags.riverReturned?'The High River flows':!progress.flags.contract?'The High River':'Adventurers’ Guild';$('camera').textContent=mode==='follow'?'V · Overhead view':'V · Follow view';
+ const key=activeSlot+'|'+progress.slots.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
  if(hudSlots!==key){
   hudSlots=key;$('hotbar').replaceChildren();
   progress.slots.forEach((id,i)=>{
@@ -249,17 +444,22 @@ function refreshHUD(){
    number.textContent=String(i+1);name.textContent=spell?.name||locked?.name||'Empty';name.className='spell-name';icon.className='spell-icon';
    const shapes={missile:'<path d="m5 19 14-14-4 10-10 4Zm4-4 6-6M4 9l3-3M12 21l3-3"/>',push:'<path d="M6 5q9 7 0 14M12 3q11 9 0 18M3 12h5"/>',water:'<path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13Z M8 15q0 4 4 4"/>',fire:'<path d="M13 2c4 7-3 7 1 12 2-1 3-3 3-5 7 8 2 14-5 13C3 22 2 14 7 9c-1 5 1 5 2 6-2-6 4-8 4-13Z"/>'};
    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[id]||'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>')+'</svg>';
-   b.classList.toggle('locked',!spell);b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?'':' · Not yet learned');b.append(number,icon,name);b.onclick=()=>castSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
+   b.classList.toggle('locked',!spell);b.classList.toggle('equipped',i===activeSlot&&!!spell);b.setAttribute('aria-pressed',String(i===activeSlot));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?'':' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=!$('panel').hidden?'Esc · Leave conversation':nearby?'F · '+(promptFor(nearby)):mode==='follow'?'W / S move · A / D turn · Q / E strafe':'WASD move · F interact';
+ $('interactionHint').textContent=!$('panel').hidden?'Esc · Leave conversation':nearby?'F · '+(promptFor(nearby)):mode==='follow'?(aiming?'Left click fire · Right click mark for utility · Esc cursor':'Click world to aim · WASD move'):'Left click fire · Right click mark · F interact';
+ const stage=lessonStage(),lessonButton=$('lessonAction');
+ $('chapter').textContent=stage?'Alderwick field lessons':$('chapter').textContent;
+ $('lessonActions').hidden=!stage;
+ lessonButton.hidden=stage!=='write'&&stage!=='light';
+ lessonButton.textContent=stage==='write'?'Open spell lesson':'Cast lesson spell';
  if(!feedbackUntil)$('feedback').textContent=q.hint;
- const foe=selected?.faction==='hostile'&&selected.props.HEALTH>0?selected:nearestEnemy();$('target').hidden=!foe;if(foe){$('targetName').textContent=foe.name+' · '+Math.ceil(foe.props.HEALTH)+' / '+foe.hp;$('targetHealth').max=foe.hp;$('targetHealth').value=foe.props.HEALTH;}
- const ev=progress.event;$('event').hidden=!ev;if(ev){$('eventTitle').textContent=ev.type==='fire'?'Trouble at the market':'Caravan on the east road';$('eventHint').textContent=ev.type==='fire'?'Select the fire by the square and cast Water Blast.':'Two wolves have stopped a merchant cart just outside the gate. Clear the road for a reward.';}
+ const foe=hovered?.faction==='hostile'&&hovered.props.HEALTH>0?hovered:null;$('target').hidden=!foe;if(foe){$('targetName').textContent=foe.name+' · '+Math.ceil(foe.props.HEALTH)+' / '+foe.hp;$('targetHealth').max=foe.hp;$('targetHealth').value=foe.props.HEALTH;}
+ const ev=progress.event;$('event').hidden=!ev;if(ev){$('eventTitle').textContent=ev.type==='fire'?'Trouble at the market':'Caravan on the east road';$('eventHint').textContent=ev.type==='fire'?'Aim Water Blast at the fire by the square and fire.':'Two wolves have stopped a merchant cart just outside the gate. Clear the road for a reward.';}
 }
-field.onImpact=(victim,damage)=>{sound.cue('hit');if(victim.id==='dummy'){victim.props.HEALTH=10000;say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');}else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Space to dodge; R to heal.');else if(victim.combat){victim.flashUntil=field.time+.15;if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact');}};
+field.onImpact=(victim,damage,shot)=>{sound.cue('hit');if(shot.owner==='self')hitMarkerUntil=field.time+.24;if(victim.id==='dummy'){victim.props.HEALTH=10000;recordPracticeHit();say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');}else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Space to dodge; R to heal.');else if(victim.combat){victim.flashUntil=field.time+.15;if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact');}};
 const spellEffects=createSpellEffects(scene);
-const daySky=new T.Color(0x9fcac9),nightSky=new T.Color(0x27304b);
+const dayMist=new T.Color(0xc2b5a4),nightMist=new T.Color(0x27304b);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
 function showLift(o){
  let fx=lifts.get(o.id);if(!fx){
@@ -285,7 +485,7 @@ function keepCameraOutside(inside){
 }
 const marker=new T.Vector3();
 function positionPin(element,x,y,z,visible=true,clamp=false){marker.set(x,y,z).project(camera);const behind=marker.z>1,out=Math.abs(marker.x)>.92||Math.abs(marker.y)>.87;element.hidden=!visible||behind||(!clamp&&out);if(!element.hidden){const mx=clamp?T.MathUtils.clamp(marker.x,-.72,.72):marker.x,my=clamp?T.MathUtils.clamp(marker.y,-.45,.78):marker.y;element.style.left=(mx*.5+.5)*100+'%';element.style.top=(.5-my*.5)*100+'%';element.classList.toggle('offscreen',out);}}
-let prev=performance.now(),uiAt=0,saveAt=0,anim=0,footAt=0;
+let prev=performance.now(),uiAt=0,saveAt=0,anim=0,footAt=0,cameraHeight=0,combatMusicUntil=0;
 function movementInput(){
  const down=(a,b)=>Number(pressed.has(a)||pressed.has(b));
  const forward=down('w','arrowup')-down('s','arrowdown');
@@ -298,23 +498,37 @@ function frame(now){
  if(dt){
   if(mode==='follow'){
    viewHeading-=(Number(pressed.has('e'))-Number(pressed.has('q')))*dt*1.95;
-   cameraHeading=smoothAngle(cameraHeading,viewHeading,dt);
+   cameraHeading=smoothAngle(cameraHeading,viewHeading,dt,22);
+   lookElevation=T.MathUtils.damp(lookElevation,aimElevation,24,dt);
   }
   const input=movementInput(),n=input.moving;
   let {x:dx,z:dz}=input;
-  if(n&&dodgeTime<=0)heading=Math.atan2(dx,dz);
+  if(mode==='follow')heading=cameraHeading;
+  else if(n&&dodgeTime<=0)heading=Math.atan2(dx,dz);
   const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0);if(dodgeTime>0){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
   const step=dt*(dodgeTime>0?18:speed),canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
   if(canMove(player.x+dx*step,player.z))player.x+=dx*step;if(canMove(player.x,player.z+dz*step))player.z+=dz*step;
   playerRig.update(camera,heading,n>0,anim);if(n&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
-  player.armour=progress.flags.armour?.8:1;field.regen=(player.x<47?1.7:.8)+(progress.flags.focus?.6:0);
+  player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
+  animateRiver(anim);
+  lens.rotation.y=anim*.6; lens.material.emissiveIntensity=progress.flags.millAwake?1.4:Math.min(1,(millEye.props.BRIGHTNESS-12)*.22+.08);
+  const discovery=advanceRiver(progress,millEye.props.BRIGHTNESS,headstone.y);
+  if(discovery){
+   sound.cue('discovery');spellEffects.burst(progress.flags.riverReturned?headstone:millEye,'WATER',field.time,1.45,3.4);
+  }
+  if(millEye.props.BRIGHTNESS>=13.5&&lessonStage()==='light'){
+   progress.flags.tutorialDone=true;
+   updateAfterAction(discovery||'The glass catches your light. Your spell works. Follow the gold marker to continue.');
+  }else if(discovery)updateAfterAction(discovery);
+  if(progress.flags.millAwake)millWheel.rotation.z-=dt*1.4;
+  for(const lamp of roadLamps)lamp.visible=!!progress.flags.riverReturned;
   if(medicineCart.y>=.5&&market(progress).tonic>4){
    progress.flags.cartMended=true;progress.flags.contract=true;updateAfterAction('Alden seats the wheel. Ada unloads the medicine and drops her tonic price to four crowns. Sera still needs two duskfangs to secure the road.');
   }
   const hpBefore=player.props.HEALTH;stepEnemies(field,progress,dt,{blocked:obstacle,notify:say});if(player.props.HEALTH<hpBefore)sound.cue('hit');stepEvent();if(checkMedicineDeadline(progress))updateAfterAction('The infirmary bell rings. The medicine missed its run. Tomas hires a night nurse; beds now cost eight crowns. You can still clear the road.');
-  if(pending&&field.time>=pending.at){const node=pending.nodes.shift();try{say(Field.cast(field,node));pending=pending.nodes.length?{nodes:pending.nodes,at:field.time+(node.duration||0)}:null;}catch(error){pending=null;say('Sequence stopped. '+error.message);}}
-  if(player.props.HEALTH<=0){player.x=4;player.z=21;player.y=0;player.props.HEALTH=75;player.props.AETHER=Math.max(25,player.props.AETHER);player.invulnerable=3;player.vx=player.vy=player.vz=0;field.shots=[];pending=null;select(null);say('The watch brings you back to the guild. Your discoveries and collected spoils are safe.');save();}
+  if(pending&&field.time>=pending.at){const node=pending.nodes.shift();try{releaseSpell(node);pending=pending.nodes.length?{nodes:pending.nodes,at:field.time+(node.duration||0)}:null;}catch(error){pending=null;say('Sequence stopped. '+error.message);}}
+  if(player.props.HEALTH<=0){releaseAim();player.x=4;player.z=21;player.y=0;player.props.HEALTH=75;player.invulnerable=3;player.vx=player.vy=player.vz=0;field.shots=[];pending=null;select(null);say('The watch brings you back to the guild. Your discoveries and collected spoils are safe.');save();}
  }
  for(const [id,g] of visuals){const o=objects[id];g.position.set(o.x,o.y||0,o.z);if(o.movable){const b=boxes.find(b=>b.id===id);if(b){b.x=o.x;b.z=o.z;}}}
  for(const e of npcVisuals){let walking=false;
@@ -342,18 +556,21 @@ function frame(now){
  for(const [id,v] of enemyVisuals){const e=objects[id],alive=e.props.HEALTH>0;v.g.visible=alive;v.g.position.set(e.x,e.y+(e.type==='spore'?.1+Math.sin(anim*3+e.home.x)*.15:Math.sin(anim*10)*.025),e.z);v.g.rotation.y=e.facing||0;v.g.scale.setScalar(e.flashUntil>field.time?1.08:1);if(alive)v.animate(e,anim+e.home.x);const winding=alive&&e.ai==='windup';if(winding&&!v.ring.visible&&distance(e)<22)sound.cue(e.type);v.ring.visible=winding;if(winding){const radius=e.type==='boss'?4.6:e.type==='spore'?.8:2.8;v.ring.position.set(e.attackX,.09,e.attackZ);v.ring.scale.setScalar(radius);v.ring.material.opacity=.25+.55*(1-e.timer/e.windupLength);}}
  updateLoot();avatar.rotation.y=heading;camera=mode==='follow'?perspective:overhead;
  const inside=shells.find(({b})=>Math.abs(player.x-b.x)<b.w/2+.3&&Math.abs(player.z-b.z)<b.d/2+.3);
- if(mode==='follow'){const pose=followPose({...player,y:Math.max(player.y*.35,player.y-2.8)},cameraHeading,zoom,pitch);camera.position.set(pose.eye.x,pose.eye.y,pose.eye.z);keepCameraOutside(inside);camera.lookAt(pose.look.x,pose.look.y,pose.look.z);}
+ if(mode==='follow'){cameraHeight=T.MathUtils.damp(cameraHeight,Math.max(player.y*.35,player.y-2.8),8,dt);const pose=followPose({...player,y:cameraHeight},cameraHeading,zoom,pitch,lookElevation);camera.position.set(pose.eye.x,pose.eye.y,pose.eye.z);keepCameraOutside(inside);camera.lookAt(pose.look.x,pose.look.y,pose.look.z);}
  else{const rise=Math.max(0,player.y-4);camera.position.set(player.x+22,32+rise,player.z+44);camera.lookAt(player.x,1.25+rise,player.z);}camera.updateMatrixWorld();
  for(const o of Object.values(objects))if(o.y>.12&&o.movable&&o.props.HEALTH!==0)showLift(o);
  for(const [id,fx] of lifts)if(!(objects[id]?.y>.12)||objects[id].props.HEALTH===0){fx.shadow.visible=fx.ripple.visible=false;fx.tag.hidden=true;}
  interiorName=inside?.b.name||'';
  for(const s of shells){const b=s.b;s.shell.visible=s!==inside;s.cutaway.visible=s===inside;if(s.cutaway.visible)for(const wall of s.roomWalls)wall.side.visible=(camera.position.x-b.x)*wall.nx+(camera.position.z-b.z)*wall.nz<0;}
- if(now>=nextPick){const next=pointerHere&&!orbiting&&!paused?pick():null;if(next!==hovered){hovered=next;glow(hovered);}nextPick=now+80;}
+ if(now>=nextPick){const next=(pointerHere||aiming)&&!paused?pick(mode==='follow'&&aiming)?.entity:null;if(next!==hovered){hovered=next;glow(hovered);}nextPick=now+80;}
  hoverRing.visible=!!hovered;if(hovered){hoverRing.position.set(hovered.x,(hovered.y||0)+.14,hovered.z);hoverRing.scale.setScalar(1.12+.08*Math.sin(anim*6));}
- renderer.domElement.classList.toggle('aiming',!!hovered);
+ canvas.classList.toggle('aiming',!!hovered);
+ canvas.classList.toggle('mouse-aim',aiming);
+ $('reticle').classList.toggle('on-target',hovered?.faction==='hostile'||hovered===dummy);
+ $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
  function targetTag(tag,e,prefix){tag.hidden=!e;if(e){tag.textContent=prefix+e.name;positionPin(tag,e.x,(e.y||0)+(e.talkable?2.8:1.6),e.z);}}
  targetTag(hoverTag,hovered!==selected&&hovered!==nearby?hovered:null,'');targetTag(lockTag,selected!==conversation&&selected!==nearby&&selected?.g?.visible&&selected.props?.HEALTH!==0&&objects[selected.id]?selected:null,'◆ ');
- const dest=getDestination();positionPin(questPin,dest?.x||0,2.8,dest?.z||0,!!dest&&trackingUntil>now,true);questPin.textContent=(waypoint?dest.name:objective(progress).label)+(dest?' · '+Math.round(distance(dest))+' m':'');
+ updateQuestPin();
  nearby=registry.filter(e=>!e.combat && !(e.kind==='Garden'&&progress.flags[e.id]) && inReach(e)).sort((a,b)=>distance(a)-distance(b))[0];
  if(nearby&&!conversation&&!paused){
   const prompt='F · '+promptFor(nearby);
@@ -364,11 +581,20 @@ function frame(now){
  if(conversation&&!inReach(conversation))select(null);
  if(selected){halo.position.set(selected.x,(selected.y||0)+.12,selected.z);halo.visible=!selected.combat||selected.props.HEALTH>0;halo.material.color.setHex(selected.combat?0xe8a07c:0xf2d79b);}sun.position.set(player.x-25,48,player.z+20);sun.target.position.set(player.x,0,player.z);if(eventFire)eventFire.g.children.forEach((m,i)=>{m.scale.y=.7+Math.sin(anim*8+i)*.25;});spellEffects.update(field);
  const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
- scene.background.copy(nightSky).lerp(daySky,daylight);scene.fog.color.copy(scene.background);sun.intensity=.32+2.25*daylight;sun.position.x=player.x-35*Math.cos((hour-6)*Math.PI/12);sun.position.y=18+30*daylight;
- sun.color.setHSL(.07+.045*daylight,.6,.67+.17*daylight);sound.update(paused,player.x>47,daylight);
+ const skyLight=T.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.20)*1.42,0,1);
+ animateSky(camera,skyLight,anim);scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
+ sun.intensity=.28+2.22*daylight;sun.position.x=player.x-38*Math.cos((hour-6)*Math.PI/12);sun.position.y=14+18*daylight;
+ sun.color.setHSL(.07+.035*daylight,.68,.64+.16*daylight);
+ const inDanger=player.x>47&&Array.from(enemyVisuals.keys()).some(id=>{
+  const enemy=objects[id];
+  return enemy.props.HEALTH>0&&enemy.ai!=='idle'&&distance(enemy)<22;
+ });
+ if(inDanger)combatMusicUntil=field.time+3;
+ const prologue=$('prologue').open;
+ sound.update(prologue?'prologue':player.x<47?'town':field.time<combatMusicUntil?'combat':'greywood',paused&&!prologue);
  if(feedbackUntil&&now>feedbackUntil)feedbackUntil=0;if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}renderer.render(scene,camera);
 }
-updateLoot();refreshHUD();$('loading').hidden=true;$('view').focus({preventScroll:true});requestAnimationFrame(frame);
+updateLoot();refreshHUD();$('loading').hidden=true;$('view').focus({preventScroll:true});if(!progress.flags.prologueSeen)openDialog('prologue');requestAnimationFrame(frame);
 
 
 
