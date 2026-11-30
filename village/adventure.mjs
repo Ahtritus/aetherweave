@@ -18,9 +18,11 @@ export const enemies=[
  {id:'wolf_b',name:'Duskfang wolf',type:'wolf',x:67,z:-5,hp:42,drop:{fang:1}},
  {id:'wolf_c',name:'Greywood prowler',type:'wolf',x:76,z:8,hp:52,drop:{fang:1,hide:1}},
  {id:'spore_a',name:'Sporewisp',type:'spore',x:82,z:-12,hp:44,drop:{spore:1},word:'HOLD'},
- {id:'spore_b',name:'Sporewisp',type:'spore',x:91,z:10,hp:44,drop:{spore:1}},
- {id:'ruin_warden',name:'The Emberhart',type:'boss',x:112,z:-5,hp:180,drop:{core:1,hide:2},word:'HEAT'}
+ {id:'spore_b',name:'Watchtower sporewisp',type:'spore',x:106,z:.7,hp:64,drop:{spore:1},sentry:true},
+ {id:'ruin_warden',name:'The Emberhart',type:'boss',x:119,z:-12,hp:180,drop:{core:1,hide:2},word:'HEAT'}
 ];
+const flashLumens=400,flashLux=1.6;
+export function flashReach(lumens){return lumens>=flashLumens?Math.sqrt(lumens/(4*Math.PI*flashLux)):0;}
 // Twelve real minutes pass from one village morning to the next.
 export function villageClock(p){
  const minutes=Math.floor(8*60+p.playTime*2);
@@ -126,6 +128,7 @@ export function restoreProgress(raw,seed=7){
   if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
+  if(p.trackedQuest==='river'||p.trackedQuest==='guild')n.trackedQuest=p.trackedQuest;
   n.bindings={};
   if(p.bindings&&typeof p.bindings==='object')for(const [w,k] of Object.entries(p.bindings))if(n.words.includes(w)&&typeof k==='string'&&/^[A-Z0-9]{0,3}$/.test(k))n.bindings[w]=k;
   if(!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
@@ -224,17 +227,26 @@ export function advanceRiver(p,brightness,counterweightHeight){
  }
  if(p.flags.millAwake && !p.flags.riverReturned && counterweightHeight>=1){
   p.flags.riverReturned=true;
-  return 'Water breaks through the socket. One by one the road lamps catch, all the way home. For the first time in six lifetimes, Alderwick draws from both ends of its river.';
+  return 'Water breaks through the socket. Beneath the lifted stone is a shelf of black roots sealed behind a copper grate. The road lamps kindle toward Alderwick. Follow them home to the millrace.';
  }
 }
-export function tideObjective(p){
- if(!p.flags.millAwake)return {title:'The river overhead',hint:'Something green moves above the roofs. Below it, a glass eye faces the empty millrace. Its rim catches your reflection.',target:'mill_eye',label:'Find the glass eye',area:'Town square'};
- if(!p.flags.riverReturned&&!p.learned.includes('lift'))return {title:'A word for weight',hint:'The brass map shows a counterweight at the old watchtower. Speak to Elowen in the square to learn Lift before you go.',target:'sage',label:'Meet Elowen',area:'Town square'};
- if(!p.flags.riverReturned)return {title:'The missing reach',hint:'The mill wheel turns. Its brass map ends at the old watchtower, beside a drawing of a stone hanging in midair. Elowen knows the millers’ words for moving weight.',target:'headstone',label:'Trace the old river',area:'Old watchtower'};
- return {title:'Water under Alderwick',hint:'Both ends of the race are open. The old counterweight gathers a charge by each dawn. Draw it when you travel east.',target:'mill_eye',label:'Visit the millrace',area:'Town square'};
+export function reportRiver(p){
+ if(!p.flags.riverReturned)return 'The rim shows a counterweight suspended above its socket. Find it at the old watchtower.';
+ p.flags.riverHome=true;
+ return 'The miller pulls back the sluice board. “Listen to that. The wheel can turn on water again. For the first time in my life, I can keep a sack of aether for winter.”';
 }
-export function objective(p){
- if(!p.flags.contract&&!p.flags.riverReturned)return tideObjective(p);
+export function tideObjective(p){
+ if(p.flags.riverReturned)return p.flags.riverHome?
+  {title:'Water under Alderwick',hint:'The millrace is flowing. The old counterweight gathers a charge at each dawn.',target:'mill_eye',label:'Visit the millrace',area:'Town square'}:
+  {title:'Follow the water home',hint:'Return through the east gate and speak to Anwen by the flowing millrace.',target:'miller',label:'Return to the miller',area:'Town square'};
+ if(!p.flags.millAwake)return {title:'The river overhead',hint:'Stand by the brass eye in the square and cast a light spell. Choose Lantern in K or prepare it in G.',target:'mill_eye',label:'Light the millrace eye',area:'Town square'};
+ if(!p.learned.includes('lift'))return {title:'A word for weight',hint:'The brass map shows a counterweight at the old watchtower. Study words of power with Elowen to learn Lift before you go.',target:'sage',label:'Meet Elowen',area:'Town square'};
+ if(!p.flags.keeperNote)return {title:'The missing reach',hint:'Follow the east road to the keeper’s lookout. Read the note from behind the broken wall before crossing to the tower.',target:'keeper_note',label:'Reach the keeper’s lookout',area:'Old watchtower'};
+ return {title:'Open the headwater',hint:'Cross to the blue counterweight. Right-click it or select it in K. Cast Lift to raise it a metre and open the channel.',target:'headstone',label:'Lift the counterweight',area:'Old watchtower'};
+}
+export function trackedQuest(p){return p.trackedQuest||'river';}
+export function objective(p){return trackedQuest(p)==='river'?tideObjective(p):guildObjective(p);}
+export function guildObjective(p){
  if(!p.flags.contract)return {title:'The last medicine cart',hint:'Wolves turned back the medicine cart. Find Sera at the guild before you buy supplies.',target:'sera',label:'Meet Sera',area:'Town square'};
  const stages=[
   ['fangs','fang',2,'Teeth in the Greywood','sera','Sera'],
@@ -254,6 +266,21 @@ export function objective(p){
  return {title:'A road reclaimed',hint:'The Greywood contracts are complete. Explore Alderwick and study with Elowen.',target:'sage',label:'Study with Elowen',area:'Alderwick'};
 }
 export function spawnEnemy(row){return {...row,y:0,vx:0,vy:0,vz:0,movable:true,radius:row.type==='boss'?1.1:.55,hitHeight:row.type==='boss'?3.3:row.type==='spore'?2:1.35,combat:true,faction:'hostile',props:{HEALTH:row.hp,MASS:row.type==='boss'?90:18,TEMPERATURE:25,SPEED:0,BRIGHTNESS:12},home:{x:row.x,z:row.z},ai:'idle',timer:0,attackNo:0,stun:0,burning:0,wet:0};}
+function disruptWithLight(field,e,notify){
+ if(e.type!=='spore'||e.ai!=='windup'||field.time<(e.flashReady||0))return false;
+ for(const light of field.effects){
+  if(light.op!=='EMIT'||light.strength<flashLumens||light.flashed?.has(e.id))continue;
+  const source=field.objects[light.id],dx=source.x-e.x,dz=source.z-e.z;
+  const forward=dx*Math.sin(e.facing)+dz*Math.cos(e.facing);
+  if(forward<Math.hypot(dx,dz)*.5||Field.lightAt(light.strength,source,e)<flashLux||field.lineBlocked?.(source,e))continue;
+  (light.flashed??=new Set()).add(e.id);
+  e.flashReady=field.time+5;e.flashUntil=field.time+.35;
+  e.ai='recover';e.stun=e.timer=2.4;
+  notify(e.name+' is dazzled. Its shot broke.');
+  return true;
+ }
+ return false;
+}
 export function stepEnemies(field,p,dt,{blocked=()=>false,notify=()=>{}}={}){
  const player=field.objects.self;p.playTime+=dt;
  player.invulnerable=Math.max(0,(player.invulnerable||0)-dt);
@@ -267,26 +294,31 @@ export function stepEnemies(field,p,dt,{blocked=()=>false,notify=()=>{}}={}){
   if(e.burning>0){e.burning=Math.max(0,e.burning-dt);e.props.HEALTH=Math.max(0,e.props.HEALTH-dt*2);}
   if(!e.movable){const drag=Math.exp(-dt*6);move(e,e.vx*dt,e.vz*dt);e.vx*=drag;e.vz*=drag;}
   const d=Math.hypot(player.x-e.x,player.z-e.z)||.001,dx=(player.x-e.x)/d,dz=(player.z-e.z)/d;
-  e.facing=Math.atan2(dx,dz);e.timer=Math.max(0,e.timer-dt);
+  e.timer=Math.max(0,e.timer-dt);
   // The town gate is a sanctuary; monsters return to their own patch of forest.
   if(player.x<47||d>30){e.ai='idle';const hd=Math.hypot(e.home.x-e.x,e.home.z-e.z);if(hd>.2)move(e,(e.home.x-e.x)/hd*dt*2,(e.home.z-e.z)/hd*dt*2);continue;}
-  if(e.ai==='idle'&&d>(e.type==='wolf'?12:18))continue;
+  if(e.ai==='idle'&&(d>(e.type==='spore'?(e.sentry?13:18):12)||(e.sentry||e.type==='boss')&&field.lineBlocked?.(e,player)))continue;
   if(e.stun>0||e.y>.15)continue;
+  if(disruptWithLight(field,e,notify))continue;
   if(e.ai==='windup'){
    if(e.timer>0)continue;
    e.attackNo++;e.ai='recover';e.timer=e.type==='boss'?1.3:.9;
    if(e.type==='spore'){
-    field.shots.push({x:e.x,z:e.z,y:1,dx,dz,speed:10,range:22,travel:0,owner:e.id,resource:'AETHER',damage:14,push:.2,radius:0,color:0xb6ec88});
+    const shotX=e.attackX-e.x,shotZ=e.attackZ-e.z,length=Math.hypot(shotX,shotZ)||1;
+    field.shots.push({x:e.x,z:e.z,y:1,dx:shotX/length,dz:shotZ/length,speed:10,range:22,travel:0,owner:e.id,resource:'AETHER',damage:14,push:.2,radius:0,color:0xb6ec88});
    }else{
     const range=e.type==='boss'?4.6:2.8;
-    if(Math.hypot(player.x-e.attackX,player.z-e.attackZ)<range&&player.invulnerable<=0){player.props.HEALTH=Math.max(0,player.props.HEALTH-(e.type==='boss'?25:12)*(player.armour||1));notify(e.type==='boss'?'The Emberhart slams the ground!':'A wolf strikes. Space dodges the next attack.');}
+    const fromStrike=Math.hypot(player.x-e.attackX,player.z-e.attackZ);
+    if(player.invulnerable>0&&fromStrike<range+4)notify('Dodged '+(e.type==='boss'?'the Emberhart’s slam.':'the wolf’s strike.'));
+    else if(fromStrike<range){player.props.HEALTH=Math.max(0,player.props.HEALTH-(e.type==='boss'?25:12)*(player.armour||1));notify(e.type==='boss'?'The Emberhart slams the ground!':'A wolf strikes. Space dodges the next attack.');}
    }
    continue;
   }
   if(e.ai==='recover'&&e.timer>0)continue;
-  const attackRange=e.type==='spore'?16:e.type==='boss'?5:3;
+  e.facing=Math.atan2(dx,dz);
+  const attackRange=e.type==='spore'?(e.sentry?13:16):e.type==='boss'?5:3;
   if(d<attackRange&&!field.lineBlocked?.(e,player)){
-   e.ai='windup';e.timer=e.type==='boss'?1.15:e.type==='spore'?.95:.7;e.windupLength=e.timer;e.attackX=player.x;e.attackZ=player.z;
-  }else{e.ai='pursue';const speed=e.type==='wolf'?3.4:e.type==='boss'?2.4:1.8;move(e,dx*dt*speed,dz*dt*speed);}
+   e.ai='windup';e.timer=e.type==='boss'?1.15:e.type==='spore'?1.15:.7;e.windupLength=e.timer;e.attackX=player.x;e.attackZ=player.z;
+  }else if(!e.sentry){e.ai='pursue';const speed=e.type==='wolf'?3.4:e.type==='boss'?2.4:1.8;move(e,dx*dt*speed,dz*dt*speed);}
  }
 }

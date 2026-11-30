@@ -38,4 +38,12 @@ export function buy(e){
  e.coins-=price;e.till+=price;e.stock-=10;e.ae+=10;return 'Bought 10 ae for '+price+' coins.';
 }
 export function blocked(x,z,boxes,r=.32){return Math.abs(x)>1000-r||Math.abs(z)>1000-r||boxes.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)}
+export function lineBlocked(a,b,boxes){
+ const steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.4);
+ for(let i=1;i<steps;i++){
+  const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;
+  if(boxes.some(wall=>(wall.id===undefined||wall.id!==a.id&&wall.id!==b.id)&&Math.abs(x-wall.x)<wall.w/2+.03&&Math.abs(z-wall.z)<wall.d/2+.03))return true;
+ }
+ return false;
+}
 

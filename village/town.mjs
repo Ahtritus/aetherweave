@@ -22,6 +22,7 @@ export function townLayout(seed){
 }
 export const residents=[
  {id:'sage',name:'Elowen',role:'Wandering magician',x:-3,z:5,color:0x556c90,style:'mage',story:'Magic has a grammar, traveller. But you needn’t learn every word before your first adventure.'},
+ {id:'miller',name:'Anwen',role:'Miller',x:3.2,z:5.3,color:0x8c7358,story:'We’ve turned this wheel with aether as long as I can remember.'},
  {id:'sera',name:'Sera',role:'Guild registrar',x:10,z:21,color:0x697e70,story:'The Greywood road has teeth again. Sign on with the guild; there’s honest coin and useful magic in it.'},
  {id:'marta',name:'Marta',role:'Publican',building:'tavern',inside:true,color:0x986a55,story:'The Hart has beds, hot stew, and a wizard who owes me three weeks’ rent. Buy him an ale; perhaps he’ll tell you something useful.'},
  {id:'orin',name:'Orin the Unhurried',role:'Wizard at leisure',building:'tavern',inside:true,offset:3,zOffset:2.6,color:0x77769b,style:'mage',story:'A spell is much like a good ale. Someone else can make it; you may still enjoy it. A pint for a working, perhaps?'},
@@ -200,7 +201,8 @@ export function forest(scene,seed,addBarrier,enemyRows){
  const r=random(seed+381),trees=[];
  for(let i=0;i<950;i++){
   const x=(r()-.5)*300,z=(r()-.5)*220;
-  if(Math.abs(x)<49&&Math.abs(z)<49||Math.abs(z)<3.4||Math.abs(x)<3.4||enemyRows.some(e=>Math.hypot(x-e.x,z-e.z)<5)||Math.hypot(x-112,z+5)<12)continue;
+  const roadVerge=x>45&&x<114&&z>-5.5&&z<11;
+  if(Math.abs(x)<49&&Math.abs(z)<49||Math.abs(z)<3.4||Math.abs(x)<3.4||roadVerge||enemyRows.some(e=>Math.hypot(x-e.x,z-e.z)<5)||Math.hypot(x-112,z+5)<12)continue;
   trees.push({x,z,h:6+r()*6,tint:r()});addBarrier(x,z,.55,.55);
  }
  woods(scene,trees);
@@ -213,9 +215,19 @@ export function forest(scene,seed,addBarrier,enemyRows){
   const x=79+r()*17,z=(k%2?1:-1)*(3.8+r()*7),h=.3+r()*.65;
   tube(scene,0xa7a783,x,h*.5,z,.09,h);round(scene,k%3?0x71968b:0xa492ad,x,h,z,h*.56,.17,h*.5);
  }
+ // The first dry-stone wall shelters the keeper’s note from the sentry.
+ for(const [x,z,length] of [[99,.7,4.8],[103.4,-5.5,2.8]]){
+  const height=2.2;
+  for(let row=0;row<4;row++)for(let i=0;i<4;i++){
+   const width=length/4;
+   box(scene,i%2===row%2?0x879086:0x737f76,x,(row+.5)*height/4,z+(i-1.5)*width,.88-(row*.032),height/4-.02,width-.02);
+  }
+  addBarrier(x,z,.88,length);
+ }
+ for(const [x,z] of [[97,-1.8],[99,-2.6],[101,-2.8],[104,-2.6],[107,-3.5]])round(scene,0xa4a28e,x,.08,z,.76,.1,.46);
  // Broken watchtower and its accessible circular clearing.
  for(let i=0;i<10;i++){
-  const a=i/10*Math.PI*2;if(i<2)continue;
+  const a=i/10*Math.PI*2;if(i<2||i===8)continue;
   const x=112+Math.sin(a)*7,z=-5+Math.cos(a)*7,h=2+(i%3)*1.2;
   box(scene,0x8b9286,x,h/2,z,1.7,h,1.3);addBarrier(x,z,1.7,1.3);
  }

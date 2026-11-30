@@ -14,7 +14,8 @@ header{position:fixed;left:22px;top:13px;display:flex;align-items:baseline;gap:8
 #textWindow{position:relative;display:grid;grid-template-columns:1fr;background:#20312ff2;border:1px solid #c3b99177;border-top:2px solid #cbb887;box-shadow:0 9px 30px #14291f40;padding:15px 24px 17px;min-height:124px}
 #narration h2,#panel h2{font-size:24px;color:#f0deac;margin:4px 0 9px}
 .speaker-line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:15px}.speaker-line small{font-size:11px;color:#c9cfbd}
-#track{font-size:10px;background:transparent;padding:2px 7px;border-color:#b8c29f55;color:#e0d6b5}
+#track,#switchQuest{font-size:10px;background:transparent;padding:2px 7px;border-color:#b8c29f55;color:#e0d6b5}
+#book button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 #feedback,#info{font:16px/1.6 "Palatino Linotype","Book Antiqua",Georgia,serif;margin:0;color:#e9e9db;max-width:82ch;text-wrap:pretty;white-space:pre-line}
 #panel{position:relative;min-width:0}#close{position:absolute;right:-12px;top:-9px;border:0;background:transparent;font-size:22px;padding:0 8px;color:#bfccc0}
 #actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#actions button{font-size:12px;padding:5px 11px;background:#314c41;border-color:#a9b49377;text-align:left}#actions button::before{content:"›";margin-right:7px;color:var(--gold)}

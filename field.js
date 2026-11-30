@@ -2,6 +2,7 @@
 (() => {
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
+  const lightAt=(strength,source,target)=>strength/(4*Math.PI*Math.max(0.25,distance(source,target)**2));
   const town={x:4,z:3,y:0};
   const placements={self:[7,7],crate:[7,5],barrel:[9,6],well:[4,6],stone:[5,8],lamp:[8,3]};
   function create(){
@@ -18,7 +19,7 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
-  function quote(s,n,aim){
+  function quote(s,n,aim,{checkAether=true}={}){
     const self=s.objects.self, obj=id=>{
       const o=s.objects[id];
       const reach=n.reach ?? n.expr?.reach;
@@ -29,14 +30,14 @@
       const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
       if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
       const spec=SpellEngine.projectileSpec(n,0);
-      if(self.props.AETHER<spec.cost)throw Error(s.emptyAetherMessage||"Insufficient charge.");
+      if(checkAether&&self.props.AETHER<spec.cost)throw Error(s.emptyAetherMessage||"Insufficient charge.");
       return {cost:spec.cost,spec,vector:{dx:dx/length,dy:dy/length,dz:dz/length}};
     }
     const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr?.id);
     const b=n.op==="TRANSFER"?obj(n.into):null;
     const range=distance(a,self)+(b?distance(a,b):0);
     const loss=1+range*0.08;
-    const ae=self.props.AETHER;
+    const ae=checkAether?self.props.AETHER:Infinity;
     let amount=0,cost=0;
     if(n.op==="PROJECT"){
       if(a.props.HEALTH<=0)throw Error("That target is already defeated.");
@@ -56,7 +57,7 @@
       cost=n.op==='EMIT'?n.strength*n.duration*.009*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
       if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
     }
-    if(ae+1e-9<cost)throw Error(s.emptyAetherMessage||"Insufficient charge. Visit the exchange or gather ambient aether.");
+    if(checkAether&&ae+1e-9<cost)throw Error(s.emptyAetherMessage||"Insufficient charge. Visit the exchange or gather ambient aether.");
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){
@@ -137,7 +138,7 @@
     tickShots(s,dt);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
-      for(const e of s.effects)if(e.op==="EMIT")o.props.BRIGHTNESS+=e.strength/(4*Math.PI*Math.max(0.25,distance(o,s.objects[e.id])**2));
+      for(const e of s.effects)if(e.op==="EMIT")o.props.BRIGHTNESS+=lightAt(e.strength,s.objects[e.id],o);
     }
     self.props.AETHER=Math.min(50,self.props.AETHER+dt*(s.regen??0.09));
     s.stock=Math.min(50,s.stock+dt*0.12);
@@ -165,10 +166,12 @@
       for(let i=0;i<steps&&!shot.done;i++){
         shot.x+=shot.dx*step;shot.z+=shot.dz*step;shot.travel+=step;
         if(shot.dy!==undefined)shot.y+=shot.dy*step;
-        if(shot.travel>shot.range){shot.done=true;break;}
-        if(shot.y<=0||s.shotBlocked?.(shot.x,shot.z)){
+        if(shot.travel>shot.range){shot.done=true;s.onShotEnd?.(shot,'range');break;}
+        const blocked=s.shotBlocked?.(shot.x,shot.z);
+        if(shot.y<=0||blocked){
           shot.done=true;
           if(shot.dy!==undefined)addImpact(s,shot,false);
+          s.onShotEnd?.(shot,shot.y<=0?'ground':'cover');
           break;
         }
         const target=Object.values(s.objects).find(o=>o.id!==shot.owner&&
@@ -182,9 +185,10 @@
         const victims=shot.owner==='self'?Object.values(s.objects).filter(o=>o===hit||o.faction==='hostile'&&o.props.HEALTH>0&&Math.hypot(o.x-shot.x,o.z-shot.z)<=shot.radius&&
           (shot.dy===undefined||Math.abs((o.y||0)+.75-shot.y)<=shot.radius&&!s.lineBlocked?.(shot,o))):[hit];
         for(const victim of victims){
-          if(victim.id==='self'&&victim.invulnerable>0)continue;
+          if(victim.id==='self'&&victim.invulnerable>0){s.onShotEnd?.(shot,'evaded');continue;}
+          const winding=victim.ai==='windup';
           const damage=SpellEngine.impact(victim,shot,{dx:shot.dx,dz:shot.dz});
-          s.onImpact?.(victim,damage,shot);
+          s.onImpact?.(victim,damage,shot,winding&&victim.ai==='recover');
         }
       }
     }
@@ -194,5 +198,5 @@
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
       radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
   }
-  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,town};
+  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,lightAt,town};
 })();

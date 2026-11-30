@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
-import {drawAether,restAtInn,objective,bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
+import {drawAether,restAtInn,advanceRiver,reportRiver,tideObjective,objective,bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
 function arena(){const s=Field.create();s.regen=0;s.objects.self.props.HEALTH=100;s.objects.self.combat=true;s.objects.self.invulnerable=0;s.objects.wolf=spawnEnemy({id:'wolf',name:'Wolf',type:'wolf',x:12,z:7,hp:80,drop:{fang:1}});return s;}
 function advance(s,seconds){for(let t=0;t<seconds;t+=.02)Field.tick(s,.02);}
 test('learned recipes work before their words; editing requires character knowledge',()=>{
@@ -108,7 +108,7 @@ test('grain survives a save in transit and only reaches shop shelves after bakin
 });
 
 test('early kills, uncollected spoils, trading and legacy saves lead to the final reward',()=>{
- const p=newProgress();guild(p);
+ const p=newProgress();guild(p);p.trackedQuest='guild';
  for(const row of enemies){
   p.defeated.push(row.id);
   p.loot.push({id:'loot_'+row.id,x:row.x,z:row.z,items:row.drop});
@@ -123,8 +123,7 @@ test('early kills, uncollected spoils, trading and legacy saves lead to the fina
  assert.ok(loaded.learned.includes('fire'));
 });
 
-test('the high river responds to measured light and displacement and keeps feeding the mill after reload',async()=>{
- const {advanceRiver,tideObjective}=await import('./adventure.mjs');
+test('the high river responds to measured light and displacement and keeps feeding the mill after reload',()=>{
  const s=arena(),p=newProgress(),stone=s.objects.stone;
  stone.props.MASS=48;
  assert.equal(advanceRiver(p,12,2),undefined);
@@ -136,8 +135,113 @@ test('the high river responds to measured light and displacement and keeps feedi
  Field.cast(s,prepareCast(p,s.objects,'stone',{source:'MOVE TARGET UP'}).body[0]);
  advance(s,1.5);assert.ok(advanceRiver(p,12,stone.y));
  const loaded=restoreProgress(JSON.stringify(p));
- assert.equal(tideObjective(loaded).title,'Water under Alderwick');
+ assert.equal(loaded.flags.riverReturned,true);
+ assert.equal(tideObjective(loaded).target,'miller');
  assert.equal(advanceRiver(loaded,50,3),undefined);
+ const gold=loaded.gold;
+ assert.match(reportRiver(loaded),/wheel can turn on water/);
+ reportRiver(loaded);
+ assert.equal(loaded.gold,gold);
+ assert.equal(tideObjective(restoreProgress(JSON.stringify(loaded))).title,'Water under Alderwick');
+});
+
+test('river and Guild tracking can be switched without losing contract or expedition progress',()=>{
+ const p=newProgress();advanceRiver(p,20,0);p.learned.push('lift');guild(p);
+ assert.equal(objective(p).target,'keeper_note');
+ p.flags.keeperNote=true;p.trackedQuest='guild';
+ const loaded=restoreProgress(JSON.stringify(p));
+ assert.equal(objective(loaded).target,'wolf_a');
+ loaded.trackedQuest='river';
+ assert.equal(objective(loaded).target,'headstone');
+ assert.equal(loaded.flags.contract,true);
+});
+
+function watchtower(distance=5){
+ const field=Field.create(),progress=newProgress();field.regen=0;field.bounds=[48,150,-40,40];
+ const row=enemies.find(e=>e.sentry),wisp=field.objects[row.id]=spawnEnemy(row);
+ Object.assign(field.objects.self,{x:wisp.x-distance,z:wisp.z,combat:true,invulnerable:0});
+ const tick=dt=>{Field.tick(field,dt);stepEnemies(field,progress,dt);};
+ const cast=(args,aim)=>Field.cast(field,prepareCast(progress,field.objects,null,{...args,aimProjectiles:!!aim}).body[0],aim);
+ tick(.02);
+ assert.equal(wisp.ai,'windup');
+ return {field,progress,wisp,tick,cast};
+}
+const pulse={source:'EMIT LIGHT AT SELF WITH 800 lm FOR 0.25 s'};
+test('a bright pulse interrupts a sporewisp only in range, in front and with clear sight',()=>{
+ for(const [distance,blocked,facing,interrupted] of [[5,false,-Math.PI/2,true],[8,false,-Math.PI/2,false],[5,true,-Math.PI/2,false],[5,false,Math.PI/2,false]]){
+  const {field,wisp,tick,cast}=watchtower(distance);
+  field.lineBlocked=()=>blocked;wisp.facing=facing;
+  cast(pulse);tick(.02);
+  assert.equal(wisp.ai,interrupted?'recover':'windup');
+  if(interrupted){assert.equal(wisp.stun,2.4);assert.ok(wisp.flashReady>field.time);}
+ }
+});
+
+test('Lantern leaves a point-blank sporewisp unaffected and repeated flashes respect recovery',()=>{
+ const lantern=watchtower(1);
+ lantern.cast({id:'lantern'});lantern.tick(.02);
+ assert.equal(lantern.wisp.ai,'windup');
+ const flash=watchtower();
+ flash.cast(pulse);flash.tick(.02);assert.equal(flash.wisp.ai,'recover');
+ for(let i=0;i<130;i++)flash.tick(.02);
+ assert.equal(flash.wisp.ai,'windup');
+ flash.cast(pulse);flash.tick(.02);
+ assert.equal(flash.wisp.ai,'windup');
+});
+
+test('the watchtower firing line uses the marked position and a lateral dodge avoids it',()=>{
+ const {field,wisp,tick}=watchtower(5),player=field.objects.self;
+ player.props.HEALTH=100;
+ const marked=wisp.attackZ;
+ player.z=marked-3;
+ for(let i=0;i<95;i++)tick(.02);
+ assert.equal(wisp.attackNo,1);
+ assert.equal(player.props.HEALTH,100);
+});
+
+test('a deliberate miss spends its aether and an empty reserve can be replenished at the well',()=>{
+ const {field,progress,tick,cast,wisp}=watchtower();
+ const outcomes=[];
+ field.onShotEnd=(shot,outcome)=>{if(shot.owner==='self')outcomes.push(outcome);};
+ const caster=field.objects.self;
+ caster.props.AETHER=2.5;
+ cast({id:'missile'},{dx:0,dy:-1,dz:0});
+ for(let i=0;i<8;i++)tick(.02);
+ assert.deepEqual(outcomes,['ground']);
+ assert.equal(wisp.props.HEALTH,wisp.hp);
+ assert.ok(Math.abs(caster.props.AETHER-.4)<1e-8);
+ assert.throws(()=>cast(pulse),/charge/i);
+ assert.equal(field.effects.length,0);
+ drawAether(progress,caster,'well');
+ assert.ok(Math.abs(caster.props.AETHER-12.4)<1e-8);
+ cast(pulse);tick(.02);
+ assert.equal(wisp.ai,'recover');
+});
+
+test('three authored heat shots clear the sentry while a flash leaves time to lift the stone',()=>{
+ const heat=watchtower();know(heat.progress,'PROJECT','HEAT');
+ const shot='PROJECT HEAT AT TARGET WITH 24 J FOR 0.22 s WITHIN 24 m';
+ const id=saveRecipe(heat.progress,'Heat barrage',Array(3).fill(shot).join(' THEN '),heat.field.objects);
+ const plan=prepareCast(heat.progress,heat.field.objects,null,{id,aimProjectiles:true});
+ for(const node of plan.body){
+  const foe=heat.wisp,caster=heat.field.objects.self;
+  Field.cast(heat.field,node,{dx:foe.x-caster.x,dy:0,dz:foe.z-caster.z});
+  for(let i=0;i<11;i++)heat.tick(.02);
+ }
+ assert.equal(heat.wisp.props.HEALTH,0);
+ assert.ok(Math.abs(heat.field.objects.self.props.AETHER-(40-7.56))<1e-8);
+
+ const flash=watchtower();flash.progress.flags.millAwake=true;flash.progress.learned.push('lift');
+ const {field,wisp,tick}=flash,stone=field.objects.stone;
+ Object.assign(stone,{x:109,z:-4});stone.props.MASS=48;
+ flash.cast(pulse);tick(.02);
+ // Cross the gap during the interruption, then use the ordinary learned Lift.
+ Object.assign(field.objects.self,{x:107,z:-3});
+ Field.cast(field,prepareCast(flash.progress,field.objects,'stone',{id:'lift'}).body[0]);
+ for(let i=0;i<75;i++)tick(.02);
+ assert.equal(wisp.attackNo,0);
+ assert.ok(wisp.props.HEALTH>0);
+ assert.ok(advanceRiver(flash.progress,12,stone.y));
 });
 
 test('aether draws persist for the day and hearth rest advances to a fresh charge',()=>{

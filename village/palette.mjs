@@ -42,7 +42,7 @@ function expandAction(text,bindings,compiler){
  }).join('');
 }
 
-export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
+export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
  const bindings=getProgress().bindings;
  let spells=getRecipes();
@@ -70,9 +70,24 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
  }
  $('chainSpell').onclick=()=>append('THEN');
  $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
+ function describe(plan){
+  let text=SpellEngine.explain(plan,getObjects());
+  if(plan.body.some(n=>!['PROJECT','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))return text;
+  try{
+   const cost=plan.body.reduce((total,n)=>total+quote(n).cost,0),reserve=getObjects().self.props.AETHER;
+   text+='\n'+(plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
+  }catch(error){text+='\n'+error.message;}
+  if(plan.body.some(n=>n.op==='EMIT')){
+   const reach=Math.max(...plan.body.filter(n=>n.op==='EMIT').map(n=>flashReach(n.strength)));
+   text+='\n'+(reach?`Dazzles a winding-up sporewisp within ${reach.toFixed(1)} m if it faces the light and can see it. A shorter pulse costs less.`:'Steady light. Sporewisps need a pulse of at least 400 lm to break their aim. More lumens and longer duration both cost more aether.');
+  }
+  const heat=plan.body.filter(n=>n.op==='PROJECT'&&n.resource==='HEAT');
+  if(heat.length)text+='\n'+heat.length+(heat.length===1?' heat shot.':' heat shots. Keep aiming between shots.')+' More joules per shot spend more aether.';
+  return text;
+ }
  function compositionPreview(){
   if(!$('spellFormula').value.trim()){$('composePreview').textContent='';return;}
-  try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target,{aimProjectiles:true});$('composePreview').textContent=SpellEngine.explain(plan,getObjects());}
+  try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target,{aimProjectiles:true});$('composePreview').textContent=describe(plan);}
   catch(error){$('composePreview').textContent=error.message;}
  }
  $('spellFormula').addEventListener('input',compositionPreview);
@@ -96,12 +111,9 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,cast,onOpen,o
   if(!input){$('spellPreview').textContent='Choose a spell, or type a sequence such as ELFS.';return;}
   try{
    const plan=compile(candidate,current?.id);
-   let text=SpellEngine.explain(plan,getObjects());
+   let text=describe(plan);
    for(const n of plan.body)if(n.op==='MOVE'&&n.dir==='UP'&&n.strength<(getObjects()[n.id]?.props.MASS||0)*9.81)text+='\nTo lift '+getObjects()[n.id].name+', use more than '+Math.ceil(getObjects()[n.id].props.MASS*9.81)+' N. This lower force only reduces their effective weight.';
-   let cost='';
-   try{cost=' · '+quote(plan.body[0]).cost.toFixed(2)+' ae'+(plan.body.length>1?' for the first action':'');}
-   catch(error){cost=' · '+error.message;}
-   $('spellPreview').textContent=text+cost;
+   $('spellPreview').textContent=text;
   }catch(error){$('spellPreview').textContent=rows.length&&!current?'Choose a result below or keep typing.':error.message;}
  }
  function open(){

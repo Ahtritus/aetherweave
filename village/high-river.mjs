@@ -16,6 +16,30 @@ export function tideDial(group) {
  return lens;
 }
 
+export function millrace(scene){
+ const channel=new T.Group(),water=new T.Group();scene.add(channel);channel.add(water);
+ const bed=new T.MeshStandardMaterial({color:0x3c504a,roughness:1});
+ const current=new T.MeshStandardMaterial({color:0x389da1,emissive:0x205e61,roughness:.3});
+ const bank=new T.MeshStandardMaterial({color:0x8c9181,roughness:.95});
+ const strip=new T.PlaneGeometry(6.2,1.15);
+ const base=new T.Mesh(strip,bed),stream=new T.Mesh(strip,current);
+ for(const [mesh,y] of [[base,.087],[stream,.105]]){mesh.position.set(1.8,y,2.8);mesh.rotation.x=-Math.PI/2;}
+ channel.add(base);water.add(stream);
+ const stone=new T.BoxGeometry(.48,.13,.22);
+ for(const side of [-1,1])for(let i=0;i<13;i++){
+  const edge=new T.Mesh(stone,bank);edge.position.set(-1.08+i*.48,.15,2.8+side*.62);channel.add(edge);
+ }
+ const foam=new T.MeshBasicMaterial({color:0xb7e5d4});
+ const ripples=Array.from({length:14},(_,i)=>{
+  const streak=new T.Mesh(new T.PlaneGeometry(.21+i%4*.085,.045),foam);
+  streak.rotation.x=-Math.PI/2;water.add(streak);return streak;
+ });
+ return (time,flowing)=>{
+  water.visible=flowing;
+  if(flowing)for(const [i,streak] of ripples.entries())streak.position.set(-1.18+(i*.43+time*1.7)%5.96,.116,2.8+Math.sin(i*2.3)*.46);
+ };
+}
+
 // The high river has banks, shoals and isolated fragments of the old riverbed.
 export function highRiver(scene){
  const bed=new T.Group();scene.add(bed);

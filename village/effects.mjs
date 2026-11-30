@@ -110,9 +110,11 @@ export function createSpellEffects(scene){
    const g=get(e,()=>{
     const g=new T.Group();
     if(e.op==='EMIT'){
-     mesh(g,sphere,0xffdf94,[.13,.13,.13],[0,1,0],.8);
-     g.add(new T.PointLight(0xffdba0,7,8));
-     burst(o,'EMIT',field.time,.55);
+     const scale=Math.min(3,Math.sqrt(e.strength/80));
+     mesh(g,sphere,0xffdf94,[.13*scale,.13*scale,.13*scale],[0,1,0],.8);
+     const light=new T.PointLight(0xffdba0,7*scale,8*scale);
+     light.position.y=1;g.add(light);
+     burst(o,'EMIT',field.time,.55,1.5*scale);
     }else if(e.op==='MOVE'||e.op==='HOLD'){
      groundRing(g,0xc4edd7,.65,.6);
      burst(o,'FORCE',field.time,.48);
