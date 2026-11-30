@@ -1,6 +1,8 @@
 import * as T from '../node_modules/three/build/three.module.js';
 import {box,round,tube,house,table,person,woods,paintedMaterial} from './art.mjs';
 import {random} from './world.mjs';
+import {townPlaces,wardResidents} from './town-story.mjs';
+import {jailCell,wardLandmark,streetSign} from './ward-art.mjs';
 
 export const establishments=[
  ['tavern','The Crooked Hart','Tavern',-15,13,10,8],
@@ -15,7 +17,8 @@ export const establishments=[
  ['weaver','The Red Thread','Clothier',15,30,9,7],
  ['herbalist','Bram’s Garden House','Herbalist',-30,-27,8,7],
  ['manor','House Ashcombe','Lord’s manor',0,-33,16,11],
- ['farm','Eastfield Farm','Farmstead',31,-29,10,8]
+ ['farm','Eastfield Farm','Farmstead',31,-29,10,8],
+ ...townPlaces
 ];
 export function townLayout(seed){
  const r=random(seed);return establishments.map(([id,name,role,x,z,w,d])=>({id,name,role,x:x+(r()-.5)*.5,z:z+(r()-.5)*.5,w,d,roof:r()}));
@@ -39,8 +42,9 @@ export const residents=[
  {id:'farmer',name:'Merrit',role:'Farmer',x:35,z:-17,color:0x8b7653,story:'The manor takes a tenth, the crows take another. Those beasts had best leave me the rest.'},
  {id:'lord',name:'Lord Ashcombe',role:'Warden of Alderwick',x:0,z:-24,color:0x6f6887,story:'This town stands because the road stays open. Sera speaks for me in matters of the Greywood.'},
  {id:'knight',name:'Dame Rhos',role:'Knight of the watch',x:5,z:-23,color:0x87959e,style:'guard',story:'The old watchtower has woken. When its guardian lifts its antlers, move. Courage is knowing when to step aside.'},
- {id:'guard_a',name:'Watchman Hal',role:'East gate guard',x:42,z:4,color:0x7b8d95,style:'guard',story:'Town is safe. Beyond this gate, Tab finds a target and Space may save your life. Come back in one piece.'},
- {id:'guard_b',name:'Watchwoman Nell',role:'East gate guard',x:42,z:-4,color:0x7b8d95,style:'guard',story:'Duskfangs close in quickly. Push them back while they wind up, then let a missile fly.'}
+ {id:'guard_a',name:'Watchman Hal',role:'East gate guard',x:42,z:4,color:0x7b8d95,style:'guard',story:'The watch holds this gate. Out on the road, use C to dodge when you see a beast draw back for a strike.'},
+ {id:'guard_b',name:'Watchwoman Nell',role:'East gate guard',x:42,z:-4,color:0x7b8d95,style:'guard',story:'Duskfangs close in quickly. Push them back while they wind up, then let a missile fly.'},
+ ...wardResidents
 ];
 
 export function buildTown(scene,buildings,addBarrier){
@@ -51,6 +55,13 @@ export function buildTown(scene,buildings,addBarrier){
  for(const b of buildings){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
   const cut=house(g,b);shells.push({b,g,...cut});
+  wardLandmark(cut.shell,b);
+  if(b.id==='jail'){
+   jailCell(g);
+   addBarrier(b.x+2.6,b.z+.12,3.25,.14,'ferryman');
+   addBarrier(b.x+.98,b.z-1.7,.14,3.6,'ferryman');
+  }
+  streetSign(cut.shell,b.name,0,3.35,b.d/2+.3);
   const roof=cut.shell,crest=b.id==='manor'?8:7;
   if(['guild','manor','exchange'].includes(b.id)){
    const x=b.id==='manor'?0:-b.w*.23,z=-b.d*.22;
@@ -122,11 +133,11 @@ export function buildTown(scene,buildings,addBarrier){
   addBarrier(x,z,3.4,1.6);
  }
  // Low curtain wall, a broad east gate, and a south entrance.
- for(const [x,z,w,d] of [[-45,0,1.2,90],[0,-45,90,1.2],[-25,45,40,1.2],[25,45,40,1.2],[45,-25,1.2,40],[45,25,1.2,40]]){
+ for(const [x,z,w,d] of [[-45,-25,1.2,40],[-45,25,1.2,40],[0,-45,90,1.2],[-25,45,40,1.2],[25,45,40,1.2],[45,-25,1.2,40],[45,25,1.2,40]]){
   box(scene,0x8e9285,x,1.1,z,w,2.2,d);box(scene,0xa1a18e,x,2.25,z,w+.2,.2,d+.2);addBarrier(x,z,w,d);
   const len=Math.max(w,d);for(let i=0;i<len/2;i++)box(scene,0x8e9285,x+(w>d?(i+.5)*2-w/2:0),2.55,z+(d>w?(i+.5)*2-d/2:0),w>d?.7:w,.5,d>w?.7:d);
  }
- for(const z of [-6,6]){box(scene,0x96988c,45,2,z,3,4,3);box(scene,0x5b6f6c,45,4.25,z,3.4,.5,3.4);addBarrier(45,z,3,3);}
+ for(const x of [-45,45])for(const z of [-6,6]){box(scene,0x96988c,x,2,z,3,4,3);box(scene,0x5b6f6c,x,4.25,z,3.4,.5,3.4);addBarrier(x,z,3,3);}
  // Farm plots, garden herbs, hay stacks and split rail fencing.
  for(let row=0;row<5;row++){
   box(scene,0x6e6047,31+row*2.1,.055,-20,1.6,.1,8);

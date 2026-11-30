@@ -34,7 +34,9 @@
         if(n.op==="LET") add("Remember "+measure(n.expr)+" as "+n.name.toLowerCase()+".");
         if(n.op==="SENSE") add("Read "+measure(n.expr)+".");
         const range=n.reach!==10?" within "+n.reach+" m":"";
-        if(n.op==="PROJECT") add("Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m)." );
+        if(n.op==="PROJECT") add(n.radial
+          ?"Release "+n.strength+" J of "+n.resource.toLowerCase()+" in a "+Math.min(n.reach,projectileSpec(n,0).radius)+" m radius around you."
+          :"Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m).");
         if(n.op==="WARD") add("Raise a "+round(wardSpec(n).width)+" m water wall "+(n.id?"at "+name(n.id):"where you aim")+" for "+n.duration+" s using "+n.amount+" L (reach "+n.reach+" m).");
         if(n.op==="EMIT") add("Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");

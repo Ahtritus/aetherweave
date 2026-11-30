@@ -3,9 +3,11 @@ import '../compiler.js';
 import '../engine.js';
 import * as T from '../node_modules/three/build/three.module.js';
 import {townLayout,buildTown,forest,residents} from './town.mjs';import {blocked,lineBlocked} from './world.mjs';
-import {enemies,flashReach,restoreProgress} from './adventure.mjs';
+import {enemies,flashReach,newProgress,objective,restoreProgress} from './adventure.mjs';
 import {lowerSluice,millrace} from './high-river.mjs';
 import {sluiceSite} from './sluice.mjs';
+import {openSealInquiry,sealDecision,wardResidents} from './town-story.mjs';
+import {waterfront} from './ward-art.mjs';
 test('the town has distinct trades, accessible doorways and a clear east gate',()=>{
  const buildings=townLayout(7),scene=new T.Scene(),walls=[];buildTown(scene,buildings,(x,z,w,d)=>walls.push({x,z,w,d}));
  assert.ok(buildings.length>=13);for(const id of ['guild','smith','apothecary','goldsmith','tavern','inn','manor','farm'])assert.ok(buildings.some(b=>b.id===id));
@@ -14,11 +16,47 @@ test('the town has distinct trades, accessible doorways and a clear east gate',(
  const bounds=new T.Box3().setFromObject(scene);assert.ok(bounds.max.x<50&&bounds.min.x>-50,'wall battlements must not stretch across the town');
  assert.ok(residents.some(r=>r.id==='orin'&&r.inside));
 });
-test('all shops and the manor can be reached from the square without crossing a wall',()=>{
- const buildings=townLayout(7),scene=new T.Scene(),walls=[];buildTown(scene,buildings,(x,z,w,d)=>walls.push({x,z,w,d}));
- const start=[0,8],queue=[start],seen=new Set(['0,8']);
- for(let i=0;i<queue.length;i++){const [x,z]=queue[i];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=z+dz,key=a+','+b;if(Math.abs(a)>43||Math.abs(b)>43||seen.has(key)||blocked(a,b,walls,.33))continue;seen.add(key);queue.push([a,b]);}}
- for(const b of buildings){const x=Math.round(b.x),z=Math.ceil(b.z+b.d/2+1.6);assert.ok(seen.has(x+','+z),'the approach to '+b.name+' must connect to the square');}
+test('every town landmark, the fair, and the quay can be reached on foot',()=>{
+ for(const seed of [7,113007,20261130]){
+  const buildings=townLayout(seed),scene=new T.Scene(),walls=[],barrier=(x,z,w,d)=>walls.push({x,z,w,d});
+  buildTown(scene,buildings,barrier);waterfront(scene,barrier);
+  const queue=[[0,8]],seen=new Set(['0,8']);
+  for(let i=0;i<queue.length;i++){
+   const [x,z]=queue[i];
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const a=x+dx,b=z+dz,key=a+','+b;
+    if(Math.abs(a)>64||Math.abs(b)>67||seen.has(key)||blocked(a,b,walls,.33))continue;
+    seen.add(key);queue.push([a,b]);
+   }
+  }
+  for(const b of buildings){
+   const x=Math.round(b.x),z=Math.ceil(b.z+b.d/2+1.6);
+   assert.ok(seen.has(x+','+z),b.name+' must connect to the square');
+  }
+  for(const resident of wardResidents.filter(r=>r.x!==undefined))assert.ok(seen.has(resident.x+','+resident.z),resident.name);
+  assert.ok(seen.has('-62,0'),'a pier should be walkable');
+  assert.ok(!seen.has('-58,5'),'the canal should stop players between piers');
+ }
+});
+test('the seal hearing requires its evidence and saves either ruling without repeat rewards',()=>{
+ const p=newProgress();p.trackedQuest='town';
+ assert.equal(objective(p).target,'reeve');
+ openSealInquiry(p);assert.equal(objective(p).target,'chaplain');
+ p.flags.charter=true;assert.equal(objective(p).target,'wharfinger');
+ p.flags.tallies=true;assert.equal(objective(p).target,'ringmaster');
+ p.flags.dogRumor=true;assert.equal(objective(p).target,'puppet_tin');
+ assert.match(sealDecision(p,'public'),/missing seal/);
+ p.flags.townSeal=true;assert.equal(objective(p).target,'justice');
+ for(const [choice,flag,reward] of [['public','sealPublic',8],['escrow','sealEscrow',12]]){
+  const candidate=restoreProgress(JSON.stringify(p));
+  sealDecision(candidate,choice);
+  const loaded=restoreProgress(JSON.stringify(candidate));
+  assert.equal(loaded.flags[flag],true);
+  assert.equal(objective(loaded).target,'hall_notice');
+  assert.equal(loaded.gold,p.gold+reward);
+  sealDecision(loaded,choice==='public'?'escrow':'public');
+  assert.equal(loaded.gold,p.gold+reward);
+ }
 });
 test('the lookout shelters the keeper’s note and a gap leads into flash range and up to the stone',()=>{
  const sentry=enemies.find(enemy=>enemy.sentry),lookout={x:97,z:1.4};

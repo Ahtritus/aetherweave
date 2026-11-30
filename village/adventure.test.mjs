@@ -33,6 +33,24 @@ test('water interrupts windups, extinguishes fire, and heat has shared area impa
  const other=spawnEnemy({id:'other',name:'Other',type:'wolf',x:12,z:8,hp:80});s.objects.other=other;
  Field.cast(s,prepareCast(p,s.objects,'wolf',{id:'fire'}).body[0]);advance(s,.8);assert.ok(other.props.HEALTH<80);
 });
+test('Force Ring pushes in every direction, respects cover, and spends one cast',()=>{
+ const s=arena(),p=newProgress(),caster=s.objects.self;
+ p.learned.push('ring');
+ delete s.objects.wolf;
+ for(const [id,x,z] of [['left',5.8,7],['right',8.2,7],['near',7,5.8],['blocked',7,8.2],['far',7,9.4]]){
+  s.objects[id]=spawnEnemy({id,name:id,type:'wolf',x,z,hp:80});
+ }
+ s.lineBlocked=(from,to)=>to.id==='blocked';
+ const spell=prepareCast(p,s.objects,undefined,{id:'ring',aimProjectiles:true}).body[0];
+ const before=caster.props.AETHER,cost=Field.quote(s,spell).cost;
+ Field.cast(s,spell);
+ assert.equal(caster.props.AETHER,before-cost);
+ assert.equal(caster.props.HEALTH,100);
+ assert.ok(s.objects.left.vx<0&&s.objects.right.vx>0&&s.objects.near.vz<0);
+ assert.equal(s.objects.blocked.props.HEALTH,80);
+ assert.equal(s.objects.far.props.HEALTH,80);
+ assert.equal(s.shots.length,0);
+});
 test('windups give time to evade; dodging prevents an otherwise valid strike',()=>{
  const s=arena(),p=newProgress();Object.assign(s.objects.self,{x:55,z:0});Object.assign(s.objects.wolf,{x:57,z:0,home:{x:57,z:0}});
  stepEnemies(s,p,.02);assert.equal(s.objects.wolf.ai,'windup');assert.equal(s.objects.self.props.HEALTH,100);

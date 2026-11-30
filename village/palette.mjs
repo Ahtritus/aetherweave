@@ -44,18 +44,11 @@ function expandAction(text,bindings,compiler){
  }).join('');
 }
 
-export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
+export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
  const bindings=getProgress().bindings;
  let spells=getRecipes();
  let active=0, rows=[], current=null,editingId=null;
- function targetOptions(){
-  const target=$('castTarget');target.replaceChildren();
-  target.add(new Option('Choose a target…',''));
-  for(const [id,o] of Object.entries(getObjects()).filter(([,o])=>o.props.HEALTH!==0))target.add(new Option(id==='self'?'You (SELF)':o.name,id));
-  target.value=getTarget()||'';
- }
- $('castTarget').onchange=()=>{setTarget($('castTarget').value);refresh();};
  function append(text,field=$('spellFormula')){const start=field.selectionStart??field.value.length,end=field.selectionEnd??start,prefix=start&&!/\s$/.test(field.value.slice(0,start))?' ':'';field.setRangeText(prefix+text+' ',start,end,'end');field.focus();field.dispatchEvent(new Event('input'));}
  function wordChips(){
   const list=$('composeWords');list.replaceChildren();
@@ -110,7 +103,8 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
    list.append(button);
   });
   const input=$('seq').value.trim(), candidate=current?.formula || input;
-  $('targetLabel').textContent='Projectiles follow your aim. Utility target · '+(getObjects()[getTarget()]?.name || 'Choose a person or object above');
+  const target=getObjects()[getTarget()];
+  $('targetLabel').textContent=target?'Under your reticle · '+target.name:'Point at a person or object before casting a working that uses TARGET.';
   $('cast').disabled=!candidate;
   if(!input){$('spellPreview').textContent='Choose a spell, or type a sequence such as ELFS.';return;}
   try{
@@ -122,7 +116,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
  }
  function open(){
   if($('glossary').open||$('palette').open)return;
-  onOpen();targetOptions();$('seq').value='';active=0;$('palette').showModal();refresh();$('seq').focus();
+  $('seq').value='';active=0;$('palette').showModal();onOpen();refresh();$('seq').focus();
  }
  function submit(){
   const query=$('seq').value.trim();
@@ -148,7 +142,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
   }
  };
  function glossary(){
-  onOpen();$('wordFilter').value='';showWords();showSpells();wordChips();$('glossary').showModal();
+  $('wordFilter').value='';showWords();showSpells();wordChips();$('glossary').showModal();onOpen();
  }
  $('words').onclick=glossary;$('glossary').addEventListener('close',onClose);
  function showWords(){

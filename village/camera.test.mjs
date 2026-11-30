@@ -1,20 +1,21 @@
-import test from 'node:test';import assert from 'node:assert/strict';
-import {followInput,followPose,smoothAngle} from './camera.mjs';
-test('turning the character changes both forward travel and the camera side',()=>{
- const north=followInput(Math.PI,{forward:1},1);
- assert.ok(Math.abs(north.x)<1e-6&&north.z<0);
- const east=followInput(Math.PI,{turn:1},Math.PI/2/1.95),walk=followInput(east.heading,{forward:1},1);
- assert.ok(walk.x>.99&&Math.abs(walk.z)<1e-6);
- const pose=followPose({x:0,z:0},east.heading);
- assert.ok(pose.eye.x<0&&pose.look.x>0,'camera stays behind the new facing');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {eyeHeight,groundAim,lookVector,walkingInput} from './camera.mjs';
+
+test('first-person forward movement follows flat aim and strafing stays perpendicular',()=>{
+ for(const heading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+  const aim=lookVector(heading,0),walk=walkingInput(heading,{forward:1}),right=walkingInput(heading,{strafe:1});
+  assert.deepEqual([walk.x,walk.z],[aim.dx,aim.dz]);
+  assert.ok(Math.abs(aim.dx*right.x+aim.dz*right.z)<1e-9);
+  const diagonal=walkingInput(heading,{forward:1,strafe:1});
+  assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.z)-1)<1e-9);
+ }
 });
-test('backing up and strafing preserve the facing of a shoulder camera',()=>{
- const h=Math.PI,back=followInput(h,{forward:-1},.1),right=followInput(h,{strafe:1},.1);
- assert.equal(back.heading,h);assert.ok(back.z>0);assert.equal(right.heading,h);assert.ok(right.x>.99);
- assert.ok(Math.hypot(...Object.values(followInput(h,{forward:1,strafe:1},.1)).slice(1,3))<=1.00001);
-});
-test('camera rotation crosses the angle boundary by the short path',()=>{
- const current=Math.PI-.01,target=-Math.PI+.01,next=smoothAngle(current,target,1/60);
- assert.ok(next>current&&next-current<.02);
- assert.equal(smoothAngle(current,target,0),current);
+
+test('the first-person view ray places a ward where it crosses the ground',()=>{
+ const aim=lookVector(Math.PI/2,-Math.PI/4);
+ assert.ok(Math.abs(Math.hypot(aim.dx,aim.dy,aim.dz)-1)<1e-9);
+ const ground=groundAim(Math.PI/2,-Math.PI/4,eyeHeight);
+ assert.ok(Math.abs(ground.dx-eyeHeight)<1e-9&&Math.abs(ground.dz)<1e-9);
+ assert.ok(Math.abs(groundAim(0,.1,eyeHeight).dz-64*Math.cos(.1))<1e-9);
 });

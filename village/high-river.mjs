@@ -83,8 +83,9 @@ export function highRiver(scene){
  const bed=new T.Group();scene.add(bed);
  const points=[],uv=[],indices=[],clock={value:0};
  const riverStone=new T.IcosahedronGeometry(1,1);
+ const riverY=x=>15.5+2.8*Math.sin(x*.051),riverZ=x=>-42+11*Math.sin(x*.038);
  for(let i=0;i<=96;i++){
-  const x=-105+i*2.7,z=-65+9*Math.sin(x*.038),y=11.5+2.8*Math.sin(x*.051);
+  const x=-105+i*2.7,z=riverZ(x),y=riverY(x);
   const width=3.6+1.35*Math.sin(x*.11);
   for(let across=0;across<=4;across++){
    const t=across/4;
@@ -127,7 +128,7 @@ export function highRiver(scene){
   clock.value=time;
   for(let i=0;i<36;i++){
    const x=-105+(i*7.2+time*2.2)%259;
-   pose.position.set(x,12.5+2.8*Math.sin(x*.051),-65+9*Math.sin(x*.038)+Math.sin(i*17)*1.8);
+   pose.position.set(x,riverY(x)+1,riverZ(x)+Math.sin(i*17)*1.8);
    pose.scale.set(.58,.055,.08);pose.updateMatrix();shoal.setMatrixAt(i,pose.matrix);
   }
   shoal.instanceMatrix.needsUpdate=true;

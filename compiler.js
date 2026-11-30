@@ -90,7 +90,7 @@
       const word = peek();
       const id = word === "SELF" ? "self" : word === "TARGET" ? selected : word.slice(1).toLowerCase();
       if (!["SELF","TARGET"].includes(word) && !word.startsWith("@")) fail("Choose SELF, TARGET, or a named object.");
-      if (!id || !Object.hasOwn(objects,id)) fail(word === "TARGET" ? "Select a target for this spell." : "Unknown object " + word + ".");
+      if (!id || !Object.hasOwn(objects,id)) fail(word === "TARGET" ? (aimProjectiles?"Point at a person or object to use TARGET.":"Select a target for this spell.") : "Unknown object " + word + ".");
       i++; return id;
     }
     function quantity(unit, positive=false) {
@@ -190,11 +190,13 @@
         need("AT");
         const aimed=aimProjectiles && take("TARGET");
         const id=aimed?null:ref();
-        if(id==="self")fail("Choose a target other than yourself.");
+        const radial=aimProjectiles&&id==="self"&&resource!=="AETHER";
+        if(id==="self"&&!radial)fail("Choose a target other than yourself.");
         need("WITH");const strength=quantity("J",true).n;
         need("FOR");const duration=quantity("s",true).n;
         if(strength<1 || strength>60 || duration<.1 || duration>2)fail("Project 1–60 J over 0.1–2 seconds.");
-        return {op,resource,id:aimProjectiles?null:id,strength,duration,reach:reach(32)};
+        const projectile={op,resource,id:aimProjectiles?null:id,strength,duration,reach:reach(32)};
+        return radial?{...projectile,radial:true}:projectile;
       }
       if (op==="TRANSFER") {
         const partial=take("UPTO"); if (!partial) take("EXACTLY");

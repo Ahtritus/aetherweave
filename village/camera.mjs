@@ -1,17 +1,18 @@
-// Heading uses the avatar's local +Z as forward, in both camera modes.
-export function smoothAngle(current,target,dt,rate=12){
- const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
- return current+delta*(1-Math.exp(-Math.max(0,dt)*rate));
+// Heading uses local +Z as forward.
+export const eyeHeight=1.6;
+export function lookVector(heading,elevation){
+ const flat=Math.cos(elevation);
+ return {dx:Math.sin(heading)*flat,dy:Math.sin(elevation),dz:Math.cos(heading)*flat};
 }
-export function followInput(heading,{forward=0,turn=0,strafe=0},dt){
- heading-=turn*dt*1.95;
+export function groundAim(heading,elevation,height){
+ const look=lookVector(heading,elevation);
+ const distance=look.dy<-.005?Math.min(64,height/-look.dy):64;
+ return {dx:look.dx*distance,dz:look.dz*distance};
+}
+
+export function walkingInput(heading,{forward=0,strafe=0}){
  let x=Math.sin(heading)*forward-Math.cos(heading)*strafe;
  let z=Math.cos(heading)*forward+Math.sin(heading)*strafe;
  const length=Math.hypot(x,z);if(length>1){x/=length;z/=length;}
- return {heading,x,z,moving:length>0};
-}
-export function followPose(player,heading,distance=9.5,pitch=.46,elevation=0){
- const x=Math.sin(heading),z=Math.cos(heading),flat=distance*Math.cos(pitch);
- return {eye:{x:player.x-x*flat,y:(player.y||0)+1.45+distance*Math.sin(pitch),z:player.z-z*flat},
-  look:{x:player.x+x*6,y:(player.y||0)+1.42+Math.tan(elevation)*14,z:player.z+z*6}};
+ return {x,z,moving:length>0};
 }

@@ -1,10 +1,12 @@
 import {spellSource} from './palette.mjs';
 import {assignWordKeys} from './word-keys.mjs';
 import {sluiceObjective,waterWallFormula} from './sluice.mjs';
+import {townObjective} from './town-story.mjs';
 
 export const recipes={
  missile:{name:'Magic Missile',formula:'PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m',hint:'A quick, precise bolt',color:'#a9bdff'},
  push:{name:'Force Push',formula:'PROJECT FORCE AT TARGET WITH 18 J FOR 0.25 s WITHIN 14 m',hint:'Interrupt and scatter nearby foes',color:'#b8e0cc'},
+ ring:{name:'Force Ring',formula:'PROJECT FORCE AT SELF WITH 22 J FOR 0.25 s WITHIN 2 m',hint:'An outward pulse centered on you',color:'#b8e0cc'},
  water:{name:'Water Blast',formula:'PROJECT WATER AT TARGET WITH 22 J FOR 0.4 s WITHIN 22 m',hint:'Knock back foes; extinguish fire',color:'#7ad8ed'},
  fire:{name:'Fireball',formula:'PROJECT HEAT AT TARGET WITH 34 J FOR 0.5 s WITHIN 26 m',hint:'An explosive burst of heat',color:'#ffa969'},
  ember:{name:'Ember Dart',formula:'PROJECT HEAT AT TARGET WITH 16 J FOR 0.3 s WITHIN 24 m',hint:'Orin’s favourite tavern trick',color:'#ffa969'},
@@ -132,7 +134,7 @@ export function restoreProgress(raw,seed=7){
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
   if(Number.isFinite(p.wardWater))n.wardWater=Math.max(0,Math.min(SpellEngine.wardWaterCapacity,p.wardWater));
   if(n.flags.sluiceSecured&&['open','sealed'].includes(p.sluiceOutcome))n.sluiceOutcome=p.sluiceOutcome;
-  if(['river','guild'].includes(p.trackedQuest)||p.trackedQuest==='sluice'&&n.flags.sluiceStarted)n.trackedQuest=p.trackedQuest;
+  if(['river','guild','town'].includes(p.trackedQuest)||p.trackedQuest==='sluice'&&n.flags.sluiceStarted)n.trackedQuest=p.trackedQuest;
   n.bindings={};
   if(p.bindings&&typeof p.bindings==='object')for(const [w,k] of Object.entries(p.bindings))if(n.words.includes(w)&&typeof k==='string'&&/^[A-Z0-9]{0,3}$/.test(k))n.bindings[w]=k;
   if(!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
@@ -249,10 +251,10 @@ export function tideObjective(p){
  if(!p.flags.millAwake)return {title:'The river overhead',hint:'Stand by the brass eye in the square and cast a light spell. Choose Lantern in K or prepare it in G.',target:'mill_eye',label:'Light the millrace eye',area:'Town square'};
  if(!p.learned.includes('lift'))return {title:'A word for weight',hint:'The brass map shows a counterweight at the old watchtower. Study words of power with Elowen to learn Lift before you go.',target:'sage',label:'Meet Elowen',area:'Town square'};
  if(!p.flags.keeperNote)return {title:'The missing reach',hint:'Follow the east road to the keeper’s lookout. Read the note from behind the broken wall before crossing to the tower.',target:'keeper_note',label:'Reach the keeper’s lookout',area:'Old watchtower'};
- return {title:'Open the headwater',hint:'Cross to the blue counterweight. Right-click it or select it in K. Cast Lift to raise it a metre and open the channel.',target:'headstone',label:'Lift the counterweight',area:'Old watchtower'};
+ return {title:'Open the headwater',hint:'Cross to the blue counterweight. Point the reticle at the stone and cast Lift to raise it a metre and open the channel.',target:'headstone',label:'Lift the counterweight',area:'Old watchtower'};
 }
 export function trackedQuest(p){return p.trackedQuest||'river';}
-export function objective(p){return ({river:tideObjective,guild:guildObjective,sluice:sluiceObjective})[trackedQuest(p)](p);}
+export function objective(p){return ({river:tideObjective,guild:guildObjective,sluice:sluiceObjective,town:townObjective})[trackedQuest(p)](p);}
 export function guildObjective(p){
  if(!p.flags.contract)return {title:'The last medicine cart',hint:'Wolves turned back the medicine cart. Find Sera at the guild before you buy supplies.',target:'sera',label:'Meet Sera',area:'Town square'};
  const stages=[
@@ -317,7 +319,7 @@ export function stepEnemies(field,p,dt,{blocked=()=>false,notify=()=>{}}={}){
     const range=e.type==='boss'?4.6:2.8;
     const fromStrike=Math.hypot(player.x-e.attackX,player.z-e.attackZ);
     if(player.invulnerable>0&&fromStrike<range+4)notify('Dodged '+(e.type==='boss'?'the Emberhart’s slam.':'the wolf’s strike.'));
-    else if(fromStrike<range){player.props.HEALTH=Math.max(0,player.props.HEALTH-(e.type==='boss'?25:12)*(player.armour||1));notify(e.type==='boss'?'The Emberhart slams the ground!':'A wolf strikes. Space dodges the next attack.');}
+    else if(fromStrike<range){player.props.HEALTH=Math.max(0,player.props.HEALTH-(e.type==='boss'?25:12)*(player.armour||1));notify(e.type==='boss'?'The Emberhart slams the ground!':'A wolf strikes. Press C to dodge the next attack.');}
    }
    continue;
   }

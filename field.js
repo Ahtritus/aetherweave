@@ -48,11 +48,12 @@
       }
       return {cost};
     }
-    if(n.op==="PROJECT"&&aim){
-      const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
-      if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
+    if(n.op==="PROJECT"&&(aim||n.radial)){
       const spec=SpellEngine.projectileSpec(n,0);
       if(checkAether&&self.props.AETHER<spec.cost)throw Error(s.emptyAetherMessage||"Insufficient charge.");
+      if(n.radial)return {cost:spec.cost,spec};
+      const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
+      if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
       return {cost:spec.cost,spec,vector:{dx:dx/length,dy:dy/length,dz:dz/length}};
     }
     const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr?.id);
@@ -92,9 +93,18 @@
     }
     if(n.op==="PROJECT") {
       const self=s.objects.self;
-      if(vector){
+      if(n.radial){
+        const burst={...aimedSpec,x:self.x,y:self.y+.14,z:self.z,dx:0,dz:0,owner:self.id,radial:true,radius:Math.min(n.reach,aimedSpec.radius)};
+        addImpact(s,burst,true);
+        for(const o of Object.values(s.objects)){
+          const dx=o.x-self.x,dz=o.z-self.z,length=Math.hypot(dx,dz);
+          if(o===self||!(o.projectileTarget||o.faction==='hostile'&&o.props.HEALTH>0)||length>burst.radius||
+            Math.abs(o.y-self.y)>burst.radius||s.lineBlocked?.(self,o))continue;
+          applyImpact(s,o,burst,dx/(length||1),dz/(length||1));
+        }
+      }else if(vector){
         const speed=clamp(n.reach/(n.duration+.3),14,52);
-        s.shots.push({...aimedSpec,...vector,x:self.x,z:self.z,y:(self.y||0)+1.25,speed,travel:0,range:n.reach,owner:'self'});
+        s.shots.push({...aimedSpec,...vector,x:self.x,z:self.z,y:(self.y||0)+(s.castHeight??1.25),speed,travel:0,range:n.reach,owner:'self'});
       }else{
         const d=distance(self,a),spec=SpellEngine.projectileSpec(n,d);
         const length=Math.hypot(a.x-self.x,a.z-self.z)||1;
@@ -227,13 +237,16 @@
           (shot.dy===undefined||Math.abs((o.y||0)+.75-shot.y)<=shot.radius&&!s.lineBlocked?.(shot,o))):[hit];
         for(const victim of victims){
           if(victim.id==='self'&&victim.invulnerable>0){s.onShotEnd?.(shot,'evaded');continue;}
-          const winding=victim.ai==='windup';
-          const damage=SpellEngine.impact(victim,shot,{dx:shot.dx,dz:shot.dz});
-          s.onImpact?.(victim,damage,shot,winding&&victim.ai==='recover');
+          applyImpact(s,victim,shot,shot.dx,shot.dz);
         }
       }
     }
     s.shots=s.shots.filter(e=>!e.done);
+  }
+  function applyImpact(s,victim,shot,dx,dz){
+    const winding=victim.ai==='windup';
+    const damage=SpellEngine.impact(victim,shot,{dx,dz});
+    s.onImpact?.(victim,damage,shot,winding&&victim.ai==='recover');
   }
   function addImpact(s,shot,hit){
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
