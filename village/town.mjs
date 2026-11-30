@@ -201,12 +201,12 @@ export function forest(scene,seed,addBarrier,enemyRows){
  const r=random(seed+381),trees=[];
  for(let i=0;i<950;i++){
   const x=(r()-.5)*300,z=(r()-.5)*220;
-  const roadVerge=x>45&&x<114&&z>-5.5&&z<11;
+  const roadVerge=x>45&&x<114&&z>-5.5&&z<11||x>=108&&x<=136&&z>1&&z<16;
   if(Math.abs(x)<49&&Math.abs(z)<49||Math.abs(z)<3.4||Math.abs(x)<3.4||roadVerge||enemyRows.some(e=>Math.hypot(x-e.x,z-e.z)<5)||Math.hypot(x-112,z+5)<12)continue;
   trees.push({x,z,h:6+r()*6,tint:r()});addBarrier(x,z,.55,.55);
  }
  woods(scene,trees);
- for(let i=0;i<25;i++){const x=52+r()*95,z=(r()-.5)*120;if(Math.abs(z)<5)continue;round(scene,0x7e877c,x,.5,z,.7+r(),.5+r(),.7+r());}
+ for(let i=0;i<25;i++){const x=52+r()*95,z=(r()-.5)*120;if(Math.abs(z)<5||x>=108&&x<=136&&z>1&&z<16)continue;round(scene,0x7e877c,x,.5,z,.7+r(),.5+r(),.7+r());}
  for(const [x,z] of [[57,5],[64,-7],[72,6]]){
   const log=tube(scene,0x554937,x,.6,z,.43,3.3);log.rotation.z=1.3;
   for(let k=0;k<3;k++){const snag=box(scene,0x827253,x+k*.46-.5,.95+k*.12,z,.13,.94,.15);snag.rotation.z=.45;}

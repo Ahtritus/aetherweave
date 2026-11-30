@@ -13,7 +13,7 @@
     add("stone","River stone",2,{MASS:2,TEMPERATURE:16,SPEED:0},{movable:true});
     add("lamp","Iron lamp",5,{MASS:2,TEMPERATURE:18});
     add("tower","Distant tower",18,{TEMPERATURE:15});
-    return {objects,time:0};
+    return {objects,time:0,water:wardWaterCapacity,wards:[]};
   }
   function explain(plan,objects) {
     const name=id=>objects[id].name.toLowerCase();
@@ -35,6 +35,7 @@
         if(n.op==="SENSE") add("Read "+measure(n.expr)+".");
         const range=n.reach!==10?" within "+n.reach+" m":"";
         if(n.op==="PROJECT") add("Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m)." );
+        if(n.op==="WARD") add("Raise a "+round(wardSpec(n).width)+" m water wall "+(n.id?"at "+name(n.id):"where you aim")+" for "+n.duration+" s using "+n.amount+" L (reach "+n.reach+" m).");
         if(n.op==="EMIT") add("Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");
@@ -74,15 +75,32 @@
         o.props.SPEED=Math.hypot(o.vx,o.vy);
       }
       state.time+=dt;
+      if(state.wards)state.wards=state.wards.filter(ward=>ward.end>state.time);
     }
     function apply(n,vars) {
       if(n.op==="LET"){vars.set(n.name,read(n.expr,vars));return;}
       if(n.op==="SENSE"){record(n.expr.prop+" = "+round(read(n.expr,vars))+" "+n.expr.unit);return;}
       if(n.op==="IF"){run(read(n.expr,vars)?n.body:n.other,new Map(vars));return;}
       if(n.op==="REPEAT"){for(let i=0;i<n.count;i++) run(n.body,new Map(vars));return;}
+      if(n.op==="WARD") {
+        const target=check(n.id,n.reach),dx=Math.sign(target.x-caster.x),spec=wardSpec(n);
+        if(!dx)throw Error("Place a water wall in front of you.");
+        if(!(state.water>=n.amount))throw Error("Your waterskin needs "+n.amount+" L.");
+        spend(spec.cost);state.water-=n.amount;
+        (state.wards??=[]).push({...spec,x:target.x,z:0,dx,dz:0,end:state.time+n.duration,duration:n.duration});
+        record("Raised a water wall at "+target.name+" for "+n.duration+" s.");return;
+      }
       if(n.op==="PROJECT") {
         const target=check(n.id,n.reach),spec=projectileSpec(n,Math.hypot(target.x-caster.x,target.y-caster.y));
-        spend(spec.cost);impact(target,spec,{});advance(n.duration);
+        spend(spec.cost);
+        const start={x:caster.x,y:caster.y+1,z:0},end={x:target.x,y:target.y+1,z:0};
+        const blocked=state.wards?.some(ward=>{
+          const fraction=wardCrossing(ward,start,end);
+          return fraction!==null&&state.time+fraction*n.duration<ward.end;
+        });
+        if(!blocked)impact(target,spec,{});
+        advance(n.duration);
+        if(blocked){record("The water wall caught the shot.");return;}
         record("Projected "+n.resource.toLowerCase()+" at "+target.name+" for "+round(spec.damage)+" impact.");return;
       }
       if(n.op==="TRANSFER") {
@@ -152,6 +170,18 @@
     if(spec.push>=2){target.stun=.65;target.windup=0;target.ai="recover";target.timer=.65;}
     return damage;
   }
+  const wardWaterCapacity=10;
+  function wardSpec(n){return {width:n.amount*.7,height:2.2,cost:n.amount*.42+n.duration*.55};}
+  function wardCrossing(ward,start,end){
+    const side=p=>(p.x-ward.x)*ward.dx+(p.z-ward.z)*ward.dz;
+    const a=side(start),b=side(end);
+    if(a===b||a*b>0)return null;
+    const fraction=a/(a-b);
+    const x=start.x+(end.x-start.x)*fraction-ward.x;
+    const z=start.z+(end.z-start.z)*fraction-ward.z;
+    const y=start.y+(end.y-start.y)*fraction;
+    return Math.abs(x*ward.dz-z*ward.dx)<=ward.width/2&&y>=0&&y<=ward.height?fraction:null;
+  }
   const forceCost=(strength,duration,loss=1)=>strength*duration*.003*loss;
-  globalThis.SpellEngine={world,execute,explain,projectileSpec,impact,forceCost};
+  globalThis.SpellEngine={world,execute,explain,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity};
 })();

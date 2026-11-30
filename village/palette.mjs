@@ -1,3 +1,5 @@
+import {waterWallFormula} from './sluice.mjs';
+
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
 
@@ -59,8 +61,8 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
   const list=$('composeWords');list.replaceChildren();
   for(const word of getProgress().words){const b=document.createElement('button'),key=document.createElement('kbd');b.type='button';key.textContent=bindings[word]||'—';b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);}
   const presets=$('composePresets');presets.replaceChildren();
-  for(const [name,formula] of [['Lift yourself','MOVE SELF UP'],['Lift target','MOVE TARGET UP'],['Hold target','HOLD TARGET'],['Light yourself','EMIT LIGHT AT SELF']]){
-   if(!formula.split(' ').every(w=>getProgress().words.includes(w)))continue;
+  for(const [name,formula] of [['Lift yourself','MOVE SELF UP'],['Lift target','MOVE TARGET UP'],['Hold target','HOLD TARGET'],['Light yourself','EMIT LIGHT AT SELF'],['Water Wall',waterWallFormula]]){
+   if(!formula.split(' ').filter(w=>compiler.words.includes(w)).every(w=>getProgress().words.includes(w)))continue;
    const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{
     const field=$('spellFormula'),prior=field.value.trimEnd();
     field.setSelectionRange(field.value.length,field.value.length);
@@ -72,7 +74,7 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
  $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
  function describe(plan){
   let text=SpellEngine.explain(plan,getObjects());
-  if(plan.body.some(n=>!['PROJECT','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))return text;
+  if(plan.body.some(n=>!['PROJECT','WARD','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))return text;
   try{
    const cost=plan.body.reduce((total,n)=>total+quote(n).cost,0),reserve=getObjects().self.props.AETHER;
    text+='\n'+(plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
@@ -83,6 +85,8 @@ export function setupPalette({getObjects,getTarget,setTarget,quote,flashReach,ca
   }
   const heat=plan.body.filter(n=>n.op==='PROJECT'&&n.resource==='HEAT');
   if(heat.length)text+='\n'+heat.length+(heat.length===1?' heat shot.':' heat shots. Keep aiming between shots.')+' More joules per shot spend more aether.';
+  const wards=plan.body.filter(n=>n.op==='WARD');
+  if(wards.length)text+='\n'+wards.reduce((total,n)=>total+n.amount,0)+' L of water from your waterskin. More litres make a wider wall. More seconds cost more aether. The wall catches spells from either side.';
   return text;
  }
  function compositionPreview(){

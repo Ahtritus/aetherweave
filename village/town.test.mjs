@@ -1,9 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import '../compiler.js';
+import '../engine.js';
 import * as T from '../node_modules/three/build/three.module.js';
 import {townLayout,buildTown,forest,residents} from './town.mjs';import {blocked,lineBlocked} from './world.mjs';
 import {enemies,flashReach,restoreProgress} from './adventure.mjs';
-import {millrace} from './high-river.mjs';
+import {lowerSluice,millrace} from './high-river.mjs';
+import {sluiceSite} from './sluice.mjs';
 test('the town has distinct trades, accessible doorways and a clear east gate',()=>{
  const buildings=townLayout(7),scene=new T.Scene(),walls=[];buildTown(scene,buildings,(x,z,w,d)=>walls.push({x,z,w,d}));
  assert.ok(buildings.length>=13);for(const id of ['guild','smith','apothecary','goldsmith','tavern','inn','manor','farm'])assert.ok(buildings.some(b=>b.id===id));
@@ -45,4 +47,27 @@ test('a previously restored river makes a fresh scene show a flowing millrace',(
  const x=water.children[1].position.x;
  update(.5,progress.flags.riverReturned);
  assert.notEqual(water.children[1].position.x,x);
+});
+
+test('the lower sluice has a clear approach and firing lane and redraws either saved outcome',()=>{
+ const approach=[{x:sluiceSite.trail[0].x,z:0},...sluiceSite.trail,sluiceSite.windlass];
+ for(const seed of [7,113007,20261130]){
+  const walls=[];
+  forest(new T.Scene(),seed,(x,z,w,d)=>walls.push({x,z,w,d}),enemies);
+  for(let i=1;i<approach.length;i++){
+   const a=approach[i-1],b=approach[i];
+   for(let step=0;step<=15;step++)assert.equal(blocked(a.x+(b.x-a.x)*step/15,a.z+(b.z-a.z)*step/15,walls),false);
+  }
+  for(const vent of sluiceSite.vents)assert.equal(lineBlocked(vent,sluiceSite.windlass,walls),false);
+ }
+ const scene=new T.Scene(),draw=lowerSluice(scene);
+ const water=scene.children.find(mesh=>mesh.material?.color?.getHex()===0x3ba1a5);
+ const gate=scene.children.find(group=>group.isGroup);
+ for(const choice of ['open','sealed']){
+  const save=restoreProgress({version:2,seed:7,flags:{sluiceSecured:true},sluiceOutcome:choice});
+  draw(2,null,save.sluiceOutcome);
+  assert.equal(water.visible,choice==='open');
+  assert.equal(gate.position.y>0,choice==='open');
+  assert.equal(gate.children.at(-1).visible,choice==='sealed');
+ }
 });

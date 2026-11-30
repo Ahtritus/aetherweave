@@ -1,6 +1,6 @@
 # Aetherweave: progress review and proposed next direction
 
-The next development session starts with [The Missing Reach milestone](NEXT-MILESTONE.md).
+See [The Missing Reach and The Lower Sluice milestones](NEXT-MILESTONE.md) for the latest expedition and spell work.
 
 Reviewed 30 November 2026. The review below records the baseline before the frontier-town build. The subsequent implementation is recorded here first; the original assessment is retained for context.
 

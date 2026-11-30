@@ -1,4 +1,6 @@
 import * as T from '../node_modules/three/build/three.module.js';
+import {box,round,tube} from './art.mjs';
+import {sluiceSite} from './sluice.mjs';
 
 const brass = new T.MeshStandardMaterial({color:0xb7844d,metalness:.45,roughness:.55});
 const slate = new T.MeshStandardMaterial({color:0x546763,roughness:.96,flatShading:true});
@@ -37,6 +39,42 @@ export function millrace(scene){
  return (time,flowing)=>{
   water.visible=flowing;
   if(flowing)for(const [i,streak] of ripples.entries())streak.position.set(-1.18+(i*.43+time*1.7)%5.96,.116,2.8+Math.sin(i*2.3)*.46);
+ };
+}
+
+export function lowerSluice(scene){
+ const {seam,trail,vents}=sluiceSite;
+ const path=new T.MeshStandardMaterial({color:0x877f67,roughness:.95});
+ const platform=new T.Mesh(new T.PlaneGeometry(19,8.4),path);
+ platform.rotation.x=-Math.PI/2;platform.position.set(124,.055,8);scene.add(platform);
+ for(const {x,z} of trail)round(scene,0xa6a18a,x,.08,z,.92,.1,.68);
+ for(let i=0;i<6;i++)box(scene,0xc28c56,seam.x,.075,seam.z+(i-2.5)*.43,.16,.055,.4);
+ box(scene,0xc28c56,seam.x,.079,seam.z,.64,.06,.17);
+ const ventLights=vents.map(({x,z},i)=>{
+  round(scene,0x343b34,x+.55,.45,z,.91,.53,.88);
+  for(let j=0;j<5;j++){
+   const root=round(scene,0x332e2a,x+.63,.42+j*.17,z+(j-2)*.18,.94,.11,.14);
+   root.rotation.set(0,j*.58+i,.28-j*.17);
+  }
+  const eye=new T.Mesh(new T.IcosahedronGeometry(.28,1),new T.MeshStandardMaterial({color:0x819657,emissive:0xcdeba7}));
+  eye.position.set(x,1,z);scene.add(eye);return eye;
+ });
+ const outlet=box(scene,0x405c51,126,.12,13.75,13,.23,1.9);
+ for(let i=0;i<13;i++)for(const sign of [-1,1])box(scene,0x99978a,120+i,.23,13.75+sign*.94,.96,.26,.24);
+ const water=box(scene,0x3ba1a5,outlet.position.x,.25,outlet.position.z,12.6,.051,1.62);
+ const foam=Array.from({length:9},(_,i)=>box(scene,0xb8eadd,120,.289,13.75+Math.sin(i*4)*.6,.34,.02,.045));
+ const gate=new T.Group();gate.position.set(119.6,0,13.75);scene.add(gate);
+ for(let i=0;i<5;i++)box(gate,0x9d633d,0,.28+i*.21,0,.26,.18,1.66);
+ for(const z of [-.8,.8])box(scene,0x5d6054,119.6,.79,13.75+z,.33,1.55,.25);
+ const seal=round(gate,0xd4aa63,-.17,.72,0,.13,.24,.24);
+ return (time,warning,choice)=>{
+  ventLights.forEach((eye,i)=>{
+   const ready=i===warning;
+   eye.scale.setScalar(ready?1.35+.35*Math.sin(time*20):.64);
+   eye.material.emissiveIntensity=ready?2.6:.2;
+  });
+  const open=choice==='open';water.visible=open;gate.position.y=open?1.12:0;seal.visible=choice==='sealed';
+  foam.forEach((streak,i)=>{streak.visible=open;streak.position.x=120+(time*2+i*1.43)%11.8;});
  };
 }
 

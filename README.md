@@ -34,6 +34,18 @@ Speak with Sera outside the Adventurers' Guild, southeast of the square. Hunt wo
 
 Orin inside the Crooked Hart will teach Ember Dart for a pint of ale. Bram trades his grandmother's word stone for three herb bundles from the northwest garden. Other townspeople provide food, rest, tonics, a reinforced coat, a silver focus, and a travelling cloak. After your first completed contract, market-fire and roadside-caravan events can appear.
 
+## The Lower Sluice
+
+After restoring the millrace, follow the road lamps home and tell Anwen what you found under the counterweight. Ask her about the black roots to learn **Water Wall**, pick up a ten-litre waterskin, and track the lower sluice. The stone path past the watchtower leads to the windlass. Use the catch basin or speak to Anwen to refill your waterskin.
+
+Prepare Water Wall in the grimoire, then click its hotbar slot to equip it. Turn the windlass and aim at the ground to line up the blue outline with the bronze seam. Cast as the first bolt leaves its vent. Catch three bolts in one attempt to recover the keeper’s ledger. Bring it to Anwen and choose whether to open the lower cut with a watch on the grate or seal it while she studies the roots. The gate, channel, Anwen’s dialogue, and journal reflect your choice on later visits.
+
+Inspect Water Wall in G to write your own version. The starter spell uses 4 L for 4 seconds and raises a 2.8 m wide wall. Litres set the width, and seconds set how long it holds. Both increase the aether cost. Try a 5-second version to cast earlier in the windup. The wall stops spells from either side and leaves room to move or shoot around the end.
+
+~~~text
+WARD WATER AT TARGET WITH 5 L FOR 5 s WITHIN 8 m
+~~~
+
 ## Spells and words
 A learned spell is a reusable recipe you can cast without understanding its words. Authoring and modifying a recipe requires its words to be in your character's collection. A named recipe and the same manually authored formula use identical execution and aether costs.
 
@@ -52,13 +64,14 @@ For a self-lift that needs no target selection, use `MOVE SELF UP`. An explicit 
 PROJECT is a bounded new primitive: 1–60 J, 0.1–2 seconds, at most 32 m. Its resource selects an explicit shared impact profile. Force interrupts windups; water extinguishes fire and wets targets; heat affects an area and burns dry targets. Shots travel through space, can miss, and collide with walls. These are temporary aether constructs, separate from conserved transfers between water containers.
 
 ## Persistence and scope
-Progress saves in this browser's local storage, separately for each seed. Gold, inventory, learned spells, known words, custom recipes, bindings, prepared slots, contracts, defeated enemies and uncollected loot survive reload. Reload returns you to town; surviving enemies restart their encounter positions. An unavailable storage backend is reported in the HUD.
+Progress saves in this browser's local storage, separately for each seed. Gold, inventory, learned spells, known words, custom recipes, bindings, prepared slots, contracts, defeated enemies, uncollected loot, waterskin contents, and the lower-cut choice survive reload. Reload returns you to town. Surviving enemies restart at their encounter positions and a running windlass defense can be retried. An unavailable storage backend is reported in the HUD.
 
 This is a handcrafted local adventure prototype. Multiplayer, durable world machinery, full NPC production/economy, and general crafting are not implemented. The separate spell workbench is an unrestricted simulation for experimenting with conditions and schedules; those programs do not run as persistent town machinery.
 
 ## Source layout
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.
 - village/adventure.mjs: character knowledge, recipes, contracts, rewards, loot, persistence, and enemy behavior.
+- village/sluice.mjs: the lower-sluice quest, root volley, and channel decision.
 - village/game.mjs: scene, controls, cameras, HUD, interactions, events and live simulation.
 - village/camera.mjs: character-relative input, follow-camera placement and angular smoothing.
 - village/effects.mjs: distinct projectile, impact and utility-spell visuals and effect cleanup.

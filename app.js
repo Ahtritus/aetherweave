@@ -7,7 +7,8 @@
     "Cistern keeper":"every 10 s for 1 min {\n  let level = sense volume of @barrel\n  if level below 20 L {\n    transfer up to 5 L water from @well into @barrel\n  } else {\n    sense volume of @barrel\n  }\n}",
     "Light on the target":"emit light at target with 80 lm for 5 s",
     "Warm a stone":"repeat 3 times {\n  transfer 100 J heat from @lamp into @stone\n}\nsense temperature of @stone",
-    "Lift the crate":"move @crate up with 20 N for 1 s\nhold @crate with 12 N for 1 s\nsense speed of @crate"
+    "Lift the crate":"move @crate up with 20 N for 1 s\nhold @crate with 12 N for 1 s\nsense speed of @crate",
+    "Catch a bolt":"ward water at @stone with 4 L for 4 s\nproject heat at @crate with 24 J for 0.2 s"
   };
   let state=world(),mode="quick",drafts={quick:"",program:Object.values(examples)[0]},plan=null;
   const endpoints=Object.fromEntries(Object.entries(transferDefaults).map(([k,v])=>[k,{from:v.from,into:v.into}]));
@@ -46,6 +47,7 @@
       dd.textContent=Number(val.toFixed(3))+" "+units[key];$("facts").append(dt,dd);
     }
     $("fuel").textContent=Number(state.objects.self.props.AETHER.toFixed(3))+" ae";
+    $("water").textContent=Number(state.water.toFixed(2))+" L";
     $("clock").textContent=Number(state.time.toFixed(3))+" s";
   }
   function render(){
@@ -106,6 +108,7 @@
     ["Targets","SELF is the caster. TARGET uses the selected object. Named references include @well, @barrel, @crate, @stone, @lamp, @tower and @self. Default reach is 10 m. Append WITHIN 4 m to narrow it."],
     ["Forces and light","MOVE target UP, DOWN, TOWARD an object, or AWAY FROM an object WITH force FOR time. HOLD target WITH force FOR time brakes motion and resists gravity. EMIT LIGHT AT an anchor WITH intensity FOR time."],
     ["Transfers","TRANSFER EXACTLY or UPTO a quantity of WATER (L) or HEAT (J) FROM one object INTO another. Exact is the default. Partial transfers account for supply, space and aether."],
+    ["Water walls","WARD WATER AT @stone WITH 4 L FOR 4 s raises a temporary wall using water from your waterskin. Put the wall between your caster and a projectile target to test an interception. Reset the practice world to refill."],
     ["Readings","SENSE a property OF an object. Properties are MASS (kg), VOLUME and CAPACITY (L), TEMPERATURE (°C), BRIGHTNESS (lux), SPEED (m/s) and AETHER (ae). Readings depend on the object."],
     ["Programs","LET name = value captures a reading. IF condition { actions } ELSE { actions } selects a branch. Compare with BELOW, ABOVE, EQUALS, ATLEAST or ATMOST. Combine using NOT, AND, OR, TRUE, FALSE and parentheses."],
     ["Time","Use THEN or a newline between actions. REPEAT n TIMES { actions } accepts 1–32 repetitions. EVERY interval FOR duration { actions } schedules a whole spell. Time units are ms, s and min. Cast advances the sandbox clock through the whole program."],

@@ -1,7 +1,7 @@
 import * as T from '../node_modules/three/build/three.module.js';
 
 const white=0xf1f7ff;
-const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1);
+const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1),plane=new T.PlaneGeometry(1,1);
 const spellColors={AETHER:0xb6a0ff,FORCE:0xbaf1b0,WATER:0x7ce8fd,HEAT:0xffaf63,EMIT:0xffdf94};
 function material(color,opacity=1){return new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});}
 function mesh(g,geometry,color,scale=[1,1,1],position=[0,0,0],opacity=1){
@@ -12,7 +12,7 @@ function arc(g,color,r,y,opacity=1){
  const curve=new T.CatmullRomCurve3(points);return mesh(g,new T.TubeGeometry(curve,24,.027,4,false),color,[1,1,1],[0,0,0],opacity);
 }
 function groundRing(g,color,r,opacity=.7){const m=mesh(g,ring,color,[r,r,r],[0,.05,0],opacity);m.rotation.x=-Math.PI/2;return m;}
-function release(g){g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
+function release(g){g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
 function shotVisual(s){
  const g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;g.userData.kind=kind;
  if(kind==='AETHER'){
@@ -62,6 +62,15 @@ export function createSpellEffects(scene){
  const entries=new Map();
  const pulses=new Set();
  const forward=new T.Vector3(0,0,1),direction=new T.Vector3();
+ const guide=new T.Group();scene.add(guide);guide.visible=false;
+ const footprint=mesh(guide,plane,0xb1f4ff,[1,.17,1],[0,.10,0],.84);footprint.rotation.x=-Math.PI/2;
+ const preview=mesh(guide,plane,0x72e3fc,[1,1,1],[0,1.1,0],.18);
+ function wardPose(g,ward){g.position.set(ward.x,0,ward.z);g.rotation.y=Math.atan2(ward.dx,ward.dz);}
+ function guideWard(ward){
+  guide.visible=!!ward;
+  if(!ward)return;
+  wardPose(guide,ward);footprint.scale.x=preview.scale.x=ward.width;preview.scale.y=ward.height;
+ }
  function get(key,create){if(entries.has(key))return entries.get(key);const g=create();scene.add(g);entries.set(key,g);return g;}
  function burst(point,kind,start,duration,radius=1.5){
   pulses.add({x:point.x,y:point.y||0,z:point.z,color:spellColors[kind]||white,start,duration,radius});
@@ -83,6 +92,21 @@ export function createSpellEffects(scene){
  }
  function update(field){
   const active=new Set();
+  for(const ward of field.wards){
+   active.add(ward);
+   const g=get(ward,()=>{
+    const wall=new T.Group();
+    mesh(wall,plane,0x51c8e8,[ward.width,ward.height,1],[0,ward.height/2,0],.5);
+    for(let i=0;i<12;i++)mesh(wall,plane,i%3===0?white:0x9beef5,[i%3===0?.055:.025,.34,1],[ward.width*((i+.5)/12-.5),0,.012],.76);
+    return wall;
+   });
+   wardPose(g,ward);
+   const remaining=Math.min(1,(ward.end-field.time)/.55);
+   g.children.forEach((layer,i)=>{
+    layer.material.opacity=remaining*(i===0?.51:.72);
+    if(i)layer.position.y=.17+((field.time*(1.3+i%3*.2)+i*.29)%(ward.height-.34));
+   });
+  }
   for(const s of field.shots){
    active.add(s);const g=get(s,()=>shotVisual(s));g.position.set(s.x,s.y??1.1,s.z);
    g.quaternion.setFromUnitVectors(forward,direction.set(s.dx,s.dy||0,s.dz).normalize());
@@ -126,5 +150,5 @@ export function createSpellEffects(scene){
   for(const pulse of pulses)drawPulse(pulse,field,active);
   for(const [key,g] of entries)if(!active.has(key)){scene.remove(g);release(g);entries.delete(key);}
  }
- return {burst,update,dispose(){for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();pulses.clear();}};
+ return {burst,guideWard,update,dispose(){scene.remove(guide);release(guide);for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();pulses.clear();}};
 }

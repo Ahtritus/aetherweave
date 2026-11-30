@@ -19,6 +19,18 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
+  function wardPlacement(s,n,aim){
+    const self=s.objects.self,target=s.objects[n.id];
+    const dx=target?target.x-self.x:aim?.dx,dz=target?target.z-self.z:aim?.dz;
+    const distance=Math.hypot(dx,dz);
+    if(!Number.isFinite(distance)||distance<.25)throw Error('Aim at open ground ahead of you.');
+    if(target&&distance>n.reach)throw Error('Walk closer. Casting reach is '+n.reach+' m.');
+    const reach=target?distance:Math.min(n.reach,Math.max(1,distance));
+    const ward={...SpellEngine.wardSpec(n),x:self.x+dx/distance*reach,z:self.z+dz/distance*reach,dx:dx/distance,dz:dz/distance};
+    const ends=[-1,1].map(side=>({x:ward.x+side*ward.dz*ward.width/2,z:ward.z-side*ward.dx*ward.width/2}));
+    if(s.lineBlocked?.(self,ward)||s.lineBlocked?.(...ends)||[ward,...ends].some(p=>s.shotBlocked?.(p.x,p.z)))throw Error('The water wall needs open ground.');
+    return ward;
+  }
   function quote(s,n,aim,{checkAether=true}={}){
     const self=s.objects.self, obj=id=>{
       const o=s.objects[id];
@@ -26,6 +38,16 @@
       if(!o || distance(o,self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
       return o;
     };
+    if(n.op==='WARD'){
+      const cost=SpellEngine.wardSpec(n).cost;
+      if(checkAether){
+        const ward=wardPlacement(s,n,aim);
+        if(!(s.water>=n.amount))throw Error('Your waterskin needs '+n.amount+' L. Refill with Anwen or at the catch basin.');
+        if(self.props.AETHER+1e-9<cost)throw Error(s.emptyAetherMessage||'Insufficient charge.');
+        return {cost,ward};
+      }
+      return {cost};
+    }
     if(n.op==="PROJECT"&&aim){
       const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
       if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
@@ -61,7 +83,13 @@
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){
-    const {a,b,cost,amount,spec:aimedSpec,vector}=quote(s,n,aim);
+    const {a,b,cost,amount,spec:aimedSpec,vector,ward}=quote(s,n,aim);
+    if(n.op==='WARD'){
+      s.water-=n.amount;
+      s.objects.self.props.AETHER=Math.max(0,s.objects.self.props.AETHER-cost);
+      s.wards.push({...ward,start:s.time,end:s.time+n.duration});
+      return 'Water Wall raised · '+n.amount+' L and '+cost.toFixed(1)+' ae spent.';
+    }
     if(n.op==="PROJECT") {
       const self=s.objects.self;
       if(vector){
@@ -136,6 +164,7 @@
     }
     s.time+=dt;s.effects=s.effects.filter(e=>e.end>s.time);
     tickShots(s,dt);
+    s.wards=s.wards.filter(ward=>ward.end>s.time);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
       for(const e of s.effects)if(e.op==="EMIT")o.props.BRIGHTNESS+=lightAt(e.strength,s.objects[e.id],o);
@@ -164,9 +193,21 @@
       if(shot.done)continue;
       const steps=Math.max(1,Math.ceil(shot.speed*dt/.22)),step=shot.speed*dt/steps;
       for(let i=0;i<steps&&!shot.done;i++){
+        const start={x:shot.x,y:shot.y,z:shot.z};
         shot.x+=shot.dx*step;shot.z+=shot.dz*step;shot.travel+=step;
         if(shot.dy!==undefined)shot.y+=shot.dy*step;
         if(shot.travel>shot.range){shot.done=true;s.onShotEnd?.(shot,'range');break;}
+        let crossing=null;
+        for(const ward of s.wards||[]){
+          const fraction=SpellEngine.wardCrossing(ward,start,shot);
+          if(fraction===null||s.time-dt+(i+fraction)*dt/steps>=ward.end)continue;
+          if(crossing===null||fraction<crossing)crossing=fraction;
+        }
+        if(crossing!==null){
+          shot.done=true;
+          const splash={...shot,resource:'WATER',x:start.x+(shot.x-start.x)*crossing,z:start.z+(shot.z-start.z)*crossing,y:start.y+(shot.y-start.y)*crossing,dy:0};
+          addImpact(s,splash,false);s.onShotEnd?.(shot,'ward');break;
+        }
         const blocked=s.shotBlocked?.(shot.x,shot.z);
         if(shot.y<=0||blocked){
           shot.done=true;
@@ -175,7 +216,7 @@
           break;
         }
         const target=Object.values(s.objects).find(o=>o.id!==shot.owner&&
-          (shot.owner==='self'?(o.faction==='hostile'&&o.props.HEALTH>0)||o.projectileTarget:o.id==='self'&&o.combat&&o.props.HEALTH>0)&&
+          (shot.owner==='self'?(o.faction==='hostile'&&o.props.HEALTH>0)||o.projectileTarget:(o.id==='self'&&o.combat&&o.props.HEALTH>0)||o.id===shot.target)&&
           Math.hypot(o.x-shot.x,o.z-shot.z)<(o.radius||.55)+.28&&
           (shot.dy===undefined||shot.y>=(o.y||0)-.18&&shot.y<=(o.y||0)+(o.hitHeight||1.65)));
         const anchor=s.objects[shot.target];
@@ -198,5 +239,5 @@
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
       radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
   }
-  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,lightAt,town};
+  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement};
 })();

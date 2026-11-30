@@ -1,4 +1,4 @@
-# Aetherweave — The Missing Reach
+# Aetherweave — The Missing Reach and The Lower Sluice
 
 > **Session goal:** Ship one playable expedition from Elowen’s lesson to the old watchtower and back to Alderwick. Give the player a reason to edit a spell, at least two ways through the fight, and a visible change in town that survives reload.
 
@@ -47,9 +47,13 @@ Both formulas compile today. The first currently emits light, and the second alr
 - A novice playtester chooses to edit a recipe after seeing the encounter and can explain what the edit did. Record whether they found the option on their own. If they needed a direct prompt, improve the encounter clue and retest.
 - Tests cover flash range and occlusion, ordinary Lantern behavior, and river outcome persistence. The existing suite passes. A browser check verifies the encounter, reload, and both new and previously completed saves.
 
-## Follow-up — Water Wall
+## Follow-up delivered — The Lower Sluice
 
-After the expedition proves the loop, prototype a short-lived wall placed ahead of the reticle. Give it a finite water cost and visible width and lifetime. Let it intercept incoming and outgoing projectiles while leaving space to move around it. Confirm where the water comes from before adding a spell verb. Keep the initial experiment focused on defending a crossing or a piece of machinery.
+After reporting the restored river to Anwen, ask about the black roots to learn Water Wall and receive a filled waterskin. The catch basin beside the lower sluice is fed by the headwater and refills the waterskin. The grimoire previews dimensions, duration, water, and aether. More water makes a wider wall. More time gives a larger casting window at a higher aether cost. The wall intercepts projectiles from either side.
+
+The windlass opens the keeper’s ledger case if the player catches all three root bolts in one attempt. A failed defense can be retried at the windlass. Return the ledger to Anwen and decide whether to open the channel under watch or seal the lower cut. The result persists in the scene, the journal, and Anwen’s dialogue, and the reward is granted once.
+
+The Chrome runs used assisted travel between landmarks and controlled frame timing. A fresh seed went through aim practice, the written-light lesson, a custom flash at the watchtower, Lift, and a custom Water Wall before opening the channel. An older river save retried a failed defense, used the starter wall, refilled the waterskin, and sealed the channel. The wall was aimed and cast in both camera views, and both outcomes survived reload. The first run exposed a tutorial save bug. The light lesson now records completion when the millrace eye wakes. A first-time player’s unprompted discovery of spell editing still needs observation.
 
 ## Where to start in the repo
 
@@ -60,5 +64,3 @@ After the expedition proves the loop, prototype a short-lived wall placed ahead 
 | Light, projectiles, collision, costs | `field.js`, `engine.js` |
 | Recipe validation, shortcuts, and previews | `compiler.js`, `village/palette.mjs`, `village/word-keys.mjs` |
 | Encounter layout, river scenery, spell feedback | `village/town.mjs`, `village/high-river.mjs`, `village/effects.mjs` |
-
-**Prompt for the next session:** Read `NEXT-MILESTONE.md` and implement The Missing Reach. Start by playing the current Greywood route and identifying the combat or navigation friction. Deliver the expedition, verify two ways through it and the saved town outcome, and report what you observed in the playtest.

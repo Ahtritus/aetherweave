@@ -1,5 +1,6 @@
 import {spellSource} from './palette.mjs';
 import {assignWordKeys} from './word-keys.mjs';
+import {sluiceObjective,waterWallFormula} from './sluice.mjs';
 
 export const recipes={
  missile:{name:'Magic Missile',formula:'PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m',hint:'A quick, precise bolt',color:'#a9bdff'},
@@ -8,7 +9,8 @@ export const recipes={
  fire:{name:'Fireball',formula:'PROJECT HEAT AT TARGET WITH 34 J FOR 0.5 s WITHIN 26 m',hint:'An explosive burst of heat',color:'#ffa969'},
  ember:{name:'Ember Dart',formula:'PROJECT HEAT AT TARGET WITH 16 J FOR 0.3 s WITHIN 24 m',hint:'Orin’s favourite tavern trick',color:'#ffa969'},
  lantern:{name:'Lantern',formula:'EMIT LIGHT AT SELF WITH 80 lm FOR 15 s',hint:'Carry a little light',color:'#ffe3a1'},
- lift:{name:'Lift',formula:'MOVE TARGET UP',hint:'Raise yourself, a person or a loose object',color:'#b8e0cc'}
+ lift:{name:'Lift',formula:'MOVE TARGET UP',hint:'Raise yourself, a person or a loose object',color:'#b8e0cc'},
+ ward:{name:'Water Wall',formula:waterWallFormula,hint:'Aim at the ground to stop bolts from either side. Spends water from your waterskin.',color:'#7ad8ed'}
 };
 export const starterWords=['EMIT','LIGHT','AT','SELF','TARGET','WITH','FOR','WITHIN','THEN'];
 export const itemNames={fang:'Duskfang',hide:'Beast hide',spore:'Sporecap',core:'Ember heart',herbs:'Meadow herbs',tonic:'Healing tonic',ore:'Iron ore'};
@@ -103,7 +105,7 @@ export function insureCart(p){
  if(p.gold<6)return 'Six crowns pays the outriders.';
  p.gold-=6;p.flags.underwrite=true;p.flags.contract=true;return 'The outriders take your silver. Ada can sell tonics at four crowns again. Bring Sera two duskfangs to reopen the road.';
 }
-export function newProgress(seed=7){return {version:2,seed,gold:18,hp:100,mana:50,bag:{tonic:3},learned:['missile','push','lantern'],words:[...starterWords],custom:[],bindings:assignWordKeys(starterWords),slots:['missile','push','water','fire'],flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null};}
+export function newProgress(seed=7){return {version:2,seed,gold:18,hp:100,mana:50,wardWater:0,bag:{tonic:3},learned:['missile','push','lantern'],words:[...starterWords],custom:[],bindings:assignWordKeys(starterWords),slots:['missile','push','water','fire'],flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null};}
 export function restoreProgress(raw,seed=7){
  try{
   const p=typeof raw==='string'?JSON.parse(raw):raw;
@@ -128,7 +130,9 @@ export function restoreProgress(raw,seed=7){
   if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
-  if(p.trackedQuest==='river'||p.trackedQuest==='guild')n.trackedQuest=p.trackedQuest;
+  if(Number.isFinite(p.wardWater))n.wardWater=Math.max(0,Math.min(SpellEngine.wardWaterCapacity,p.wardWater));
+  if(n.flags.sluiceSecured&&['open','sealed'].includes(p.sluiceOutcome))n.sluiceOutcome=p.sluiceOutcome;
+  if(['river','guild'].includes(p.trackedQuest)||p.trackedQuest==='sluice'&&n.flags.sluiceStarted)n.trackedQuest=p.trackedQuest;
   n.bindings={};
   if(p.bindings&&typeof p.bindings==='object')for(const [w,k] of Object.entries(p.bindings))if(n.words.includes(w)&&typeof k==='string'&&/^[A-Z0-9]{0,3}$/.test(k))n.bindings[w]=k;
   if(!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
@@ -158,7 +162,7 @@ export function prepareCast(p,objects,target,{id,source,aimProjectiles=false}){
  // An acquired recipe is an explicit capability, not permission to author unknown words.
  if(!recipe || recipe.id.startsWith('custom_'))assertKnowledge(p,formula);
  const plan=SpellCompiler.compile(formula,objects,target,{aimProjectiles});
- if(plan.interval||plan.body.length>8||plan.body.some(n=>!['PROJECT','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))throw Error('Prepare up to eight direct actions. Use the workbench for scheduled programs.');
+ if(plan.interval||plan.body.length>8||plan.body.some(n=>!['PROJECT','WARD','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))throw Error('Prepare up to eight direct actions. Use the workbench for scheduled programs.');
  return plan;
 }
 export function saveRecipe(p,name,source,objects,editingId){
@@ -168,7 +172,7 @@ export function saveRecipe(p,name,source,objects,editingId){
  if(!editingId&&p.custom.length>=32)throw Error('Your grimoire holds 32 custom recipes. Remove one first.');
  const formula=spellSource(source,p.bindings,SpellCompiler);assertKnowledge(p,formula);
  let valid=false,error;
- for(const target of Object.keys(objects))try{prepareCast(p,objects,target,{source:formula});valid=true;break;}catch(e){error=e;}
+ for(const target of Object.keys(objects))try{prepareCast(p,objects,target,{source:formula,aimProjectiles:true});valid=true;break;}catch(e){error=e;}
  if(!valid)throw error;
  const id=editingId||'custom_'+Date.now().toString(36)+'_'+p.custom.length;
  const recipe={id,name,formula,hint:'Your own working',color:'#d5c3ff'};
@@ -198,8 +202,9 @@ export function apothecary(p){
  if(!p.flags.fangs)return 'Ada: Sera at the guild will get you started. Bring me a sporecap once you have learned to keep the beasts at a distance.';
  if(p.flags.apothecary)return 'Ada: The guild is investigating the old watchtower. My tonics will help you get there.';
  if(!(p.bag.spore>0))return 'Ada: One sporecap from the glowing creatures beyond the east gate. I’ll trade you tonics and an old water glyph.';
- p.bag.spore--;p.bag.tonic=(p.bag.tonic||0)+2;p.gold+=8;p.flags.apothecary=true;know(p,'WATER');
- return 'Ada: Two tonics, eight crowns, and the word WATER. Sera is ready to send you to the old watchtower.';
+ p.bag.spore--;p.bag.tonic=(p.bag.tonic||0)+2;p.gold+=8;p.flags.apothecary=true;
+ const [fresh]=know(p,'WATER');
+ return 'Ada: Two tonics and eight crowns. '+(fresh?'The old glyph teaches the word WATER. ':'You already know the word on this glyph. ')+'Sera is ready to send you to the old watchtower.';
 }
 export function familyQuest(p){
  if(p.flags.heirloom)return 'Bram: That old word finally has a purpose again. Thank you for the herbs.';
@@ -236,16 +241,18 @@ export function reportRiver(p){
  return 'The miller pulls back the sluice board. “Listen to that. The wheel can turn on water again. For the first time in my life, I can keep a sack of aether for winter.”';
 }
 export function tideObjective(p){
- if(p.flags.riverReturned)return p.flags.riverHome?
-  {title:'Water under Alderwick',hint:'The millrace is flowing. The old counterweight gathers a charge at each dawn.',target:'mill_eye',label:'Visit the millrace',area:'Town square'}:
-  {title:'Follow the water home',hint:'Return through the east gate and speak to Anwen by the flowing millrace.',target:'miller',label:'Return to the miller',area:'Town square'};
+ if(p.flags.riverReturned){
+  if(!p.flags.riverHome)return {title:'Follow the water home',hint:'Return through the east gate and speak to Anwen by the flowing millrace.',target:'miller',label:'Return to the miller',area:'Town square'};
+  if(!p.flags.sluiceStarted)return {title:'Water under Alderwick',hint:'The millrace is flowing. Ask Anwen about the black roots under the counterweight.',target:'miller',label:'Speak to Anwen',area:'Town square'};
+  return {title:'Water under Alderwick',hint:'The millrace is flowing. The old counterweight gathers a charge at each dawn.',target:'mill_eye',label:'Visit the millrace',area:'Town square'};
+ }
  if(!p.flags.millAwake)return {title:'The river overhead',hint:'Stand by the brass eye in the square and cast a light spell. Choose Lantern in K or prepare it in G.',target:'mill_eye',label:'Light the millrace eye',area:'Town square'};
  if(!p.learned.includes('lift'))return {title:'A word for weight',hint:'The brass map shows a counterweight at the old watchtower. Study words of power with Elowen to learn Lift before you go.',target:'sage',label:'Meet Elowen',area:'Town square'};
  if(!p.flags.keeperNote)return {title:'The missing reach',hint:'Follow the east road to the keeper’s lookout. Read the note from behind the broken wall before crossing to the tower.',target:'keeper_note',label:'Reach the keeper’s lookout',area:'Old watchtower'};
  return {title:'Open the headwater',hint:'Cross to the blue counterweight. Right-click it or select it in K. Cast Lift to raise it a metre and open the channel.',target:'headstone',label:'Lift the counterweight',area:'Old watchtower'};
 }
 export function trackedQuest(p){return p.trackedQuest||'river';}
-export function objective(p){return trackedQuest(p)==='river'?tideObjective(p):guildObjective(p);}
+export function objective(p){return ({river:tideObjective,guild:guildObjective,sluice:sluiceObjective})[trackedQuest(p)](p);}
 export function guildObjective(p){
  if(!p.flags.contract)return {title:'The last medicine cart',hint:'Wolves turned back the medicine cart. Find Sera at the guild before you buy supplies.',target:'sera',label:'Meet Sera',area:'Town square'};
  const stages=[

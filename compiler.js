@@ -175,6 +175,15 @@
         i++; need("TIMES"); return {op,count,body:block(vars)};
       }
       if (op==="SENSE") return {op,expr:sense()};
+      if (op==="WARD") {
+        need("WATER");need("AT");
+        const id=aimProjectiles&&take("TARGET")?null:ref();
+        if(id==="self")fail("Place a water wall in front of you.");
+        need("WITH");const amount=quantity("L",true).n;
+        need("FOR");const duration=quantity("s",true).n;
+        if(amount<2||amount>6||duration<1||duration>7)fail("Use 2–6 L of water for 1–7 seconds.");
+        return {op,resource:"WATER",id,amount,duration,reach:reach(10)};
+      }
       if (op==="PROJECT") {
         const resource=peek();i++;
         if (!["AETHER","FORCE","WATER","HEAT"].includes(resource)) fail("Project AETHER, FORCE, WATER, or HEAT.");
@@ -238,12 +247,12 @@
     const cost=(nodes,metric)=>nodes.reduce((sum,n)=>{
       if(n.op==="REPEAT") return sum+1*(metric==="steps")+n.count*cost(n.body,metric);
       if(n.op==="IF") return sum+1*(metric==="steps")+Math.max(cost(n.body,metric),cost(n.other,metric));
-      return sum+(metric==="steps"?1:n.duration || 0);
+      return sum+(metric==="steps"?1:n.op==='WARD'?0:n.duration || 0);
     },0);
     if (runs<1 || runs>256 || runs*cost(body,"steps")>2048) throw Error("Use 1–256 runs and at most 2,048 executed steps.");
     if (interval && cost(body,"duration")>interval) throw Error("One run takes longer than the interval.");
     return {interval,span,runs,body};
   }
-  const reserved=new Set(("SENSE MOVE HOLD TRANSFER EMIT PROJECT FORCE WATER HEAT LIGHT AETHER MASS VOLUME TEMPERATURE BRIGHTNESS CAPACITY SPEED SELF TARGET OF FROM INTO AT TOWARD AWAY UP DOWN WITHIN WITH FOR UPTO EXACTLY EVERY REPEAT TIMES LET IF THEN ELSE AND OR NOT BELOW ABOVE EQUALS ATLEAST ATMOST TRUE FALSE").split(" "));
+  const reserved=new Set(("SENSE MOVE HOLD TRANSFER EMIT PROJECT WARD FORCE WATER HEAT LIGHT AETHER MASS VOLUME TEMPERATURE BRIGHTNESS CAPACITY SPEED SELF TARGET OF FROM INTO AT TOWARD AWAY UP DOWN WITHIN WITH FOR UPTO EXACTLY EVERY REPEAT TIMES LET IF THEN ELSE AND OR NOT BELOW ABOVE EQUALS ATLEAST ATMOST TRUE FALSE").split(" "));
   globalThis.SpellCompiler={compile,quick,quickActions,transferDefaults,properties,words:[...reserved]};
 })();
