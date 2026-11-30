@@ -19,6 +19,16 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
+  function inReach(s,id,reach){
+    const o=s.objects[id];
+    if(!o||distance(o,s.objects.self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
+    return o;
+  }
+  function read(s,expr){
+    const o=inReach(s,expr.id,expr.reach),value=o.props[expr.prop];
+    if(!Number.isFinite(value))throw Error(o.name+" has no "+expr.prop.toLowerCase()+" reading.");
+    return value;
+  }
   function wardPlacement(s,n,aim){
     const self=s.objects.self,target=s.objects[n.id];
     const dx=target?target.x-self.x:aim?.dx,dz=target?target.z-self.z:aim?.dz;
@@ -32,12 +42,7 @@
     return ward;
   }
   function quote(s,n,aim,{checkAether=true}={}){
-    const self=s.objects.self, obj=id=>{
-      const o=s.objects[id];
-      const reach=n.reach ?? n.expr?.reach;
-      if(!o || distance(o,self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
-      return o;
-    };
+    const self=s.objects.self,obj=id=>inReach(s,id,n.reach??n.expr?.reach);
     if(n.op==='WARD'){
       const cost=SpellEngine.wardSpec(n).cost;
       if(checkAether){
@@ -125,7 +130,7 @@
       }else{a.props.TEMPERATURE-=amount/thermal(a);b.props.TEMPERATURE+=amount/thermal(b);}
       message=amount.toFixed(2)+(n.resource==="WATER"?" L":" J")+" transferred to "+b.name+".";
     }else if(n.op==="SENSE"){
-      message=a.name+" · "+n.expr.prop.toLowerCase()+" "+Number(a.props[n.expr.prop].toFixed(3))+" "+n.expr.unit;
+      message=a.name+" · "+n.expr.prop.toLowerCase()+" "+Number(read(s,n.expr).toFixed(3))+" "+n.expr.unit;
     }else {
       if(n.op==="MOVE" && n.anchor){
         const sign=n.dir==="AWAY"?-1:1, ref=s.objects[n.anchor], d=distance(a,ref);
@@ -252,5 +257,5 @@
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
       radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
   }
-  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement};
+  globalThis.Field={create,quote,cast,read,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement};
 })();

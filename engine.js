@@ -47,21 +47,22 @@
     if(plan.interval) lines.push("Every "+plan.interval+" s for "+plan.span+" s ("+plan.runs+" runs)");
     print(plan.body,plan.interval?1:0); return lines.join("\n").replace(/\bthe you\b/g,'you');
   }
+  function read(e,vars,sense) {
+    if(e.kind==="literal")return e.n;
+    if(e.kind==="variable")return vars.get(e.name);
+    if(e.kind==="sense")return sense(e);
+    if(e.kind==="and")return read(e.left,vars,sense)&&read(e.right,vars,sense);
+    if(e.kind==="or")return read(e.left,vars,sense)||read(e.right,vars,sense);
+    if(e.kind==="not")return !read(e.expr,vars,sense);
+    const l=read(e.left,vars,sense),r=read(e.right,vars,sense);
+    return {"=":l===r,"<":l<r,">":l>r,"<=":l<=r,">=":l>=r}[e.op];
+  }
   function execute(plan,state) {
     const {objects}=state, caster=objects.self, log=[];
     const record=s=>log.push(round(state.time)+" s   "+s);
     const check=(id,r)=>{ const o=objects[id]; if(!o) throw Error("Target no longer exists.");
       if(Math.hypot(o.x-caster.x,o.y-caster.y)>r) throw Error(o.name+" is out of reach."); return o; };
-    function read(e,vars) {
-      if(e.kind==="literal") return e.n;
-      if(e.kind==="variable") return vars.get(e.name);
-      if(e.kind==="sense") return check(e.id,e.reach).props[e.prop];
-      if(e.kind==="and") return read(e.left,vars) && read(e.right,vars);
-      if(e.kind==="or") return read(e.left,vars) || read(e.right,vars);
-      if(e.kind==="not") return !read(e.expr,vars);
-      const l=read(e.left,vars),r=read(e.right,vars);
-      return {"=":l===r,"<":l<r,">":l>r,"<=":l<=r,">=":l>=r}[e.op];
-    }
+    const measure=(e,vars)=>read(e,vars,node=>check(node.id,node.reach).props[node.prop]);
     function spend(cost) {
       if(cost>caster.props.AETHER+1e-10) throw Error("Insufficient aether.");
       caster.props.AETHER=Math.max(0,caster.props.AETHER-cost);
@@ -80,9 +81,9 @@
       if(state.wards)state.wards=state.wards.filter(ward=>ward.end>state.time);
     }
     function apply(n,vars) {
-      if(n.op==="LET"){vars.set(n.name,read(n.expr,vars));return;}
-      if(n.op==="SENSE"){record(n.expr.prop+" = "+round(read(n.expr,vars))+" "+n.expr.unit);return;}
-      if(n.op==="IF"){run(read(n.expr,vars)?n.body:n.other,new Map(vars));return;}
+      if(n.op==="LET"){vars.set(n.name,measure(n.expr,vars));return;}
+      if(n.op==="SENSE"){record(n.expr.prop+" = "+round(measure(n.expr,vars))+" "+n.expr.unit);return;}
+      if(n.op==="IF"){run(measure(n.expr,vars)?n.body:n.other,new Map(vars));return;}
       if(n.op==="REPEAT"){for(let i=0;i<n.count;i++) run(n.body,new Map(vars));return;}
       if(n.op==="WARD") {
         const target=check(n.id,n.reach),dx=Math.sign(target.x-caster.x),spec=wardSpec(n);
@@ -185,5 +186,5 @@
     return Math.abs(x*ward.dz-z*ward.dx)<=ward.width/2&&y>=0&&y<=ward.height?fraction:null;
   }
   const forceCost=(strength,duration,loss=1)=>strength*duration*.003*loss;
-  globalThis.SpellEngine={world,execute,explain,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity};
+  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity};
 })();

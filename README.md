@@ -13,6 +13,8 @@ A seed selects a repeatable town layout and a separate local adventure save.
 ## Play
 - Move with WASD or arrows and look with the mouse. Shift sprints, C dodges, and R drinks a healing tonic.
 - Use 1–4 to equip a spell. Left-click or press Enter to cast along the fixed reticle. Shots can miss and hit cover.
+- Shift+1–4 casts a prepared slot directly. Change both equip and cast keys under **Casting keys** in G.
+- Press Q to enter runes while looking at the world. Type a saved combo and press Enter. The starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Approach a person or object and press F when its glow and interaction prompt appear. Use Tab and Enter to choose replies. Esc closes the conversation.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
 - Use Sound to toggle the recorded score and effects. The music changes between the prologue, town, forest and combat. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
@@ -68,10 +70,29 @@ To lift yourself, use `MOVE SELF UP`. An explicit version is `MOVE SELF UP WITH 
 
 PROJECT is a bounded new primitive: 1–60 J, 0.1–2 seconds, at most 32 m. Its resource selects an explicit shared impact profile. Force interrupts windups; water extinguishes fire and wets targets; heat affects an area and burns dry targets. Shots travel through space, can miss, and collide with walls. These are temporary aether constructs, separate from conserved transfers between water containers.
 
-## Persistence and scope
-Progress saves in this browser's local storage, separately for each seed. Inventory, spells, contracts, defeated enemies, uncollected loot, waterskin contents, the seal hearing and the lower-cut choice survive reload. Reload returns you to town. Surviving enemies restart at their encounter positions and a running windlass defense can be retried. An unavailable storage backend is reported in the HUD.
+## The Lye Glass workshop
 
-This is a handcrafted local adventure prototype. Multiplayer, durable world machinery, full NPC production/economy, and general crafting are not implemented. The separate spell workbench is an unrestricted simulation for experimenting with conditions and schedules; those programs do not run as persistent town machinery.
+Ask Doctor Cera Voss to study spellcraft. She teaches Cistern Keeper, Pressure Pair and the words used to write them. Her workshop has a cistern bench with two starting water levels and a pressure bench with a movable screen. Run a draft, read the branch and impact log, and save it to your grimoire. The bench has separate aether and supplies.
+
+Use `THEN` to chain actions. A projectile follows your aim when each shot releases. Utility `TARGET` refers to the subject under your reticle when you start the working. An `IF` or `LET` reads the live field when execution reaches it. For example, Voss’s timed keeper starts by measuring the glass cistern every two seconds.
+
+~~~text
+EVERY 2 s FOR 6 s {
+  LET level = SENSE VOLUME OF @voss_cistern
+  IF level BELOW 12 L {
+    TRANSFER UPTO 5 L WATER FROM @voss_header INTO @voss_cistern
+  } ELSE {
+    SENSE VOLUME OF @voss_cistern
+  }
+}
+~~~
+
+Cast it outside the Lye Glass near both tanks. From 4 L, it transfers twice, then reads the 14 L level. Press F at the glass cistern to check pressure. Live workings allow up to 24 executed steps. A timed working runs at most eight times in 30 seconds and can run alongside a cast sequence. Backspace releases active workings.
+
+## Persistence and scope
+Progress saves in this browser's local storage, separately for each seed. Inventory, spells, casting keys, rune combos, contracts, defeated enemies, uncollected loot, waterskin contents, workshop tank levels, the seal hearing and the lower-cut choice survive reload. Reload returns you to town and clears ongoing casts. Surviving enemies restart at their encounter positions and a running windlass defense can be retried. An unavailable storage backend is reported in the HUD.
+
+This is a handcrafted local adventure prototype. The separate spell workbench remains available for experiments with longer schedules. Live town workings use the in-game compiler limits and available aether.
 
 ## Source layout
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.
@@ -83,6 +104,7 @@ This is a handcrafted local adventure prototype. Multiplayer, durable world mach
 - village/effects.mjs: distinct projectile, impact and utility-spell visuals and effect cleanup.
 - village/word-keys.mjs: unique default key assignments and migration of existing overrides.
 - village/palette.mjs: casting, shorthand translation and the grimoire.
+- village/live-magic.mjs, village/spell-workshop.mjs: runtime branching, chains, timed readings and rehearsal.
 - compiler.js, engine.js, field.js: deterministic compilation, shared projectile profiles/impacts, and live effects.
 - village/world.mjs: seeded utilities and the earlier village's economy helpers.
 - workbench.html: unrestricted experimental compiler workbench.

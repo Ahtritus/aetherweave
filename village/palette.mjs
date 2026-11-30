@@ -1,4 +1,6 @@
 import {waterWallFormula} from './sluice.mjs';
+import {defaultCastingKeys,eventCastingKey,runeKey} from './casting-keys.mjs';
+import {validateLiveProgram} from './live-magic.mjs';
 
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
@@ -67,10 +69,10 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
  $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
  function describe(plan){
   let text=SpellEngine.explain(plan,getObjects());
-  if(plan.body.some(n=>!['PROJECT','WARD','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))return text;
+  if(plan.body.some(n=>['IF','LET','REPEAT'].includes(n.op)))return text+'\n\nReadings are taken as the working runs. Each executed action pays its own aether cost.';
   try{
    const cost=plan.body.reduce((total,n)=>total+quote(n).cost,0),reserve=getObjects().self.props.AETHER;
-   text+='\n'+(plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
+   text+='\n'+(plan.interval?'Estimated aether per run':plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
   }catch(error){text+='\n'+error.message;}
   if(plan.body.some(n=>n.op==='EMIT')){
    const reach=Math.max(...plan.body.filter(n=>n.op==='EMIT').map(n=>flashReach(n.strength)));
@@ -83,9 +85,20 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   return text;
  }
  function compositionPreview(){
-  if(!$('spellFormula').value.trim()){$('composePreview').textContent='';return;}
-  try{const source=spellSource($('spellFormula').value,bindings,compiler),target=getTarget()||Object.keys(getObjects()).find(k=>getObjects()[k].movable);const plan=compiler.compile(source,getObjects(),target,{aimProjectiles:true});$('composePreview').textContent=describe(plan);}
-  catch(error){$('composePreview').textContent=error.message;}
+  const preview=$('composePreview'),draft=$('spellFormula').value;
+  if(!draft.trim()){preview.textContent='';return;}
+  try{
+   const source=spellSource(draft,bindings,compiler),objects=getObjects(),aim=getTarget();
+   let failure;
+   for(const target of aim?[aim]:[undefined,...Object.keys(objects)]){
+    try{
+     const plan=validateLiveProgram(compiler.compile(source,objects,target,{aimProjectiles:true}));
+     preview.textContent=(!aim&&target?'Preview target · '+objects[target].name+'\n\n':'')+describe(plan);
+     return;
+    }catch(error){failure??=error;}
+   }
+   throw failure;
+  }catch(error){preview.textContent=error.message;}
  }
  $('spellFormula').addEventListener('input',compositionPreview);
  function compile(source,id){return prepare({source,id});}
@@ -97,7 +110,8 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   const list=$('spellResults');list.replaceChildren();
   rows.forEach((spell,i)=>{
    const button=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('small'),kbd=document.createElement('kbd');
-   name.textContent=spell.name;desc.textContent=spell.hint || 'Your own working';kbd.textContent=getProgress().slots.includes(spell.id)?String(getProgress().slots.indexOf(spell.id)+1):'';
+   const slot=getProgress().slots.indexOf(spell.id);
+   name.textContent=spell.name;desc.textContent=spell.hint || 'Your own working';kbd.textContent=slot<0?'':getProgress().castingKeys[slot];
    button.append(name,desc,kbd);button.classList.toggle('active',i===active);
    button.onclick=()=>{ $('seq').value=spell.name;active=i;refresh();$('seq').focus(); };
    list.append(button);
@@ -142,7 +156,7 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   }
  };
  function glossary(){
-  $('wordFilter').value='';showWords();showSpells();wordChips();$('glossary').showModal();onOpen();
+  $('wordFilter').value='';showWords();showSpells();showCastingKeys();wordChips();$('glossary').showModal();onOpen();
  }
  $('words').onclick=glossary;$('glossary').addEventListener('close',onClose);
  function showWords(){
@@ -164,17 +178,57 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   }
  }
  $('wordFilter').oninput=showWords;
+ function showCastingKeys(){
+  const state=getProgress(),grid=$('castingKeys');
+  grid.replaceChildren();
+  for(let slot=0;slot<4;slot++){
+   const row=document.createElement('div'),title=document.createElement('strong');
+   title.textContent='Slot '+(slot+1);row.append(title);
+   for(const [label,index] of [['Equip',slot],['Cast',slot+4]]){
+    const field=document.createElement('label'),input=document.createElement('input');
+    field.textContent=label+' ';input.readOnly=true;input.value=state.castingKeys[index];input.setAttribute('aria-label',label+' slot '+(slot+1));
+    input.onkeydown=event=>{
+     if(event.key==='Tab'||event.key==='Escape'||event.ctrlKey||event.metaKey||event.altKey||event.key==='Shift')return;
+     event.preventDefault();
+     const key=eventCastingKey(event),note=$('castingKeyNote');
+     if(!key){note.textContent='Choose an unused letter, digit or Shift chord.';return;}
+     if(state.castingKeys.some((value,i)=>value===key&&i!==index)){note.textContent=key+' is already assigned.';return;}
+     state.castingKeys[index]=key;input.value=key;
+     note.textContent=label+' slot '+(slot+1)+' with '+key+'.';onChange();
+    };
+    field.append(input);row.append(field);
+   }
+   grid.append(row);
+  }
+ }
+ $('resetCastingKeys').onclick=()=>{
+  getProgress().castingKeys=[...defaultCastingKeys];showCastingKeys();
+  $('castingKeyNote').textContent='Default casting keys restored.';onChange();
+ };
  function showSpells(){
   const list=$('savedSpells');list.replaceChildren();
   for(const spell of getRecipes()){
    const p=document.createElement('article'),title=document.createElement('strong'),hint=document.createElement('small'),actions=document.createElement('div');
    title.textContent=spell.name;hint.textContent=spell.hint||'Your own working';actions.className='recipe-actions';p.append(title,hint,actions);
-   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. PROJECT follows your aim. Utility TARGET follows your selection.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
+   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. PROJECT follows your aim. TARGET is the subject under your reticle at the start.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
    for(let i=0;i<4;i++){
     const button=document.createElement('button');button.textContent='Slot '+(i+1);button.classList.toggle('equipped',getProgress().slots[i]===spell.id);
     button.onclick=()=>{getProgress().slots[i]=spell.id;onChange();showSpells();};actions.append(button);
    }
-   if(spell.id.startsWith('custom_')){const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{const state=getProgress();state.custom=state.custom.filter(s=>s.id!==spell.id);state.slots=state.slots.map(id=>id===spell.id?null:id);onChange();showSpells();};actions.append(del);}
+   const state=getProgress(),label=document.createElement('label'),rune=document.createElement('input');
+   label.className='rune-binding';label.textContent='Rune combo ';
+   rune.maxLength=6;rune.value=state.runes[spell.id]||'';rune.placeholder='e.g. KF';rune.setAttribute('aria-label',spell.name+' rune combo');
+   rune.onchange=()=>{
+    const value=rune.value.trim(),key=runeKey(value),note=$('glossaryNote');
+    if(value&&!key){note.textContent='Use two to six letters or digits.';rune.value=state.runes[spell.id]||'';return;}
+    if(key&&Object.entries(state.runes).some(([id,assigned])=>id!==spell.id&&assigned===key)){
+     note.textContent=key+' is already assigned.';rune.value=state.runes[spell.id]||'';return;
+    }
+    if(key)state.runes[spell.id]=key;else delete state.runes[spell.id];
+    rune.value=key||'';note.textContent=key?spell.name+' · Q, '+key.split('').join(' ')+', Enter.':'Rune combo cleared.';onChange();
+   };
+   label.append(rune);actions.append(label);
+   if(spell.id.startsWith('custom_')){const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{state.custom=state.custom.filter(s=>s.id!==spell.id);state.slots=state.slots.map(id=>id===spell.id?null:id);delete state.runes[spell.id];onChange();showSpells();};actions.append(del);}
    list.append(p);
   }
  }

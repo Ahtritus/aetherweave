@@ -2,11 +2,16 @@ import {spellSource} from './palette.mjs';
 import {assignWordKeys} from './word-keys.mjs';
 import {sluiceObjective,waterWallFormula} from './sluice.mjs';
 import {townObjective} from './town-story.mjs';
+import {validateLiveProgram} from './live-magic.mjs';
+import {defaultCastingKeys,defaultRunes,restoreCastingKeys,restoreRunes} from './casting-keys.mjs';
+import {cisternKeeper,pressurePair,vessels} from './spell-workshop.mjs';
 
 export const recipes={
  missile:{name:'Magic Missile',formula:'PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m',hint:'A quick, precise bolt',color:'#a9bdff'},
  push:{name:'Force Push',formula:'PROJECT FORCE AT TARGET WITH 18 J FOR 0.25 s WITHIN 14 m',hint:'Interrupt and scatter nearby foes',color:'#b8e0cc'},
  ring:{name:'Force Ring',formula:'PROJECT FORCE AT SELF WITH 22 J FOR 0.25 s WITHIN 2 m',hint:'An outward pulse centered on you',color:'#b8e0cc'},
+ keeper:{name:'Cistern Keeper',formula:cisternKeeper,hint:'Measure and top up Voss’s cistern on a timer',color:'#90cfc3'},
+ pressure:{name:'Pressure Pair',formula:pressurePair,hint:'Push a foe, then follow with a missile',color:'#b8e0cc'},
  water:{name:'Water Blast',formula:'PROJECT WATER AT TARGET WITH 22 J FOR 0.4 s WITHIN 22 m',hint:'Knock back foes; extinguish fire',color:'#7ad8ed'},
  fire:{name:'Fireball',formula:'PROJECT HEAT AT TARGET WITH 34 J FOR 0.5 s WITHIN 26 m',hint:'An explosive burst of heat',color:'#ffa969'},
  ember:{name:'Ember Dart',formula:'PROJECT HEAT AT TARGET WITH 16 J FOR 0.3 s WITHIN 24 m',hint:'Orin’s favourite tavern trick',color:'#ffa969'},
@@ -107,7 +112,7 @@ export function insureCart(p){
  if(p.gold<6)return 'Six crowns pays the outriders.';
  p.gold-=6;p.flags.underwrite=true;p.flags.contract=true;return 'The outriders take your silver. Ada can sell tonics at four crowns again. Bring Sera two duskfangs to reopen the road.';
 }
-export function newProgress(seed=7){return {version:2,seed,gold:18,hp:100,mana:50,wardWater:0,bag:{tonic:3},learned:['missile','push','lantern'],words:[...starterWords],custom:[],bindings:assignWordKeys(starterWords),slots:['missile','push','water','fire'],flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null};}
+export function newProgress(seed=7){return {version:2,seed,gold:18,hp:100,mana:50,wardWater:0,bag:{tonic:3},learned:['missile','push','lantern'],words:[...starterWords],custom:[],bindings:assignWordKeys(starterWords),slots:['missile','push','water','fire'],castingKeys:[...defaultCastingKeys],runes:{...defaultRunes},vessels:{},flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null};}
 export function restoreProgress(raw,seed=7){
  try{
   const p=typeof raw==='string'?JSON.parse(raw):raw;
@@ -130,6 +135,9 @@ export function restoreProgress(raw,seed=7){
   if(Array.isArray(p.custom))n.custom=p.custom.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('custom_')&&typeof r.name==='string'&&typeof r.formula==='string'&&r.formula.length<=4000).slice(0,32);
   if(n.custom.some(recipe=>recipe.id===p.tutorialRecipe))n.tutorialRecipe=p.tutorialRecipe;
   if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
+  n.castingKeys=restoreCastingKeys(p.castingKeys);
+  n.runes=restoreRunes(p.runes,learnedRecipes(n));
+  for(const {id,capacity} of vessels)if(Number.isFinite(p.vessels?.[id]))n.vessels[id]=Math.max(0,Math.min(capacity,p.vessels[id]));
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
   if(Number.isFinite(p.wardWater))n.wardWater=Math.max(0,Math.min(SpellEngine.wardWaterCapacity,p.wardWater));
@@ -163,9 +171,7 @@ export function prepareCast(p,objects,target,{id,source,aimProjectiles=false}){
  const formula=recipe?.formula || spellSource(source||'',p.bindings,SpellCompiler);
  // An acquired recipe is an explicit capability, not permission to author unknown words.
  if(!recipe || recipe.id.startsWith('custom_'))assertKnowledge(p,formula);
- const plan=SpellCompiler.compile(formula,objects,target,{aimProjectiles});
- if(plan.interval||plan.body.length>8||plan.body.some(n=>!['PROJECT','WARD','EMIT','MOVE','HOLD','SENSE','TRANSFER'].includes(n.op)))throw Error('Prepare up to eight direct actions. Use the workbench for scheduled programs.');
- return plan;
+ return validateLiveProgram(SpellCompiler.compile(formula,objects,target,{aimProjectiles}));
 }
 export function saveRecipe(p,name,source,objects,editingId){
  name=name.trim();if(!name||name.length>32)throw Error('Use a spell name of 1–32 characters.');
