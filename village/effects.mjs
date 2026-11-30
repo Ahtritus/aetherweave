@@ -1,0 +1,81 @@
+import * as T from '../node_modules/three/build/three.module.js';
+
+const white=0xf1f7ff;
+const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1);
+function material(color,opacity=1){return new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});}
+function mesh(g,geometry,color,scale=[1,1,1],position=[0,0,0],opacity=1){
+ const m=new T.Mesh(geometry,material(color,opacity));m.scale.set(...scale);m.position.set(...position);g.add(m);return m;
+}
+function arc(g,color,r,y,opacity=1){
+ const points=[];for(let i=0;i<=24;i++){const a=-1.15+i/24*2.3;points.push(new T.Vector3(Math.sin(a)*r,y,Math.cos(a)*r*.45));}
+ const curve=new T.CatmullRomCurve3(points);return mesh(g,new T.TubeGeometry(curve,24,.027,4,false),color,[1,1,1],[0,0,0],opacity);
+}
+function groundRing(g,color,r,opacity=.7){const m=mesh(g,ring,color,[r,r,r],[0,.05,0],opacity);m.rotation.x=-Math.PI/2;return m;}
+function release(g){g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
+function shotVisual(s){
+ const g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;g.userData.kind=kind;
+ if(kind==='AETHER'){
+  const tip=mesh(g,crystal,white,[1.1,1.7,1.1],[0,0,.13]);tip.rotation.x=Math.PI/2;
+  for(let i=0;i<9;i++)mesh(g,sphere,i%2?0xb599ff:0x87c9ff,[.085-i*.007,.07-i*.005,.17],[Math.sin(i*1.4)*.07,Math.cos(i*1.4)*.07,-.18-i*.19],.95-i*.085);
+ }else if(kind==='FORCE'){
+  for(let i=0;i<3;i++){arc(g,0xc4f6dd,.7+i*.28,0,.85-i*.2);arc(g,0x88d8bb,.7+i*.28,-.55,.4-i*.08);}
+  for(let i=0;i<5;i++)mesh(g,sphere,0xe0ffed,[.025,.025,.6],[(i-2)*.28,(i%2-.5)*.35,-.35],.65);
+ }else if(kind==='WATER'){
+  for(let i=0;i<14;i++)mesh(g,sphere,i%4===0?0xd7faff:0x51bedc,[.09+(i%3)*.03,.08,.22],[(Math.sin(i*2.4))*.32,Math.cos(i*2.4)*.2,-i*.12],.85);
+  arc(g,0xa0f0ff,.65,-.1,.9);
+ }else if(kind==='HEAT'){
+  const power=Math.min(1.3,Math.max(.65,s.damage/35));g.userData.power=power;
+  mesh(g,flame,0xffe09a,[.29*power,.3*power,.4*power]);
+  for(let i=0;i<7;i++)mesh(g,flame,i%2?0xffa34a:0xe97036,[.2,.22,.3],[(Math.sin(i*2))*.13,Math.cos(i*2)*.12,-.2-i*.13],.95-i*.09);
+  for(let i=0;i<7;i++)mesh(g,sphere,0xffc85b,[.025,.025,.05],[Math.sin(i*2.7)*.4,Math.cos(i*2.7)*.3,-.5-i*.19],.8);
+ }else{
+  for(let i=0;i<6;i++)mesh(g,sphere,i%2?0xd2ee9b:0x87b86d,[.13,.13,.15],[Math.sin(i*2)*.13,Math.cos(i*2)*.13,-i*.15],.8-i*.07);
+ }
+ return g;
+}
+function impactVisual(e){
+ const g=new T.Group(),kind=e.resource||'AETHER';g.userData.kind=kind;
+ if(kind==='FORCE')for(let i=0;i<3;i++)groundRing(g,0xb7f1cf,1,.7-i*.15);
+ else if(kind==='WATER'){
+  groundRing(g,0xb3eff8,1,.75);
+  for(let i=0;i<12;i++)mesh(g,sphere,i%3?0x6ccee8:0xf1ffff,[.075,.12,.075],[0,0,0],.9);
+ }else if(kind==='HEAT'){
+  mesh(g,flame,0xffd281,[.2,.2,.2],[0,.7,0],.9);
+  for(let i=0;i<8;i++)mesh(g,flame,i%2?0xf18a3a:0x977361,[.2,.2,.2],[0,.6,0],.8);
+ }else{
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7,m=mesh(g,sphere,i%2?0xc1a6ff:white,[.025,.025,.45],[Math.sin(a)*.25,.8+Math.cos(a)*.25,0],.9);m.rotation.z=-a;}
+ }
+ return g;
+}
+export function createSpellEffects(scene){
+ const entries=new Map();
+ function get(key,create){if(entries.has(key))return entries.get(key);const g=create();scene.add(g);entries.set(key,g);return g;}
+ function update(field){
+  const active=new Set();
+  for(const s of field.shots){
+   active.add(s);const g=get(s,()=>shotVisual(s));g.position.set(s.x,s.y||1.1,s.z);g.rotation.y=Math.atan2(s.dx,s.dz);
+   const age=s.travel/s.speed;
+   if(s.resource==='FORCE')g.scale.setScalar(.75+Math.min(1,age*3)*.5);
+   if(s.resource==='HEAT')g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
+  }
+  for(const e of field.impacts){
+   active.add(e);const g=get(e,()=>impactVisual(e)),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
+   g.position.set(e.x,.08,e.z);g.rotation.y=Math.atan2(e.dx||0,e.dz??1);
+   if(e.resource==='FORCE'){g.children.forEach((m,i)=>{m.scale.setScalar(Math.max(.01,(f*1.8-i*.18))*r);m.material.opacity=(1-f)*(.8-i*.15);});}
+   else if(e.resource==='WATER')g.children.forEach((m,i)=>{
+    if(i===0)m.scale.setScalar(.2+f*r*1.3);
+    else{const a=i*2.399;m.position.set(Math.sin(a)*f*r,Math.max(.03,Math.sin(f*Math.PI)*(1+i%3*.15)),Math.cos(a)*f*r);}
+    m.material.opacity=1-f;
+   });
+   else if(e.resource==='HEAT')g.children.forEach((m,i)=>{const a=i*2.4;m.scale.setScalar((.15+Math.sin(f*Math.PI)*.6)*r*(i===0?.6:.32));m.position.set(Math.sin(a)*f*r*.7,.5+f*(i%3)*.6,Math.cos(a)*f*r*.7);m.material.opacity=(1-f)*.85;});
+   else{g.scale.setScalar(.5+f*1.7);g.children.forEach(m=>m.material.opacity=1-f);}
+  }
+  for(const e of field.effects){
+   const o=field.objects[e.id];if(!o)continue;active.add(e);
+   const g=get(e,()=>{const g=new T.Group();if(e.op==='EMIT'){mesh(g,sphere,0xffdf94,[.13,.13,.13],[0,1,0],.8);g.add(new T.PointLight(0xffdba0,7,8));}else{groundRing(g,e.resource==='WATER'?0x7ed9ed:0xd7d6a9,.65,.6);}return g;});
+   g.position.set(o.x,o.y||0,o.z);if(e.into){const b=field.objects[e.into],f=(field.time-e.start)/(e.end-e.start);g.position.lerp(new T.Vector3(b.x,b.y||0,b.z),f);g.position.y+=Math.sin(f*Math.PI);}
+  }
+  for(const [key,g] of entries)if(!active.has(key)){scene.remove(g);release(g);entries.delete(key);}
+ }
+ return {update,dispose(){for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();}};
+}

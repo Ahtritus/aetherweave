@@ -1,0 +1,172 @@
+/* Real-time adapter for the workbench's compiled primitive instructions. Coordinates are metres. */
+(() => {
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
+  const town={x:4,z:3,y:0};
+  const placements={self:[7,7],crate:[7,5],barrel:[9,6],well:[4,6],stone:[5,8],lamp:[8,3]};
+  function create(){
+    const state=SpellEngine.world();
+    delete state.objects.tower;
+    for(const [id,o] of Object.entries(state.objects)){
+      [o.x,o.z]=placements[id];o.vz=0;o.id=id;
+    }
+    state.objects.crate.props.MASS=1.5;
+    state.objects.stone.props.MASS=1;
+    state.objects.self.props.AETHER=40;
+    state.objects.lamp.props.TEMPERATURE=60;
+    Object.assign(state,{coins:8,stock:30,till:22,effects:[],shots:[],impacts:[],time:0,walk:0});
+    return state;
+  }
+  function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
+  function quote(s,n){
+    const self=s.objects.self, obj=id=>{
+      const o=s.objects[id];
+      const reach=n.reach ?? n.expr?.reach;
+      if(!o || distance(o,self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
+      return o;
+    };
+    const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr.id);
+    const b=n.op==="TRANSFER"?obj(n.into):null;
+    const range=distance(a,self)+(b?distance(a,b):0);
+    const loss=1+range*0.08;
+    const ae=self.props.AETHER;
+    let amount=0,cost=0;
+    if(n.op==="PROJECT"){
+      if(a.props.HEALTH<=0)throw Error("That target is already defeated.");
+      if(s.lineBlocked?.(self,a))throw Error("The shot is blocked. Find a clear line of sight.");
+      cost=SpellEngine.projectileSpec(n,range).cost;
+    }else if(n.op==="TRANSFER"){
+      const water=n.resource==="WATER";
+      const price=loss*(water?0.34+0.09*Math.max(0,b.y-a.y):0.005*(1+Math.max(0,b.props.TEMPERATURE-a.props.TEMPERATURE)/50));
+      const supply=water?a.props.VOLUME:Math.max(0,(a.props.TEMPERATURE+273.15)*thermal(a));
+      const room=water?b.props.CAPACITY-b.props.VOLUME:Infinity;
+      amount=Math.min(n.amount,supply,room,ae/price);
+      if(amount<=0.00001)throw Error(supply<=0?"Source is empty.":room<=0?"Destination is full.":"Your aether reserve is empty.");
+      if(!n.partial && amount<n.amount)throw Error("Insufficient supply, space or charge for an exact transfer.");
+      cost=amount*price;
+    }else if(n.op==="SENSE")cost=0.1*loss;
+    else {
+      cost=n.op==='EMIT'?n.strength*n.duration*.009*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
+      if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
+    }
+    if(ae+1e-9<cost)throw Error("Insufficient charge. Visit the exchange or gather ambient aether.");
+    return {a,b,cost,amount};
+  }
+  function cast(s,n){
+    const {a,b,cost,amount}=quote(s,n);
+    if(n.op==="PROJECT") {
+      const self=s.objects.self, d=distance(self,a),spec=SpellEngine.projectileSpec(n,d);
+      const length=Math.hypot(a.x-self.x,a.z-self.z)||1;
+      s.shots.push({...spec,x:self.x,z:self.z,y:1,dx:(a.x-self.x)/length,dz:(a.z-self.z)/length,speed:Math.max(8,d/n.duration),travel:0,range:n.reach+1,owner:'self',target:a.id});
+      self.props.AETHER=Math.max(0,self.props.AETHER-cost);
+      return 'Cast '+n.resource.toLowerCase()+' · −'+cost.toFixed(1)+' ae';
+    }
+    const effect={op:n.op,id:a.id,into:b?.id,resource:n.resource,dir:n.dir,strength:n.strength,
+      end:s.time+(n.duration || 1.2),start:s.time};
+    let message="";
+    if(n.op==="TRANSFER"){
+      if(n.resource==="WATER"){
+        const before=thermal(b);
+        b.props.TEMPERATURE=(before*b.props.TEMPERATURE+amount*4184*a.props.TEMPERATURE)/(before+amount*4184);
+        a.props.VOLUME-=amount;b.props.VOLUME+=amount;
+        for(const o of [a,b])if(o.dryMass)o.props.MASS=o.dryMass+o.props.VOLUME;
+      }else{a.props.TEMPERATURE-=amount/thermal(a);b.props.TEMPERATURE+=amount/thermal(b);}
+      message=amount.toFixed(2)+(n.resource==="WATER"?" L":" J")+" transferred to "+b.name+".";
+    }else if(n.op==="SENSE"){
+      message=a.name+" · "+n.expr.prop.toLowerCase()+" "+Number(a.props[n.expr.prop].toFixed(3))+" "+n.expr.unit;
+    }else {
+      if(n.op==="MOVE" && n.anchor){
+        const sign=n.dir==="AWAY"?-1:1, ref=s.objects[n.anchor], d=distance(a,ref);
+        effect.vector=[(ref.x-a.x)*sign/d,(ref.z-a.z)*sign/d,(ref.y-a.y)*sign/d];
+      }
+      effect.origin=[a.x,a.z,a.y];
+      message=({EMIT:"Light anchored to ",MOVE:"Applied force to ",HOLD:"Holding "})[n.op]+a.name+" for "+n.duration+" s.";
+    }
+    s.objects.self.props.AETHER=Math.max(0,s.objects.self.props.AETHER-cost);
+    s.effects.push(effect);return message+"  −"+cost.toFixed(2)+" ae";
+  }
+  function tick(s,dt,dx=0,dz=0){
+    if(dt<=0)return;
+    const self=s.objects.self;
+    const norm=Math.hypot(dx,dz);
+    if(norm){
+      const x=clamp(self.x+dx/norm*dt*2.7,0.5,13.5),z=clamp(self.z+dz/norm*dt*2.7,0.5,11.5);
+      const blocked=(x,z)=>(x>1.2&&x<5.1&&z>0.8&&z<3.0)||distance({x,z,y:0},s.objects.well)<0.6;
+      if(!blocked(x,self.z))self.x=x;
+      if(!blocked(self.x,z))self.z=z;
+      s.walk+=dt;
+    }
+    for(const o of Object.values(s.objects)){
+      if(!o.movable)continue;
+      const m=o.props.MASS;
+      let fx=0,fz=0,fy=-9.81*m;
+      for(const e of s.effects){
+        if(e.id!==o.id || !["MOVE","HOLD"].includes(e.op))continue;
+        const fraction=clamp((e.end-s.time)/dt,0,1);
+        const v=e.vector || [0,0,e.dir==="DOWN"?-1:1];
+        if(e.op==="MOVE"){fx+=v[0]*e.strength*fraction;fz+=v[1]*e.strength*fraction;fy+=v[2]*e.strength*fraction;}
+        else{
+          const force=[(e.origin[0]-o.x)*18-o.vx*6,(e.origin[1]-o.z)*18-o.vz*6,(e.origin[2]-o.y)*18-o.vy*6+9.81].map(x=>x*m);
+          const k=fraction*Math.min(1,e.strength/(Math.hypot(...force)||1));
+          fx+=force[0]*k;fz+=force[1]*k;fy+=force[2]*k;
+        }
+      }
+      const drag=Math.exp(-dt*(o.y<0.01?3.5:0.3));
+      o.vx=(o.vx+fx/m*dt)*drag;o.vz=(o.vz+fz/m*dt)*drag;o.vy+=fy/m*dt;
+      const bounds=s.bounds || [.4,13.6,.4,11.6];
+      const nx=clamp(o.x+o.vx*dt,bounds[0],bounds[1]),nz=clamp(o.z+o.vz*dt,bounds[2],bounds[3]);
+      if(!s.obstructed?.(nx,o.z,o))o.x=nx;else o.vx=0;
+      if(!s.obstructed?.(o.x,nz,o))o.z=nz;else o.vz=0;
+      o.y=Math.max(0,o.y+o.vy*dt);if(!o.y)o.vy=Math.max(0,o.vy);
+      o.props.SPEED=Math.hypot(o.vx,o.vz,o.vy);
+    }
+    s.time+=dt;s.effects=s.effects.filter(e=>e.end>s.time);
+    tickShots(s,dt);
+    for(const o of Object.values(s.objects)){
+      o.props.BRIGHTNESS=12;
+      for(const e of s.effects)if(e.op==="EMIT")o.props.BRIGHTNESS+=e.strength/(4*Math.PI*Math.max(0.25,distance(o,s.objects[e.id])**2));
+    }
+    self.props.AETHER=Math.min(50,self.props.AETHER+dt*(s.regen??0.09));
+    s.stock=Math.min(50,s.stock+dt*0.12);
+  }
+  function tradePrice(s){return Math.ceil(2+3*(1-s.stock/50));}
+  function trade(s,buy){
+    if(distance(s.objects.self,town)>3)throw Error("Walk to the exchange counter.");
+    if(buy){
+      const price=tradePrice(s);
+      if(s.coins<price || s.stock<10 || s.objects.self.props.AETHER>40.00001)throw Error("A refill needs 10 ae of space, 10 ae of stock and "+price+" coins.");
+      s.stock-=10;s.coins-=price;s.till+=price;s.objects.self.props.AETHER+=10;
+      return "Bought 10 ae for "+price+" coins.";
+    }
+    const b=s.objects.barrel;
+    if(distance(b,town)>7)throw Error("Bring the barrel within 7 m of the counter.");
+    if(b.props.VOLUME<5 || s.till<2)throw Error("Delivery needs 5 L in the barrel and 2 coins in the till.");
+    b.props.VOLUME-=5;b.props.MASS=b.dryMass+b.props.VOLUME;s.till-=2;s.coins+=2;
+    return "Delivered 5 L. Earned 2 coins.";
+  }
+  function tickShots(s,dt){
+    s.impacts=s.impacts.filter(e=>e.until>s.time);
+    for(const shot of s.shots){
+      if(shot.done)continue;
+      const steps=Math.max(1,Math.ceil(shot.speed*dt/.22)),step=shot.speed*dt/steps;
+      for(let i=0;i<steps&&!shot.done;i++){
+        shot.x+=shot.dx*step;shot.z+=shot.dz*step;shot.travel+=step;
+        if(shot.travel>shot.range||s.shotBlocked?.(shot.x,shot.z)){shot.done=true;break;}
+        const target=Object.values(s.objects).find(o=>o.id!==shot.owner&&o.combat&&o.props.HEALTH>0&&
+          ((shot.owner==='self'&&o.faction==='hostile')||(shot.owner!=='self'&&o.id==='self'))&&Math.hypot(o.x-shot.x,o.z-shot.z)<(o.radius||.55)+.28);
+        const anchor=s.objects[shot.target];
+        const hit=target || (shot.owner==='self'&&anchor&&!anchor.combat&&Math.hypot(anchor.x-shot.x,anchor.z-shot.z)<.7?anchor:null);
+        if(!hit)continue;
+        shot.done=true;s.impacts.push({x:shot.x,z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,radius:shot.radius||.7,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
+        const victims=shot.owner==='self'?Object.values(s.objects).filter(o=>o===hit||o.faction==='hostile'&&o.props.HEALTH>0&&Math.hypot(o.x-shot.x,o.z-shot.z)<=shot.radius):[hit];
+        for(const victim of victims){
+          if(victim.id==='self'&&victim.invulnerable>0)continue;
+          const damage=SpellEngine.impact(victim,shot,{dx:shot.dx,dz:shot.dz});
+          s.onImpact?.(victim,damage,shot);
+        }
+      }
+    }
+    s.shots=s.shots.filter(e=>!e.done);
+  }
+  globalThis.Field={create,quote,cast,tick,tickShots,trade,tradePrice,distance,town};
+})();

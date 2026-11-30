@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {layout,folk,economy,job,buy,blocked} from './world.mjs';
+test('repeatable metre-scale plan and distinct residents',()=>{assert.deepEqual(layout(7).buildings,layout(7).buildings);assert.notDeepEqual(layout(7).buildings,layout(8).buildings);assert.equal(folk.length,10);for(const f of folk)assert.ok(folk.some(other=>other[0]===f[3]))});
+test('jobs debit stock and transfer a finite purse exactly once',()=>{let e=economy();job(e,0);job(e,0);assert.equal(e.jobs[0],'accepted');e.bag.water=2;job(e,0);job(e,0);assert.equal(e.coins,11);assert.equal(e.purses[0],9);assert.equal(e.bag.water,0)});
+test('exchange conserves coins and charge',()=>{let e=economy();buy(e);assert.equal(e.ae+e.stock,65);assert.equal(e.till+e.coins,43);const copy={...e};buy(e);assert.deepEqual(e,copy)});
+test('walls and bounds stop walking while doorway stays open',()=>{const walls=[{x:-2,z:2,w:2,d:.22},{x:2,z:2,w:2,d:.22}];assert.equal(blocked(0,2,walls),false);assert.equal(blocked(2,2,walls),true);assert.equal(blocked(1001,0,walls),true)});

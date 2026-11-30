@@ -1,0 +1,11 @@
+// Local static asset server. All simulation and session state live in the browser.
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html"};
+const port=Number(process.env.PORT || 8128);
+http.createServer((req,res)=>{
+ let name;
+ try{name=decodeURIComponent(new URL(req.url,"http://localhost").pathname)}catch{res.writeHead(400).end();return}
+ const file=path.resolve(__dirname,"."+ (name==="/"?"/index.html":name));
+ if(!file.startsWith(__dirname+path.sep)||!Object.hasOwn(types,path.extname(file))){res.writeHead(404).end();return}
+ fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.writeHead(200,{"Content-Type":types[path.extname(file)],"Cache-Control":"no-cache"});res.end(data)});
+}).listen(port,"127.0.0.1",()=>console.log("Alderwick: http://127.0.0.1:"+port));

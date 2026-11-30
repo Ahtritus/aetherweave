@@ -1,0 +1,247 @@
+/* Both input languages produce the same instruction tree. */
+(() => {
+  "use strict";
+  const properties = {
+    MASS: "kg", VOLUME: "L", CAPACITY: "L", TEMPERATURE: "°C",
+    BRIGHTNESS: "lux", SPEED: "m/s", AETHER: "ae"
+  };
+  const units = {kg:"kg", l:"L", j:"J", n:"N", lm:"lm", lux:"lux", ae:"ae",
+    m:"m", s:"s", min:"s", ms:"s", "m/s":"m/s", "°c":"°C", c:"°C"};
+  const comparison = {BELOW:"<", ABOVE:">", EQUALS:"=", ATLEAST:">=", ATMOST:"<=",
+    "<":"<", ">":">", "=":"=", "==":"=", "<=":"<=", ">=":">="};
+  const quickActions = {E:"Emit", M:"Move", H:"Hold", Q:"Sense", R:"Transfer", P:"Project"};
+  const measurements = {M:"MASS", V:"VOLUME", C:"CAPACITY", T:"TEMPERATURE", B:"BRIGHTNESS", P:"SPEED", A:"AETHER"};
+  const directions = {U:"UP", D:"DOWN", I:"TOWARD SELF", O:"AWAY FROM SELF"};
+  const transferDefaults = {
+    W:{resource:"WATER", amount:"5 L", from:"well", into:"barrel"},
+    H:{resource:"HEAT", amount:"100 J", from:"lamp", into:"stone"}
+  };
+  const names = {S:"SELF", T:"TARGET"};
+  const title = word => word[0]+word.slice(1).toLowerCase();
+  function quick(input, endpoints) {
+    const keys = input.toUpperCase().replace(/\s/g, "");
+    let choices = quickActions, source = "", resourceKey = "", measurement = "";
+    const decoded = [];
+    for (const [index,key] of Array.from(keys).entries()) {
+      if (!Object.hasOwn(choices,key)) {
+        const expected = Object.entries(choices).map(([k,v]) => k+" ("+v+")");
+        throw Error(expected.length ? "At key "+(index+1)+", choose "+expected.join(" or ")+"."
+          : "The sequence is complete. Remove the extra key.");
+      }
+      decoded.push(choices[key]);
+      choices = {};
+      const action = keys[0];
+      if (index === 0) {
+        if (action==="E") choices={L:"Light"};
+        if (action==="M") choices={U:"Up",D:"Down",I:"Toward you",O:"Away from you"};
+        if (action==="H") source="HOLD TARGET WITH 12 N FOR 1 s";
+        if (action==="Q") choices=Object.fromEntries(Object.entries(measurements).map(([k,v])=>[k,title(v)]));
+        if (action==="R") choices={W:"Water",H:"Heat"};
+        if (action==="P") choices={A:"Aether",F:"Force",W:"Water",H:"Heat"};
+      } else if (action==="E") {
+        if (key==="F") {source=""; choices={S:"Self",T:"Target"};}
+        else {
+          source="EMIT LIGHT AT "+(names[key] || "SELF")+" WITH 80 lm FOR 5 s";
+          if (key==="L") choices={F:"From"};
+        }
+      } else if (action==="M") {
+        source="MOVE TARGET "+directions[key]+" WITH 20 N FOR 1 s";
+      } else if (action==="Q") {
+        if (index===1) {
+          measurement=measurements[key];
+          choices={S:"Self",T:"Target"};
+        }
+        source="SENSE "+measurement+" OF "+(index===1?"TARGET":names[key]);
+      } else if (action==="P") {
+        const resource={A:'AETHER',F:'FORCE',W:'WATER',H:'HEAT'}[key];
+        source='PROJECT '+resource+' AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m';
+      } else if (action==="R") {
+        resourceKey=key;
+        const spec=transferDefaults[key];
+        const {from,into}=endpoints?.[key] || spec;
+        if (![from,into].every(id=>typeof id==="string" && /^[a-z_]\w*$/i.test(id))) throw Error("Choose both transfer endpoints.");
+        source="TRANSFER UPTO "+spec.amount+" "+spec.resource+" FROM @"+from+" INTO @"+into;
+      }
+    }
+    return {source, next:Object.keys(choices), choices, decoded:decoded.join(" "), resourceKey};
+  }
+  function lex(source) {
+    if (source.length > 16000) throw Error("Keep the program under 16,000 characters.");
+    const tokens = [];
+    const pattern = /[ \t]+|#[^\r\n]*|\r?\n|@[a-z_]\w*|at[ \t]+least\b|at[ \t]+most\b|up[ \t]+to\b|m\/s\b|°c\b|[a-z_]\w*|-?(?:\d+(?:\.\d+)?|\.\d+)|<=|>=|==|[=<>{}();]|./giy;
+    let line = 1, col = 1;
+    for (const match of source.matchAll(pattern)) {
+      const raw = match[0];
+      if (!/^[ \t#]/.test(raw)) tokens.push({v:raw.trim().toUpperCase().replace(/[ \t]/g,"") || "\n",line,col});
+      if (raw.endsWith("\n")) { line++; col = 1; } else col += raw.length;
+    }
+    tokens.push({v:"<END>",line,col});
+    return tokens;
+  }
+  function compile(source, objects, selected) {
+    const tokens = lex(source);
+    let i = 0, depth = 0;
+    const peek = () => tokens[i].v;
+    const fail = (msg, t=tokens[i]) => { throw Error("Line " + t.line + ", column " + t.col + ". " + msg); };
+    const take = (v) => { if (peek() !== v) return false; i++; return true; };
+    const need = v => { if (!take(v)) fail("Expected " + v + "."); };
+    const separators = () => { while (take("\n") || take(";")) {} };
+    function ref() {
+      const word = peek();
+      const id = word === "SELF" ? "self" : word === "TARGET" ? selected : word.slice(1).toLowerCase();
+      if (!["SELF","TARGET"].includes(word) && !word.startsWith("@")) fail("Choose SELF, TARGET, or a named object.");
+      if (!id || !Object.hasOwn(objects,id)) fail(word === "TARGET" ? "Select a target for this spell." : "Unknown object " + word + ".");
+      i++; return id;
+    }
+    function quantity(unit, positive=false) {
+      const t = tokens[i], number = Number(peek());
+      if (!Number.isFinite(number)) fail("Expected a measured number.");
+      i++;
+      const suffix = peek().toLowerCase();
+      if (!Object.hasOwn(units,suffix) || (unit && units[suffix] !== unit)) fail("Expected " + (unit || "a unit") + ".");
+      i++;
+      const n = number * (suffix === "min" ? 60 : suffix === "ms" ? 0.001 : 1);
+      if (!Number.isFinite(n) || Math.abs(n)>1e9 || (positive && n<=0)) fail("Quantity outside the supported range.", t);
+      return {kind:"literal", unit:units[suffix], n};
+    }
+    function reach(max=64) {
+      if (!take("WITHIN")) return Math.min(10,max);
+      const r = quantity("m", true).n;
+      if (r>max) fail("Maximum reach is "+max+" m.");
+      return r;
+    }
+    function sense() {
+      const prop = peek();
+      if (!Object.hasOwn(properties,prop)) fail("Choose a measurable property.");
+      i++; need("OF");
+      const id = ref();
+      if (!Object.hasOwn(objects[id].props,prop)) fail(objects[id].name + " has no " + prop.toLowerCase() + " reading.");
+      return {kind:"sense", unit:properties[prop], prop,id,reach:reach()};
+    }
+    function value(vars) {
+      if (take("SENSE")) return sense();
+      if (vars.has(peek())) { const name=tokens[i++].v; return {kind:"variable",name,unit:vars.get(name)}; }
+      if (["TRUE","FALSE"].includes(peek())) return {kind:"literal",unit:"bool",n:tokens[i++].v==="TRUE"};
+      return quantity();
+    }
+    function atom(vars) {
+      if (take("(")) { const node=condition(vars); need(")"); return node; }
+      const left=value(vars);
+      if (!Object.hasOwn(comparison,peek())) {
+        if (left.unit!=="bool") fail("Compare the measurement with a value.");
+        return left;
+      }
+      const op=comparison[tokens[i++].v], right=value(vars);
+      if (left.unit!==right.unit || (left.unit==="bool" && op!=="=")) fail("Comparison requires compatible units.");
+      return {kind:"compare",left,right,op};
+    }
+    function neg(vars) {
+      let invert=false;
+      while (take("NOT")) invert=!invert;
+      const expr=atom(vars);
+      return invert ? {kind:"not",expr} : expr;
+    }
+    function and(vars) {
+      let expr=neg(vars);
+      while (take("AND")) expr={kind:"and", left:expr,right:neg(vars)};
+      return expr;
+    }
+    function condition(vars) {
+      let expr=and(vars);
+      while (take("OR")) expr={kind:"or",left:expr,right:and(vars)};
+      return expr;
+    }
+    function block(vars) {
+      separators(); need("{");
+      if (++depth>12) fail("Blocks may nest up to 12 levels.");
+      const body=list(new Map(vars),"}"); need("}"); depth--; return body;
+    }
+    function statement(vars) {
+      const op=peek(); i++;
+      if (op==="LET") {
+        const name=peek();
+        if (!/^[A-Z_]\w*$/.test(name) || reserved.has(name) || vars.has(name)) fail("Choose an unused variable name.");
+        i++; need("="); const expr=value(vars); vars.set(name,expr.unit); return {op,name,expr};
+      }
+      if (op==="IF") {
+        const expr=condition(vars); take("THEN"); const body=block(vars), end=i;
+        separators(); let other=[];
+        if (take("ELSE")) other=block(vars); else i=end;
+        return {op,expr,body,other};
+      }
+      if (op==="REPEAT") {
+        const count=Number(peek());
+        if (!Number.isInteger(count) || count<1 || count>32) fail("Use a repeat count from 1 to 32.");
+        i++; need("TIMES"); return {op,count,body:block(vars)};
+      }
+      if (op==="SENSE") return {op,expr:sense()};
+      if (op==="PROJECT") {
+        const resource=peek();i++;
+        if (!["AETHER","FORCE","WATER","HEAT"].includes(resource)) fail("Project AETHER, FORCE, WATER, or HEAT.");
+        need("AT");const id=ref();
+        if(id==="self")fail("Choose a target other than yourself.");
+        need("WITH");const strength=quantity("J",true).n;
+        need("FOR");const duration=quantity("s",true).n;
+        if(strength<1 || strength>60 || duration<.1 || duration>2)fail("Project 1–60 J over 0.1–2 seconds.");
+        return {op,resource,id,strength,duration,reach:reach(32)};
+      }
+      if (op==="TRANSFER") {
+        const partial=take("UPTO"); if (!partial) take("EXACTLY");
+        const amount=quantity(null,true), resource=peek(); i++;
+        if (!["HEAT","WATER"].includes(resource)) fail("Choose WATER or HEAT.",tokens[i-1]);
+        const water=resource==="WATER";
+        if (amount.unit!==(water?"L":"J")) fail("Use " + (water?"litres":"joules") + " for " + resource + ".");
+        need("FROM"); const from=ref(); need("INTO"); const into=ref();
+        if (from===into) fail("Choose two different endpoints.");
+        for (const id of [from,into]) {
+          if (!Object.hasOwn(objects[id].props,water?"VOLUME":"TEMPERATURE")) fail(objects[id].name+" cannot transfer "+resource.toLowerCase()+".");
+        }
+        return {op,resource,amount:amount.n,partial,from,into,reach:reach()};
+      }
+      if (["MOVE","HOLD","EMIT"].includes(op)) {
+        if (op==="EMIT") { need("LIGHT"); if(!take('FROM'))need("AT"); }
+        const id=ref();
+        if (op!=="EMIT" && !objects[id].movable) fail(objects[id].name+" is fixed in place.");
+        let dir,anchor;
+        if (op==="MOVE") {
+          dir=peek();
+          if (!["UP","DOWN","TOWARD","AWAY"].includes(dir)) fail("Choose UP, DOWN, TOWARD, or AWAY FROM.");
+          i++; if (dir==="AWAY") need("FROM");
+          if (["TOWARD","AWAY"].includes(dir)) anchor=ref();
+          if(anchor===id)fail('A target cannot move toward or away from itself. Choose another target, or use UP to levitate yourself.');
+        }
+        const strength=take('WITH')?quantity(op==="EMIT"?"lm":"N",true).n:op==='EMIT'?80:objects[id].props.MASS*(op==='HOLD'?18:dir==='UP'?12:6);
+        const duration=take('FOR')?quantity("s",true).n:op==='EMIT'?5:2;
+        return {op,id,dir,anchor,strength,duration,reach:reach()};
+      }
+      fail("Unknown instruction " + op + ".",tokens[i-1]);
+    }
+    function list(vars,until) {
+      const nodes=[]; separators();
+      while (peek()!==until && peek()!=="<END>") {
+        nodes.push(statement(vars));
+        if (take("THEN")) { separators(); if ([until,"<END>"].includes(peek())) fail("Expected another instruction after THEN."); }
+        else if (![until,"<END>","\n",";"].includes(peek())) fail("Separate instructions with a newline or THEN.");
+        separators();
+      }
+      if (!nodes.length) fail("Enter at least one instruction.");
+      return nodes;
+    }
+    separators(); let interval=0, span=0, body;
+    if (take("EVERY")) {
+      interval=quantity("s",true).n; need("FOR"); span=quantity("s",true).n;
+      body=block(new Map()); separators(); need("<END>");
+    } else body=list(new Map(),"<END>");
+    const runs=interval ? Math.floor(span/interval+1e-10) : 1;
+    const cost=(nodes,metric)=>nodes.reduce((sum,n)=>{
+      if(n.op==="REPEAT") return sum+1*(metric==="steps")+n.count*cost(n.body,metric);
+      if(n.op==="IF") return sum+1*(metric==="steps")+Math.max(cost(n.body,metric),cost(n.other,metric));
+      return sum+(metric==="steps"?1:n.duration || 0);
+    },0);
+    if (runs<1 || runs>256 || runs*cost(body,"steps")>2048) throw Error("Use 1–256 runs and at most 2,048 executed steps.");
+    if (interval && cost(body,"duration")>interval) throw Error("One run takes longer than the interval.");
+    return {interval,span,runs,body};
+  }
+  const reserved=new Set(("SENSE MOVE HOLD TRANSFER EMIT PROJECT FORCE WATER HEAT LIGHT AETHER MASS VOLUME TEMPERATURE BRIGHTNESS CAPACITY SPEED SELF TARGET OF FROM INTO AT TOWARD AWAY UP DOWN WITHIN WITH FOR UPTO EXACTLY EVERY REPEAT TIMES LET IF THEN ELSE AND OR NOT BELOW ABOVE EQUALS ATLEAST ATMOST TRUE FALSE").split(" "));
+  globalThis.SpellCompiler={compile,quick,quickActions,transferDefaults,properties,words:[...reserved]};
+})();

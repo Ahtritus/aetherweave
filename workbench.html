@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aetherweave · Spell workbench</title><link rel="stylesheet" href="style.css"><script defer src="compiler.js"></script><script defer src="engine.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="brand"><span aria-hidden="true">✧</span> Aetherweave</div><a href="index.html">Enter Wellspring Hollow</a></header>
+<main><h1>Spell workbench</h1><p class="intro">Compose a spell, inspect its meaning, and cast it in a small practice world.</p>
+<div class="layout"><section class="desk" aria-label="Spell editor"><nav aria-label="Casting mode"><button id="quick" aria-pressed="true">Quick cast</button><button id="program" aria-pressed="false">Grimoire</button></nav>
+<div class="paper"><div id="actionKeys" role="group" aria-label="Start a quick cast"></div><label id="editorLabel" for="source">Casting sequence</label><textarea id="source" autocapitalize="off" autocomplete="off" spellcheck="false" rows="2" placeholder="Type or choose an action"></textarea>
+<div id="endpoints" hidden><label>From<select id="from"></select></label><label>Into<select id="into"></select></label></div>
+<div id="guide"></div><div id="examples" hidden><label for="sample">Load an example</label><select id="sample"></select></div>
+<div class="meaning"><h2>Spell reading</h2><pre id="reading" aria-live="polite"></pre></div>
+<div class="actions"><button id="cast" class="primary">Cast spell</button><small id="shortcut"></small></div></div></section>
+<aside><h2>Practice world</h2><label for="target">Selected target</label><select id="target"></select><dl id="facts"></dl><div class="balance"><span>Caster aether</span><strong id="fuel"></strong></div><div class="balance"><span>World time</span><strong id="clock"></strong></div><button id="reset">Reset world</button></aside></div>
+<section class="record"><h2>Cast record</h2><pre id="log" aria-live="polite">Cast a spell to see what happened.</pre></section>
+<details id="reference"><summary>Word reference</summary><div id="help"></div></details>
+</main></body></html>
