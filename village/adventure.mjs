@@ -26,6 +26,33 @@ export function villageClock(p){
  const minutes=Math.floor(8*60+p.playTime*2);
  return {day:1+Math.floor(minutes/1440),hour:Math.floor(minutes/60)%24,minute:minutes%60};
 }
+export function bakery(p){
+ const tick=Math.floor(p.playTime/10);
+ const b=p.bakery??={tick,grain:2,cargo:0,flour:0,loaves:4};
+ for(let t=b.tick+1;t<=tick;t++){
+  switch(t%16){
+   case 1: b.grain=Math.min(8,b.grain+3);break;
+   case 2: {
+    const capacity=p.flags.fangs||p.flags.underwrite||p.flags.cartMended?3:1;
+    b.cargo=Math.min(b.grain,capacity,6-b.flour);b.grain-=b.cargo;break;
+   }
+   case 9: b.flour+=b.cargo;b.cargo=0;break;
+   case 10: {
+    const batches=Math.min(b.flour,Math.floor((12-b.loaves)/2));
+    b.flour-=batches;b.loaves+=2*batches;break;
+   }
+  }
+ }
+ b.tick=tick;return b;
+}
+export function buyBread(p,player){
+ const b=bakery(p);
+ if(!b.loaves)return 'Elin: The shelf is empty. My next batch follows the grain delivery.';
+ if(player.props.HEALTH>=100)return 'You are already at full vitality.';
+ if(p.gold<2)return 'You need two crowns for a loaf.';
+ b.loaves--;p.gold-=2;const healed=Math.min(20,100-player.props.HEALTH);
+ player.props.HEALTH+=healed;return 'Warm bread restored '+healed+' vitality.';
+}
 export function market(p){
  const day=1+Math.floor(p.playTime/720);
  if(p.marketDay!==day){p.marketDay=day;p.chargeLots=p.flags.fangs?8:3;}
@@ -64,6 +91,13 @@ export function restoreProgress(raw,seed=7){
   const n=newProgress(p.seed);
   for(const k of ['gold','hp','mana','playTime','eventCount'])if(Number.isFinite(p[k]))n[k]=Math.max(0,Math.min(k==='hp'?100:k==='mana'?50:1e7,p[k]));
   n.hp=n.hp||100;
+  const stock=bakery(n),saved=p.bakery;
+  if(saved&&Number.isInteger(saved.tick)&&saved.tick>=0&&saved.tick<=stock.tick){
+   const limits={grain:8,cargo:3,flour:6,loaves:12};
+   if(Object.entries(limits).every(([k,max])=>Number.isInteger(saved[k])&&saved[k]>=0&&saved[k]<=max)&&saved.flour+saved.cargo<=6){
+    for(const k of ['tick',...Object.keys(limits)])stock[k]=saved[k];
+   }
+  }
   if(Number.isFinite(p.cartDeadline))n.cartDeadline=p.cartDeadline;
   if(Number.isInteger(p.marketDay)&&Number.isInteger(p.chargeLots)){n.marketDay=p.marketDay;n.chargeLots=Math.max(0,Math.min(8,p.chargeLots));}
   for(const k of ['learned','words','defeated'])if(Array.isArray(p[k]))n[k]=[...new Set(p[k].filter(v=>typeof v==='string'))];

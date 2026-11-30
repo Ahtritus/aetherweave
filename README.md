@@ -11,14 +11,14 @@ Open [Alderwick](http://127.0.0.1:8128/?seed=7). The static server uses port 812
 A seed selects a repeatable town layout and a separate local adventure save.
 
 ## Play
-- Follow view: W/S move forward and back, A/D turn the character and camera together, Q/E strafe. Overhead view: WASD / arrows move. Shift runs; Space dodges; R drinks a healing tonic.
+- WASD or arrows move relative to the camera in both views. In follow view, right-drag or use Q/E to rotate the camera. Shift runs; Space dodges; R drinks a healing tonic.
 - Hover for a name and highlight. Click a person, beast, yourself or a movable prop to set the casting target. Lift shows a ground shadow, a rising ring and the height in metres.
 - Use Sound in the toolbar to toggle the synthesized score and effects. Audio starts after the first interaction.
 - Click a beast or press Tab to cycle nearby visible enemies. Keys 1–4 cast prepared spells immediately; the hotbar also works with clicks.
-- F opens a nearby person's conversation, gathers herbs, or collects monster spoils. Read dialogue and choose services in the bottom panel; Escape closes a conversation. Talking does not automatically buy a shop's first item.
+- Press F at the world prompt or click a nearby person, herb patch, or loot drop to interact. Read dialogue and choose services in the bottom panel; Escape closes a conversation. Talking does not automatically buy a shop's first item.
 - K opens the casting palette. G opens the grimoire: inspect formulas, prepare learned spells, collect words of power, assign word shortcuts, and save your own recipes.
 - J opens the journal; M opens the town/forest map.
-- V switches between a character-aligned perspective follow camera and an orthographic overhead view. Right-drag turns the character and adjusts camera pitch; the wheel zooms. The follow camera stays behind the character, with a smooth turn and a small forward look offset.
+- V switches between a perspective follow camera and an orthographic overhead view. The wheel zooms. In follow view you can orbit while moving, talking, or aiming.
 - Dialogs pause the single-player world. Help (?) contains controls and a two-step new-adventure action.
 
 The HUD uses one bottom dialogue/instruction panel and compact top-left stats. Names and choices share the dialogue panel; the hotbar is compact, and persistent building/enemy/loot text labels are hidden. Request a destination marker from the bottom panel to show it for ten seconds, or use the map. Spell visuals are resource-specific: an arcane dart and starburst, a force wave and shock rings, a water stream and splash, and a fireball with flame/ember trails and an explosion. Named and authored spells share those same visual rules.

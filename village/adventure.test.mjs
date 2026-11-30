@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
-import {newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
+import {bakery,buyBread,newProgress,restoreProgress,recipes,prepareCast,saveRecipe,know,guild,apothecary,familyQuest,buyPint,sellParts,spawnEnemy,stepEnemies,collectLoot,enemies} from './adventure.mjs';
 function arena(){const s=Field.create();s.regen=0;s.objects.self.props.HEALTH=100;s.objects.self.combat=true;s.objects.self.invulnerable=0;s.objects.wolf=spawnEnemy({id:'wolf',name:'Wolf',type:'wolf',x:12,z:7,hp:80,drop:{fang:1}});return s;}
 function advance(s,seconds){for(let t=0;t<seconds;t+=.02)Field.tick(s,.02);}
 test('learned recipes work before their words; editing requires character knowledge',()=>{
@@ -91,4 +91,18 @@ test('missing the medicine run records a lasting consequence and leaves the cont
  assert.equal(checkMedicineDeadline(restored),true);assert.equal(checkMedicineDeadline(restored),false);
  restored.bag.fang=2;guild(restored);assert.ok(restored.flags.fangs&&restored.flags.missedCart);
  insureCart(p);p.playTime=301;assert.equal(checkMedicineDeadline(p),false);
+});
+
+test('grain survives a save in transit and only reaches shop shelves after baking',()=>{
+ let p=newProgress();bakery(p);p.playTime=20;
+ assert.equal(bakery(p).cargo,1);p=restoreProgress(JSON.stringify(p));
+ p.playTime=90;assert.deepEqual(bakery(p),{tick:9,grain:4,cargo:0,flour:1,loaves:4});
+ p.playTime=100;assert.equal(bakery(p).loaves,6);assert.equal(bakery(p).flour,0);
+ p.flags.cartMended=true;p.playTime=180;assert.equal(bakery(p).cargo,3);
+ p.playTime=260;assert.equal(bakery(p).loaves,12);
+ const player={props:{HEALTH:99}};buyBread(p,player);
+ assert.equal(p.gold,16);assert.equal(player.props.HEALTH,100);assert.equal(p.bakery.loaves,11);
+ buyBread(p,player);assert.equal(p.bakery.loaves,11);assert.equal(p.gold,16);
+ p.bakery.loaves=0;player.props.HEALTH=60;buyBread(p,player);
+ assert.equal(player.props.HEALTH,60);assert.equal(p.gold,16);
 });

@@ -34,6 +34,7 @@ export const residents=[
  {id:'outfitter',name:'Fen',role:'Outfitter',building:'provisions',color:0x718169,story:'Never leave the gate without a tonic. And never drink one after the wolf has already eaten you.'},
  {id:'lise',name:'Lise',role:'Weaver',building:'weaver',color:0x9e6473,story:'Ysabet wants a silver clasp for this sash. Everyone in Alderwick owes someone a favour.'},
  {id:'bram',name:'Bram',role:'Farmer & keeper of old things',x:-26,z:-18,color:0x8b8558,story:'Grandmother said that little stone held a word of power. I’ve never understood it. Help with the garden and it’s yours.'},
+ {id:'carrier',name:'Kit',role:'Grain carrier',x:36,z:-17,color:0xb57d49,story:'Merrit fills the sacks. I take them across town to Elin. She mills the grain and fires the oven.'},
  {id:'farmer',name:'Merrit',role:'Farmer',x:35,z:-17,color:0x8b7653,story:'The manor takes a tenth, the crows take another. Those beasts had best leave me the rest.'},
  {id:'lord',name:'Lord Ashcombe',role:'Warden of Alderwick',x:0,z:-24,color:0x6f6887,story:'This town stands because the road stays open. Sera speaks for me in matters of the Greywood.'},
  {id:'knight',name:'Dame Rhos',role:'Knight of the watch',x:5,z:-23,color:0x87959e,style:'guard',story:'The old watchtower has woken. When its guardian lifts its antlers, move. Courage is knowing when to step aside.'},
@@ -149,21 +150,51 @@ export function dressResident(g,row){
  return rig;
 }
 export function creature(g,type){
+ const body=new T.Group();g.add(body);const legs=[];
  if(type==='spore'){
-  tube(g,0x8ba28b,0,.5,0,.24,1);round(g,0x718b79,0,1.1,0,.7,.37,.65);
-  for(let i=0;i<6;i++)round(g,0xd4e8a6,Math.sin(i*2.1)*.48,1.24,Math.cos(i*2.1)*.43,.08,.06,.08);
-  round(g,0xe6efbf,-.15,.8,.26,.07,.07,.06);round(g,0xe6efbf,.15,.8,.26,.07,.07,.06);
- }else{
-  const boss=type==='boss',s=boss?1.9:1,c=boss?0x686e60:0x777d75;
-  round(g,c,0,.72*s,0,.4*s,.4*s,.7*s);round(g,c,0,1*s,.53*s,.29*s,.28*s,.36*s);
-  round(g,0x414f49,0,.91*s,.8*s,.2*s,.13*s,.2*s);
-  for(const x of [-1,1]){round(g,0xffc37b,x*.16*s,1.09*s,.76*s,.055*s,.055*s,.05*s);
-   for(const z of [-.4,.4]){tube(g,0x4c5750,x*.27*s,.34*s,z*s,.095*s,.66*s);round(g,0x4c5750,x*.27*s,.09*s,(z+.08)*s,.14*s,.1*s,.2*s);}
-   const ear=box(g,c,x*.22*s,1.33*s,.49*s,.12*s,.32*s,.15*s);ear.rotation.z=x*-.3;
-   if(boss){const antler=box(g,0xd4b785,x*.5,2.9,.7,.12,1.1,.12);antler.rotation.z=x*-.45;for(let k=0;k<3;k++){const tine=box(g,0xd4b785,x*(.5+k*.17),2.65+k*.25,.7,.08,.45,.08);tine.rotation.z=x*.5;}}
+  round(body,0x849b83,0,.71,0,.28,.54,.25);
+  for(let k=0;k<3;k++){
+   const x=[0,-.43,.38][k],y=[1.45,1,.89][k],size=k?.46:.83;
+   round(body,0xb4db92,x,y-.08,0,size,.12,size*.84);
+   round(body,[0x507d78,0x776996,0x568478][k],x,y,0,size,.32,size*.84);
   }
-  const tail=box(g,c,0,.85*s,-.87*s,.13*s,.15*s,.6*s);tail.rotation.x=-.3;
+  for(let k=0;k<7;k++){const a=k*.9;legs.push(round(body,0x95bc99,Math.cos(a)*.24,.29,Math.sin(a)*.23,.06,.28,.07));}
+ }else{
+  const stag=type==='boss',fur=stag?0x564738:0x505e67;
+  body.scale.setScalar(stag?1.55:1);
+  const hip=stag?1.13:.69;
+  round(body,fur,0,hip,0,.37,.36,.79);
+  const neck=round(body,fur,0,hip+(stag?.43:.14),.48,.3,stag?.69:.38,.33);neck.rotation.x=.35;
+  const head=hip+(stag?.96:.31);
+  round(body,fur,0,head,.72,.25,.27,.32);
+  round(body,0x343e41,0,head-.07,1.02,.17,.13,.29);
+  for(const side of [-1,1]){
+   round(body,0xffb45c,side*.2,head+.06,.9,.055,.052,.06);
+   const ear=round(body,fur,side*.2,head+.27,.66,.09,.2,.09);ear.rotation.z=-side*.47;
+   for(const z of [-.48,.45]){
+    const leg=new T.Group();leg.position.set(side*.23,hip,z);body.add(leg);legs.push(leg);
+    tube(leg,fur,0,-hip*.48,0,.085,hip);round(leg,0x343e41,0,-hip+.08,.06,.12,.09,.17);
+   }
+   if(stag){
+    const branch=box(body,0xc88c52,side*.42,head+.58,.65,.11,1.12,.13);branch.rotation.z=-side*.54;
+    for(let k=0;k<3;k++){const tine=box(body,0xf3bb75,side*(.33+.13*k),head+.54+k*.23,.69,.065,.42,.08);tine.rotation.z=side*.24;}
+   }
+  }
+  const tail=round(body,fur,0,hip,-.83,.17,.16,stag?.22:.56);tail.rotation.x=-.42;
  }
+ return (e,time)=>{
+  const charge=e.ai==='windup'?1-e.timer/e.windupLength:0;
+  const strike=e.ai==='recover'?Math.max(0,1-((type==='boss'?1.3:.9)-e.timer)/.32):0;
+  const gait=e.ai==='pursue'?Math.sin(time*(type==='wolf'?13:7)):0;
+  if(type==='spore'){
+   body.scale.set(1+.32*charge-.16*strike,1-.23*charge+.31*strike,1+.32*charge);
+   legs.forEach((l,i)=>l.rotation.z=.24*Math.sin(time*3+i));
+  }else{
+   body.rotation.x=(type==='boss'?-.51:.24)*charge+(type==='boss'?.27:-.13)*strike;
+   body.position.set(0,(type==='boss'?.5:-.16)*charge+.13*strike,.72*strike-.15*charge);
+   legs.forEach((l,i)=>l.rotation.x=gait*(i===0||i===3?.46:-.46));
+  }
+ };
 }
 export function forest(scene,seed,addBarrier,enemyRows){
  const r=random(seed+381),trees=[];
@@ -174,6 +205,14 @@ export function forest(scene,seed,addBarrier,enemyRows){
  }
  woods(scene,trees);
  for(let i=0;i<25;i++){const x=52+r()*95,z=(r()-.5)*120;if(Math.abs(z)<5)continue;round(scene,0x7e877c,x,.5,z,.7+r(),.5+r(),.7+r());}
+ for(const [x,z] of [[57,5],[64,-7],[72,6]]){
+  const log=tube(scene,0x554937,x,.6,z,.43,3.3);log.rotation.z=1.3;
+  for(let k=0;k<3;k++){const snag=box(scene,0x827253,x+k*.46-.5,.95+k*.12,z,.13,.94,.15);snag.rotation.z=.45;}
+ }
+ for(let k=0;k<38;k++){
+  const x=79+r()*17,z=(k%2?1:-1)*(3.8+r()*7),h=.3+r()*.65;
+  tube(scene,0xa7a783,x,h*.5,z,.09,h);round(scene,k%3?0x71968b:0xa492ad,x,h,z,h*.56,.17,h*.5);
+ }
  // Broken watchtower and its accessible circular clearing.
  for(let i=0;i<10;i++){
   const a=i/10*Math.PI*2;if(i<2)continue;
