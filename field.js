@@ -41,8 +41,39 @@
     if(s.lineBlocked?.(self,ward)||s.lineBlocked?.(...ends)||[ward,...ends].some(p=>s.shotBlocked?.(p.x,p.z)))throw Error('The water wall needs open ground.');
     return ward;
   }
+  function aimedObject(o){
+    if(!o || o.id==='self' || o.combat || o.talkable)return null;
+    const properties=[];
+    if(o.movable===true)properties.push('movable');
+    if(Number.isFinite(o.props?.MASS) && o.props.MASS>0)properties.push('mass');
+    if([o.x,o.y,o.z].every(Number.isFinite))properties.push('transform');
+    return {kind:'object',properties};
+  }
+  function resolveImpulse(s,n,spec){
+    const self=s.objects.self,a=s.objects[n.id],aim=aimedObject(a),slot=n.definition.recipient;
+    if(aim?.kind!==slot.kind)throw Error('Aim at a movable object.');
+    if(!aim.properties.includes('movable'))throw Error(a.name+' is fixed in place.');
+    if(!slot.requiredProperties.every(property=>aim.properties.includes(property)))throw Error(a.name+' cannot be pushed.');
+    const targetDistance=distance(self,a);
+    if(targetDistance>spec.reach)throw Error('Walk closer. Push reaches '+spec.reach+' m.');
+    if(s.lineBlocked?.(self,a))throw Error('Push is blocked. Find a clear line of sight.');
+    const dx=a.x-self.x,dz=a.z-self.z,length=Math.hypot(dx,dz);
+    if(length<.001)throw Error('Step away from the selected object to push it.');
+    return {a,targetDistance,vector:{dx:dx/length,dz:dz/length}};
+  }
   function quote(s,n,aim,{checkAether=true}={}){
     const self=s.objects.self,obj=id=>inReach(s,id,n.reach??n.expr?.reach);
+    if(n.op==='IMPULSE'){
+      const spec=SpellEngine.impulseSpec(n.definition),cost=spec.cost;
+      let target;
+      try{target=resolveImpulse(s,n,spec);}
+      catch(error){
+        if(checkAether)throw error;
+        return {cost,warning:error.message};
+      }
+      if(checkAether && self.props.AETHER<cost)throw Error(s.emptyAetherMessage||'Not enough aether.');
+      return {...target,cost,impulse:spec.impulse};
+    }
     if(n.op==='WARD'){
       const cost=SpellEngine.wardSpec(n).cost;
       if(checkAether){
@@ -89,7 +120,15 @@
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){
-    const {a,b,cost,amount,spec:aimedSpec,vector,ward}=quote(s,n,aim);
+    const {a,b,cost,amount,spec:aimedSpec,vector,ward,impulse}=quote(s,n,aim);
+    if(n.op==='IMPULSE'){
+      const change=impulse/a.props.MASS;
+      a.vx+=vector.dx*change;
+      a.vz+=vector.dz*change;
+      s.objects.self.props.AETHER-=cost;
+      addImpact(s,{x:a.x,y:a.y,z:a.z,dy:0,...vector,resource:'FORCE',color:0xb8e0cc},true);
+      return 'Pushed '+a.name+' · −'+cost.toFixed(1)+' ae';
+    }
     if(n.op==='WARD'){
       s.water-=n.amount;
       s.objects.self.props.AETHER=Math.max(0,s.objects.self.props.AETHER-cost);
@@ -257,5 +296,5 @@
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
       radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
   }
-  globalThis.Field={create,quote,cast,read,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement};
+  globalThis.Field={create,quote,cast,read,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement,aimedObject};
 })();

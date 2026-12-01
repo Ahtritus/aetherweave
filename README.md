@@ -1,4 +1,6 @@
 # Aetherweave · Alderwick
+
+For ongoing development start with the [session guide](AGENTS.md), [current handoff](STATUS.md), [master plan](PLAN.md) and [game bible](GAME-BIBLE.md). The play instructions below describe the existing prototype.
 A Three.js fantasy adventure with an angled camera, pixel-art characters, a charter town, and composable magic.
 
 ## Run
@@ -7,8 +9,7 @@ npm ci
 npm start
 npm test
 ~~~
-Open [Alderwick](http://127.0.0.1:8128/?seed=7). The static server uses port 8128.
-A seed selects a repeatable town layout and a separate local adventure save.
+Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Turning Fair prototype, then start or resume a seed. A seed identifies a repeatable layout and a save within that adventure. Older `?seed=` links open the Turning Fair and migrate its save on the first load.
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
@@ -55,6 +56,8 @@ WARD WATER AT TARGET WITH 5 L FOR 5 s WITHIN 8 m
 
 ## Spells and words
 A learned spell is a reusable recipe you can cast without understanding its words. Authoring and modifying a recipe requires its words to be in your character's collection. A named recipe and the same manually authored formula use identical execution and aether costs.
+
+In the town square, ask Elowen to **Learn Push** and **Read the bridge inscription**. Prepare Push in the Grimoire or compose `Keth Torr Tov` using the word tiles. Aim at a loose object such as the wooden crate and cast. Push moves the object away from you for 5 aether at up to 6 m. Fixed objects, objects beyond reach and attempts without enough aether cost nothing. The combat working **Force Push** is also available in the starting grimoire.
 
 For example, after studying with Elowen:
 ~~~text
@@ -109,7 +112,7 @@ This is a handcrafted local adventure prototype. The separate spell workbench re
 - village/world.mjs: seeded utilities and the earlier village's economy helpers.
 - workbench.html: unrestricted experimental compiler workbench.
 - clearing.html: the earlier practice clearing.
-- PLAN.md: original review and the subsequent frontier-town implementation record.
+- PLAN-HISTORY.md: original review and frontier-town implementation record.
 
 Tests cover spell permissions, shared named/manual effects, collisions, evade windows, loot, reward idempotence, quest supply protection, saved knowledge/recipes, town access, and the original compiler/field/economy behavior.
 

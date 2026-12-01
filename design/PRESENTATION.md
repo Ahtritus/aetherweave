@@ -1,0 +1,52 @@
+# Presentation · Screens, world art and feel
+
+[Game bible](../GAME-BIBLE.md) · [Magic](MAGIC.md) · [Build order](../PLAN.md)
+
+## Camera and visual direction
+
+A stylized, illustrated dark-fantasy world in 3D, viewed from an elevated three-quarter camera. Keep figures and effects legible at the default exploration zoom. A slight zoom toward an inscription or speaker can draw attention, then return control facing the previous direction. The map is a separate navigation screen showing explored places and known leads. Preserve existing useful camera settings during the transition. Develop the campaign with existing figures as stand-ins and approve the player, Halden and the first creature together at gameplay scale before expanding the character set.
+
+The Age of Embers is inhabited and prosperous. Its darkness comes from the disappearance of familiar sights and sounds. Ordinary mornings use warm timber, dull iron, linen, wet moss and smoke. The First Tongue introduces engraved contours and a brief pale response to proximity. Keep continuous full-strength magical glow for effects that are actually sustained.
+
+| Scene | Composition and landmarks | Change the player can perceive |
+| --- | --- | --- |
+| Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |
+| Forest road | Wagon leads the eye to a broken bridge. A distinct pillar stands off the walking line. Crew, beam and opposite bank fit in one exploration shot. | Ordinary sounds soften near the inscription. Catch light on three carved glyphs in their reading order. |
+| Alderwick daylight | Inn sign, forge chimney, millwheel and shrine bell each have a distinct silhouette and approach. Dress places with evidence of work. | A forge changes from dark iron to coals and hammering. A repaired wheel visibly drives its shaft. |
+| Willow Inn and square at night | Warm windows frame a dark street. Give the bell and river a clear sound direction. | Same camera before, during and after the pause. Suspended droplets and still flames convey the event with audio muted. |
+| Veilgate | Stonework cuts across later foundations. Repeated glyph bands point to the reference, anchor and damaged command. | Separate the ancient reference and present town by shape, placement and material. Mark the changed inscription after intervention. |
+
+## Screen contracts
+
+| Screen | Information and actions | Observable acceptance |
+| --- | --- | --- |
+| Exploration HUD | Vitality, aether, eight selectable prepared slots, active spell, ongoing workings and upkeep, one contextual interact prompt, optional tracked lead. Reveal names on focus. | Walk from wagon to pillar using landmarks. Selection is legible while moving. An interact prompt clears on leaving reach. |
+| Aiming and combat | Reticle, eligible target highlight, projected area outline, distinct blocked and out-of-reach indicators. Ground marker identifies the subject under elevated aim. | Switching between person, beam and ground changes the preview correctly. Failed casts state why. |
+| Dialogue | Speaker name and portrait, readable dialogue, keyboard-selectable replies and exit. Name trade goods and prices before payment. | Cancel and resume a conversation. A click that advances a line cannot buy an item underneath. |
+| Inscription | Original glyph, Aethari spelling, meaning if deciphered, source and state. Unknown tiles preserve glyph order. | At the bridge, inspect, decipher and attune using pointer or keyboard. Log still identifies the stone after travelling away. |
+| Grimoire | Learned recipes, word library and selected expression. Select tiles to build a phrase, select a word to change its scope, undo, preview, name, inscribe, equip. Show translation under the phrase and distinguish automatic defaults. | Save a spell, change Greater from essence to form and read the difference. Editing a prepared recipe keeps its slot. |
+| Quick casting and wheel | Select a prepared spell or hold the radial selector to equip from a wider loadout. Show actual bindings and active selection. | Selection and cancellation preserve aether. Aim and click to cast. |
+| Quick Weave and live composition | Search or type a phrase, show the translation and quote, and equip on confirmation. In live weaving show the current word sequence beside the reticle. | Make a temporary variant, cast it and save it from recents. Return focus without spilling inputs into the world. [Casting in play](CASTING.md) |
+| Research table | Clue and provenance, two or three parents, field condition, resources, observation, discovered word. | A failed trial explains what was seen. A successful trial unlocks exactly one word and shows where to try it. |
+| Journal and map | Active leads, evidence, translations, unresolved questions and recorded outcomes. Map discloses known roads and discovered places. | Two distinct investigation paths lead to Veilgate. Switching tracked leads preserves both. |
+| Settings, pause and save | Controls, remapping, audio, captions, interface scaling, reduced motion/flash, chapter replay and save selection. Communicate save failure and allow retry. | Pausing stops solo hazards. Dialogue and menus restore focus. Reduced effects preserve timing cues. |
+
+In the Grimoire, place the word families on the left, the phrase and its translation in the center, and the preview with **initial cost, upkeep, range, duration and affected targets** on the right. At narrow widths, place the preview below the phrase. Advanced logic opens on demand. Focus the first invalid word after a rejected inscription. Keep the player's draft intact. Resting, speaking and casting each have distinct inputs or a clear interaction context.
+
+## Effects and sound
+
+Build manifestations and recipe icons from the traits of the compiled expression. The [procedural rendering contract](SPELL-ENGINE.md) specifies the five visual layers and the material, particle and motion differences between elemental rings.
+
+| Working or cue | Shape, motion and sound |
+| --- | --- |
+| Force Push | Short pressure arc travels toward the beam. Dust at contact and an audible knock confirm motion. |
+| Orbit and Bind | Broken flame arcs show a readable direction of travel. A fine anchor glyph appears when the caster moves. The ground inside the ring stays visible. |
+| Ice, Steam and Magma | Angular translucent slabs, rising wisps and slow bright seams remain distinct in grayscale. Show the material's gameplay boundary even at low effects settings. |
+| Hostile windup | A pose change and ground shape precede the hit. Put the warning above clutter and pair it with a short sound. |
+| Rethael | Repeat the three bell strikes with identical spacing. Suspend rain and ambient loops together. Resume the same motion. Caption the rhythm and the whispered word. |
+
+## Review at normal play scale
+
+Initial desktop-browser targets are 1280×720 and 1920×1080, keyboard and mouse. At the smaller size verify that dialogue choices, spell costs and the equip action remain reachable at enlarged UI scale. Support tab focus, visible selection, Escape/back and captions on the critical path. Use shape and animation as well as hue. Respect reduced motion for camera pulls, flash and sustained particles.
+
+At each visual milestone record the route, viewport, browser, device or renderer, setting and representative frames or a short capture. Compare road/bridge, town day/night and a busy fight at the same camera distance. Proposed release budget on a named reference device: at 1280×720 low settings, at least 95% of measured frame intervals under 33.4 ms over a repeatable 60-second route after warm-up. Record asset transfer size, peak simultaneous effects and cold-load time under a stated network profile before setting asset budgets. Use instancing, distance-based detail and limited transparent particles when measurements identify the need.

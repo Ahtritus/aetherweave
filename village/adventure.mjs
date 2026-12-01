@@ -2,13 +2,14 @@ import {spellSource} from './palette.mjs';
 import {assignWordKeys} from './word-keys.mjs';
 import {sluiceObjective,waterWallFormula} from './sluice.mjs';
 import {townObjective} from './town-story.mjs';
-import {validateLiveProgram} from './live-magic.mjs';
+import {aethariPhrase,compileLive} from './live-magic.mjs';
 import {defaultCastingKeys,defaultRunes,restoreCastingKeys,restoreRunes} from './casting-keys.mjs';
 import {cisternKeeper,pressurePair,vessels} from './spell-workshop.mjs';
 
 export const recipes={
  missile:{name:'Magic Missile',formula:'PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m',hint:'A quick, precise bolt',color:'#a9bdff'},
  push:{name:'Force Push',formula:'PROJECT FORCE AT TARGET WITH 18 J FOR 0.25 s WITHIN 14 m',hint:'Interrupt and scatter nearby foes',color:'#b8e0cc'},
+ bridge_push:{name:'Push',formula:'Keth Torr Tov',hint:'Move an aimed loose object · 5 aether · 6 m',color:'#b8e0cc'},
  ring:{name:'Force Ring',formula:'PROJECT FORCE AT SELF WITH 22 J FOR 0.25 s WITHIN 2 m',hint:'An outward pulse centered on you',color:'#b8e0cc'},
  keeper:{name:'Cistern Keeper',formula:cisternKeeper,hint:'Measure and top up Voss’s cistern on a timer',color:'#90cfc3'},
  pressure:{name:'Pressure Pair',formula:pressurePair,hint:'Push a foe, then follow with a missile',color:'#b8e0cc'},
@@ -112,12 +113,28 @@ export function insureCart(p){
  if(p.gold<6)return 'Six crowns pays the outriders.';
  p.gold-=6;p.flags.underwrite=true;p.flags.contract=true;return 'The outriders take your silver. Ada can sell tonics at four crowns again. Bring Sera two duskfangs to reopen the road.';
 }
-export function newProgress(seed=7){return {version:2,seed,gold:18,hp:100,mana:50,wardWater:0,bag:{tonic:3},learned:['missile','push','lantern'],words:[...starterWords],custom:[],bindings:assignWordKeys(starterWords),slots:['missile','push','water','fire'],castingKeys:[...defaultCastingKeys],runes:{...defaultRunes},vessels:{},flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null};}
-export function restoreProgress(raw,seed=7){
+export const saveVersion=3;
+export function newProgress(seed=7,chapter='frontier'){
+ const book=chapter==='book-one', words=book?[]:[...starterWords];
+ return {version:saveVersion,seed,chapter,checkpoint:book?'road':'town',gold:18,hp:100,mana:book?10:50,wardWater:0,
+  bag:{tonic:3},learned:book?[]:['missile','push','lantern'],words,custom:[],bindings:assignWordKeys(words),
+  slots:book?[null,null,null,null]:['missile','push','water','fire'],castingKeys:[...defaultCastingKeys],
+  runes:book?{}:{...defaultRunes},vessels:{},flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null,receipts:[],
+  ...(book?{bridge:{inscription:'unread',pebbleMoved:false,repaired:false}}:{})};
+}
+function recipeVersion(formula){return {version:1, language:aethariPhrase(formula)?'aethari':'legacy', profileVersion:1};}
+export function restoreProgress(raw,seed=7,chapter='frontier'){
  try{
   const p=typeof raw==='string'?JSON.parse(raw):raw;
-  if(!p||p.version!==2||!Number.isFinite(p.seed))return newProgress(seed);
-  const n=newProgress(p.seed);
+  if(!p||![2,saveVersion].includes(p.version)||!Number.isFinite(p.seed))return newProgress(seed,chapter);
+  const n=newProgress(p.seed,p.version===saveVersion&&p.chapter==='book-one'?'book-one':'frontier');
+  if(n.chapter==='book-one'){
+   const bridge=p.bridge||{};
+   if(['unread','read','deciphered','attuned'].includes(bridge.inscription))n.bridge.inscription=bridge.inscription;
+   n.bridge.pebbleMoved=bridge.pebbleMoved===true;n.bridge.repaired=bridge.repaired===true;
+   if(n.bridge.repaired&&p.checkpoint==='town')n.checkpoint='town';
+  }
+  if(Array.isArray(p.receipts))n.receipts=[...new Set(p.receipts.filter(id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(id)))].slice(0,256);
   for(const k of ['gold','hp','mana','playTime','eventCount'])if(Number.isFinite(p[k]))n[k]=Math.max(0,Math.min(k==='hp'?100:k==='mana'?50:1e7,p[k]));
   n.hp=n.hp||100;
   const stock=bakery(n),saved=p.bakery;
@@ -131,12 +148,13 @@ export function restoreProgress(raw,seed=7){
   if(Number.isFinite(p.cartDeadline))n.cartDeadline=p.cartDeadline;
   if(Number.isInteger(p.marketDay)&&Number.isInteger(p.chargeLots)){n.marketDay=p.marketDay;n.chargeLots=Math.max(0,Math.min(8,p.chargeLots));}
   for(const k of ['learned','words','defeated'])if(Array.isArray(p[k]))n[k]=[...new Set(p[k].filter(v=>typeof v==='string'))];
-  n.learned=n.learned.filter(k=>recipes[k]);n.words=n.words.filter(w=>SpellCompiler.words.includes(w));
-  if(Array.isArray(p.custom))n.custom=p.custom.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('custom_')&&typeof r.name==='string'&&typeof r.formula==='string'&&r.formula.length<=4000).slice(0,32);
+  n.learned=n.learned.filter(k=>recipes[k]);n.words=n.words.filter(w=>SpellCompiler.words.includes(w)||Object.hasOwn(SpellCompiler.aethariWords,w.toLowerCase())&&w===w.toUpperCase());
+  if(Array.isArray(p.custom))n.custom=p.custom.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('custom_')&&typeof r.name==='string'&&typeof r.formula==='string'&&r.formula.length<=4000).slice(0,32)
+   .map(r=>({...recipeVersion(r.formula),...r}));
   if(n.custom.some(recipe=>recipe.id===p.tutorialRecipe))n.tutorialRecipe=p.tutorialRecipe;
   if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
   n.castingKeys=restoreCastingKeys(p.castingKeys);
-  n.runes=restoreRunes(p.runes,learnedRecipes(n));
+  n.runes=restoreRunes(p.runes??n.runes,learnedRecipes(n));
   for(const {id,capacity} of vessels)if(Number.isFinite(p.vessels?.[id]))n.vessels[id]=Math.max(0,Math.min(capacity,p.vessels[id]));
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
@@ -145,7 +163,7 @@ export function restoreProgress(raw,seed=7){
   if(['river','guild','town'].includes(p.trackedQuest)||p.trackedQuest==='sluice'&&n.flags.sluiceStarted)n.trackedQuest=p.trackedQuest;
   n.bindings={};
   if(p.bindings&&typeof p.bindings==='object')for(const [w,k] of Object.entries(p.bindings))if(n.words.includes(w)&&typeof k==='string'&&/^[A-Z0-9]{0,3}$/.test(k))n.bindings[w]=k;
-  if(!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
+  if(n.chapter==='frontier'&&!n.words.includes('THEN'))n.words.push('THEN');assignWordKeys(n.words,n.bindings);
   if(Array.isArray(p.loot))n.loot=p.loot.filter(l=>l&&typeof l.id==='string'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.items&&Object.entries(l.items).every(([k,v])=>itemNames[k]&&Number.isInteger(v)&&v>0&&v<100)).slice(0,64).map(l=>({...l,word:SpellCompiler.words.includes(l.word)?l.word:undefined}));
   if(p.event&&['fire','caravan'].includes(p.event.type)&&Number.isFinite(p.event.until))n.event={type:p.event.type,until:p.event.until,id:String(p.event.id||'event')};
   // Restore previously collected contract supplies if a legacy save lost them.
@@ -155,35 +173,49 @@ export function restoreProgress(raw,seed=7){
    n.bag[item]=Math.max(n.bag[item]||0,Math.min(needed,collected));
   }
   return n;
- }catch{return newProgress(seed);}
+ }catch{return newProgress(seed,chapter);}
+}
+export function awardCrowns(progress,receipt,amount){
+ if(progress.receipts.includes(receipt))return false;
+ progress.receipts.push(receipt);progress.gold+=amount;return true;
 }
 export function learnedRecipes(p){return [...p.learned.map(id=>({id,...recipes[id]})),...p.custom];}
 export function know(p,...words){const fresh=words.filter(w=>!p.words.includes(w));p.words.push(...fresh);assignWordKeys(p.words,p.bindings);return fresh;}
 export function learn(p,id){if(!p.learned.includes(id))p.learned.push(id);}
-export function assertKnowledge(p,formula){
- const words=SpellCompiler.words.filter(w=>new RegExp('(?<![@\\w])'+w+'(?!\\w)','i').test(formula.replace(/#[^\n]*/g,'')));
+export function assertKnowledge(p,formula,definition){
+ const words=definition?[...definition.wordIds,...definition.inferredWordIds].map(id=>id.toUpperCase()):
+  SpellCompiler.words.filter(w=>new RegExp('(?<![@\\w])'+w+'(?!\\w)','i').test(formula.replace(/#[^\n]*/g,'')));
  const missing=words.filter(w=>!p.words.includes(w));
  if(missing.length)throw Error('Learn these words of power first: '+missing.join(', ')+'. Named spells can be cast without them.');
 }
 export function prepareCast(p,objects,target,{id,source,aimProjectiles=false}){
  const recipe=id?learnedRecipes(p).find(s=>s.id===id):null;
  if(id&&!recipe)throw Error('You have not learned that spell yet. Visit a teacher or complete a contract.');
+ if(recipe?.id.startsWith('custom_')&&((recipe.version??1)!==1||(recipe.profileVersion??1)!==1))throw Error('This recipe needs a newer version of Aetherweave.');
  const formula=recipe?.formula || spellSource(source||'',p.bindings,SpellCompiler);
  // An acquired recipe is an explicit capability, not permission to author unknown words.
- if(!recipe || recipe.id.startsWith('custom_'))assertKnowledge(p,formula);
- return validateLiveProgram(SpellCompiler.compile(formula,objects,target,{aimProjectiles}));
+ const authoring=!recipe || recipe.id.startsWith('custom_');
+ const aethari=aethariPhrase(formula);
+ if(authoring&&!aethari)assertKnowledge(p,formula);
+ const plan=compileLive(formula,objects,target,{aimProjectiles});
+ if(authoring&&aethari)assertKnowledge(p,formula,plan.body[0].definition);
+ return plan;
 }
-export function saveRecipe(p,name,source,objects,editingId){
+export function saveRecipe(p,name,source,objects,editingId,target){
  name=name.trim();if(!name||name.length>32)throw Error('Use a spell name of 1–32 characters.');
  if(learnedRecipes(p).some(s=>s.id!==editingId&&s.name.toLowerCase()===name.toLowerCase()))throw Error('Choose a different spell name.');
  if(editingId&&!p.custom.some(s=>s.id===editingId))throw Error('That custom spell no longer exists.');
  if(!editingId&&p.custom.length>=32)throw Error('Your grimoire holds 32 custom recipes. Remove one first.');
- const formula=spellSource(source,p.bindings,SpellCompiler);assertKnowledge(p,formula);
- let valid=false,error;
- for(const target of Object.keys(objects))try{prepareCast(p,objects,target,{source:formula,aimProjectiles:true});valid=true;break;}catch(e){error=e;}
- if(!valid)throw error;
+ const formula=spellSource(source,p.bindings,SpellCompiler);
+ if(aethariPhrase(formula))prepareCast(p,objects,target,{source:formula,aimProjectiles:true});
+ else{
+  assertKnowledge(p,formula);
+  let valid=false,error;
+  for(const candidate of Object.keys(objects))try{prepareCast(p,objects,candidate,{source:formula,aimProjectiles:true});valid=true;break;}catch(e){error=e;}
+  if(!valid)throw error;
+ }
  const id=editingId||'custom_'+Date.now().toString(36)+'_'+p.custom.length;
- const recipe={id,name,formula,hint:'Your own working',color:'#d5c3ff'};
+ const recipe={id,name,formula,...recipeVersion(formula),hint:'Your own working',color:'#d5c3ff'};
  if(editingId)p.custom[p.custom.findIndex(s=>s.id===id)]=recipe;else p.custom.push(recipe);return id;
 }
 export function collectLoot(p,id){

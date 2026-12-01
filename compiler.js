@@ -256,5 +256,89 @@
     return {interval,span,runs,body};
   }
   const reserved=new Set(("SENSE MOVE HOLD TRANSFER EMIT PROJECT WARD FORCE WATER HEAT LIGHT AETHER MASS VOLUME TEMPERATURE BRIGHTNESS CAPACITY SPEED SELF TARGET OF FROM INTO AT TOWARD AWAY UP DOWN WITHIN WITH FOR UPTO EXACTLY EVERY REPEAT TIMES LET IF THEN ELSE AND OR NOT BELOW ABOVE EQUALS ATLEAST ATMOST TRUE FALSE").split(" "));
-  globalThis.SpellCompiler={compile,quick,quickActions,transferDefaults,properties,words:[...reserved]};
+  const aethariWords = Object.freeze({
+    keth: Object.freeze({
+      id: "keth", family: "essence", spokenName: "Keth", glyphId: "keth",
+      translation: "Force", description: "Kinetic energy and physical force",
+      discovery: "bridge-inscription", requiresAttunement: true,
+      operations: Object.freeze(["impulse"])
+    }),
+    torr: Object.freeze({
+      id: "torr", family: "behaviour", spokenName: "Torr", glyphId: "torr",
+      translation: "Push", description: "Repel an object from the caster",
+      discovery: "bridge-inscription", requiresAttunement: true,
+      operation: "impulse", direction: "away", origin: "caster",
+      requiredProperties: Object.freeze(["movable", "mass", "transform"])
+    }),
+    tov: Object.freeze({
+      id: "tov", family: "designation", spokenName: "Tov", glyphId: "tov",
+      translation: "Selected object", description: "Use the object selected by aim",
+      discovery: "bridge-inscription", requiresAttunement: true,
+      selection: "aim", targetKind: "object"
+    })
+  });
+
+  // Aim may supply a property-qualified selection for an omitted designation.
+  // The definition retains a target slot so execution can resolve it at cast time.
+  function normalizeAethari(phrase, {aim} = {}) {
+    const tokens = typeof phrase === "string" ? (phrase.match(/\S+/g) ?? []) : phrase;
+    const wordIds = [];
+    function fail(code, message, wordIndex = wordIds.length) {
+      throw Object.assign(new Error(message), {code, wordIndex});
+    }
+    function currentWord() {
+      const token = tokens[wordIds.length];
+      const id = typeof token === "string" ? token.toLowerCase() : "";
+      if (!Object.hasOwn(aethariWords, id)) fail("unknown-word", `Unknown Aethari word ${token}.`);
+      return aethariWords[id];
+    }
+    function read(family, expected) {
+      if (wordIds.length === tokens.length) fail("missing-word", `Add ${expected}.`);
+      const word = currentWord();
+      if (word.family !== family) {
+        fail("misplaced-word", `Expected ${expected} here. Move ${word.spokenName} to its ${word.family} slot.`);
+      }
+      wordIds.push(word.id);
+      return word;
+    }
+
+    const essence = read("essence", "Keth (Force)");
+    const behaviour = read("behaviour", "Torr (Push)");
+    if (!essence.operations.includes(behaviour.operation)) {
+      fail("incompatible-word", `${essence.spokenName} cannot supply ${behaviour.translation}.`, 1);
+    }
+
+    const inferred = wordIds.length === tokens.length && aim?.kind === aethariWords.tov.targetKind &&
+      Array.isArray(aim.properties) && behaviour.requiredProperties.every(property => aim.properties.includes(property));
+    const designation = inferred ? aethariWords.tov : read("designation", "Tov (Selected object)");
+    if (wordIds.length < tokens.length) {
+      const extra = currentWord();
+      fail("misplaced-word", `Remove ${extra.spokenName} after the designation.`);
+    }
+
+    return {
+      schemaVersion: 1,
+      wordIds,
+      inferredWordIds: inferred ? [designation.id] : [],
+      translation: `${behaviour.translation} the ${designation.translation.toLowerCase()} ${behaviour.direction}.`,
+      form: null,
+      anchor: null,
+      recipient: {
+        selection: designation.selection,
+        kind: designation.targetKind,
+        requiredProperties: [...behaviour.requiredProperties]
+      },
+      filter: null,
+      operations: [{
+        id: behaviour.operation,
+        essenceId: essence.id,
+        magnitude: {scope: "essence", multiplier: 1},
+        direction: behaviour.direction,
+        origin: behaviour.origin
+      }],
+      children: []
+    };
+  }
+
+  globalThis.SpellCompiler={compile,quick,quickActions,transferDefaults,properties,words:[...reserved],aethariWords,normalizeAethari};
 })();

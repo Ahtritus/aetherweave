@@ -9,7 +9,7 @@ import * as T from '../node_modules/three/build/three.module.js';
 import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
 import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
-import {recipes,itemNames,enemies,newProgress,restoreProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies} from './adventure.mjs';
+import {recipes,itemNames,enemies,newProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies} from './adventure.mjs';
 import {setupPalette} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
@@ -17,12 +17,16 @@ import {createRegion,worldHalf} from './region.mjs';
 import {createPresentation} from './presentation.mjs';
 import {outlyingPlaces,openSealInquiry,sealDecision,townChronicle,townObjective,wardStories} from './town-story.mjs';
 import {streetAnimal,waterfront} from './ward-art.mjs';
-import {advanceProgram,startProgram} from './live-magic.mjs';
+import {advanceProgram,aethariPhrase,startProgram} from './live-magic.mjs';
 import {eventCastingKey} from './casting-keys.mjs';
 import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.mjs';
-const $=id=>document.getElementById(id),seed=Number(new URLSearchParams(location.search).get('seed')||7)>>>0,saveKey='aetherweave.frontier.v2.'+seed;
+import {openAdventure,saveSelection} from './saves.mjs';
+const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
+const bookOne=chapter==='book-one';
 const sound=soundscape($('sound'),$('prologueSound'));
-let progress;try{progress=restoreProgress(localStorage.getItem(saveKey),seed);}catch{progress=newProgress(seed);}
+let session,loadError,resetting=false;
+try{session=openAdventure(localStorage,chapter,seed);}catch(error){loadError=error;}
+const progress=session?.progress??newProgress(seed,chapter);
 const field=Field.create(),objects=field.objects,player=objects.self;
 player.name='You';
 Object.assign(player,{x:0,z:8,combat:true,faction:'player',invulnerable:0});player.props.HEALTH=progress.hp;player.props.AETHER=progress.mana;
@@ -67,7 +71,15 @@ let dodgeStarted=-Infinity,dodgeDistance=0;
 const dodgeFrom=new T.Vector3(),dodgeTo=new T.Vector3();
 const pressed=new Set();
 function say(text){$('feedback').textContent=text;feedbackUntil=performance.now()+8500;}
-function save(){progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;progress.wardWater=field.water;for(const {id} of vessels)progress.vessels[id]=objects[id].props.VOLUME;try{localStorage.setItem(saveKey,JSON.stringify(progress));$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');}catch{$('saveStatus').textContent='Storage unavailable · keep this tab open';$('saveStatus').classList.add('save-error');}}
+function save(){
+ if(resetting)return;
+ progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;progress.wardWater=field.water;
+ for(const {id} of vessels)progress.vessels[id]=objects[id].props.VOLUME;
+ try{
+  if(loadError)throw loadError;
+  session.write();$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');
+ }catch(error){$('saveStatus').textContent=error.message||'Storage unavailable. Keep this tab open.';$('saveStatus').classList.add('save-error');}
+}
 function updateAfterAction(message){needsRender=true;say(message);save();refreshHUD();if(conversation){conversation.result=message;showPanel();}}
 function purchase(cost,action){if(progress.gold<cost)return 'You need '+cost+' crowns.';const result=action();if(result===false)return 'You do not need that right now.';progress.gold-=cost;return result;}
 function heal(amount){if(player.props.HEALTH>=100)return false;player.props.HEALTH=Math.min(100,player.props.HEALTH+amount);return 'Recovered '+amount+' vitality.';}
@@ -122,6 +134,15 @@ const npcActions={
    const fresh=know(progress,'PROJECT','AETHER','THEN','MOVE','UP','DOWN','TOWARD','AWAY','FROM');
    learn(progress,'lift');progress.flags.sage=true;
    return (fresh.length?'Learned '+fresh.join(', ')+' and Lift. ':'')+'Elowen: Prepare Lift in G before you leave. At the tower, point at the blue stone and cast to raise it a metre. If your aether is low, draw from the well before heading east.';
+  }],
+  ['Learn Push',()=>{
+   learn(progress,'bridge_push');
+   return 'Elowen teaches you Push. Prepare it in the Grimoire (G), then aim at the loose crate beside the square.';
+  }],
+  ['Read the bridge inscription',()=>{
+   const {wordIds}=SpellCompiler.normalizeAethari(recipes.bridge_push.formula);
+   know(progress,...wordIds.map(id=>id.toUpperCase()));
+   return 'Keth means Force, Torr means Push, and Tov selects an object. Put the three words together in the Grimoire to write your own Push.';
   }],
   ['Ask about sporewisps',()=> 'Elowen: A sporewisp bares its eye before it shoots. A lamp won’t bother it, but a bright, brief flash from the front will break its aim. The keeper left a note by the tower road.'],
   ...(progress.learned.includes('lift')?[['Study the word HEAT',()=>{
@@ -364,7 +385,8 @@ function prepareFrontier(args){return prepareCast(progress,objects,targetObject(
 function releaseSpell(node){
  const aim=node.op==='PROJECT'?projectileAim():node.op==='WARD'?aimOnGround():undefined;
  const message=Field.cast(field,node,aim);
- sound.cue(node.resource||node.op);
+ sound.cue(node.op==='IMPULSE'?'FORCE':node.resource||node.op);
+ if(node.op==='IMPULSE')hitMarkerUntil=field.time+.24;
  if(aim&&Math.hypot(aim.dx,aim.dz)>.05)heading=Math.atan2(aim.dx,aim.dz);
  return message;
 }
@@ -427,7 +449,7 @@ function runeKeydown(event){
  }
  if(/^[a-z0-9 ]$/i.test(key)&&runeInput.length<48)setRuneInput(runeInput+key.toUpperCase());
 }
-const saveFrontier=(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId);
+const saveFrontier=(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId,targetObject()?.id);
 const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:n=>Field.quote(field,n,n.op==='PROJECT'?projectileAim():undefined,{checkAether:false}),flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
@@ -525,9 +547,13 @@ function followPlayer(dt){
   $('reticle').style.top=(.5-cursor.y*.5)*100+'%';
  }
 }
+function activeFormula(){
+ const slot=progress.slots[activeSlot];
+ return (recipes[slot]||progress.custom.find(recipe=>recipe.id===slot))?.formula;
+}
 let wardPreviewKey,wardPreviewNode;
 function drawWardGuide(paused){
- const slot=progress.slots[activeSlot],formula=(recipes[slot]||progress.custom.find(recipe=>recipe.id===slot))?.formula;
+ const slot=progress.slots[activeSlot],formula=activeFormula();
  const key=formula&&slot+'|'+formula;
  if(key!==wardPreviewKey){
   wardPreviewKey=key;wardPreviewNode=null;
@@ -620,7 +646,11 @@ $('prologue').addEventListener('close',()=>{
   save();
  }
 });
-$('reset').onclick=()=>{$('confirmReset').hidden=false;};$('confirmReset').onclick=()=>{try{localStorage.removeItem(saveKey);}catch{}location.reload();};
+$('reset').onclick=()=>{$('confirmReset').hidden=false;};
+$('confirmReset').onclick=()=>{
+ try{if(loadError)throw loadError;session.reset();resetting=true;location.reload();}
+ catch(error){say(error.message||'This adventure could not be reset.');}
+};
 function lessonStage(){
  const flags=progress.flags;
  if(flags.tutorialDone||(!flags.tutorialStarted&&(flags.contract||flags.millAwake)))return null;
@@ -996,10 +1026,18 @@ function frame(now){
  for(const [id,fx] of lifts)if(!(objects[id]?.y>.12)||objects[id].props.HEALTH===0){fx.shadow.visible=fx.ripple.visible=false;fx.tag.hidden=true;}
  interiorName=inside?.b.name||'';
  if(now>=nextPick){
-  hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;
+  const pushArmed=!paused&&aethariPhrase(activeFormula()||'');
+  let pushReady=false;
+  if(pushArmed){
+   hovered=targetObject();
+   try{
+    const [node]=prepareCast(progress,objects,hovered?.id,{id:progress.slots[activeSlot],aimProjectiles:true}).body;
+    pushReady=!Field.quote(field,node,undefined,{checkAether:false}).warning;
+   }catch{}
+  }else hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;
+  $('reticle').classList.toggle('on-target',pushArmed?pushReady:hovered?.faction==='hostile'||hovered===dummy);
   nextPick=now+75;
  }
- $('reticle').classList.toggle('on-target',hovered?.faction==='hostile'||hovered===dummy);
  $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
  updateQuestPin();
  const candidates=paused?[]:registry.filter(e=>!e.combat&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e));
@@ -1034,7 +1072,9 @@ function frame(now){
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;
-if(!progress.flags.prologueSeen)openDialog('prologue');else $('resumeAim').focus({preventScroll:true});
+if(bookOne){$('readPrologue').hidden=true;$('startLesson').hidden=true;}
+if(!bookOne&&!progress.flags.prologueSeen)openDialog('prologue');else $('resumeAim').focus({preventScroll:true});
+if(bookOne||session?.migrated||loadError)save();
 syncAimUI();requestAnimationFrame(frame);
 
 

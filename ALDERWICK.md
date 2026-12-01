@@ -1,5 +1,7 @@
 # Alderwick and the Salt March
 
+Historical prototype setting. The [game bible](GAME-BIBLE.md) defines the caravan and Veilgate continuity for Book I.
+
 ## The ground under the story
 
 The Salt March sits between the estuary ports and the upland rye country. Crown writs travel down the main road. Salt, glass and letters travel up the Lowwater Canal. East of Alderwick the road passes the Greywood and climbs to the watchtower, where there was an intake for the old river. Ferrymen started Alderwick at a ford where the chapel bell gave the depth. Today the bell still rings for the dead, and the town still charges for a crossing the water can no longer make.

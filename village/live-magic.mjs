@@ -1,5 +1,19 @@
 const castDelay=node=>node.op==='WARD'?.24:node.duration||0;
 
+export function aethariPhrase(source){
+ const phrase=source.replace(/#[^\n]*/g,'').trim();
+ const first=phrase.match(/^\S+/)?.[0].toLowerCase();
+ return Object.hasOwn(SpellCompiler.aethariWords,first)?phrase:null;
+}
+
+export function compileLive(source,objects,target,{aimProjectiles=true}={}){
+ const phrase=aethariPhrase(source);
+ if(!phrase)return validateLiveProgram(SpellCompiler.compile(source,objects,target,{aimProjectiles}));
+ const definition=SpellCompiler.normalizeAethari(phrase,{aim:Field.aimedObject(objects[target])});
+ const node={op:'IMPULSE',id:target??null,definition};
+ return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
+}
+
 function measure(nodes){
  const total={steps:0,duration:0};
  for(const node of nodes){

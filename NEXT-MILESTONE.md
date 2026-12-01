@@ -1,5 +1,7 @@
 # Aetherweave — The Missing Reach and The Lower Sluice
 
+Historical prototype milestone. Current development follows the [master plan](PLAN.md) and [handoff](STATUS.md).
+
 > **Session goal:** Ship one playable expedition from Elowen’s lesson to the old watchtower and back to Alderwick. Give the player a reason to edit a spell, at least two ways through the fight, and a visible change in town that survives reload.
 
 Start from production commit `7784d48`. Run `npm start` and `npm test` in the repo. Use a fresh `?seed=` for playtesting. The deployed baseline has 47 passing tests, mouse aim, a field tutorial, custom recipes, and scarce aether. The tutorial was played through in the browser. The Greywood fights still need a playtest with the new controls.

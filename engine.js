@@ -1,5 +1,13 @@
 (() => {
   "use strict";
+  const impulseProfile = Object.freeze({version:1, cost:5, reach:6, impulse:12});
+  function impulseSpec(definition) {
+    const operation = definition.operations[0];
+    if (definition.schemaVersion !== 1 || operation?.id !== 'impulse' || operation.essenceId !== 'keth' ||
+        operation.origin !== 'caster' || operation.direction !== 'away' || operation.magnitude.multiplier !== 1 ||
+        definition.recipient.selection !== 'aim') throw Error('Unsupported impulse working.');
+    return impulseProfile;
+  }
   const round = n => Number(n.toFixed(3));
   function world() {
     const objects={};
@@ -41,6 +49,11 @@
         if(n.op==="EMIT") add("Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");
+        if(n.op==="IMPULSE"){
+          add(n.definition.translation);
+          if(n.definition.inferredWordIds.includes('tov'))add('Tov (Selected object) inferred from aim.');
+          add('Instantaneous · reach '+impulseSpec(n.definition).reach+' m.');
+        }
         if(n.op==="TRANSFER") add("Transfer "+(n.partial?"up to ":"exactly ")+n.amount+(n.resource==="WATER"?" L of water":" J of heat")+" from the "+name(n.from)+" into the "+name(n.into)+range+".");
       }
     }
@@ -186,5 +199,5 @@
     return Math.abs(x*ward.dz-z*ward.dx)<=ward.width/2&&y>=0&&y<=ward.height?fraction:null;
   }
   const forceCost=(strength,duration,loss=1)=>strength*duration*.003*loss;
-  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity};
+  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity,impulseSpec};
 })();

@@ -2,6 +2,19 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aetherweave · Alderwick</title><link rel="stylesheet" href="./village/game.css"></head>
 <body>
+<section id="launch" hidden aria-labelledby="launchTitle">
+ <div class="launch-page">
+  <h1 id="launchTitle">Aetherweave</h1>
+  <form id="launchForm">
+   <label for="campaign">Adventure</label>
+   <select id="campaign" name="chapter"><option value="book-one">Book I · The Whisper Beneath</option><option value="frontier">The Turning Fair · Prototype</option></select>
+   <label for="launchSeed">Seed</label><input id="launchSeed" name="seed" value="7" type="number" min="0" max="4294967295" step="1" required>
+   <label id="savedSeedLabel" for="savedSeed" hidden>Saved seeds</label><select id="savedSeed" hidden></select>
+   <button id="launchAdventure">Start adventure</button>
+  </form>
+  <p id="launchStatus" role="status"></p>
+ </div>
+</section>
 <main id="view" tabindex="0" aria-label="Angled view of Alderwick and the Greywood"></main>
 <div id="reticle" hidden aria-hidden="true"><span></span></div>
 <section id="runeOverlay" hidden aria-label="Quick rune casting">
@@ -84,9 +97,9 @@
 <dt>Pause and resume</dt><dd>Esc pauses the game. Select Resume to return.</dd>
 <dt>Tools</dt><dd>M map, G grimoire, K spell palette, J journal, T field lesson</dd>
 <dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo or rent a bed at the Wayfarer’s Rest.</dd></dl>
-<p>Progress saves on this device. Defeated enemies and dropped loot are remembered.</p><button id="startLesson">Play tutorial</button><button id="readPrologue">Read the prologue</button><button id="reset">Start a new adventure…</button><button id="confirmReset" hidden>Confirm: erase this adventure</button></dialog>
+<p>Progress saves on this device. Defeated enemies and dropped loot are remembered.</p><button id="startLesson">Play tutorial</button><button id="readPrologue">Read the prologue</button><a href="./" id="changeAdventure">Choose adventure</a><button id="reset">Start a new adventure…</button><button id="confirmReset" hidden>Confirm: erase this adventure</button></dialog>
 <div id="loading"><span>✦</span><h2>Alderwick</h2><p>Opening the east road…</p></div>
-<script src="compiler.js"></script><script src="engine.js"></script><script src="field.js"></script><script type="module" src="./village/game.mjs"></script>
+<script src="compiler.js"></script><script src="engine.js"></script><script src="field.js"></script><script type="module" src="./village/launch.mjs"></script>
 </body></html>
 
 

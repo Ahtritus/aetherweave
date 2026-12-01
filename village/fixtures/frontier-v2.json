@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "seed": 41,
+  "gold": 23,
+  "hp": 93,
+  "mana": 24,
+  "bag": {"tonic": 2, "fang": 1},
+  "learned": ["missile", "push", "lantern", "lift"],
+  "words": ["MOVE", "TARGET", "UP", "THEN"],
+  "custom": [{"id": "custom_legacy_lift", "name": "Raise the Load", "formula": "MOVE TARGET UP"}],
+  "bindings": {"MOVE": "X", "TARGET": "T", "UP": "U", "THEN": "TH"},
+  "castingKeys": ["Z", "2", "3", "4", "Shift+1", "Shift+2", "Shift+3", "Shift+4"],
+  "runes": {"custom_legacy_lift": "RZ"},
+  "slots": ["custom_legacy_lift", "push", "water", "fire"],
+  "flags": {"prologueSeen": true, "contract": true, "sage": true},
+  "defeated": ["wolf_a"],
+  "trackedQuest": "guild",
+  "playTime": 42
+}

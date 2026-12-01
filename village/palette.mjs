@@ -1,6 +1,6 @@
 import {waterWallFormula} from './sluice.mjs';
 import {defaultCastingKeys,eventCastingKey,runeKey} from './casting-keys.mjs';
-import {validateLiveProgram} from './live-magic.mjs';
+import {aethariPhrase,compileLive} from './live-magic.mjs';
 
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
@@ -26,7 +26,8 @@ export function spellSource(text,bindings,compiler){
 function expandAction(text,bindings,compiler){
  const source=text.trim();
  if(!source)return '';
- if(/^[a-z0-9]+$/i.test(source)&&!compiler.words.includes(source.toUpperCase())){
+ const fullWord=token=>compiler.words.includes(token.toUpperCase())||Object.hasOwn(compiler.aethariWords,token.toLowerCase());
+ if(/^[a-z0-9]+$/i.test(source)&&!fullWord(source)){
   const q=translateShort(source,bindings,compiler.quick);
   if(!q.source)throw Error('Choose '+Object.entries(q.choices).map(([key,label])=>(bindings[choiceWord(key,label)] || key)+' '+label).join(' or ')+'.');
   return q.source;
@@ -41,13 +42,14 @@ function expandAction(text,bindings,compiler){
  return expanded.split(/(\s+)/).map(token=>{
   if(!token.trim())return token;
   const isUnit=/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(previous)&&/^(?:N|J|L|S|M|AE|LM|KG|LUX|MS|MIN)$/i.test(token);previous=token;
-  if(isUnit||compiler.words.includes(token.toUpperCase())||token!==token.toUpperCase())return token;
+  if(isUnit||fullWord(token)||token!==token.toUpperCase())return token;
   return Object.keys(bindings).find(w=>bindings[w]===token)||token;
  }).join('');
 }
 
 export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
+ const words=[...compiler.words,...Object.keys(compiler.aethariWords).map(id=>id.toUpperCase())];
  const bindings=getProgress().bindings;
  let spells=getRecipes();
  let active=0, rows=[], current=null,editingId=null;
@@ -71,8 +73,13 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   let text=SpellEngine.explain(plan,getObjects());
   if(plan.body.some(n=>['IF','LET','REPEAT'].includes(n.op)))return text+'\n\nReadings are taken as the working runs. Each executed action pays its own aether cost.';
   try{
-   const cost=plan.body.reduce((total,n)=>total+quote(n).cost,0),reserve=getObjects().self.props.AETHER;
+   const quotes=plan.body.map(n=>quote(n));
+   const cost=quotes.reduce((total,entry)=>total+entry.cost,0),reserve=getObjects().self.props.AETHER;
    text+='\n'+(plan.interval?'Estimated aether per run':plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
+   for(const entry of quotes){
+    if(entry.warning)text+='\n'+entry.warning;
+    else if(entry.a&&entry.targetDistance!==undefined)text+='\n'+entry.a.name+' · '+entry.targetDistance.toFixed(1)+' m';
+   }
   }catch(error){text+='\n'+error.message;}
   if(plan.body.some(n=>n.op==='EMIT')){
    const reach=Math.max(...plan.body.filter(n=>n.op==='EMIT').map(n=>flashReach(n.strength)));
@@ -89,10 +96,11 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   if(!draft.trim()){preview.textContent='';return;}
   try{
    const source=spellSource(draft,bindings,compiler),objects=getObjects(),aim=getTarget();
+   const targets=aim||aethariPhrase(source)?[aim]:[undefined,...Object.keys(objects)];
    let failure;
-   for(const target of aim?[aim]:[undefined,...Object.keys(objects)]){
+   for(const target of targets){
     try{
-     const plan=validateLiveProgram(compiler.compile(source,objects,target,{aimProjectiles:true}));
+     const plan=compileLive(source,objects,target);
      preview.textContent=(!aim&&target?'Preview target · '+objects[target].name+'\n\n':'')+describe(plan);
      return;
     }catch(error){failure??=error;}
@@ -161,11 +169,12 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
  $('words').onclick=glossary;$('glossary').addEventListener('close',onClose);
  function showWords(){
   const filter=$('wordFilter').value.toUpperCase(), list=$('wordList');list.replaceChildren();
-  $('wordCount').textContent=getProgress().words.length+' / '+compiler.words.length+' words understood';
-  for(const word of compiler.words.filter(w=>w.includes(filter))){
+  $('wordCount').textContent=getProgress().words.length+' / '+words.length+' words understood';
+  for(const word of words.filter(w=>w.includes(filter))){
    const label=document.createElement('label'),input=document.createElement('input');
    const known=getProgress().words.includes(word);
-   label.append(word,input);input.value=bindings[word] || '';input.placeholder=known?'Key':'Locked';input.maxLength=3;input.disabled=!known;label.classList.toggle('unknown',!known);
+   const definition=compiler.aethariWords[word.toLowerCase()];
+   label.append(definition?word+' · '+definition.translation:word,input);input.value=bindings[word] || '';input.placeholder=known?'Key':'Locked';input.maxLength=3;input.disabled=!known;label.classList.toggle('unknown',!known);
    input.setAttribute('aria-label',word+' key');
    input.oninput=()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');};
    input.onchange=()=>{

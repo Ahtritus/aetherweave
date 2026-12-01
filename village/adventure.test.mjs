@@ -80,7 +80,7 @@ test('save restores prepared custom spells, bindings, quests and uncollected loo
  const s=arena(),p=newProgress();know(p,'PROJECT','AETHER');const id=saveRecipe(p,'Small bolt','PROJECT AETHER AT TARGET WITH 12 J FOR 0.2 s WITHIN 20 m',s.objects);
  p.slots[0]=id;p.bindings.PROJECT='P';p.flags.contract=true;p.defeated=[enemies[0].id];p.loot=[{id:'loot_wolf_a',x:58,z:4,items:{fang:1}}];
  const r=restoreProgress(JSON.stringify(p));assert.equal(r.slots[0],id);assert.equal(r.bindings.PROJECT,'P');assert.equal(r.flags.contract,true);assert.equal(r.loot[0].items.fang,1);assert.equal(prepareCast(r,s.objects,'wolf',{id}).body[0].strength,12);
- assert.equal(restoreProgress('not json').version,2);
+ assert.equal(restoreProgress('not json').version,3);
 });
 test('projectile shorthand respects remapped words and authoring permissions',()=>{
  const p=newProgress(),s=arena();know(p,'PROJECT','AETHER');p.bindings.PROJECT='X';

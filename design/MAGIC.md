@@ -1,0 +1,69 @@
+# Aethari · Magic, grammar and research
+
+[Game bible](../GAME-BIBLE.md) · [Word and synthesis tables](LEXICON.md) · [Screen design](PRESENTATION.md)
+
+## What a player learns
+
+Six word families describe a working. Essence supplies the material or concept, Form its geometry, Behaviour its action, Modifier its scale or manner, Designation its target or anchor, and Logic the conditions linking complete effects. A player at the bridge needs only three words. The language is semantic and spoken. Modern spell names are personal labels on stored expressions.
+
+The game can teach an inherited recipe as a unit. The same words run at the same cost whether cast by name or composed by a weaver with the same proficiency. Receiving a recipe grants permission to invoke that exact expression. Editing it requires attunement to each word in the resulting draft. Give access to the grimoire, translation, suggested targets and prepared casting without requiring a player to type or memorize Aethari.
+
+## Reading a phrase
+
+Use this normalized structure for the first edition. Square brackets here mean optional. Angle brackets in the composer indicate the player's selected thing. The author places word tiles. Grouping is visible in the editor and stored in the recipe.
+
+~~~text
+effect     = Essence [magnitude] [Form] Behaviour {Behaviour} [Designation] [Modifier ...] [filter]
+magnitude  = Min | Min Min | Ghar | Ghar Ghar
+anchor     = Kaer Designation
+filter     = eligible designation such as Vash or Elyn
+sequence   = effect Torin effect
+reaction   = effect Kyrath {effect}
+~~~
+
+Kaer can occupy a behaviour slot and consumes its following designation as the anchor. Without Kaer the designation supplies the subject, destination or center required by the behaviour. A filter after an anchor restricts affected entities. For advanced transfers, show separate **From** and **To** sockets. The reaction braces represent the child clause. The editor handles grouping and can show an equivalent indented inscription.
+
+- **Defaults.** An expression with an explicit Form can infer Elar (Create). Draev infers a compact projectile. Thren with no form distributes the essence along an orbital ring. Torr moves an object away from its caster. Targeted casts can use the aimed eligible subject when the designation is implicit. Show each inferred term in the translation. A missing selected object at cast time yields “Aim at a movable object.”
+- **Magnitude.** Ordinary magnitude after an Essence belongs to that Essence. A magnitude grouped with a Form changes size. Group it with Launch for speed or with Sustain for the supported duration envelope. Canonical text uses parentheses for explicit scope, e.g. Vael (Ghar Cyr) Thren Kaer Sae. The captured grouping survives save/load. Min Min, Min, ordinary, Ghar and Ghar Ghar start at ¼, ½, 1, 2 and 4 times the scoped base property for balancing. Mixed polarities or a third repetition give an editable error.
+- **Motion.** Roth spins about an object's own axis. Thren orbits a center sampled at cast time. Kaer attaches that center to a moving anchor. Seth holds a position in the world. Aev sustains an existing working by charging upkeep. The initial cost, default duration and upkeep have separate entries in the preview.
+- **Contact.** Form determines the contact surface. Essence determines what contact does. A bound fire ring can burn anyone crossing its perimeter under the local combat rules. The center is clear. Its owner moving never sweeps damage through the whole disk. A hostile filter and a moving anchor occupy separate fields.
+- **Validation.** Check vocabulary, compatibility, live target, reach, reserve and permissions before charging. A legal cast that misses spends its initial cost. Highlight the exact phrase fragment on failure and offer one actionable correction. A lost anchor or depleted reserve ends a sustained effect. Cap active effects, duration, repeating steps and affected subjects using an explicit profile with tests at its boundary.
+- **Advanced logic.** Torin starts the next clause on completion. Kyrath starts its child on the first eligible impact. A miss expires the projectile. Store event target and contact point independently of later aim changes. Unlock If, While, Until, Store, Recall and persistent enchantments in later schools. A published recipe records its version and bounds. Preview maximum cost or initial cost plus upkeep as appropriate.
+
+## Reference expressions
+
+| Inscription | Observable result | Distinguishing check |
+| --- | --- | --- |
+| Keth Torr Tov | Push the aimed loose object away. | A fixed pillar rejects it. |
+| Keth Min Torr Tov | Apply a gentler push. | The pebble moves less at equal range. |
+| Keth Ghar Ghar Torr Tov | Fourfold force at the starting balance. | More costly and still subject to material and reserve limits. |
+| Luma Orbis Kaer Sae Aev | A light follows the caster while fed. | Releasing it ends upkeep. |
+| Vael Ghar Thren Kaer Sae | A strong revolving fire ring follows the caster. | Expires after its ordinary duration. |
+| Vaelun Ghar Cyr Thren Kaer Sae Aev Vash | Hostile-selective sustained shadow flame. | Requires attunement to the compound, sustain and filter. |
+| Nyris Vard Seth Locus | Fixed ice wall at an aimed point. | Caster can move away and both sides encounter its surface. |
+| Vael Orbis Draev Iren Kyrath {Keth Torr Aren} | A fire projectile releases an area push at impact. | Empty flight cannot trigger the child. |
+| Veyra Velis Iren | Restore a creature's vitality. | Same targeting grammar can select a wounded ally in the field. |
+
+Use reusable effect profiles and explicitly authored compatibility. A permitted phrase needs an achievable effect, a translation, costs and feedback. A researched compound acquires its own profile. Simultaneous independent Fire and Earth casts can heat a stone. Producing the portable Magma word requires its synthesis discovery.
+
+## Research and professions
+
+| Stage | Evidence or action | Durable result |
+| --- | --- | --- |
+| Encounter | Inspect, copy or hear an unknown inscription. | Journal stores glyph, context and provenance. |
+| Decipher | Compare a manuscript, observe a reaction or have a teacher demonstrate meaning. | Translation and reading appear. |
+| Attune | Reproduce an observable response at the site or with a mentor. | The word becomes eligible in authored spells. The bridge compresses these first three stages into one interaction. |
+| Research | Identify a hypothesis, bring the known parents and meet an authored experiment condition. | A successful trial records the compound under its own ID. A failed trial gives a specific observation and supports retry. |
+| Invent | Assemble, preview, try, modify and inscribe a named expression. | A saved recipe retains its identity through edits and can be equipped. |
+| Practise and master | Use the concept in increasingly demanding situations. | Grant defined handling or efficiency benefits and show their effect in preview. |
+| Teach or publish | Demonstrate a working, share an inscription or submit a discovery to a library. | Recipient can learn a finished recipe. Credit and attunement are separate records. |
+
+**Book I experiments** are proposed playable designs. Steam (Vael + Nyr) requires raising a vane with captured vapour at the forge. Ice (Nyr + Aeris) requires keeping a film of water frozen across a marked gap. Magma (Vael + Dhor) requires keeping a sample fluid long enough to fill a stone mould. Each experiment has a clue, a repeatable observable success condition, a supply refill and a second place to use the discovery. Ice, Steam and Magma are the three regional research unlocks. Rare two- and three-parent recipes live in the lexicon, including compounds that use another compound as a parent. Unlocking the parents makes experimentation possible.
+
+## First implementation contract
+
+The [procedural spell engine](SPELL-ENGINE.md) defines component ownership, compilation, world properties, event limits, layered assets and the checks for adding a capability.
+
+Use stable word and recipe IDs with separate fields for glyph asset, spoken name, translation, family, valid combinations and availability. Normalizing a phrase produces a versioned expression with explicit scope, inferred form, anchor, recipient, filter and any child effects. Both the UI preview and execution read that representation. Prefer the existing compiler and field effects as adapters behind this contract. The world evaluates outcomes such as beam position, forge heat and wheel motion. Quest triggers can observe the same outcomes after different valid casts.
+
+Initial Push fixture for milestone M01: ordinary Keth Torr Tov costs 5 aether, within 6 m, and shifts a loose bridge beam into reach on unobstructed level ground. Min costs 3 and displaces the same pebble less. Ghar costs 9 and displaces it farther. Exact distances are tuning data. A stationary stone pillar fails validation with zero spend. Test equality between a named Push and its composed equivalent with the same initial state. Keep the regional lexicon independent of supported runtime capabilities. Only grant a word for authorship when at least one of its combinations can be executed.
