@@ -1,5 +1,5 @@
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,round,tube,house,table,person,woods,paintedMaterial} from './art.mjs';
+import {box,round,tube,house,table,person,woods,riverbank,paintedMaterial} from './art.mjs';
 import {random} from './world.mjs';
 import {townPlaces,wardResidents} from './town-story.mjs';
 import {jailCell,wardLandmark,streetSign} from './ward-art.mjs';
@@ -49,9 +49,20 @@ export const residents=[
 
 export function buildTown(scene,buildings,addBarrier){
  const shells=[];
- const paving=box(scene,0xa7a18b,0,.025,2,19,.05,18);
- paving.material=paintedMaterial(0xd4c9aa,'cobble').clone();if(paving.material.map){paving.material.map=paving.material.map.clone();paving.material.map.repeat.set(4,4);paving.material.map.needsUpdate=true;}
- const seal=new T.Mesh(new T.RingGeometry(3.2,3.33,64),new T.MeshStandardMaterial({color:0xb69a61,roughness:.9}));seal.rotation.x=-Math.PI/2;seal.position.set(0,.065,0);scene.add(seal);
+ // Old slate treads follow the two footpaths through the common.
+ const paving=new T.Group();scene.add(paving);
+ const tread=new T.SphereGeometry(1,14,7);
+ const rng=random(84);
+ const stones=new T.InstancedMesh(tread,paintedMaterial(0x939391,'brush'),68);
+ const pose=new T.Object3D();
+ for(let i=0;i<68;i++){
+  const t=(i%34-16.5)*.93,side=i<34;
+  const cross=1.65*Math.sin(t*.24)+(rng()-.5)*.45;
+  pose.position.set(side?t:cross,.085,side?cross:t);
+  pose.scale.set(.39+rng()*.27,.055+rng()*.045,.32+rng()*.25);
+  pose.rotation.y=rng()*3;pose.updateMatrix();stones.setMatrixAt(i,pose.matrix);
+ }
+ stones.receiveShadow=true;paving.add(stones);
  for(const b of buildings){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
   const cut=house(g,b);shells.push({b,g,...cut});
@@ -127,7 +138,7 @@ export function buildTown(scene,buildings,addBarrier){
   for(const s of [-1,1])tube(scene,0x705640,x+s*1.6,1.5,z,.06,3);
   for(let i=0;i<8;i++){
    const vertices=[],uv=[],indices=[];for(let j=0;j<=8;j++)for(const side of [0,1]){const t=j/8;vertices.push(x-1.8+(i+side)*.45,2.9-.38*Math.sin(t*Math.PI),z-1.4+t*2.8);uv.push(side,t);}
-   for(let j=0;j<8;j++){const n=j*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const mat=paintedMaterial(i%2?0xf1dfac:c).clone();mat.side=T.DoubleSide;const fabric=new T.Mesh(geo,mat);fabric.castShadow=true;fabric.userData.canopy=true;scene.add(fabric);
+   for(let j=0;j<8;j++){const n=j*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const mat=paintedMaterial(i%2?0x435250:0x485655).clone();mat.side=T.DoubleSide;const fabric=new T.Mesh(geo,mat);fabric.castShadow=true;fabric.userData.canopy=true;scene.add(fabric);
   }
   for(let i=0;i<5;i++)round(scene,i%2?0xa58352:0x81955a,x-1.1+i*.55,1.27,z,.21,.15,.24);
   addBarrier(x,z,3.4,1.6);
@@ -217,6 +228,7 @@ export function forest(scene,seed,addBarrier,enemyRows){
   trees.push({x,z,h:6+r()*6,tint:r()});addBarrier(x,z,.55,.55);
  }
  woods(scene,trees);
+ for(const bank of [[63,-14,18,9,2.3],[77,18,17,10,2.7],[90,-15,19,9,3.0],[107,22,15,8,2.1]])riverbank(scene,addBarrier,...bank);
  for(let i=0;i<25;i++){const x=52+r()*95,z=(r()-.5)*120;if(Math.abs(z)<5||x>=108&&x<=136&&z>1&&z<16)continue;round(scene,0x7e877c,x,.5,z,.7+r(),.5+r(),.7+r());}
  for(const [x,z] of [[57,5],[64,-7],[72,6]]){
   const log=tube(scene,0x554937,x,.6,z,.43,3.3);log.rotation.z=1.3;

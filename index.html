@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aetherweave · Alderwick</title><link rel="stylesheet" href="./village/game.css"></head>
 <body>
-<main id="view" tabindex="0" aria-label="First-person view of Alderwick and the Greywood"></main>
+<main id="view" tabindex="0" aria-label="Angled view of Alderwick and the Greywood"></main>
 <div id="reticle" hidden aria-hidden="true"><span></span></div>
 <section id="runeOverlay" hidden aria-label="Quick rune casting">
  <kbd>Q</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
@@ -18,7 +18,7 @@
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
 <section id="resume" hidden aria-label="Game paused">
  <button id="resumeAim" type="button">Resume</button>
- <p id="captureHelp" role="status">WASD move · Mouse look · Left click cast · Esc pause</p>
+ <p id="captureHelp">WASD move · Point and click to cast · Esc pause</p>
 </section>
 <footer id="storyDock">
  <div class="dock-tools"><span id="interactionHint">M map · G grimoire · J journal</span><div id="hotbar" aria-label="Prepared spells"></div></div>
@@ -75,13 +75,13 @@
 <dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>
-<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint.</dd>
-<dt>Look and cast</dt><dd>Move the mouse to look. Equip with 1–4. Left-click or press Enter to cast. Shift+1–4 casts a slot directly. Remap the keys in G.</dd>
+<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Right-drag to survey the region, then click to return to your traveller.</dd>
+<dt>Aim and cast</dt><dd>Point the cursor into the world. Equip with 1–4. Left-click or press Enter to cast. Shift+1–4 casts a slot directly. Remap the keys in G.</dd>
 <dt>Rune combos</dt><dd>Press Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
 <dt>Utility spells</dt><dd>Point the reticle at a person or object to use TARGET. Aim at the ground to place Water Wall.</dd>
 <dt>Dodge and heal</dt><dd>C to dodge. R drinks a tonic.</dd>
 <dt>Talk, gather, loot</dt><dd>Press F when an interaction appears. Use Tab and Enter for replies.</dd>
-<dt>Pause and resume</dt><dd>Esc pauses and frees the mouse for menus. Select Resume to return.</dd>
+<dt>Pause and resume</dt><dd>Esc pauses the game. Select Resume to return.</dd>
 <dt>Tools</dt><dd>M map, G grimoire, K spell palette, J journal, T field lesson</dd>
 <dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo or rent a bed at the Wayfarer’s Rest.</dd></dl>
 <p>Progress saves on this device. Defeated enemies and dropped loot are remembered.</p><button id="startLesson">Play tutorial</button><button id="readPrologue">Read the prologue</button><button id="reset">Start a new adventure…</button><button id="confirmReset" hidden>Confirm: erase this adventure</button></dialog>

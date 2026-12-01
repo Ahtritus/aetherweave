@@ -2,17 +2,19 @@ import {highRiver,lowerSluice,millrace,tideDial} from './high-river.mjs';
 import {beginSluice,cancelSluiceDefense,fillWaterskin,keeperLedger,resolveSluiceBolt,sluiceObjective,sluiceOutcome,sluiceSite,sluiceWarning,startSluiceDefense,stepSluiceDefense} from './sluice.mjs';
 import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,flashReach,drawAether,restAtInn} from './adventure.mjs';
 import {dressSquare} from './square.mjs';
-import {paintedSky,distantRidges,animateResident} from './illustrated-world.mjs';
+import {actorSprite} from './sprites.mjs';
 import {soundscape} from './audio.mjs';
 import {bakery,buyBread,market,tradeCharge,villageClock,insureCart,checkMedicineDeadline} from './adventure.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,round,tube,terrain,instanceScenery} from './art.mjs';
+import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
-import {townLayout,residents,buildTown,dressResident,creature,forest} from './town.mjs';
+import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
 import {recipes,itemNames,enemies,newProgress,restoreProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies} from './adventure.mjs';
 import {setupPalette} from './palette.mjs';
-import {eyeHeight,walkingInput,groundAim,lookVector} from './camera.mjs';
+import {eyeHeight,walkingInput} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
+import {createRegion,worldHalf} from './region.mjs';
+import {createPresentation} from './presentation.mjs';
 import {outlyingPlaces,openSealInquiry,sealDecision,townChronicle,townObjective,wardStories} from './town-story.mjs';
 import {streetAnimal,waterfront} from './ward-art.mjs';
 import {advanceProgram,startProgram} from './live-magic.mjs';
@@ -25,14 +27,16 @@ const field=Field.create(),objects=field.objects,player=objects.self;
 player.name='You';
 Object.assign(player,{x:0,z:8,combat:true,faction:'player',invulnerable:0});player.props.HEALTH=progress.hp;player.props.AETHER=progress.mana;
 field.water=progress.wardWater;field.castHeight=eyeHeight;
-field.bounds=[-150,155,-105,105];field.regen=0;field.emptyAetherMessage="Not enough aether. Draw from the well, buy a cell from Ivo, or rest at the inn.";
-const buildings=townLayout(progress.seed),rng=random(progress.seed+42),scene=new T.Scene();scene.background=new T.Color(0x98bbc7);scene.fog=new T.FogExp2(0xa4a9a1,.0075);
+field.bounds=[-worldHalf,worldHalf,-worldHalf,worldHalf];field.regen=0;field.emptyAetherMessage="Not enough aether. Draw from the well, buy a cell from Ivo, or rest at the inn.";
+const buildings=townLayout(progress.seed),rng=random(progress.seed+42),scene=new T.Scene();scene.background=new T.Color(0x253f42);scene.fog=new T.FogExp2(0x405043,.013);
 let renderer,needsRender=true;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5,1080/innerHeight));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
-const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,new T.HemisphereLight(0xb4cde6,0x705345,1.12));terrain(scene,rng);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
+const presentation=createPresentation(renderer);
+const skyFill=new T.HemisphereLight(0xc4d9ee,0x746949,1);
+const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
 const barrier=(x,z,w,d,id)=>boxes.push({x,z,w,d,id});
-const obstacle=(x,z,r=.32,id)=>Math.abs(x)>149||Math.abs(z)>104||blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r);
+const obstacle=(x,z,r=.32,id)=>Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
 const {shells}=buildTown(scene,buildings,barrier);forest(scene,progress.seed,barrier,enemies);
@@ -40,7 +44,7 @@ const animateCanal=waterfront(scene,barrier);
 instanceScenery(scene);
 const animateSluice=lowerSluice(scene);
 const {cart,restock}=dressSquare(scene,barrier,seed);
-// Cache fixed geometry for checking visibility along the reticle.
+// Cache fixed geometry for checking visibility under the cursor.
 scene.updateMatrixWorld(true);
 const staticBlockers=[];
 scene.traverse(mesh=>{
@@ -48,6 +52,7 @@ scene.traverse(mesh=>{
  for(let parent=mesh;parent;parent=parent.parent)if(parent===cart)return;
  staticBlockers.push({mesh,bounds:new T.Box3().setFromObject(mesh)});
 });
+const region=createRegion(scene,seed);
 const labels=document.createElement('div');labels.id='signs';$('view').append(labels);
 function label(text,kind='building-sign'){const e=document.createElement('button');e.className=kind;e.textContent=text;labels.append(e);return e;}
 const questPin=label('Your destination','quest-pin'),nearPin=document.createElement('div');
@@ -58,6 +63,8 @@ function group(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);ret
 function register(e,g){if(g){e.g=g;g.userData.entity=e;pickables.push(g);}registry.push(e);return e;}
 const distance=e=>Math.hypot(e.x-player.x,e.z-player.z);
 let conversation=null,nearby=null,feedbackUntil=0,castReady=0,pending=null,timedWorking=null,runeInput=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},heading=Math.PI;
+let dodgeStarted=-Infinity,dodgeDistance=0;
+const dodgeFrom=new T.Vector3(),dodgeTo=new T.Vector3();
 const pressed=new Set();
 function say(text){$('feedback').textContent=text;feedbackUntil=performance.now()+8500;}
 function save(){progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;progress.wardWater=field.water;for(const {id} of vessels)progress.vessels[id]=objects[id].props.VOLUME;try{localStorage.setItem(saveKey,JSON.stringify(progress));$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');}catch{$('saveStatus').textContent='Storage unavailable · keep this tab open';$('saveStatus').classList.add('save-error');}}
@@ -175,8 +182,8 @@ function residentActions(row){
  const actions=[...(npcActions[row.id]?.()||[]),...testimony];
  return actions.length?actions:[['Talk',()=>row.story]];
 }
-for(const row of residents){const b=buildings.find(b=>b.id===row.building),x=row.x??b.x-1+(row.offset||0),z=row.z??(row.inside?b.z+(row.zOffset||1):b.z+b.d/2+1.6),g=group(x,z),rig=animateResident(g,dressResident(g,row)),e=register({...row,x,z,talkable:true,kind:row.role,description:row.story,actions:()=>residentActions(row)},g);e.rig=rig;if(row.id==='carrier')e.sack=round(g,0xb3915e,.42,.95,-.04,.32,.43,.28);npcVisuals.push(e);}
-for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=animateResident(g,dressResident(g,{id:'walker'+i,color:[0xa25943,0x697e6c,0x9e8b67,0x7d6f83,0xa0886b][i]})),stories=[
+for(const row of residents){const b=buildings.find(b=>b.id===row.building),x=row.x??b.x-1+(row.offset||0),z=row.z??(row.inside?b.z+(row.zOffset||1):b.z+b.d/2+1.6),g=group(x,z),rig=actorSprite(g,row),e=register({...row,x,z,talkable:true,kind:row.role,description:row.story,actions:()=>residentActions(row)},g);e.rig=rig;if(row.id==='carrier')e.sack=round(g,0xb3915e,.42,.95,-.04,.32,.43,.28);npcVisuals.push(e);}
+for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=actorSprite(g,{id:'walker'+i,color:[0xa25943,0x697e6c,0x9e8b67,0x7d6f83,0xa0886b][i]}),stories=[
  ['Alden','Wheelwright','That cart came home on three wheels. Guess who has the fourth on his bench?'],
  ['Nessa','Midwife','I boiled my last clean dressing this morning. Ada needs that cart.'],
  ['Perrin','Stable hand','The grey mare came back alone. She still turns her head when a harness jingles.'],
@@ -259,7 +266,6 @@ prop('barrel',6,3,g=>{tube(g,0x92734d,0,.5,0,.45,1);for(const y of [.15,.8])tube
 prop('crate',-5,8,g=>box(g,0xa4865d,0,.4,0,.8,.8,.8),'A loose wooden crate. Elowen can teach you to lift it.',()=>[['Inspect',()=> 'A light crate. Try Lift or write a MOVE formula.']]);
 prop('stone',7,7,g=>round(g,0x92978a,0,.3,0,.55,.3,.4),'A cool river stone.',()=>[['Touch',()=>objects.stone.props.TEMPERATURE.toFixed(1)+' °C']]);
 prop('lamp',-4,-2,g=>{tube(g,0x665c4d,0,1.3,0,.07,2.6);box(g,0xe7c486,0,2.6,0,.35,.45,.35);},'A brass street lamp.',()=>[['Inspect',()=> 'A small working keeps the crossing bright.']]);
-const animateSky=paintedSky(scene);distantRidges(scene);
 const animateRiver=highRiver(scene);
 const animateMillrace=millrace(scene);
 let lens;
@@ -351,15 +357,15 @@ function finishEvent(text,reward=0){
 }
 function stepEvent(){if(progress.event){if(progress.event.type==='fire'&&eventFire&&!eventFire.burning)finishEvent('The market fire is out. The merchants thank you · 8 crowns.',8);else if(progress.event.type==='caravan'&&[0,1].every(i=>progress.defeated.includes(progress.event.id+'_'+i)))finishEvent('The caravan can move again. The merchants pay 10 crowns.',10);else if(progress.playTime>progress.event.until)finishEvent('The town watch has secured the road. Another day on the frontier.');}else if(progress.flags.fangs&&progress.playTime>=nextEvent){progress.eventCount++;progress.event={id:'road_event_'+progress.eventCount,type:progress.learned.includes('water')&&rng()>.45?'fire':'caravan',until:progress.playTime+100};createEvent();say(progress.event.type==='fire'?'A cry from the square: a market cloth is burning!':'A merchant’s cart is stranded just beyond the east gate. Wolves on the road!');save();}}
 function targetObject(){
- const entity=pick(e=>objects[e.id]===e&&e.props.HEALTH!==0);
- return entity||null;
+ const target=pick(e=>objects[e.id]===e&&e.props.HEALTH!==0)?.entity;
+ return target&&!field.lineBlocked(player,target)?target:null;
 }
 function prepareFrontier(args){return prepareCast(progress,objects,targetObject()?.id,{...args,aimProjectiles:true});}
 function releaseSpell(node){
- const aim=node.op==='PROJECT'?lookVector(heading,elevation):node.op==='WARD'?groundAim(heading,elevation,player.y+eyeHeight):undefined;
+ const aim=node.op==='PROJECT'?projectileAim():node.op==='WARD'?aimOnGround():undefined;
  const message=Field.cast(field,node,aim);
  sound.cue(node.resource||node.op);
- if(node.op==='PROJECT')recoil=1;
+ if(aim&&Math.hypot(aim.dx,aim.dz)>.05)heading=Math.atan2(aim.dx,aim.dz);
  return message;
 }
 function stepWorking(program,{starting=false}={}){
@@ -422,7 +428,7 @@ function runeKeydown(event){
  if(/^[a-z0-9 ]$/i.test(key)&&runeInput.length<48)setRuneInput(runeInput+key.toUpperCase());
 }
 const saveFrontier=(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId);
-const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:n=>Field.quote(field,n,n.op==='PROJECT'?lookVector(heading,elevation):undefined,{checkAether:false}),flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
+const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:n=>Field.quote(field,n,n.op==='PROJECT'?projectileAim():undefined,{checkAether:false}),flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
  onSaved:()=>{save();refreshHUD();}
@@ -453,18 +459,21 @@ function interact(e=nearby){
  if(action)updateAfterAction(action[1]());
 }
 $('close').onclick=()=>{setConversation(null);$('resumeAim').focus({preventScroll:true});};
-const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.06,330);
-const canvas=renderer.domElement,ray=new T.Raycaster(),centre=new T.Vector2();
-let aiming=false,elevation=0,recoil=0;
-const focus=new T.Group();camera.add(focus);scene.add(camera);
-round(focus,0x404b50,0,-.09,.09,.108,.18,.21).rotation.x=-.55;
-round(focus,0xbb8e64,-.015,-.015,-.035,.075,.081,.135).rotation.x=-.65;
-const cuff=tube(focus,0x917755,0,-.052,.026,.087,.08);cuff.rotation.x=-.75;
-const focusGem=new T.Mesh(new T.OctahedronGeometry(.061),new T.MeshStandardMaterial({color:0xa1b9ff,emissive:0x506cbd,emissiveIntensity:.9,flatShading:true}));
-focusGem.position.set(0,.035,-.16);focus.add(focusGem);
-const fitting=new T.Mesh(new T.TorusGeometry(.085,.012,6,16),new T.MeshStandardMaterial({color:0xc6a474,metalness:.55,roughness:.43}));
-fitting.rotation.x=.65;fitting.position.copy(focusGem.position);focus.add(fitting);
-focus.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
+const camera=new T.OrthographicCamera(-22,22,13,-13,.1,130);
+const cameraOffset=new T.Vector3(12,29,19),cameraHeading=Math.atan2(-cameraOffset.x,-cameraOffset.z);
+const surveyOffset=new T.Vector3();
+let surveyPointer=null;
+let zoomHeight=innerWidth<720?7.6:9.0;
+const cameraAnchor=new T.Vector3(player.x,player.y,player.z),cameraTarget=new T.Vector3();
+const cameraCorridor=new T.Ray(new T.Vector3(),cameraOffset.clone().normalize());
+for(const building of shells){
+ const {b}=building;
+ building.roofBounds=new T.Box3(new T.Vector3(b.x-b.w/2-.2,0,b.z-b.d/2-.2),new T.Vector3(b.x+b.w/2+.2,b.id==='manor'?9:7.4,b.z+b.d/2+.2));
+}
+const canvas=renderer.domElement,ray=new T.Raycaster(),cursor=new T.Vector2();
+const ground=new T.Plane(new T.Vector3(0,1,0),0),groundPoint=new T.Vector3();
+const traveller=group(player.x,player.z),travellerRig=actorSprite(traveller,{id:'self',color:0x356d79});
+let aiming=false,cursorReady=false;
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 const highlighted=[];
 function glow(e){
@@ -475,7 +484,7 @@ function glow(e){
 }
 let hovered=null,nextPick=0,glowing=null;
 function pick(accept){
- ray.setFromCamera(centre,camera);
+ ray.setFromCamera(cursor,camera);
  const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent&&accept(g.userData.entity)),true)[0];if(!hit)return null;
  const previousFar=ray.far;ray.far=hit.distance-.02;
  const blocked=staticBlockers.some(({mesh,bounds})=>{
@@ -484,13 +493,37 @@ function pick(accept){
   return ray.intersectObject(mesh,false).length>0;
  });
  ray.far=previousFar;if(blocked)return null;
- let g=hit.object;while(g&&!g.userData.entity)g=g.parent;return g?.userData.entity||null;
+ let g=hit.object;while(g&&!g.userData.entity)g=g.parent;return g&&{entity:g.userData.entity,point:hit.point};
 }
-function setEyeCamera(){
- const {dx,dy,dz}=lookVector(heading,elevation);
- camera.position.set(player.x,player.y+eyeHeight,player.z);
- camera.lookAt(player.x+dx,camera.position.y+dy,player.z+dz);
+function aimOnGround(){
+ ray.setFromCamera(cursor,camera);
+ ground.constant=-player.y;
+ ray.ray.intersectPlane(ground,groundPoint);
+ return {dx:groundPoint.x-player.x,dz:groundPoint.z-player.z};
+}
+function projectileAim(){
+ const hit=pick(e=>e.projectileTarget||e.faction==='hostile'&&e.props.HEALTH>0);
+ const {dx,dz}=hit?{dx:hit.point.x-player.x,dz:hit.point.z-player.z}:aimOnGround();
+ const dy=hit?hit.point.y-player.y-eyeHeight:0;
+ const distance=Math.hypot(dx,dy,dz);
+ return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
+}
+function followPlayer(dt){
+ cameraTarget.set(player.x,player.y*.7,player.z).add(surveyOffset);
+ if(surveyOffset.lengthSq()>0||cameraAnchor.distanceToSquared(cameraTarget)>144||presentation.reducedMotion)cameraAnchor.copy(cameraTarget);
+ else cameraAnchor.lerp(cameraTarget,1-Math.exp(-dt*9));
+ const setback=Math.max(1,zoomHeight/18);
+ camera.position.copy(cameraAnchor).addScaledVector(cameraOffset,setback);
+ camera.lookAt(cameraAnchor);
  camera.updateMatrixWorld();
+ if(!cursorReady){
+  if(lessonStage()==='practice'&&distance(dummy)<10)cameraTarget.set(dummy.x,dummy.y+1.6,dummy.z);
+  else cameraTarget.set(player.x+Math.sin(heading)*5,player.y,player.z+Math.cos(heading)*5);
+  cameraTarget.project(camera);
+  cursor.set(cameraTarget.x,cameraTarget.y);
+  $('reticle').style.left=(cursor.x*.5+.5)*100+'%';
+  $('reticle').style.top=(.5-cursor.y*.5)*100+'%';
+ }
 }
 let wardPreviewKey,wardPreviewNode;
 function drawWardGuide(paused){
@@ -505,7 +538,7 @@ function drawWardGuide(paused){
  const node=pending?.next?.node||wardPreviewNode;
  let placement;
  if(!paused&&node?.op==='WARD'){
-  try{placement=Field.wardPlacement(field,node,groundAim(heading,elevation,player.y+eyeHeight));}catch{}
+  try{placement=Field.wardPlacement(field,node,aimOnGround());}catch{}
  }
  spellEffects.guideWard(placement);
 }
@@ -516,40 +549,65 @@ function syncAimUI(){
 function releaseAim(){
  aiming=false;pressed.clear();
  setRuneInput(null);
- if(document.pointerLockElement===canvas)document.exitPointerLock();
  syncAimUI();
 }
 function startAim(){
  if(aiming||conversation||document.querySelector('dialog[open]'))return;
+ aiming=true;
  $('view').focus({preventScroll:true});
- function failed(){$('captureHelp').textContent='Mouse capture is unavailable. Focus this tab and select Resume to retry.';}
- if(!canvas.requestPointerLock){failed();return;}
- try{canvas.requestPointerLock()?.catch(failed);}catch{failed();}
-}
-document.addEventListener('pointerlockchange',()=>{
- aiming=document.pointerLockElement===canvas;
- if(!aiming){pressed.clear();setRuneInput(null);}
- else $('captureHelp').textContent='WASD move · Mouse look · Left click cast · Esc pause';
  syncAimUI();
-});
+}
 $('resumeAim').onclick=startAim;
+function pointCursor(event){
+ cursorReady=true;
+ cursor.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
+ $('reticle').style.left=event.clientX+'px';
+ $('reticle').style.top=event.clientY+'px';
+ nextPick=0;
+}
 canvas.addEventListener('pointerdown',event=>{
+ if(event.button===2&&aiming){surveyPointer=event.pointerId;canvas.setPointerCapture(event.pointerId);return;}
  if(event.button!==0)return;
+ if(surveyOffset.lengthSq()){returnToTraveller();return;}
  if(!aiming){startAim();return;}
  if(runeInput!==null)return;
+ pointCursor(event);
  castRecipe(progress.slots[activeSlot]);
 });
-document.addEventListener('mousemove',event=>{
- if(!aiming||document.pointerLockElement!==canvas)return;
- heading-=event.movementX*.0028;elevation=T.MathUtils.clamp(elevation-event.movementY*.0028,-1.25,1.23);
- setEyeCamera();
+function returnToTraveller(){
+ surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
+}
+canvas.addEventListener('lostpointercapture',()=>{surveyPointer=null;});
+canvas.addEventListener('pointerup',event=>{
+ if(event.pointerId===surveyPointer&&canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',event=>{
+ if(event.pointerId===surveyPointer){
+  const metres=2*zoomHeight/innerHeight;
+  const forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});
+  const vertical=event.movementY*metres*cameraOffset.length()/cameraOffset.y;
+  surveyOffset.x=T.MathUtils.clamp(surveyOffset.x-right.x*event.movementX*metres+forward.x*vertical,-worldHalf-player.x,worldHalf-player.x);
+  surveyOffset.z=T.MathUtils.clamp(surveyOffset.z-right.z*event.movementX*metres+forward.z*vertical,-worldHalf-player.z,worldHalf-player.z);
+  followPlayer(0);needsRender=true;
+ }else if(aiming)pointCursor(event);
 });
 function resize(){
  needsRender=true;
- renderer.setSize(innerWidth,innerHeight);
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ presentation.resize(innerWidth,innerHeight);
+ const halfHeight=zoomHeight;
+ camera.top=halfHeight;camera.bottom=-halfHeight;
+ camera.right=halfHeight*innerWidth/innerHeight;camera.left=-camera.right;
+ camera.updateProjectionMatrix();
+ cursorReady=false;
 }
-window.addEventListener('resize',resize);resize();setEyeCamera();
+canvas.addEventListener('wheel',event=>{
+ event.preventDefault();
+ zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
+ camera.far=150+zoomHeight*5;
+ camera.top=zoomHeight;camera.bottom=-zoomHeight;camera.right=zoomHeight*innerWidth/innerHeight;camera.left=-camera.right;camera.updateProjectionMatrix();
+ followPlayer(0);needsRender=true;
+},{passive:false});
+window.addEventListener('resize',resize);resize();followPlayer(0);
 function openDialog(id){$(id).showModal();releaseAim();}
 $('helpButton').onclick=()=>openDialog('help');
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{syncAimUI();if(!$('resume').hidden)$('resumeAim').focus({preventScroll:true});});
@@ -572,7 +630,7 @@ function lessonStage(){
 }
 function currentObjective(){
  switch(lessonStage()){
-  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Put the reticle on the dummy’s chest and left-click to cast Magic Missile. Use 1–4 to equip a spell.'};
+  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Point at the dummy and click to cast Magic Missile. Use 1–4 to equip a spell.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
   case 'write':return {title:'Write your first spell',label:'Millrace eye',target:'mill_eye',hint:'A spell is a set of instructions. Choose how bright your light will be and how long it will last.'};
   case 'light':return {title:'Bring light to the millrace',label:'Millrace eye',target:'mill_eye',hint:'Follow the gold marker to the brass eye. Stand close to the glass and cast your lesson spell. See what the mill does with the light.'};
@@ -721,17 +779,9 @@ function routeMarker(dest){
 function updateQuestPin(){
  const dest=getDestination(),marker=routeMarker(dest);
  if(!marker){questPin.hidden=true;return;}
- const angle=heading;
- const ox=marker.x-player.x,oz=marker.z-player.z;
- const behind=ox*Math.sin(angle)+oz*Math.cos(angle)<-.5;
- positionPin(questPin,marker.x,2.8+(marker.y||0),marker.z,!behind,true);
- if(questPin.hidden&&behind){
-  questPin.hidden=false;questPin.classList.add('offscreen');
-  questPin.style.left=(ox*-Math.cos(angle)+oz*Math.sin(angle)>0?'87%':'13%');
-  questPin.style.top='47%';
- }
+ positionPin(questPin,marker.x,2.8+(marker.y||0),marker.z,true,true);
  const name=marker!==dest?marker.name:waypoint?dest.name:currentObjective().label;
- questPin.textContent=(behind?'↶ ':questPin.classList.contains('offscreen')?'› ':'')+name+' · '+Math.round(distance(marker))+' m';
+ questPin.textContent=(questPin.classList.contains('offscreen')?'› ':'')+name+' · '+Math.round(distance(marker))+' m';
 }
 document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey||event.altKey)return;
@@ -748,6 +798,7 @@ document.addEventListener('keydown',event=>{
  if(key==='m')$('mapButton').click();
  if(key==='escape')releaseAim();
  if(!aiming)return;
+ if(surveyOffset.lengthSq()){if(key==='home'||key===' ')returnToTraveller();event.preventDefault();return;}
  if(key==='q'){pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
   event.preventDefault();
@@ -766,6 +817,9 @@ document.addEventListener('keydown',event=>{
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
   const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
+  dodgeStarted=field.time;dodgeDistance=0;
+  dodgeFrom.set(player.x,player.y,player.z);dodgeTo.copy(dodgeFrom);
+  if(!presentation.reducedMotion)spellEffects.burst(player,'DODGE',field.time,.54,4.4);
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;feedbackUntil=0;save();refreshHUD();}
  }
 });
@@ -788,7 +842,7 @@ function refreshHUD(){
    b.classList.toggle('locked',!spell);b.classList.toggle('equipped',i===activeSlot&&!!spell);b.setAttribute('aria-pressed',String(i===activeSlot));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?' · Cast '+progress.castingKeys[i+4]:' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':aiming?'Left click cast · Q rune combos · Esc pause':'M map · G grimoire · J journal';
+ $('interactionHint').textContent=surveyOffset.lengthSq()?'Survey · Click to return to traveller':conversation?'Esc · Leave conversation':aiming?'Left click cast · Q rune combos · Esc pause':'M map · G grimoire · J journal';
  $('workingStatus').hidden=!pending&&!timedWorking;
  if(pending||timedWorking){
   const timed=timedWorking?'Timed · '+Math.max(0,timedWorking.readyAt-field.time).toFixed(1)+' s':'';
@@ -824,7 +878,8 @@ field.onShotEnd=(shot,outcome)=>{
  else if(outcome==='ward')say('Water Wall stopped the spore bolt.');
 };
 const spellEffects=createSpellEffects(scene);
-const dayMist=new T.Color(0xc2b5a4),nightMist=new T.Color(0x27304b);
+meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves);
+const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
 function showLift(o){
  let fx=lifts.get(o.id);if(!fx){
@@ -844,17 +899,27 @@ function movementInput(){
  const down=(a,b)=>Number(pressed.has(a)||pressed.has(b));
  const forward=down('w','arrowup')-down('s','arrowdown');
  const strafe=down('d','arrowright')-down('a','arrowleft');
- return walkingInput(heading,{forward,strafe});
+ return walkingInput(cameraHeading,{forward,strafe});
 }
 function frame(now){
- requestAnimationFrame(frame);const paused=!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden,dt=paused?0:T.MathUtils.clamp((now-prev)/1000,0,.04);prev=now;anim+=dt;
+ requestAnimationFrame(frame);const paused=surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden,dt=paused?0:T.MathUtils.clamp((now-prev)/1000,0,.04);prev=now;anim+=dt;
+ let travellerWalking=false;
  if(dt){
   const input=movementInput(),n=input.moving;
   let {x:dx,z:dz}=input;
-  const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0);if(dodgeTime>0){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
+  const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0),dodging=dodgeTime>0;
+  if(dodging){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
   const step=dt*(dodgeTime>0?18:speed),canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
+  const lastX=player.x,lastZ=player.z;
   if(canMove(player.x+dx*step,player.z))player.x+=dx*step;if(canMove(player.x,player.z+dz*step))player.z+=dz*step;
-  recoil=Math.max(0,recoil-dt*5.8);
+  const moved=Math.hypot(player.x-lastX,player.z-lastZ);
+  travellerWalking=moved>.001;
+  if(travellerWalking)heading=Math.atan2(player.x-lastX,player.z-lastZ);
+  if(dodging){
+   dodgeDistance+=moved;
+   dodgeTo.set(player.x,player.y,player.z);
+   if(dodgeTime===0&&dodgeDistance>.45&&!presentation.reducedMotion)spellEffects.burst(player,'DODGE',field.time,.48,4.1);
+  }
   if(n&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
   player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
@@ -886,6 +951,13 @@ function frame(now){
   const height=.85*tank.props.VOLUME/capacity;
   water.scale.y=Math.max(.012,height);water.position.y=.36+height/2;
  }
+ followPlayer(dt);
+ const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
+ const skyLight=T.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.20)*1.42,0,1);
+ region.update(cameraAnchor.x,cameraAnchor.z,zoomHeight*2,skyLight);
+ scene.fog.density=.009/Math.max(1,zoomHeight/18);
+ traveller.position.set(player.x,player.y,player.z);
+ travellerRig.update(camera,heading,travellerWalking,anim,skyLight);
  for(const e of npcVisuals){let walking=false;
   if(e.id==='carrier'&&dt&&e.y<.05){
    e.sack.visible=bakery(progress).cargo>0;
@@ -907,15 +979,24 @@ function frame(now){
    }
   }
   e.g.position.set(e.x,e.y,e.z);if(!walking&&(!e.walker||conversation===e)&&distance(e)<8)e.g.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);
- e.rig.update(camera,e.g.rotation.y,walking,anim);}
+ e.rig.update(camera,e.g.rotation.y,walking,anim,skyLight);}
  for(const [id,v] of enemyVisuals){const e=objects[id],alive=e.props.HEALTH>0;v.g.visible=alive;v.g.position.set(e.x,e.y+(e.type==='spore'?.1+Math.sin(anim*3+e.home.x)*.15:Math.sin(anim*10)*.025),e.z);v.g.rotation.y=e.facing||0;v.g.scale.setScalar(e.flashUntil>field.time?1.08:1);if(alive)v.animate(e,anim+e.home.x);const winding=alive&&e.ai==='windup';if(winding&&!v.ring.visible&&distance(e)<22)sound.cue(e.type);v.ring.visible=winding;if(winding){const radius=e.type==='boss'?4.6:e.type==='spore'?.8:2.8;v.ring.position.set(e.attackX,.09,e.attackZ);v.ring.scale.setScalar(radius);v.ring.material.opacity=.25+.55*(1-e.timer/e.windupLength);}}
- updateLoot();animateAnimals(anim);setEyeCamera();
+ updateLoot();animateAnimals(anim);
  const inside=shells.find(({b})=>Math.abs(player.x-b.x)<b.w/2+.3&&Math.abs(player.z-b.z)<b.d/2+.3);
+ cameraCorridor.origin.set(player.x,player.y+.55,player.z);
+ for(const building of shells){
+  const cut=building===inside||cameraCorridor.intersectsBox(building.roofBounds);
+  building.shell.visible=!cut;
+  building.cutaway.visible=cut;
+  if(cut){
+   for(const {side,nx,nz} of building.roomWalls)side.visible=nx*cameraOffset.x+nz*cameraOffset.z<0;
+  }
+ }
  for(const o of Object.values(objects))if(o.y>.12&&o.movable&&o.props.HEALTH!==0)showLift(o);
  for(const [id,fx] of lifts)if(!(objects[id]?.y>.12)||objects[id].props.HEALTH===0){fx.shadow.visible=fx.ripple.visible=false;fx.tag.hidden=true;}
  interiorName=inside?.b.name||'';
  if(now>=nextPick){
-  hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable);
+  hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;
   nextPick=now+75;
  }
  $('reticle').classList.toggle('on-target',hovered?.faction==='hostile'||hovered===dummy);
@@ -932,18 +1013,14 @@ function frame(now){
  }
  halo.visible=!!nearby;
  for(const v of lootVisuals.values())v.g.rotation.y=anim*.7;
- focus.visible=aiming;
- focus.position.set(.24+Math.sin(anim*6)*.006,-.32+Math.cos(anim*8)*.007+recoil*.036,-.62+recoil*.095);
- focus.rotation.x=-recoil*.35;
- const active=recipes[progress.slots[activeSlot]]||progress.custom.find(r=>r.id===progress.slots[activeSlot]);
- focusGem.material.color.set(active?.color||'#a1b9ff');focusGem.material.emissive.copy(focusGem.material.color);focusGem.material.emissiveIntensity=.5+2.8*recoil;
- sun.position.set(player.x-25,48,player.z+20);sun.target.position.set(player.x,0,player.z);if(eventFire)eventFire.g.children.forEach((m,i)=>{m.scale.y=.7+Math.sin(anim*8+i)*.25;});
+ sun.position.set(cameraAnchor.x-25,48,cameraAnchor.z+23);sun.target.position.set(cameraAnchor.x,0,cameraAnchor.z);if(eventFire)eventFire.g.children.forEach((m,i)=>{m.scale.y=.7+Math.sin(anim*8+i)*.25;});
+ const dodgeAge=field.time-dodgeStarted;
+ spellEffects.dodgeStreak(dodgeFrom,dodgeTo,presentation.reducedMotion?0:Math.max(0,1-dodgeAge/.46));
  drawWardGuide(paused);spellEffects.update(field);animateSluice(anim,sluiceWarning(field),progress.sluiceOutcome);
- const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
- const skyLight=T.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.20)*1.42,0,1);
- animateSky(camera,skyLight,anim);scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
- sun.intensity=.28+2.22*daylight;sun.position.x=player.x-38*Math.cos((hour-6)*Math.PI/12);sun.position.y=14+18*daylight;
- sun.color.setHSL(.07+.035*daylight,.68,.64+.16*daylight);
+ scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
+ skyFill.intensity=.11+1.05*skyLight;
+ sun.intensity=.045+2.9*daylight;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
+ sun.color.setHSL(.075+.04*daylight,.62,.67+.23*daylight);
  const inDanger=player.x>47&&Array.from(enemyVisuals.keys()).some(id=>{
   const enemy=objects[id];
   return enemy.props.HEALTH>0&&enemy.ai!=='idle'&&distance(enemy)<22;
@@ -952,7 +1029,8 @@ function frame(now){
  const prologue=$('prologue').open;
  sound.update(prologue?'prologue':player.x<47?'town':field.time<combatMusicUntil?'combat':'greywood',paused&&!prologue);
  if(feedbackUntil&&now>feedbackUntil)feedbackUntil=0;if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}
- if(!paused||!wasPaused||needsRender)renderer.render(scene,camera);
+ const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
+ if(!paused||!wasPaused||needsRender)presentation.render(scene,camera,rush,dodgeVector,cameraHeading);
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;

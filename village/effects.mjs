@@ -2,7 +2,59 @@ import * as T from '../node_modules/three/build/three.module.js';
 
 const white=0xf1f7ff;
 const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1),plane=new T.PlaneGeometry(1,1);
-const spellColors={AETHER:0xb6a0ff,FORCE:0xbaf1b0,WATER:0x7ce8fd,HEAT:0xffaf63,EMIT:0xffdf94};
+const spellColors={AETHER:0xb6a0ff,FORCE:0xbaf1b0,WATER:0x7ce8fd,HEAT:0xffaf63,EMIT:0xffdf94,DODGE:0x8bddd4};
+const waveVertex=`
+ varying vec2 surface;
+ void main(){
+  surface=position.xy*2.0;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+ }
+`;
+const waveFragment=`
+ uniform vec3 tint;
+ uniform float age;
+ varying vec2 surface;
+
+ float band(float distanceToCrest,float width){
+  return 1.0-smoothstep(width*0.22,width,abs(distanceToCrest));
+ }
+
+ void main(){
+  float angle=atan(surface.y,surface.x);
+  float radius=length(surface)+sin(angle*11.0+age*5.0)*0.011+sin(angle*23.0)*0.008;
+  float crest=mix(0.13,0.95,1.0-pow(1.0-age,1.45));
+  float front=radius-crest;
+  float stroke=band(front,0.020);
+  float glow=band(front,0.078);
+  float marks=smoothstep(0.27,0.70,cos(angle*43.0+sin(angle*7.0)));
+  float echo=band(front+0.105,0.012)*marks+band(front+0.166,0.028)*(1.0-marks)*0.40;
+  float strength=(1.0-age)*(0.62+0.38*smoothstep(0.0,0.08,age));
+  float alpha=(0.65*stroke+0.20*glow+0.47*echo)*strength;
+  if(alpha<0.005)discard;
+  gl_FragColor=vec4(tint*(0.8+0.9*stroke)+vec3(0.40)*stroke,alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }
+`;
+const streakFragment=`
+ uniform float strength;
+ varying vec2 surface;
+ void main(){
+  float along=surface.x*0.5+0.5;
+  float across=abs(surface.y);
+  float rails=1.0-smoothstep(0.014,0.105,abs(across-0.49-0.14*sin(along*11.0)));
+  float center=1.0-smoothstep(0.012,0.15,across);
+  float breaks=smoothstep(-0.25,0.65,sin(along*65.0+surface.y*13.0));
+  float taper=smoothstep(0.0,0.22,along)*(1.0-smoothstep(0.80,1.0,along));
+  float slivers=smoothstep(.65,.97,sin(along*103.+surface.y*17.))*(1.-smoothstep(.025,.12,abs(across-.72)));
+  float halo=exp(-across*5.0);
+  float alpha=(center*.82+rails*(.3+.45*breaks)+slivers*.34+halo*.17)*taper*strength;
+  if(alpha<0.005)discard;
+  gl_FragColor=vec4(mix(vec3(1.6,.13,.22),vec3(2.5,1.65,1.29),center),alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }
+`;
 function material(color,opacity=1){return new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});}
 function mesh(g,geometry,color,scale=[1,1,1],position=[0,0,0],opacity=1){
  const m=new T.Mesh(geometry,material(color,opacity));m.scale.set(...scale);m.position.set(...position);g.add(m);return m;
@@ -48,12 +100,19 @@ function impactVisual(e){
  }
  return g;
 }
-function pulseVisual(color){
+function pulseVisual(pulse){
  const g=new T.Group();
- groundRing(g,color,1);
- groundRing(g,white,1,.42);
- for(let i=0;i<12;i++){
-  const spark=mesh(g,crystal,i%3===0?white:color);
+ const wave=new T.Mesh(plane,new T.ShaderMaterial({
+  uniforms:{tint:{value:new T.Color(pulse.color)},age:{value:0}},
+  vertexShader:waveVertex,fragmentShader:waveFragment,
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending
+ }));
+ wave.rotation.x=-Math.PI/2;
+ wave.scale.setScalar(pulse.radius*2);
+ wave.position.y=.075;
+ g.add(wave);
+ for(let i=0;i<(pulse.kind==='DODGE'?18:12);i++){
+  const spark=mesh(g,crystal,i%3===0?white:pulse.color);
   spark.material.blending=T.AdditiveBlending;
  }
  return g;
@@ -61,7 +120,22 @@ function pulseVisual(color){
 export function createSpellEffects(scene){
  const entries=new Map();
  const pulses=new Set();
+ const groundWaves=Array.from({length:3},()=>new T.Vector4());
  const forward=new T.Vector3(0,0,1),direction=new T.Vector3();
+ const streak=new T.Mesh(plane,new T.ShaderMaterial({
+  uniforms:{strength:{value:0}},vertexShader:waveVertex,fragmentShader:streakFragment,
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending
+ }));
+ streak.visible=false;scene.add(streak);
+ function dodgeStreak(from,to,strength){
+  const dx=to.x-from.x,dz=to.z-from.z,length=Math.hypot(dx,dz);
+  streak.visible=strength>0&&length>.15;
+  if(!streak.visible)return;
+  streak.position.set((from.x+to.x)*.5,from.y+.27,(from.z+to.z)*.5);
+  streak.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0,'YXZ');
+  streak.scale.set(length,1.06,1);
+  streak.material.uniforms.strength.value=strength;
+ }
  const guide=new T.Group();scene.add(guide);guide.visible=false;
  const footprint=mesh(guide,plane,0xb1f4ff,[1,.17,1],[0,.10,0],.84);footprint.rotation.x=-Math.PI/2;
  const preview=mesh(guide,plane,0x72e3fc,[1,1,1],[0,1.1,0],.18);
@@ -73,22 +147,22 @@ export function createSpellEffects(scene){
  }
  function get(key,create){if(entries.has(key))return entries.get(key);const g=create();scene.add(g);entries.set(key,g);return g;}
  function burst(point,kind,start,duration,radius=1.5){
-  pulses.add({x:point.x,y:point.y||0,z:point.z,color:spellColors[kind]||white,start,duration,radius});
+  pulses.add({x:point.x,y:point.y||0,z:point.z,kind,color:spellColors[kind]||white,start,duration,radius});
  }
  function drawPulse(p,field,active){
   const age=(field.time-p.start)/p.duration;
   if(age>=1){pulses.delete(p);return;}
   active.add(p);
-  const g=get(p,()=>pulseVisual(p.color)),reach=(.28+age)*p.radius;
+  const g=get(p,()=>pulseVisual(p)),reach=(.17+.78*age)*p.radius;
   g.position.set(p.x,p.y,p.z);
-  g.children.forEach((m,i)=>{
-   m.material.opacity=(1-age)*(i===1?.35:.85);
-   if(i<2){m.scale.setScalar(reach*(i===0?1:.7));return;}
-   const angle=i*Math.PI/6,spread=reach*(.64+i%3*.18);
-   m.position.set(Math.cos(angle)*spread,.15+Math.sin(age*Math.PI)*(.4+i%4*.17),Math.sin(angle)*spread);
-   m.scale.set(.42, .65-age*.48, .42);
-   m.rotation.set(age*4,angle,angle);
-  });
+  g.children[0].material.uniforms.age.value=age;
+  for(let i=1;i<g.children.length;i++){
+   const spark=g.children[i],angle=i*2.399963,spread=reach*(.64+i%4*.10);
+   spark.material.opacity=(1-age)*.75;
+   spark.position.set(Math.cos(angle)*spread,.13+Math.sin(age*Math.PI)*(.18+i%4*.13),Math.sin(angle)*spread);
+   spark.scale.set(.23+i%3*.06,.42-age*.28,.30);
+   spark.rotation.set(age*4,angle,angle);
+  }
  }
  function update(field){
   const active=new Set();
@@ -116,7 +190,7 @@ export function createSpellEffects(scene){
   }
   for(const e of field.impacts){
    active.add(e);const g=get(e,()=>{
-    burst(e,e.resource,field.time,.38,Math.max(.85,e.radius||0));
+    burst(e,e.resource,field.time,.56,Math.max(1.65,(e.radius||0)*1.3));
     return impactVisual(e);
    }),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
    g.position.set(e.x,Math.max(.08,e.y||0),e.z);g.rotation.y=Math.atan2(e.dx||0,e.dz??1);
@@ -147,8 +221,16 @@ export function createSpellEffects(scene){
    });
    g.position.set(o.x,o.y||0,o.z);if(e.into){const b=field.objects[e.into],f=(field.time-e.start)/(e.end-e.start);g.position.lerp(new T.Vector3(b.x,b.y||0,b.z),f);g.position.y+=Math.sin(f*Math.PI);}
   }
-  for(const pulse of pulses)drawPulse(pulse,field,active);
+  let waveIndex=0;
+  for(const pulse of pulses){
+   drawPulse(pulse,field,active);
+   if(!pulses.has(pulse)||pulse.y>.7)continue;
+   const age=(field.time-pulse.start)/pulse.duration;
+   const crest=pulse.radius*(.13+.82*(1-(1-age)**1.45));
+   groundWaves[waveIndex++%groundWaves.length].set(pulse.x,pulse.z,crest,1-age);
+  }
+  for(let i=waveIndex;i<groundWaves.length;i++)groundWaves[i].w=0;
   for(const [key,g] of entries)if(!active.has(key)){scene.remove(g);release(g);entries.delete(key);}
  }
- return {burst,guideWard,update,dispose(){scene.remove(guide);release(guide);for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();pulses.clear();}};
+ return {burst,dodgeStreak,groundWaves,guideWard,update,dispose(){scene.remove(guide,streak);release(guide);release(streak);for(const g of entries.values()){scene.remove(g);release(g);}entries.clear();pulses.clear();}};
 }

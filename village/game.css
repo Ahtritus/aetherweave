@@ -39,6 +39,7 @@ dialog{padding:22px 24px;border:1px solid #c3c9b36b;border-radius:4px;background
 
 #composeWords{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;max-height:155px;overflow:auto}#composeWords button{font-size:11px;padding:4px 7px;background:#304a3f}#composeWords kbd{color:#ead5a4;border:0;margin-right:3px}.compose-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}.compose-tools button{font-size:12px}.compose-tools small{font-size:11px}#composePreview{white-space:pre-wrap;font:13px/1.6 Georgia,serif;color:#d8d1b2;border-left:2px solid #b6a67b;padding:8px 12px;max-height:130px;overflow:auto}#composePreview:empty{display:none}
 #view canvas{cursor:none}
+#view .pixel-view{image-rendering:pixelated}
 .lift-label{position:absolute;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;border:1px solid #83cfb8;background:#192d36ec;color:#b5ffe7;padding:2px 6px;font:600 11px/1.4 monospace;border-radius:0}
 .lift-label{color:#d1ffff;background:#213d51da;transform:translate(8px,-100%)}
 #clock{display:block;color:#e7d9ae;font:11px/1.5 monospace;margin-top:3px}
@@ -127,3 +128,13 @@ body:has(#reticle:not([hidden])) #feedback{font-size:14px;line-height:1.4}
 #benchResult{line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#d2e6d5;margin:8px 0 0;max-height:280px;overflow:auto}
 #benchSave{padding-top:12px;border-top:1px solid var(--line)}
 @media(max-width:640px){.bench-grid{grid-template-columns:1fr;gap:12px}#workingStatus{white-space:normal}#benchFormula{min-height:130px}}
+
+/* Let the common show through the field notes while walking. */
+body:has(#reticle:not([hidden])) #storyDock:not(.conversation) #textWindow{
+ width:min(450px,100%);background:linear-gradient(90deg,#080f18ee,#0b161edb 78%,#0c1821b0);
+ border:0;border-left:2px solid #b69a71;box-shadow:none;padding:8px 12px;
+}
+body:has(#reticle:not([hidden])) #narration h2{font-size:17px;margin:2px 0}
+body:has(#reticle:not([hidden])) #feedback{font-size:13px;line-height:1.35}
+#vitals{background:linear-gradient(90deg,#09131bdd,#0b1a20ac);border-color:#789a97}
+#hotbar button{background:#101922e8}

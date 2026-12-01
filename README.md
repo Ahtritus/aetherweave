@@ -1,5 +1,5 @@
 # Aetherweave · Alderwick
-A first-person Three.js fantasy adventure with a charter town, a dangerous forest, and composable magic.
+A Three.js fantasy adventure with an angled camera, pixel-art characters, a charter town, and composable magic.
 
 ## Run
 ~~~sh
@@ -11,8 +11,8 @@ Open [Alderwick](http://127.0.0.1:8128/?seed=7). The static server uses port 812
 A seed selects a repeatable town layout and a separate local adventure save.
 
 ## Play
-- Move with WASD or arrows and look with the mouse. Shift sprints, C dodges, and R drinks a healing tonic.
-- Use 1–4 to equip a spell. Left-click or press Enter to cast along the fixed reticle. Shots can miss and hit cover.
+- Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
+- Use 1–4 to equip a spell. Point with the cursor, then left-click or press Enter to cast. Shots can miss and hit cover.
 - Shift+1–4 casts a prepared slot directly. Change both equip and cast keys under **Casting keys** in G.
 - Press Q to enter runes while looking at the world. Type a saved combo and press Enter. The starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Approach a person or object and press F when its glow and interaction prompt appear. Use Tab and Enter to choose replies. Esc closes the conversation.
@@ -20,7 +20,7 @@ A seed selects a repeatable town layout and a separate local adventure save.
 - Use Sound to toggle the recorded score and effects. The music changes between the prologue, town, forest and combat. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
 - K opens the casting palette. G opens the grimoire to prepare spells, read words of power, assign shortcuts, and write recipes.
 - J opens the journal and the Salt March chronicle. M opens the map. T advances the field lesson when prompted.
-- Esc pauses the world and frees the mouse for menus. Select Resume to return to the game. Help can replay the field lessons or start a new adventure.
+- Esc pauses the world. Select Resume to return to the game. Help can replay the field lessons or start a new adventure.
 
 The gold objective marker guides you through the gates on the way to a destination. Choose a different quest in the journal or track a town landmark on the map.
 
@@ -98,7 +98,7 @@ This is a handcrafted local adventure prototype. The separate spell workbench re
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.
 - village/adventure.mjs: character knowledge, recipes, contracts, rewards, loot, persistence, and enemy behavior.
 - village/sluice.mjs: the lower-sluice quest, root volley, and channel decision.
-- village/game.mjs: scene, first-person controls, HUD, interactions, events and live simulation.
+- village/game.mjs: scene, angled camera, cursor aiming, HUD, interactions, events and live simulation.
 - village/camera.mjs: camera-relative movement, reticle direction, and ground placement.
 - village/town-story.mjs, village/ward-art.mjs: the charter town, seal hearing, waterfront and fair.
 - village/effects.mjs: distinct projectile, impact and utility-spell visuals and effect cleanup.
