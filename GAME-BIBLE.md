@@ -45,6 +45,8 @@ Keep the market, river, forge and inn lively enough that players notice what goe
 
 ## Book I, from arrival to consequence
 
+The public opening is a single session. After the caravan crossing, the traveller helps with one town job, hears the repeated bell, speaks to Ilyen and brings her account to Elara. The Willow Inn scene closes the opening. Players can stay to explore the remaining jobs and the Steam experiment in the same run. Persistent saves and the rest of Book I belong to later releases.
+
 | Beat | Player does | World response |
 | --- | --- | --- |
 | The Age of Embers | Watch or skip an illustrated creation prologue. | Both paths reach the morning caravan with the same inventory and story state. |

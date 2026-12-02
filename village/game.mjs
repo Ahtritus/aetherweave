@@ -3,13 +3,12 @@ import {beginSluice,cancelSluiceDefense,fillWaterskin,keeperLedger,resolveSluice
 import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,drawAether,restAtInn} from './adventure.mjs';
 import {dressSquare} from './square.mjs';
 import {actorSprite} from './sprites.mjs';
-import {soundscape} from './audio.mjs';
 import {bakery,buyBread,market,tradeCharge,villageClock,insureCart,checkMedicineDeadline} from './adventure.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
 import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
-import {recipes,itemNames,enemies,newProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies,engagedEnemy} from './adventure.mjs';
+import {recipes,itemNames,enemies,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies,engagedEnemy} from './adventure.mjs';
 import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
@@ -21,7 +20,7 @@ import {advanceProgram,aethariPhrase,startProgram} from './live-magic.mjs';
 import {eventCastingKey,slotCount} from './casting-keys.mjs';
 import {setupQuickWeave} from './quick-weave.mjs';
 import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.mjs';
-import {openAdventure,saveSelection} from './saves.mjs';
+import {activeRun as run} from './run-session.mjs';
 import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
@@ -33,16 +32,13 @@ import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
-import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,hearNightBell,townJobRewards,wheelShaft} from './book-jobs.mjs';
+import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {setupSpellWheel} from './spell-wheel.mjs';
 import {canAttuneSteam,recordSteamProof,steamBoiler,steamPhrase,steamReading} from './steam.mjs';
-const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
+const $=id=>document.getElementById(id),{progress,publicRun,sound}=run,{seed,chapter}=progress;
 const bookOne=chapter==='book-one';
+const releasedActions=new Set([...Object.keys(bookResidents),'ivo','outfitter','well','book_waystone','forge_coals','forge_kindling','forge_boiler','shrine_lens','cellar_cask','cellar_steps','wayfarers_tablet','book_mill_axle','book_mill_headgate','book_beans']);
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
-const sound=soundscape($('sound'),$('prologueSound'),$('ageSound'));
-let session,loadError,resetting=false;
-try{session=openAdventure(localStorage,chapter,seed);}catch(error){loadError=error;}
-const progress=session?.progress??newProgress(seed,chapter);
 const field=Field.create(),objects=field.objects,player=objects.self;
 player.name='You';
 Object.assign(player,bookOne?bookGate:{x:0,z:8},{combat:true,faction:'player',invulnerable:0});player.props.HEALTH=progress.hp;player.props.AETHER=progress.mana;
@@ -58,10 +54,20 @@ const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
 const cellarSite={id:'book_cellar',name:'Willow Inn cellar',x:0,z:-115,w:8,d:7};
 let inCellar=false;
 const barrier=(x,z,w,d,id)=>boxes.push({x,z,w,d,id});
-const obstacle=(x,z,r=.32,id)=>inCellar?!insideFootprint(cellarSite,{x,z},-r):Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
+const outsideRelease=(x,z,r)=>publicRun&&(x<-(44-r)||x>82-r||Math.abs(z)>44-r||(x>46&&Math.abs(z)>21-r));
+const obstacle=(x,z,r=.32,id)=>inCellar?!insideFootprint(cellarSite,{x,z},-r):outsideRelease(x,z,r)||Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
 const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});forest(scene,progress.seed,barrier,enemies);
+if(publicRun){
+ for(const [x,z,w,d] of [[-43.4,0,1,11],[0,43.4,11,1],[81.35,0,1,8]]){
+  box(scene,0x615647,x,1.12,z,w,.16,d);
+  box(scene,0x756650,x,.56,z,w,.18,d);
+  const horizontal=w>d;
+  for(let offset=-3;offset<=3;offset+=1.5)box(scene,0x615647,x+(horizontal?offset:0),.75,z+(horizontal?0:offset),.18,1.5,.18);
+  barrier(x,z,w,d);
+ }
+}
 const smoke=chimneySmoke(scene,shells.filter(({b})=>['inn','tavern','bakery','smith'].includes(b.id)).map(({b,chimney})=>({...chimney,active:()=>b.id!=='smith'||!bookOne||!!progress.flags.bookForgeLit})));
 const millSite=buildings.find(b=>b.id==='mill')??{x:2,z:3};
 const smithSite=buildings.find(b=>b.id==='smith');
@@ -93,7 +99,14 @@ nearPin.className='near-pin';nearPin.hidden=true;$('view').append(nearPin);
 const interactKey=document.createElement('kbd'),interactLabel=document.createElement('span');
 interactKey.textContent='F';nearPin.append(interactKey,interactLabel);
 function group(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);return g;}
-function register(e,g){if(g){e.g=g;g.userData.entity=e;pickables.push(g);}registry.push(e);return e;}
+function register(e,g){
+ if(publicRun&&e.actions&&!releasedActions.has(e.id)&&e.kind!=='Animal'){
+  delete e.actions;
+  e.description='';
+ }
+ if(g){e.g=g;g.userData.entity=e;pickables.push(g);}
+ registry.push(e);return e;
+}
 const distance=e=>Math.hypot(e.x-player.x,e.z-player.z);
 let conversation=null,nearby=null,castReady=0,pending=null,timedWorking=null,runeInput=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},heading=Math.PI;
 let dodgeStarted=-Infinity,dodgeDistance=0;
@@ -101,15 +114,15 @@ const dodgeFrom=new T.Vector3(),dodgeTo=new T.Vector3();
 const pressed=new Set();
 function say(text){fieldHud.show(text);}
 function save(){
- if(resetting)return;
  progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;progress.wardWater=field.water;
  for(const {id} of vessels)progress.vessels[id]=objects[id].props.VOLUME;
- try{
-  if(loadError)throw loadError;
-  session.write();$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');
- }catch(error){$('saveStatus').textContent=error.message||'Storage unavailable. Keep this tab open.';$('saveStatus').classList.add('save-error');}
+ try{run.write?.();}catch(error){console.warn(error);}
 }
 function updateAfterAction(message){needsRender=true;say(message);save();refreshHUD();if(conversation){conversation.result=message;showPanel();}}
+function finishJobReading(job,message){
+ if(publicRun&&progress.bookTracked===job){progress.bookTracked='arrival';waypoint=null;routes.value='';}
+ updateAfterAction(message);
+}
 function purchase(cost,action){if(progress.gold<cost)return 'You need '+cost+' crowns.';const result=action();if(result===false)return 'You do not need that right now.';progress.gold-=cost;return result;}
 function heal(amount){if(player.props.HEALTH>=100)return false;player.props.HEALTH=Math.min(100,player.props.HEALTH+amount);return 'Recovered '+amount+' vitality.';}
 function buyTonic(){return purchase(market(progress).tonic,()=>{progress.bag.tonic=(progress.bag.tonic||0)+1;return 'Bought a healing tonic. Press R to drink it.';});}
@@ -237,6 +250,13 @@ function residentActions(row){
     ['Go down to the cellar',()=>{enterCellar();return 'Find the chalk mark on the last cask.';}],
     ...(progress.flags.bookCellarLit?[['Report on the marked cask',()=> 'Elara: That’s the one with the good cider. I can restock the kitchen by morning.','cellar-lit']]:[])
    ]:[]),
+   ...(publicRun&&progress.flags.bookNightWitness&&!progress.flags.bookOpeningComplete?[['Tell Elara what Ilyen heard',()=>{
+    const ending=finishOpening(progress);
+    if(!ending)return 'Finish helping in town, then return when you have heard the bell.';
+    progress.bookTracked='arrival';waypoint=null;routes.value='';
+    closeConversation();$('endingJob').textContent=ending;openDialog('storyComplete');
+    return 'Your first day in Alderwick is complete.';
+   },'alderwick-ending']]:[]),
    ['Rent a room until dawn · 5 crowns',()=>restAtWillow(true)],
    ['Rest by the hearth until dawn',()=>restAtWillow(false)]
   ];
@@ -585,7 +605,7 @@ register({id:'east_gate',name:'East gate',kind:'Town gate',x:45,z:0,description:
 if(arrivingSign)register({id:'book_waystone',name:'Alderwick waystone',kind:'Town sign',...arrivingSign,actions:()=>[['Read the town sign',()=> 'Follow the road into town. The Willow Inn and mill stand to the south. Edric’s forge and the shrine stand to the north. Open the map to track each door.']]});
 const enemyVisuals=new Map();
 function addEnemy(row){if(progress.defeated.includes(row.id)||objects[row.id])return;const e=spawnEnemy(row),g=group(e.x,e.z);const animate=creature(g,e.type);objects[e.id]=e;register(e,g);const ring=new T.Mesh(new T.RingGeometry(.85,1,40),new T.MeshBasicMaterial({color:e.type==='boss'?0xffab60:0xe69a7c,transparent:true,opacity:.65,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);enemyVisuals.set(e.id,{g,ring,animate});}
-enemies.forEach(addEnemy);
+(publicRun?enemies.filter(row=>row.type==='wolf'):enemies).forEach(addEnemy);
 player.hp=100;
 const halo=new T.Mesh(new T.RingGeometry(.61,.68,40),new T.MeshBasicMaterial({color:0xf2d79b,side:T.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.visible=false;scene.add(halo);
 const lootVisuals=new Map();
@@ -650,6 +670,7 @@ function castPlan(plan){
  castReady=field.time+.24;
 }
 const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
+if(run.ready)workings.equip(run.ready);
 function equipSlot(i){
  if(!workings.select(i)){say('Prepare a working in the Grimoire (G).');return false;}
  refreshHUD();
@@ -925,11 +946,7 @@ $('prologue').addEventListener('close',()=>{
   save();
  }
 });
-$('reset').onclick=()=>{$('confirmReset').hidden=false;};
-$('confirmReset').onclick=()=>{
- try{if(loadError)throw loadError;session.reset();resetting=true;location.reload();}
- catch(error){say(error.message||'This adventure could not be reset.');}
-};
+$('storyComplete').addEventListener('close',returnFromMagic);
 function lessonStage(){
  if(bookOne)return null;
  const flags=progress.flags;
@@ -939,6 +956,7 @@ function lessonStage(){
  return progress.tutorialRecipe&&progress.custom.some(recipe=>recipe.id===progress.tutorialRecipe)?'light':'write';
 }
 function currentObjective(){
+ if(publicRun&&(!progress.bookTracked||progress.bookTracked==='arrival'||progress.bookTracked==='night'&&progress.flags.bookNightWitness))return releaseObjective(progress);
  if(bookOne)return bookObjective(progress);
  switch(lessonStage()){
   case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Use 1–8 to equip a spell. Press Q for Cast, then click the dummy.'};
@@ -1064,21 +1082,22 @@ function drawRadar(){
  }
  ctx.save();ctx.translate(80,80);ctx.rotate(Math.PI-heading);ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();ctx.fillText('N',76,13);
 }
-function getDestination(){if(waypoint){const b=places.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,...(b.approach||{x:b.x,z:b.z+b.d/2+1})}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
+function getDestination(){if(waypoint){const b=places.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,...(b.approach||{x:b.x,z:b.z+b.d/2+1})}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||(!publicRun?registry.find(e=>e.id==='sera'):null);}
 function drawMap(){
  const c=$('mapCanvas'),ctx=c.getContext('2d'),sx=x=>30+(x+75)*3.4,sz=z=>185+z*3.25;
  paintMapBase(ctx,c.width,c.height,sx,sz,progress.seed);
  ctx.font='11px Georgia';ctx.textAlign='center';
- for(const b of places){
+ for(const b of publicRun?buildings:places){
   const x=sx(b.x-b.w/2),y=sz(b.z-b.d/2),w=b.w*3.4,h=b.d*3.25;
   ctx.fillStyle=bookOne&&bookLandmarks[b.id]?'#99634c':'#786d58';ctx.fillRect(x,y,w,h);
   ctx.strokeStyle='#584a3a';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
   ctx.strokeStyle='#dfc6966b';ctx.beginPath();ctx.moveTo(x+1,y+h*.46);ctx.lineTo(x+w-1,y+h*.46);ctx.stroke();
-  const name=(bookOne&&({inn:'Willow',smith:'Forge',mill:'Mill',temple:'Shrine'})[b.id])||({guild:'Guild',exchange:'Exchange',manor:'Ashcombe',smith:'Smithy',herbalist:'Garden',tower:'Lye Glass',merchant_manor:'Vane',hall:'Hall',docks:'Quay',fair:'Fair',farm:'Farm',apothecary:'Apoth.'})[b.id]||b.role;
+  const bookName=({inn:'Willow',smith:'Forge',mill:'Mill',temple:'Shrine',exchange:'Exchange'})[b.id];
+  const name=publicRun?bookName||'':bookOne&&bookName||({guild:'Guild',exchange:'Exchange',manor:'Ashcombe',smith:'Smithy',herbalist:'Garden',tower:'Lye Glass',merchant_manor:'Vane',hall:'Hall',docks:'Quay',fair:'Fair',farm:'Farm',apothecary:'Apoth.'})[b.id]||b.role;
   ctx.fillStyle='#f0e1bd';ctx.fillText(name,sx(b.x),sz(b.z)+3);
  }
  ctx.fillStyle='#413828';ctx.font='italic 17px Georgia';ctx.fillText('Greywood',sx(85),sz(-36));
- ctx.font='12px Georgia';ctx.fillText('East gate',sx(45),sz(7));ctx.fillText('Old watchtower',sx(112),sz(-15));ctx.fillText('N',sx(-48),24);
+ ctx.font='12px Georgia';ctx.fillText('East gate',sx(45),sz(7));if(!publicRun)ctx.fillText('Old watchtower',sx(112),sz(-15));ctx.fillText('N',sx(-48),24);
  if(progress.flags.sluiceStarted){
   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(sluiceSite.trail[0].x),sz(0));
   for(const {x,z} of [...sluiceSite.trail,windlass])ctx.lineTo(sx(x),sz(z));
@@ -1155,7 +1174,7 @@ document.addEventListener('keydown',event=>{
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;fieldHud.clear();save();refreshHUD();}
  }
 });
-document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());wheel.up(e);if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();wheel.cancel();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
+document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());wheel.up(e);if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();wheel.cancel();releaseAim();});if(run.write)window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();if(run.write)save();}});
 let hudSlots='',interiorName='',hitMarkerUntil=0;
 function refreshHUD(){
  $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('mana').toggleAttribute('data-low',player.props.AETHER<12);$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
@@ -1291,10 +1310,10 @@ function frame(now){
   if(forge){
    forge.draw();kindling.draw();
    if(checkForge(progress,forge.bed)){
-    sound.cue('discovery');updateAfterAction(`Edric’s coals are ready for the first iron. Earned ${townJobRewards.forge} crowns.`);
+    sound.cue('discovery');finishJobReading('forge',`Edric’s coals are ready for the first iron. Earned ${townJobRewards.forge} crowns.`);
    }
-   if(inCellar&&checkCellar(progress,ciderCask,field.effects))updateAfterAction(`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
-   if(checkMill(progress,millAxle))updateAfterAction(`The mill catches and runs. Earned ${townJobRewards.mill} crowns.`);
+   if(inCellar&&checkCellar(progress,ciderCask,field.effects))finishJobReading('cellar',`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
+   if(checkMill(progress,millAxle))finishJobReading('mill',`The mill catches and runs. Earned ${townJobRewards.mill} crowns.`);
    if(bookWheel)bookWheel.rotation.z=-millAxle.shaft.angle;
    beanLeaves.scale.y=.35+garden.props.GROWTH;
   }
@@ -1412,15 +1431,16 @@ function frame(now){
  townSounds[6].active=hour>=7&&hour<19;
  sound.ambient(townSounds,player,!!inside,!prologue&&hour>=6&&hour<22);
  smoke(anim,cameraAnchor,presentation.reducedMotion);
- if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}
+ if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(run.write&&now>saveAt&&!paused){save();saveAt=now+3000;}
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
  if(!paused||!wasPaused||needsRender||wheel.slowdown)presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,cameraHeading);
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;
+if(publicRun){$('mapCanvas').setAttribute('aria-label','Map of Alderwick and the nearby Greywood');$('map').querySelector('p').textContent='Follow the gold marker. The Greywood road lies beyond the east gate.';}
 if(bookOne){$('startLesson').hidden=true;for(const id of ['trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;}
-if(!bookOne&&!progress.flags.prologueSeen)openDialog('prologue');else $('resumeAim').focus({preventScroll:true});
-if(bookOne||session?.migrated||loadError)save();
+if(!bookOne&&!progress.flags.prologueSeen)openDialog('prologue');else if(publicRun)startAim();else $('resumeAim').focus({preventScroll:true});
+if(run.write)save();
 syncAimUI();requestAnimationFrame(frame);
 
 

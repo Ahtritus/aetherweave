@@ -15,10 +15,11 @@ const cues={
 };
 const url=name=>new URL('./assets/audio/'+name+'.ogg',import.meta.url);
 
-export function soundscape(...buttons){
+export function soundscape({persistPreference=false}={}){
+ let buttons=[];
  let enabled=true,unlocked=false,track='prologue',lastUpdate=performance.now(),context,sfxGain,ambience;
  const music=new Map(),buffers=new Map();
- try{enabled=localStorage.getItem('alderwick.sound')!=='off';}catch{}
+ if(persistPreference){try{enabled=localStorage.getItem('alderwick.sound')!=='off';}catch{}}
  function label(){
   for(const button of buttons){
    button.textContent=enabled?(unlocked?'Sound on':'Play audio'):'Sound off';
@@ -60,19 +61,24 @@ export function soundscape(...buttons){
   if(document.hidden)for(const audio of music.values())audio.pause();
   else startMusic();
  });
- for(const button of buttons)button.onclick=()=>{
+ function toggleSound(){
   if(enabled&&!unlocked){unlock();return;}
   enabled=!enabled;
-  try{localStorage.setItem('alderwick.sound',enabled?'on':'off');}catch{}
+  if(persistPreference){try{localStorage.setItem('alderwick.sound',enabled?'on':'off');}catch{}}
   if(enabled)unlock();
   else{
    for(const audio of music.values()){audio.volume=0;audio.pause();}
    if(sfxGain)sfxGain.gain.value=0;
   }
   label();
- };
- label();
- return {ambient(sources,listener,indoors=false,active=true){
+ }
+ function bindButtons(...next){
+  for(const button of buttons)button.onclick=null;
+  buttons=next;
+  for(const button of buttons)button.onclick=toggleSound;
+  label();
+ }
+ return {bindButtons,ambient(sources,listener,indoors=false,active=true){
   ambience?.(sources,listener,indoors,active&&enabled&&!document.hidden);
  },update(next,paused){
   const now=performance.now(),elapsed=now-lastUpdate;lastUpdate=now;

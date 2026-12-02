@@ -35,6 +35,27 @@ export function checkMill(progress,wheel){
 export const bookTracks=['arrival','forge','cellar','mill','night','steam'];
 export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell',steam:'Fire and water'};
 
+const finishedJobs=[['bookForgeLit','The forge is warm again.'],['bookCellarLit','The Willow Inn has its winter cider.'],['bookMillRepaired','The millwheel turns again.']];
+
+export function releaseObjective(progress){
+ const f=progress.flags;
+ if(f.bookOpeningComplete)return {title:'Alderwick is yours to explore',hint:'You can still visit Maeron, help the other residents or try the Steam experiment.'};
+ if(!f.willowVisited)return {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
+ if(!finishedJobs.some(([flag])=>f[flag]))return {title:'Help someone in Alderwick',label:'Edric’s forge',target:'odo',hint:'Help Edric light the forge, Elara find a cider cask, or Anwen restart the mill. The journal tracks each job.'};
+ if(!f.bookNightHeard)return {title:'Rest at the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Elara offers a room or a free place by the hearth. Listen for the bell.'};
+ if(!f.bookNightWitness)return {title:'Ask Ilyen about the bell',label:'Shrine of the Last Light',target:'chaplain',hint:'The same three strikes sounded twice. Ask Sister Ilyen what she heard.'};
+ return {title:'Return to Elara',label:'Willow Inn',target:'innkeeper',hint:'Tell Elara what Sister Ilyen heard.'};
+}
+
+export function finishOpening(progress){
+ const f=progress.flags;
+ if(f.bookOpeningComplete||!f.willowVisited||!f.bookNightHeard||!f.bookNightWitness)return null;
+ const jobs=finishedJobs.filter(([flag])=>f[flag]);
+ if(!jobs.length)return null;
+ f.bookOpeningComplete=true;
+ return jobs.map(([,line])=>line).join(' ');
+}
+
 export function bookObjective(progress){
  const f=progress.flags;
  switch(progress.bookTracked){

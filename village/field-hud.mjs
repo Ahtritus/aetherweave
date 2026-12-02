@@ -9,7 +9,7 @@ export function castNotice(error,recovery){
  return {title:'Cast failed',detail:error.message,low:false};
 }
 
-export function setupFieldHud({focus,recovery}){
+export function setupFieldHud({focus,recovery,signal}){
  const $=id=>document.getElementById(id),dock=$('storyDock'),tools=$('fieldTools'),scenery=$('sceneryView');
  const toast=$('fieldNotice'),title=$('noticeTitle'),message=$('feedback'),live=$('fieldAnnounce');
  let titleUntil=0,timeout;
@@ -42,6 +42,6 @@ export function setupFieldHud({focus,recovery}){
  document.addEventListener('keydown',event=>{
   if(event.key!=='F2'||event.repeat||document.querySelector('dialog[open]')||dock.classList.contains('conversation'))return;
   event.preventDefault();toggleScenery();
- });
+ },{signal});
  return {show,clear,failed(error){const result=castNotice(error,recovery);show(result.detail,result.title,result.low);}};
 }

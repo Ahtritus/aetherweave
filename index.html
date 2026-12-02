@@ -2,19 +2,6 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aetherweave · Alderwick</title><link rel="stylesheet" href="./village/game.css"><link rel="stylesheet" href="./village/field-interface.css"></head>
 <body>
-<section id="launch" hidden aria-labelledby="launchTitle">
- <div class="launch-page">
-  <h1 id="launchTitle">Aetherweave</h1>
-  <form id="launchForm">
-   <label for="campaign">Adventure</label>
-   <select id="campaign" name="chapter"><option value="book-one">Book I · The Whisper Beneath</option><option value="frontier">The Turning Fair · Prototype</option></select>
-   <label for="launchSeed">Seed</label><input id="launchSeed" name="seed" value="7" type="number" min="0" max="4294967295" step="1" required>
-   <label id="savedSeedLabel" for="savedSeed" hidden>Saved seeds</label><select id="savedSeed" hidden></select>
-   <button id="launchAdventure">Start adventure</button>
-  </form>
-  <p id="launchStatus" role="status"></p>
- </div>
-</section>
 <main id="view" tabindex="0" aria-label="Angled view of Alderwick and the Greywood"></main>
 <div id="reticle" hidden aria-hidden="true"><span></span></div>
 <div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
@@ -27,7 +14,7 @@
 <section id="vitals" aria-label="Character status">
  <div class="meter"><span>Vitality</span><progress id="health" max="100" value="100" aria-label="Health"></progress><strong id="healthText">100 / 100</strong></div>
  <div class="meter"><span>Aether</span><progress id="mana" max="50" value="50" aria-label="Aether"></progress><strong id="manaText">50 / 50</strong></div>
- <p><span id="wealth">18 crowns</span><span id="tonics">3 tonics · R</span></p><small id="clock"></small> <small id="saveStatus">Adventure saved on this device</small><small id="waterskin" hidden></small>
+ <p><span id="wealth">18 crowns</span><span id="tonics">3 tonics · R</span></p><small id="clock"></small> <small id="waterskin" hidden></small>
 </section>
 <button id="radarButton" aria-label="Open map and choose a destination"><canvas id="radar" width="160" height="160"></canvas><span id="bearing"></span></button>
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
@@ -160,20 +147,26 @@
  <section id="wheelEditor" hidden><div class="wheel-tools"><label>Name <input id="wheelName" maxlength="22"></label><label>Hold key <select id="wheelBinding"></select></label><label><input type="checkbox" id="wheelSlow"> Slow time while choosing</label></div><div id="wheelEntries"></div></section>
 </dialog>
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
-<dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>
+<dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">How to play</h2><form method="dialog"><button>Close help</button></form></div><p>Follow your current objective and speak to people along the way.</p><dl>
 <dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Drag to pan and press Home to recenter.</dd>
 <dt>Mouse and trackpad</dt><dd>Press Q to switch your primary click between Select and Cast. Hover to read a subject. Enter casts directly. Explore is available in Field controls or with backtick.</dd>
 <dt>Aim and cast</dt><dd>Equip with 1–8. Shift+1–8 casts a slot directly outside Explore. Remap those keys in G.</dd>
 <dt>Quick Weave</dt><dd>Double-tap Shift or press V to search a spell or type an attuned phrase. Tab completes a name. Enter equips and Escape cancels.</dd>
-<dt>Rune combos</dt><dd>Press Shift+Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
-<dt>Utility spells</dt><dd>Point the reticle at a person or object to use TARGET. Aim at the ground to place Water Wall.</dd>
+<dt>Spell wheel</dt><dd>Hold Space, point to a working and release. Hold Alt and scroll to adjust a ready spell’s magnitude once you learn the words.</dd>
+<dt>Release a working</dt><dd>Backspace releases a sustained working such as Hearth Light.</dd>
 <dt>Dodge and heal</dt><dd>C to dodge. R drinks a tonic.</dd>
 <dt>Talk, gather, loot</dt><dd>Press F when an interaction appears. Use Tab and Enter for replies.</dd>
 <dt>Pause and resume</dt><dd>Esc pauses the game. Select Resume to return.</dd>
-<dt>Tools</dt><dd>M map, G grimoire, K prepared workings, J journal, T field lesson. F2 hides or restores the HUD.</dd>
-<dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo or rent a bed at the Wayfarer’s Rest.</dd></dl>
-<p>Progress saves on this device. Defeated enemies and dropped loot are remembered.</p><button id="startLesson">Play tutorial</button><button id="readPrologue">Read the prologue</button><a href="./" id="changeAdventure">Choose adventure</a><button id="reset">Start a new adventure…</button><button id="confirmReset" hidden>Confirm: erase this adventure</button></dialog>
+<dt>Tools</dt><dd>M map, G grimoire, K prepared workings, J journal. F2 hides or restores the HUD.</dd>
+<dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo, or rest at the Willow Inn.</dd></dl>
+<button id="startLesson" hidden>Play tutorial</button><button id="readPrologue">Read the prologue</button></dialog>
+<dialog id="storyComplete" aria-labelledby="endingTitle">
+ <div class="ending-page"><p class="ending-kicker">Aetherweave</p><h2 id="endingTitle">A light in Alderwick</h2>
+ <p id="endingJob"></p><p>Elara sets a lamp by the window so the next traveller can find the door. You tell her what Ilyen heard. Somewhere beyond the shutters, the millrace carries the sound of water into the dark.</p>
+ <p class="ending-caption">End of the Alderwick opening</p><form method="dialog"><button autofocus>Return to Alderwick</button></form></div>
+</dialog>
 <div id="loading"><span>✦</span><h2>Alderwick</h2><p>Opening the east road…</p></div>
+<noscript><p class="no-script">Enable JavaScript to play Aetherweave.</p></noscript>
 <script src="compiler.js"></script><script src="engine.js"></script><script src="field.js"></script><script type="module" src="./village/launch.mjs"></script>
 </body></html>
 

@@ -66,6 +66,7 @@ export function createPresentation(renderer) {
 
  return {
   get reducedMotion() { return reducedMotion.matches; },
+  dispose() {target.dispose();screen.geometry.dispose();material.dispose();},
   resize(width, height) {
    const scale = Math.min(devicePixelRatio || 1, 1920 / width, 1440 / height);
    const columns = Math.max(1, Math.round(width * scale));

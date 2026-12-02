@@ -1,6 +1,8 @@
 # Aetherweave · Alderwick
 
-For ongoing development start with the [session guide](AGENTS.md), [current handoff](STATUS.md), [master plan](PLAN.md) and [game bible](GAME-BIBLE.md). The play instructions below describe the existing prototype.
+Play the [Aetherweave public release](https://ahtritus.github.io/aetherweave/) on a computer with a keyboard and mouse or trackpad. The short single-player story opens at the prologue. Keep the tab open for the entire run. Refreshing or closing the page ends the run.
+
+For ongoing development start with the [session guide](AGENTS.md), [current handoff](STATUS.md), [master plan](PLAN.md) and [game bible](GAME-BIBLE.md).
 A Three.js fantasy adventure with an angled outdoor camera, overhead building interiors, hand-drawn character sprites, a charter town, and composable magic.
 
 ## Run
@@ -9,7 +11,7 @@ npm ci
 npm start
 npm test
 ~~~
-Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Turning Fair prototype, then start or resume a seed. A seed identifies a repeatable layout and a save within that adventure. Older `?seed=` links open the Turning Fair and migrate its save on the first load.
+Open [Aetherweave locally](http://127.0.0.1:8128/). `npm run build` creates the Pages package in `_site`. `npm run preview` serves that package on port 8128. A push to `main` publishes the package to GitHub Pages after tests pass.
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
@@ -20,13 +22,13 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 - Press K for **Prepared**. Click a working or press its slot key to ready it. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
 - Hold **Space** for the **Spell wheel**, point to a working and release. Release over the center or press Escape to keep the current working. You can also click **Spell wheel** in Field controls and select with a click, 1–8, or the arrow keys and Enter. **Edit loadout** lets you assign prepared-slot references or saved spells, change the hold key and optionally slow time while choosing.
 - In Quick Weave, type a saved Aethari spell name followed by **+ Greater + Greater** or **+ Seek** where supported. Maeron teaches Seek after you study at the forge. Hold **Alt** and scroll in the field to preview the next magnitude and equip it temporarily. Ordinary scroll zooms.
-- Press Shift+Q to enter runes in town. Type a saved combo and press Enter. The Turning Fair starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
+- Press Shift+Q to enter runes in town. Type a saved combo and press Enter. Set your own combo next to a recipe in G.
 - Walk through a doorway to enter the overhead room, and through the marked door to return to the street. Approach a person or object and press F when the interaction prompt appears. Use Tab and Enter to choose replies. Choose **Continue** or press Escape to leave. Read finished story replies again in **Journal → Conversations**.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
 - Use Sound to toggle the score, effects and local ambience. The music changes between the prologue, town, forest and combat. Nearby water, animals and workshops have their own sounds. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
 - G opens the **Grimoire**. Compose by choosing words and reading the result, then inscribe and assign the working to a slot. Open **Advanced wording** for explicit formulas and logic. Use **Words** and **Keys** to review attunements and set shortcuts.
-- J opens the journal and the Salt March chronicle. M opens the map. T advances the field lesson when prompted.
-- Esc pauses the world. Select Resume to return to the game. Help can replay the field lessons or start a new adventure.
+- J opens the journal and M opens the map.
+- Esc pauses the world. Select Resume to return to the game. Help can replay the prologue.
 
 The gold objective marker guides you through the gates on the way to a destination. Choose a different quest in the journal or track a town landmark on the map.
 
@@ -42,9 +44,13 @@ Help Edric by writing a Fire, Launch and Selected object working or by readying 
 
 Track each local job or the night bell separately in the journal. After a job, rest at the Willow Inn to learn about the bell. Ivo trades aether cells after you confirm the quote. If you run out of crowns, you can rest by the hearth and draw aether from the well after dawn.
 
+After hearing the bell, speak to Sister Ilyen at the shrine and return to Elara for the ending. You can continue exploring Alderwick in the same tab afterward.
+
 Once the forge is running, ask Edric about the brass vane and track **Fire and water** in the journal. Cast **Quenching Water** and an authored fire bolt at the copper boiler. Read its gauge after a trial to see what it needs. When the vane catches at the brass mark, attune **Vanyr** there. Inscribe **Steam**, **Launch** and **Selected object** in the Grimoire, then aim your new working at the sooted lantern outside the shrine.
 
-## The Turning Fair
+## Local development · The Turning Fair
+
+Use [local development mode](http://127.0.0.1:8128/dev?chapter=frontier&seed=7) for this section and the prototype notes below.
 
 Find Maud Flint at Charter Hall about the missing seal. The investigation takes you from the parish archive to Lowwater Quay and the fair outside the south gate. Bring the evidence to the Weighhouse Court. The ruling changes the public notice and what people say about the contested water lease.
 
@@ -111,10 +117,9 @@ EVERY 2 s FOR 6 s {
 
 Cast it outside the Lye Glass near both tanks. From 4 L, it transfers twice, then reads the 14 L level. Press F at the glass cistern to check pressure. Live workings allow up to 24 executed steps. A timed working runs at most eight times in 30 seconds and can run alongside a cast sequence. Backspace releases active workings.
 
-## Persistence and scope
-Progress saves in this browser's local storage, separately for each seed. Inventory, spells, casting keys, rune combos, contracts, defeated enemies, uncollected loot, waterskin contents, workshop tank levels, the seal hearing and the lower-cut choice survive reload. Reload returns you to town and clears ongoing casts. Surviving enemies restart at their encounter positions and a running windlass defense can be retried. An unavailable storage backend is reported in the HUD.
+## Local save fixtures
 
-This is a handcrafted local adventure prototype. The separate spell workbench remains available for experiments with longer schedules. Live town workings use the in-game compiler limits and available aether.
+Use `/dev?chapter=book-one&seed=7` or `/dev?chapter=frontier&seed=7` under `npm start` when testing older saves or alternate seeds. Development runs preserve local saves through reload. `workbench.html` and `clearing.html` are also available on the local source server. Public runs use tab memory for the inventory, Grimoire and story state.
 
 ## Source layout
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.

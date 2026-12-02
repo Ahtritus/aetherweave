@@ -1,8 +1,8 @@
 import * as T from '../node_modules/three/build/three.module.js';
-import {newProgress,learnedRecipes,prepareCast,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,observeBridge,reachAlderwick,repairDuration} from './bridge.mjs';
+import {learnedRecipes,prepareCast,saveRecipe} from './adventure.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,observeBridge,repairDuration} from './bridge.mjs';
 import {buildBridgeScene} from './bridge-scene.mjs';
-import {openAdventure,saveSelection} from './saves.mjs';
+import {activeRun as run,prepareTownArrival} from './run-session.mjs';
 import {createPresentation} from './presentation.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {aethariPhrase} from './live-magic.mjs';
@@ -14,7 +14,6 @@ import {setupQuickWeave} from './quick-weave.mjs';
 import {glyphImage} from './glyphs.mjs';
 import {walkingInput} from './camera.mjs';
 import {blocked,lineBlocked} from './world.mjs';
-import {soundscape} from './audio.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
@@ -23,16 +22,14 @@ import {recordTopic,renderDialogueLog} from './dialogue.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 
 const $=id=>document.getElementById(id);
-const {chapter,seed}=saveSelection(location.search);
-let session,saveError,leaving=false;
-try{session=openAdventure(localStorage,chapter,seed);}catch(error){saveError=error;}
-const progress=session?.progress??newProgress(seed,chapter);
+const {progress,sound}=run,{seed}=progress;
+const lifetime=new AbortController(),options={signal:lifetime.signal};
+let leaving=false,frameId;
 document.body.classList.add('bridge-road');
-const sound=soundscape($('sound'),$('ageSound'));
 const roadSounds=[{id:'road-river',kind:'water',x:0,z:-5.4},{id:'caravan-birds',kind:'birds',x:-5,z:9}];
 const view=$('view');
 view.setAttribute('aria-label','Forest road and bridge');
-const fieldHud=setupFieldHud({focus:()=>view.focus({preventScroll:true}),recovery:'Draw aether from the standing stone.'});
+const fieldHud=setupFieldHud({focus:()=>view.focus({preventScroll:true}),recovery:'Draw aether from the standing stone.',...options});
 const scene=new T.Scene();
 scene.background=new T.Color(0x657b74);scene.fog=new T.FogExp2(0x81917e,.009);
 let renderer;
@@ -91,10 +88,13 @@ function refreshVitals(){
 function save(){
  if(leaving)return true;
  progress.mana=player.props.AETHER;progress.hp=player.props.HEALTH;
- try{
-  if(saveError)throw saveError;
-  session.write();$('saveStatus').textContent='Adventure saved on this device';$('saveStatus').classList.remove('save-error');return true;
- }catch(error){$('saveStatus').textContent=error.message||'Storage unavailable.';$('saveStatus').classList.add('save-error');return false;}
+ try{run.write?.();return true;}
+ catch(error){console.warn(error);return false;}
+}
+
+function retireRoad(){
+ lifetime.abort();cancelAnimationFrame(frameId);mouse.suspend();fieldHud.clear();
+ spellEffects.dispose();presentation.dispose();renderer.forceContextLoss();renderer.dispose();scene.clear();
 }
 
 function pick(accept=()=>true){
@@ -247,9 +247,12 @@ const interactions=[
   Object.assign(siteView.beam,{x:site.beam[0],z:site.beam[1],y:0,vx:0,vy:0,vz:0});say('The crew rolls the beam back into position.');
  }},
  {label:'Enter Alderwick',position:site.gate,active:()=>progress.bridge.repaired,run:()=>{
-  if(!reachAlderwick(progress))return;
-  if(save()){leaving=true;location.reload();}
-  else{progress.checkpoint='road';say('The crossing is open. Restore local saves before entering town.');}
+  if(leaving)return;
+  try{
+   if(!prepareTownArrival(run,{mana:player.props.AETHER,hp:player.props.HEALTH,ready:workings.ready?.selection}))return;
+  }catch(error){console.warn(error);say('The development save could not be written.');return;}
+  leaving=true;
+  run.enterTown(retireRoad);
  }}
 ];
 function refreshInteraction(){
@@ -282,12 +285,6 @@ $('journal').onclick=()=>{
  renderDialogueLog($('dialogueLog'),progress.dialogue);
  showRoadDialog('book');
 };
-$('reset').onclick=()=>{$('confirmReset').hidden=false;};
-$('confirmReset').onclick=()=>{
- try{if(saveError)throw saveError;session.reset();leaving=true;location.reload();}
- catch(error){say(error.message);}
-};
-
 function point(event){
  pointer.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
  $('reticle').style.left=event.clientX+'px';$('reticle').style.top=event.clientY+'px';renderDirty=true;
@@ -309,7 +306,7 @@ function resize(){
  Object.assign(camera,{top:zoom,bottom:-zoom,left:-halfWidth,right:halfWidth});camera.updateProjectionMatrix();
  presentation.resize(innerWidth,innerHeight);renderDirty=true;
 }
-addEventListener('resize',resize);
+addEventListener('resize',resize,options);
 document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.ctrlKey||event.metaKey||event.altKey)return;
  const key=event.key.toLowerCase();
@@ -330,11 +327,11 @@ document.addEventListener('keydown',event=>{
  if(index>=0&&index<progress.slots.length)selectSlot(index);
  if(index>=progress.slots.length&&mouse.mode!=='explore'&&selectSlot(index-progress.slots.length))activate();
  if(key==='enter'&&event.target===view&&mouse.mode!=='explore')activate();
-});
-document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());wheel.up(event);if(aiming)weave.up(event);});
-addEventListener('blur',()=>{pressed.clear();mouse.suspend();wheel.cancel();weave.reset();});
-addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
+},options);
+document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());wheel.up(event);if(aiming)weave.up(event);},options);
+addEventListener('blur',()=>{pressed.clear();mouse.suspend();wheel.cancel();weave.reset();},options);
+if(run.write)addEventListener('pagehide',save,options);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();if(run.write)save();}},options);
 
 function pin(node,x,y,z,visible){
  pinPoint.set(x,y,z).project(camera);node.hidden=!visible||Math.abs(pinPoint.x)>.9||Math.abs(pinPoint.y)>.87;
@@ -358,7 +355,7 @@ function advanceRepair(dt){
  }
 }
 function frame(now){
- requestAnimationFrame(frame);
+ frameId=requestAnimationFrame(frame);
  const dt=document.hasFocus()&&!document.hidden?Math.min(.04,(now-lastFrame)/1000)*(wheel.slowdown ? .18 : aiming?1:0):0;
  lastFrame=now;
  let walking=false;
@@ -403,4 +400,4 @@ function frame(now){
 if(progress.bridge.repaired)haldenWalk=3.75;
 refreshStory();refreshVitals();refreshBar();resize();save();$('loading').hidden=true;resume();
 if(!progress.flags.ageOpeningSeen)ageOpening.open();
-requestAnimationFrame(frame);
+frameId=requestAnimationFrame(frame);
