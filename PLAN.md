@@ -99,7 +99,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 
 **Depends on M01–M06.**
 
-- [ ] M07.0 Ship the playable Book I opening as a public single-player release. Open directly at the storyboard, keep one run in memory through the road and Alderwick, and close the current story after one town job and the bell lead. Exclude developer entry points and verify the GitHub Pages build. This interim release can ship before M06.
+- [x] M07.0 Ship the playable Book I opening as a public single-player release. Open directly at the storyboard, keep one run in memory through the road and Alderwick, and close the current story after one town job and the bell lead. Exclude developer entry points and verify the GitHub Pages build. This interim release can ship before M06.
 
 - [ ] M07.1 Play a new character from prologue to aftermath and one migrated character through the entry choices. Record browser, seed, observed actions and any assistance. Test all endings across runs, including a peaceful specialist route and an authored combat route.
 - [ ] M07.2 Review town day/night, road, forest and Veilgate at the agreed screen sizes. Exercise keyboard focus, UI scaling, remaps, captions, reduced flash and low effects. Record screenshots, representative frame timings and cold-load conditions using the presentation spec.
