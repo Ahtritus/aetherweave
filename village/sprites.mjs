@@ -58,7 +58,10 @@ export function actorSprite(group, actor) {
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.11;group.add(shadow);
  const portrait=document.createElement('canvas');portrait.width=width*scale;portrait.height=height*scale;
  portrait.getContext('2d').drawImage(canvas,0,0,portrait.width,portrait.height,0,0,portrait.width,portrait.height);
- return {portrait,update(camera,heading,walking,time,daylight=1){
+ return {portrait,pose(strike,side){
+  sprite.material.rotation=-strike*side*.20;
+  sprite.scale.set(1.27*(1+.12*strike),1.90*(1-.10*strike),1);
+ },update(camera,heading,walking,time,daylight=1){
   sprite.material.color.setRGB(.20+.80*daylight,.27+.73*daylight,.40+.60*daylight);
   shadow.visible=group.position.y<.12;const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z;
   const back=dx*Math.sin(heading)+dz*Math.cos(heading)<0;

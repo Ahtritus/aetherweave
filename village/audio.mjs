@@ -101,14 +101,14 @@ export function soundscape({persistPreference=false}={}){
   source.buffer=buffer;filter.type='lowpass';filter.frequency.value=440;gain.gain.value=.38;
   source.connect(filter);filter.connect(gain);gain.connect(sfxGain);source.start();
   source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
- },cue(kind){
+ },cue(kind,delay=0){
   if(!enabled||context?.state!=='running')return;
   const [volume,...names]=cues[kind]||cues.utility;
   const buffer=buffers.get(names[Math.floor(Math.random()*names.length)]);
   if(!buffer)return;
   const voice=context.createBufferSource(),gain=context.createGain();
   voice.buffer=buffer;voice.playbackRate.value=.93+Math.random()*.14;gain.gain.value=volume;
-  voice.connect(gain);gain.connect(sfxGain);voice.start();
+  voice.connect(gain);gain.connect(sfxGain);voice.start(context.currentTime+delay);
   voice.onended=()=>{voice.disconnect();gain.disconnect();};
  }};
 }

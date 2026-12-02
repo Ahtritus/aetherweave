@@ -1,5 +1,6 @@
 import * as T from '../node_modules/three/build/three.module.js';
 
+import {pressureWeave} from './pressure-weave.mjs';
 import {impactBrush} from './impact-brush.mjs';
 
 const white=0xf1f7ff;
@@ -66,7 +67,7 @@ function arc(g,color,r,y,opacity=1){
  const curve=new T.CatmullRomCurve3(points);return mesh(g,new T.TubeGeometry(curve,24,.027,4,false),color,[1,1,1],[0,0,0],opacity);
 }
 function groundRing(g,color,r,opacity=.7){const m=mesh(g,ring,color,[r,r,r],[0,.05,0],opacity);m.rotation.x=-Math.PI/2;return m;}
-function release(g){if(g.userData.ink){g.remove(g.userData.ink.group);g.userData.ink.dispose();}g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
+function release(g){if(g.userData.ink){g.remove(g.userData.ink.group);g.userData.ink.dispose();}g.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
 function shotVisual(s){
  const g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;g.userData.kind=kind;
  if(kind==='AETHER'){
@@ -124,6 +125,7 @@ function pulseVisual(pulse){
  return g;
 }
 export function createSpellEffects(scene){
+ const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
  const entries=new Map();
  const pulses=new Set();
  const groundWaves=Array.from({length:3},()=>new T.Vector4());
@@ -195,7 +197,17 @@ export function createSpellEffects(scene){
    if(s.resource==='HEAT')g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
   }
   for(const e of field.impacts){
-   active.add(e);const contact=get(e,()=>{
+   active.add(e);
+   if(e.origin){
+    const g=get(e,()=>{
+     const weave=pressureWeave(e,reduced?.matches);
+     weave.group.userData.animate=weave.update;
+     return weave.group;
+    });
+    g.userData.animate(T.MathUtils.clamp((field.time-e.start)/(e.until-e.start),0,1));
+    continue;
+   }
+   const contact=get(e,()=>{
     burst(e,e.resource,field.time,.56,Math.max(1.65,(e.radius||0)*1.3));
     const contact=new T.Group();
     const particles=impactVisual(e);

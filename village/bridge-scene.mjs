@@ -191,8 +191,6 @@ export function buildBridgeScene(scene,seed){
  const traveller=group(scene,site.start),travellerRig=actorSprite(traveller,{id:'self',color:0x356d79});
  const cue=new T.Mesh(new T.RingGeometry(.71,.81,40),new T.MeshBasicMaterial({color:0xc6e9b8,side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false}));
  cue.rotation.x=-Math.PI/2;cue.visible=false;scene.add(cue);
- const pulse=new T.Mesh(new T.RingGeometry(.64,.73,28),new T.MeshBasicMaterial({color:0xffd88f,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
- pulse.rotation.x=-Math.PI/2;scene.add(pulse);pulse.visible=false;
  let force=null;
  const mix=T.MathUtils.lerp;
  function poseActor(actor,x,z,time,camera){
@@ -234,13 +232,21 @@ export function buildBridgeScene(scene,seed){
    poseActor(actor,x,z,time,camera);
   }
   inscription.visible=!attuned;attunedPlate.visible=attuned;
-  pulse.visible=!!force&&time-force.time<.34;
-  if(pulse.visible){
-   const t=(time-force.time)/.34,k=reduced?1:Math.min(1,t*2.3);
-   pulse.position.set(mix(force.x,force.tx,k),.045,mix(force.z,force.tz,k));pulse.scale.setScalar(.27+t*.85);pulse.material.opacity=(1-t)*.86;
+  const age=force?time-force.time:1;
+  if(force && age<.56 && !reduced){
+   const strike=Math.sin(Math.min(1,age/.16)*Math.PI/2)*Math.exp(-age*7);
+   traveller.position.x-=force.dx*strike*.20;traveller.position.z-=force.dz*strike*.20;
+   travellerRig.pose(strike,force.dx*camera.matrixWorld.elements[0]+force.dz*camera.matrixWorld.elements[2]);
+   if(!building){
+    force.target.g.position.y+=Math.sin(Math.min(1,age/.38)*Math.PI)*.12;
+    force.target.g.rotation.z=strike*.095;
+   }
+  }else{
+   travellerRig.pose(0,0);
+   if(force){force.target.g.rotation.z=0;force=null;}
   }
   cue.visible=!!target&&target.g.visible;
   if(cue.visible){cue.position.set(target.x,.04,target.z);cue.scale.setScalar(target===beam?1.65:target===pebble?.58:1);cue.material.color.setHex(valid?0xc6e9b8:0xd9ab79);}
  }
- return {pillar,pebble,beam,halden,crew,gate,boxes,pickables,update,push(origin,target,time){force={x:origin.x,z:origin.z,tx:target.x,tz:target.z,time};}};
+ return {pillar,pebble,beam,halden,crew,gate,boxes,pickables,update,push(origin,target,time){if(force)force.target.g.rotation.z=0;const dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz)||1;force={dx:dx/d,dz:dz/d,target,time};}};
 }

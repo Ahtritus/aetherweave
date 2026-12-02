@@ -2,9 +2,9 @@
 
 **Updated 2 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
 
-## Active · M07.10
+## 3 December 2026 · M07.10
 
-Check an authored Push in motion at play scale for a distinct casting gesture, directed travel, contact and release.
+Accepted the shared pressure weave and bridge recoil. Assisted Chrome, 1105 × 840, fresh public seed 7 on port 8128. Skipped the prologue, positioned the traveller, inscribed Shuttle Hand (Keth Torr Tov) and invoked the normal road cast against the beam. Captured 58 successive 40 ms simulation steps. The crossing threads opened between caster and timber, the beam rocked, the Keth mark appeared and fragments settled. Beam moved 0.80 m and aether went from 10 to 5. Motion evidence is screenshots/weave-motion/bridge-push.gif. npm.cmd test passed 126/126 and npm.cmd run build passed. Audio timing and reduced-motion appearance were not independently reviewed. M07.8 remains next.
 
 ## 3 December 2026 · M07.9
 

@@ -125,7 +125,7 @@ function cast(plan){
  const message=Field.cast(field,plan.body[0]);
  const target=field.objects[plan.body[0].id];
  heading=Math.atan2(target.x-player.x,target.z-player.z);siteView.push(player,target,field.time);
- sound.cue('FORCE');sound.cue('hit');castReady=field.time+.24;
+ sound.cue('FORCE');sound.cue('hit',.11);castReady=field.time+.24;
  fieldHud.clear();say(message);refreshVitals();save();renderDirty=true;
 }
 function activate(){
