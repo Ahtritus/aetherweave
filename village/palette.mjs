@@ -1,6 +1,6 @@
 import {waterWallFormula} from './sluice.mjs';
 import {chooseQuickWeaveKey,defaultCastingKeys,eventCastingKey,restoreQuickWeaveKey,runeKey,slotCount} from './casting-keys.mjs';
-import {aethariPhrase} from './live-magic.mjs';
+import {aethariPhrase,readAethariDraft} from './live-magic.mjs';
 import {glyphImage} from './glyphs.mjs';
 import {inspectWorking,workingGlyph} from './working-set.mjs';
 import {magnitudeTiers,pushPhrase,reviseMagnitude} from './magnitude.mjs';
@@ -110,7 +110,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
   $('draftMagnitude').hidden=true;
   if(!getProgress().words.includes('MIN')||!aethariPhrase(source))return;
   try{
-   const definition=compiler.normalizeAethari(source),hasForm=!!definition.form;
+   const definition=readAethariDraft(source),hasForm=!!definition.form;
    $('draftScopeLabel').hidden=!hasForm;
    if(!hasForm)scopeSelect.value='essence';
    const scope=scopeSelect.value==='form'?definition.form.magnitude:definition.operations[0].magnitude;

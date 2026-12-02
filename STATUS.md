@@ -4,6 +4,8 @@
 
 ## Next session
 
+**Follow-up verification of M04.1 and M04.8.** The deployment baseline is `0130d17`. The [bench controls fixture](village/m04-casting.test.mjs) opened Maeron’s lesson, ran the highest Push tier for 6.59 m at 17 aether, switched to Greater Sphere, read 90 lm over 4.8 m, and passed the grouped phrase to the Grimoire with the player reserve untouched. [Quick Weave](village/quick-weave.mjs) now handles notes in saved formulas, eligible inferred targets and `+` in saved names. The fixture verified that the original records and live aiming requirements persist. `npm.cmd test` passed 117/117 and `git diff --check` passed. The in-app inventory again reported no available local browser, while the Book I entry on port 8128 returned HTTP 200 for seed `26120408` and contained the spell wheel. Live verification remains open.
+
 **Active target through M04.8, M03.14 and M05.11. Implementation and automated verification complete.** `npm.cmd test` passed 115/115. `git diff --check` and JavaScript syntax checks passed. The local server on port 8128 was already running and returned HTTP 200 for the Book I launcher, road and town scripts, job and wheel modules, and town music. The in-app browser returned “Local browser access is unavailable for this chat” both when starting fresh seed `26120408` and when listing in-app tabs. No assisted viewport, listening, screenshots or live input results were collected. Keep the checkboxes open for live verification.
 
 | Item | Implementation and automated evidence |

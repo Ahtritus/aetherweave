@@ -7,7 +7,7 @@ import {know,learnedRecipes,newProgress,prepareCast,restoreProgress,saveRecipe} 
 import {createWorkingSet} from './working-set.mjs';
 import {weaveCandidate} from './quick-weave.mjs';
 import {restoreWheel,setupSpellWheel,wheelEntry} from './spell-wheel.mjs';
-import {magnitudeScroll} from './magnitude.mjs';
+import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 
 test('Quick Weave creates a temporary named extension and enforces attunement for Greater and Seek',()=>{
@@ -43,6 +43,20 @@ test('Seek keeps its original target and bends within normal range as that targe
  assert.ok(field.impacts.some(e=>e.resource==='HEAT'&&e.z>4.8));
 });
 
+test('named extensions accept notes, plus signs in spell names, and saved Push with an inferred target',()=>{
+ const p=newProgress(7,'book-one'),field=Field.create();know(p,'KETH','TORR','TOV','GHAR','VAEL','DRAEV','KYREN');
+ const push='Keth Torr # select at release',fire='Vael Draev Tov # dry kindling';
+ const pushId=saveRecipe(p,'Push',push,field.objects,undefined,'crate');
+ saveRecipe(p,'Flint',fire,field.objects);saveRecipe(p,'Flint + Steel',fire,field.objects);
+ const choices=learnedRecipes(p);
+ assert.deepEqual(weaveCandidate('Flint + Steel + Seek',choices).selection,{source:'Vael Draev Tov Kyren'});
+ assert.deepEqual(weaveCandidate('Push + Ghar',choices).selection,{source:'Keth Ghar Torr Tov'});
+ assert.match(weaveCandidate('Push + constructor',choices).error,/Add Greater, Lesser or Seek/);
+ assert.deepEqual(weaveCandidate('Flint + Steel',choices).selection,{id:choices.find(recipe=>recipe.name==='Flint + Steel').id});
+ assert.throws(()=>prepareCast(p,field.objects,undefined,{id:pushId}),/Add Tov/);
+ assert.match(choices.find(recipe=>recipe.id===pushId).formula,/# select at release/);
+});
+
 test('Alt scroll walks five tiers at the quoted cost without changing a prepared slot',()=>{
  const p=newProgress(7,'book-one'),field=Field.create();know(p,'KETH','TORR','TOV','MIN','GHAR');
  const id=saveRecipe(p,'Practice Push','Keth Torr Tov',field.objects);p.slots[0]=id;
@@ -73,7 +87,7 @@ function fakeDialog(t,dialogId,ids){
  const nodes={};
  function make(tag='div'){
   const node=new EventTarget();
-  Object.assign(node,{tag,children:[],classList:{add(){}},style:{setProperty(){}},dataset:{},setAttribute(){},
+  Object.assign(node,{tag,children:[],classList:{add(){}},style:{setProperty(){}},dataset:{},setAttribute(){},removeAttribute(){},
    append(...items){for(const item of items)if(typeof item==='object')item.parent=this;this.children.push(...items);},
    replaceChildren(...items){this.children=[];this.append(...items);},add(item){this.append(item);},
    remove(){this.parent.children=this.parent.children.filter(item=>item!==this);},
@@ -116,4 +130,21 @@ test('the storyboard reader starts manually, pauses on scroll and resets scroll 
  nodes.ageNext.click();assert.equal(nodes.ageScroll.scrollTop,0);assert.equal(nodes.ageTitle.textContent,'Radiance');
  nodes.ageSkip.click();assert.equal(saves,1);assert.ok(progress.flags.ageOpeningSeen);
  opening.open({again:true});nodes.ageSkip.click();assert.equal(saves,1);
+});
+
+test('Maeron’s bench controls quote, run, switch scope and pass the selected working to the Grimoire',t=>{
+ const nodes=fakeDialog(t,'magnitudeLesson','magnitudeKind magnitudeTier magnitudeReading magnitudeResult magnitudeRig magnitudePhrase magnitudeRun magnitudeCopy magnitudeDemonstration');
+ const progress=newProgress(3,'book-one');know(progress,'KETH','TORR','TOV','MIN','GHAR','LUMA','ORBIS');
+ const opened=[];
+ const show=setupMagnitudeLesson({prepare:(source,objects,target)=>prepareCast(progress,objects,target,{source}),openGrimoire:(...args)=>opened.push(args)});
+ nodes.magnitudeKind.value='push';nodes.magnitudeLesson.showModal();show();
+ assert.match(nodes.magnitudeDemonstration.textContent,/1\.65 m.*3\.29 m/);
+ assert.match(nodes.magnitudeReading.textContent,/5 ae.*12 N/);
+ nodes.magnitudeTier.value='4';nodes.magnitudeTier.onchange();nodes.magnitudeRun.click();
+ assert.match(nodes.magnitudeResult.textContent,/6\.59 m.*17 ae/);
+ nodes.magnitudeKind.value='light';nodes.magnitudeKind.onchange();nodes.magnitudeTier.value='2';nodes.magnitudeTier.onchange();nodes.magnitudeRun.click();
+ assert.match(nodes.magnitudeReading.textContent,/90 lm.*4\.8 m radius/);
+ assert.match(nodes.magnitudeResult.textContent,/Far glass: 0\.8 extra lux/);
+ nodes.magnitudeCopy.click();assert.equal(nodes.magnitudeLesson.open,false);
+ assert.deepEqual(opened,[['compose','Luma (Ghar Orbis)']]);assert.equal(progress.mana,10);
 });

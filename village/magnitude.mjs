@@ -1,3 +1,5 @@
+import {readAethariDraft} from './live-magic.mjs';
+
 export const magnitudeTiers=Object.freeze([
  {name:'Much less',words:'Min Min'}, {name:'Lesser',words:'Min'}, {name:'Ordinary',words:''},
  {name:'Greater',words:'Ghar'}, {name:'Much greater',words:'Ghar Ghar'}
@@ -9,7 +11,7 @@ export function reviseMagnitude(source,index,scope='essence'){
  const words=magnitudeTiers[index]?.words;
  if(words===undefined)return source;
  try{
-  const definition=SpellCompiler.normalizeAethari(source),operation=definition.operations[0];
+  const definition=readAethariDraft(source),operation=definition.operations[0];
   if(operation.id==='impulse')return scope==='essence'?pushPhrase(index):source;
   if(!definition.form){
    const names=definition.wordIds.filter(id=>SpellCompiler.aethariWords[id].family!=='modifier').map(id=>SpellCompiler.aethariWords[id].spokenName);
@@ -36,8 +38,7 @@ export function magnitudeScroll({getWorking,prepare,reading,apply,notify}){
   if(Math.abs(travel)<36)return true;
   const direction=Math.sign(travel);travel=0;
   try{
-   if(!Object.hasOwn(SpellCompiler.aethariWords,source.trim().split(/\s+/)[0].toLowerCase()))throw Error('Ready an Aethari working to change its magnitude.');
-   const definition=SpellCompiler.normalizeAethari(source),tier=Math.log2(definition.operations[0].magnitude.multiplier)+2;
+   const definition=readAethariDraft(source),tier=Math.log2(definition.operations[0].magnitude.multiplier)+2;
    const index=Math.max(0,Math.min(4,tier+direction)),next=reviseMagnitude(source,index);
    const plan=prepare({source:next}),cost=reading(plan);
    apply(next);notify(`${magnitudeTiers[index].name} · ${cost}`);

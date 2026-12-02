@@ -6,6 +6,12 @@ export function aethariPhrase(source){
  return Object.hasOwn(SpellCompiler.aethariWords,first)?phrase:null;
 }
 
+export function readAethariDraft(source){
+ const phrase=aethariPhrase(source);
+ if(!phrase)throw Error('Choose an Aethari working to change its magnitude or add a word.');
+ return SpellCompiler.normalizeAethari(phrase,{allowImpliedTarget:true});
+}
+
 export function compileLive(source,objects,target,{aimProjectiles=true}={}){
  const phrase=aethariPhrase(source);
  if(!phrase)return validateLiveProgram(SpellCompiler.compile(source,objects,target,{aimProjectiles}));

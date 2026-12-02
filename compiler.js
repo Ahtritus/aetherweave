@@ -295,7 +295,7 @@
 
   // Aim may supply a property-qualified selection for an omitted designation.
   // The definition retains a target slot so execution can resolve it at cast time.
-  function normalizeAethari(phrase, {aim} = {}) {
+  function normalizeAethari(phrase, {aim, allowImpliedTarget = false} = {}) {
     const tokens = typeof phrase === "string" ? (phrase.match(/\([^()]*\)|\S+/g) ?? []) : phrase;
     const wordIds = [];let cursor=0;
     function fail(code, message, wordIndex = cursor) {
@@ -374,8 +374,9 @@
       fail("incompatible-word", `${essence.spokenName} cannot supply ${behaviour.translation}.`, 1);
     }
 
-    const inferred = cursor === tokens.length && aim?.kind === aethariWords.tov.targetKind &&
+    const eligibleAim = aim?.kind === aethariWords.tov.targetKind &&
       Array.isArray(aim.properties) && behaviour.requiredProperties.every(property => aim.properties.includes(property));
+    const inferred = cursor === tokens.length && (eligibleAim || allowImpliedTarget);
     const designation = inferred ? aethariWords.tov : read("designation", "Tov (Selected object)");
     if (cursor < tokens.length) {
       const extra = currentWord();
