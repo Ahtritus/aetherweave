@@ -42,6 +42,8 @@ Help Edric by writing a Fire, Launch and Selected object working or by readying 
 
 Track each local job or the night bell separately in the journal. After a job, rest at the Willow Inn to learn about the bell. Ivo trades aether cells after you confirm the quote. If you run out of crowns, you can rest by the hearth and draw aether from the well after dawn.
 
+Once the forge is running, ask Edric about the brass vane and track **Fire and water** in the journal. Cast **Quenching Water** and an authored fire bolt at the copper boiler. Read its gauge after a trial to see what it needs. When the vane catches at the brass mark, attune **Vanyr** there. Inscribe **Steam**, **Launch** and **Selected object** in the Grimoire, then aim your new working at the sooted lantern outside the shrine.
+
 ## The Turning Fair
 
 Find Maud Flint at Charter Hall about the missing seal. The investigation takes you from the parish archive to Lowwater Quay and the fair outside the south gate. Bring the evidence to the Weighhouse Court. The ruling changes the public notice and what people say about the contested water lease.

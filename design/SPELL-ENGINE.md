@@ -49,6 +49,8 @@ Entities expose only the properties that apply. A loose beam exposes material, m
 | Spherical light | Source transform, radius, brightness at each recipient | Essence magnitude scales emitted lumens. Form magnitude sets the affected radius. At a fixed distance within the radius, light output determines the recipient's illumination. |
 | Fire on dry wood | Heat input, combustible, moisture | Crossing the ignition threshold sets burning. An authored fire bolt and the inherited Banked Ember feed the same heat operation. Banked Ember requires residual embers. |
 | Water on burning object | Water input, burning, temperature | Cool and extinguish when the threshold is met. A short-lived vapour effect can result. |
+| Fire and water on a boiler | Temperature, water volume, vapour pressure and latched vane | Water fills and fire heats the same boiler. Captured vapour moves the vane and records evidence for Steam research. |
+| Steam on sooted glass | Soot on an eligible surface | The authored Steam bolt removes soot. The shrine lantern reveals its dedication when clean. |
 | Force on shaft | Angular speed, angular position, flow and temporary drive | Water flow and a rotation spell advance the same shaft. The mill job observes its speed. |
 | Heat on ice | Thermal state, melt threshold | The ice weakens or melts and its blocking boundary updates. |
 | Lightning on wet conductor | Conductivity, moisture and reachable neighbours | A bounded arc reaches eligible neighbours. Cap propagation and count each recipient once per discharge. |

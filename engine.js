@@ -179,7 +179,7 @@
   }
   // Named recipes and authored formulas share these effect and cost rules.
   function projectileSpec(n,distance) {
-    const profiles={AETHER:{damage:1,push:.4,radius:0,color:0xa1b9ff},FORCE:{damage:.3,push:6,radius:1.6,color:0xd0e8de},WATER:{damage:.65,push:3.5,radius:1.7,color:0x58cbe8},HEAT:{damage:1.15,push:.5,radius:2.8,color:0xff914d}};
+    const profiles={AETHER:{damage:1,push:.4,radius:0,color:0xa1b9ff},FORCE:{damage:.3,push:6,radius:1.6,color:0xd0e8de},WATER:{damage:.65,push:3.5,radius:1.7,color:0x58cbe8},HEAT:{damage:1.15,push:.5,radius:2.8,color:0xff914d},STEAM:{damage:.8,push:1.2,radius:1.3,color:0xd4e5da}};
     const p=profiles[n.resource];
     return {...p,resource:n.resource,power:n.strength,damage:n.strength*p.damage,push:p.push*n.strength/18,cost:n.strength*.105*(1+distance*.018)+(n.seek?1.8:0),duration:n.duration};
   }

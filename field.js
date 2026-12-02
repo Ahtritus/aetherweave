@@ -19,6 +19,19 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
+  function stepBoiler(s,o,dt){
+    const b=o.boiler,boiled=Math.min(b.water,Math.max(0,(b.temperature-100)*.01*dt));
+    b.water-=boiled;
+    b.temperature=Math.max(18,b.temperature-1.4*dt-23*boiled);
+    b.pressure=clamp(b.pressure+boiled*2-dt*.16,0,.7);
+    b.latched||=b.pressure>=.34;
+    const height=b.latched?1:Math.min(1,b.pressure/.34);
+    b.vane+=(height-b.vane)*Math.min(1,dt*5);
+    if(boiled>0&&b.pressure>.09&&s.time>=b.nextPlume){
+      b.nextPlume=s.time+.75;
+      addImpact(s,{x:o.x,y:o.y+1.1,z:o.z,dy:0,dx:0,dz:1,resource:'VAPOUR',color:0xd2e3da},true);
+    }
+  }
   function thermalContact(s,o,resource,energy){
     const material=o.materialState;
     if(!material)return false;
@@ -295,6 +308,7 @@
     s.wards=s.wards.filter(ward=>ward.end>s.time);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
+      if(o.boiler)stepBoiler(s,o,dt);
       if(o.shaft){
         const shaft=o.shaft,drive=Math.max(shaft.flow??0,shaft.driveUntil>s.time?shaft.drivePower:0);
         shaft.speed+=(drive-shaft.speed)*Math.min(1,dt*1.8);
@@ -384,6 +398,19 @@
   }
   function applyImpact(s,victim,shot,dx,dz){
     const winding=victim.ai==='windup';
+    if(victim.boiler&&(shot.resource==='HEAT'||shot.resource==='WATER')){
+      const b=victim.boiler;
+      if(shot.resource==='HEAT')b.temperature=Math.min(180,b.temperature+shot.power*5);
+      else{
+        const added=Math.min(2-b.water,shot.power/24);
+        b.water+=added;b.temperature=Math.max(18,b.temperature-added*8);
+      }
+      s.onImpact?.(victim,0,shot,false);return;
+    }
+    if(shot.resource==='STEAM'&&Number.isFinite(victim.props.SOOT)){
+      victim.props.SOOT=Math.max(0,victim.props.SOOT-shot.power/24);
+      s.onImpact?.(victim,0,shot,false);return;
+    }
     if((shot.resource==='HEAT'||shot.resource==='WATER')&&thermalContact(s,victim,shot.resource,(shot.power??0)*(shot.resource==='HEAT'?90:130))){
       s.onImpact?.(victim,0,shot,false);return;
     }
@@ -392,7 +419,7 @@
   }
   function addImpact(s,shot,hit){
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
-      radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,VAPOUR:1.4,FORCE:.5}[shot.resource]||.35)});
+      radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,VAPOUR:1.4,STEAM:.9,FORCE:.5}[shot.resource]||.35)});
   }
   globalThis.Field={create,quote,cast,read,tick,release,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement,aimedObject};
 })();

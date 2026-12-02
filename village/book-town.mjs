@@ -20,9 +20,9 @@ export const bookResidents={
 
 export function bookWorkPoints(smith,mill){
  const forgeFront=smith.z+smith.d/2+1.35,millSide=mill.x+mill.w/2;
- return {coals:{x:smith.x-2.65,z:forgeFront},kindling:{x:smith.x+2.65,z:forgeFront},
+ return {coals:{x:smith.x-2.65,z:forgeFront},kindling:{x:smith.x+2.65,z:forgeFront},boiler:{x:smith.x+.35,z:forgeFront+1.45},
   axle:{x:millSide+.36,z:mill.z},headgate:{x:millSide+1.22,z:mill.z+2.75},
-  beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11}};
+  beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11},lens:{x:28.1,z:-10.45}};
 }
 
 function wood(g,color,...dimensions){

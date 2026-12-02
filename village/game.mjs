@@ -35,6 +35,7 @@ import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
 import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,hearNightBell,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {setupSpellWheel} from './spell-wheel.mjs';
+import {canAttuneSteam,recordSteamProof,steamBoiler,steamPhrase,steamReading} from './steam.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
@@ -247,7 +248,13 @@ function residentActions(row){
    ...(progress.flags.bookForgeLesson?[
     ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Fire, Launch and Selected object.';}],
     ['Ready Banked Ember',()=>{closeConversation();readyWorking({id:'rekindle'});return 'Banked Ember readied. Aim at the forge coals.';}],
-    ...(progress.flags.bookForgeLit?[['Ask how the forge is running',()=> 'Edric: The coals have held. Your payment should see you through the next few nights.','forge-lit']]:[])
+    ...(progress.flags.bookForgeLit?[
+     ['Ask how the forge is running',()=> 'Edric: The coals have held. Your payment should see you through the next few nights.','forge-lit'],
+     ['Ask about the brass vane',()=>{
+      progress.flags.bookSteamClue=true;
+      return 'Edric: The copper pot needs both water and heat. Try one without the other and read the gauge. When the vapour stays in the pipe, it lifts the brass vane. There’s a word scratched beneath the catch.';
+     },'steam-clue']
+    ]:[])
    ]:[])
   ];
   if(row.id==='miller')return [
@@ -336,6 +343,43 @@ function forgeBed(id,name,point,preset){
 }
 const forge=bookOne?forgeBed('forge_coals','Forge coals',workPoints.coals,{embers:true,working:progress.flags.bookForgeLit}):null;
 const kindling=bookOne?forgeBed('forge_kindling','Practice kindling',workPoints.kindling,{embers:true}):null;
+let steamVane,soot;
+const boiler=bookOne?prop('forge_boiler',workPoints.boiler.x,workPoints.boiler.z,g=>{
+ box(g,0x504d41,0,.17,0,1.5,.34,1.05);
+ tube(g,0x945c3a,-.21,.68,0,.47,.72);
+ tube(g,0xc28d57,-.21,1.07,0,.46,.075);
+ tube(g,0x423b32,-.21,1.115,0,.32,.026);
+ tube(g,0xad8860,.47,.89,0,.087,1.18);
+ tube(g,0xad8860,.16,1.14,0,.06,.62).rotation.z=Math.PI/2;
+ steamVane=new T.Group();steamVane.position.set(.47,1.5,0);g.add(steamVane);
+ box(steamVane,0xe2b765,.29,0,0,.57,.09,.27);
+ box(g,0xd6a873,.48,1.92,0,.25,.045,.125);
+},'A copper boiler feeds a vane through a narrow pipe.',()=>progress.flags.bookSteamClue?[
+ ['Read the boiler',()=>steamReading(boiler.boiler)],
+ ...(!progress.flags.bookSteamProven?[
+  ['Ready Quenching Water',()=>{closeConversation();readyWorking({id:'quench'});return 'Quenching Water readied. Cast at the boiler.';}],
+  ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Use Fire, Launch and Selected object.';}],
+  ['Drain and cool the boiler',()=>{Object.assign(boiler.boiler,steamBoiler());return 'The boiler is cool and empty. You can run the trial again.';}]
+ ]:[]),
+ ...(canAttuneSteam(progress)&&!progress.words.includes('VANYR')?[['Read the inscription and attune Vanyr',()=>{
+  know(progress,'VANYR');
+  return 'Vanyr means Steam. The strokes answer when you touch them. Inscribe it with Launch and Selected object, then try it on the sooted lantern outside the shrine.';
+ },'steam-attunement']]:[]),
+ ...(progress.words.includes('VANYR')?[['Compose a Steam working',()=>{closeConversation();glossary('compose',steamPhrase);return 'Steam, Launch and Selected object.';}]]:[])
+]:[['Inspect the vane',()=> 'Ask Edric what the vane measures once the forge is running.']],{solid:false}):null;
+if(boiler)Object.assign(boiler,{name:'Forge boiler',projectileTarget:true,hitHeight:2,boiler:steamBoiler(progress.flags.bookSteamProven)});
+const shrineLens=bookOne?prop('shrine_lens',workPoints.lens.x,workPoints.lens.z,g=>{
+ tube(g,0x66513d,0,.66,0,.075,1.32);
+ box(g,0x776445,0,1.37,0,.44,.57,.39);
+ box(g,0xf0c482,0,1.37,.206,.34,.43,.035);
+ soot=box(g,0x3a3731,0,1.37,.234,.34,.43,.023);
+},'Soot clouds the glass of an old shrine lantern.',()=>[['Inspect the lantern',()=>shrineLens.props.SOOT>0?
+ 'Rain and water run off the varnished soot. Hot vapour could loosen it.':'The clean glass shows a scratched dedication. “For those who came home by the lower road.”']],{solid:false}):null;
+if(shrineLens){
+ Object.assign(shrineLens,{name:'Shrine lantern',projectileTarget:true,hitHeight:1.8});
+ shrineLens.props.SOOT=progress.flags.bookSteamLensClean?0:1;soot.visible=shrineLens.props.SOOT>0;
+ if(!soot.visible)shrineLens.description='The clean glass reveals a scratched dedication.';
+}
 const cellarShell=bookOne?makeCellar():null;
 function makeCellar(){
  const b=cellarSite,g=new T.Group(),shell=new T.Group(),roomFrame=new T.Group();
@@ -994,7 +1038,7 @@ if(bookOne){
  const select=$('bookQuest');
  for(const track of bookTracks)select.add(new Option(bookTrackLabels[track],track));
  select.onchange=()=>{progress.bookTracked=select.value;waypoint=null;routes.value='';save();refreshHUD();};
- for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet']])routes.add(new Option(name,id));
+ for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet'],['Forge boiler','forge_boiler'],['Shrine lantern','shrine_lens']])routes.add(new Option(name,id));
 }
 $('bookTrade').addEventListener('close',returnFromMagic);
 const chapters={river:'The High River',guild:'Adventurers’ Guild',sluice:'The Lower Sluice',town:'The Turning Fair'};
@@ -1161,7 +1205,21 @@ function handleSluiceBolt(shot,outcome){
  else say(result.message);
  return true;
 }
-field.onImpact=(victim,damage,shot,interrupted)=>{sound.cue('hit');if(handleSluiceBolt(shot,victim===windlass?'windlass':'struck player'))return;if(shot.owner==='self')hitMarkerUntil=field.time+.24;if(victim.id==='dummy'){victim.props.HEALTH=10000;if(!shot.radial)recordPracticeHit();say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');}else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Press C to dodge or R to heal.');else if(victim.combat){victim.flashUntil=field.time+.15;if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact'+(interrupted?' · attack interrupted':''));}};
+field.onImpact=(victim,damage,shot,interrupted)=>{
+ sound.cue('hit');
+ if(handleSluiceBolt(shot,victim===windlass?'windlass':'struck player'))return;
+ if(shot.owner==='self')hitMarkerUntil=field.time+.24;
+ if(victim.boiler&&progress.flags.bookSteamClue){say(steamReading(victim.boiler));return;}
+ if(victim.id==='dummy'){
+  victim.props.HEALTH=10000;
+  if(!shot.radial)recordPracticeHit();
+  say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');
+ }else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Press C to dodge or R to heal.');
+ else if(victim.combat){
+  victim.flashUntil=field.time+.15;
+  if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact'+(interrupted?' · attack interrupted':''));
+ }
+};
 field.onRelease=say;
 field.onShotEnd=(shot,outcome)=>{
  if(outcome==='ward')sound.cue('WATER');
@@ -1219,6 +1277,17 @@ function frame(now){
   if(n&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
   player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
+  if(boiler){
+   steamVane.rotation.z=boiler.boiler.vane*1.05;
+   if(recordSteamProof(progress,boiler.boiler)){
+    sound.cue('discovery');updateAfterAction('Captured vapour lifts the vane. Read the inscription beneath the catch.');
+   }
+   soot.scale.y=Math.max(.05,shrineLens.props.SOOT);
+   if(shrineLens.props.SOOT===0&&!progress.flags.bookSteamLensClean){
+    soot.visible=false;shrineLens.description='The clean glass reveals a scratched dedication.';
+    progress.flags.bookSteamLensClean=true;updateAfterAction('Steam lifts the soot from the shrine lantern. Its dedication is legible.');
+   }
+  }
   if(forge){
    forge.draw();kindling.draw();
    if(checkForge(progress,forge.bed)){

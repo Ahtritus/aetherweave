@@ -32,8 +32,8 @@ export function checkMill(progress,wheel){
  return true;
 }
 
-export const bookTracks=['arrival','forge','cellar','mill','night'];
-export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell'};
+export const bookTracks=['arrival','forge','cellar','mill','night','steam'];
+export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell',steam:'Fire and water'};
 
 export function bookObjective(progress){
  const f=progress.flags;
@@ -41,6 +41,10 @@ export function bookObjective(progress){
   case 'forge':return {title:bookTrackLabels.forge,label:f.bookForgeLesson?'Forge coals':'Edric Voss',target:f.bookForgeLesson?'forge_coals':'odo',hint:f.bookForgeLit?'Edric’s forge is working.':'Warm the forge coals with a fire bolt or Banked Ember.'};
   case 'cellar':return {title:bookTrackLabels.cellar,label:'Willow Inn',target:'innkeeper',hint:f.bookCellarLit?'Elara’s marked cask was found.':'Ask Elara about the dark cellar and bring Hearth Light to the far cask.'};
   case 'mill':return {title:bookTrackLabels.mill,label:'Anwen',target:'miller',hint:f.bookMillRepaired?'The mill is grinding again.':'Open the mill headgate or use Miller’s Turn on the axle.'};
+  case 'steam':return f.bookSteamLensClean?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Steam cleared the soot from the shrine lantern.'}:
+   progress.words.includes('VANYR')?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Inscribe Vanyr with Launch and Selected object. Try your spell on the sooted shrine lantern.'}:
+   f.bookSteamClue?{title:bookTrackLabels.steam,label:'Forge boiler',target:'forge_boiler',hint:f.bookSteamProven?'Read the raised vane and attune Vanyr.':'Cast water and fire at the forge boiler to lift the vane.'}:
+   {title:bookTrackLabels.steam,label:'Edric Voss',target:'odo',hint:'Once the forge is hot, ask Edric about the brass vane.'};
   case 'night':return f.bookNightHeard?{title:bookTrackLabels.night,label:f.bookNightWitness?'Alderwick Mill':'Shrine of the Last Light',target:f.bookNightWitness?'miller':'chaplain',hint:f.bookNightWitness?'Ilyen rang once. The second sound may have travelled along the millrace.':'The same three strikes sounded twice in the night. Ask Sister Ilyen about the evening bell.'}:
    {title:bookTrackLabels.night,label:'Willow Inn',target:'innkeeper',hint:'After helping with a local job, rest at the Willow Inn to listen for the bell.'};
   default:

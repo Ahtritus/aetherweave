@@ -290,7 +290,8 @@
     roth: Object.freeze({id:'roth',family:'behaviour',spokenName:'Roth',translation:'Rotate',discovery:'anwen',requiresAttunement:true}),
     veyra: Object.freeze({id:'veyra',family:'essence',spokenName:'Veyra',translation:'Life',discovery:'gardener',requiresAttunement:true}),
     veyth: Object.freeze({id:'veyth',family:'behaviour',spokenName:'Veyth',translation:'Grow',discovery:'gardener',requiresAttunement:true}),
-    kyren: Object.freeze({id:'kyren',family:'behaviour',spokenName:'Kyren',translation:'Seek',discovery:'maeron',requiresAttunement:true})
+    kyren: Object.freeze({id:'kyren',family:'behaviour',spokenName:'Kyren',translation:'Seek',discovery:'maeron',requiresAttunement:true}),
+    vanyr: Object.freeze({id:'vanyr',family:'essence',spokenName:'Vanyr',translation:'Steam',discovery:'forge-vane',requiresAttunement:true})
   });
 
   // Aim may supply a property-qualified selection for an omitted designation.
@@ -330,16 +331,17 @@
       modifiers.push(word.id);wordIds.push(word.id);cursor++;
     }
     const magnitude=scale(modifiers,'essence');
-    if(essence.id==='vael'||essence.id==='nyr'){
+    if(['vael','nyr','vanyr'].includes(essence.id)){
       const behaviour=read('behaviour','Draev (Launch) or Velis (Restore)');
       const restore=essence.id==='vael'&&behaviour.id==='velis';
       if(!restore&&behaviour.id!=='draev')fail('incompatible-word',`Use Draev to launch ${essence.translation.toLowerCase()}.`,cursor-1);
       const designation=read('designation','Tov (Selected object)');
       if(designation.id!=='tov')fail('misplaced-word','End the working with Tov (Selected object).',cursor-1);
-      const seek=!restore&&cursor<tokens.length&&currentWord().id==='kyren';
+      const canSeek=!restore&&essence.id!=='vanyr';
+      const seek=canSeek&&cursor<tokens.length&&currentWord().id==='kyren';
       if(seek)read('behaviour','Kyren (Seek)');
-      if(cursor<tokens.length)fail('misplaced-word','After the target, only a launched bolt accepts Kyren (Seek).');
-      const resource=essence.id==='vael'?'HEAT':'WATER';
+      if(cursor<tokens.length)fail('misplaced-word',canSeek?'After the target, only Kyren (Seek) fits here.':'This working ends after the selected object.');
+      const resource=({vael:'HEAT',nyr:'WATER',vanyr:'STEAM'})[essence.id];
       return {schemaVersion:1,wordIds,inferredWordIds:[],translation:restore?'Revive dormant embers.':`Launch a short${seek?' seeking':''} bolt of ${essence.translation.toLowerCase()}.`,recipient:{selection:'aim',kind:'object'},operations:[{id:restore?'revive-embers':'bolt',resource,magnitude,seek}],children:[]};
     }
     if(essence.id==='luma'){
