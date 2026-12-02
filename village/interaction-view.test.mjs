@@ -6,7 +6,7 @@ import {enteredBuilding,setupInteriors} from './interiors.mjs';
 import {pointerAction,pointerModes,setupPointer} from './pointer.mjs';
 import {castNotice,setupFieldHud} from './field-hud.mjs';
 
-test('a right click casts, a drag never casts, and a left click follows the chosen mode',()=>{
+test('only a short primary click performs the selected action',()=>{
  assert.deepEqual(pointerModes,['select','cast','explore']);
  assert.equal(pointerAction('select',0,0),'select');
  assert.equal(pointerAction('cast',0,1),'cast');
@@ -14,8 +14,8 @@ test('a right click casts, a drag never casts, and a left click follows the chos
   assert.equal(pointerAction(mode,0,6),null);
   assert.equal(pointerAction(mode,2,6),null);
  }
- assert.equal(pointerAction('select',2,0),'cast');
- assert.equal(pointerAction('cast',2,0),'cast');
+ assert.equal(pointerAction('select',2,0),null);
+ assert.equal(pointerAction('cast',2,0),null);
  assert.equal(pointerAction('explore',2,0),null);
  assert.equal(pointerAction('explore',0,0),null);
 });
@@ -34,24 +34,35 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  const canvas=new EventTarget(),attrs=new Map(),captures=new Set(),pan=[],casts=[];
  const buttons=pointerModes.map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
  const label={textContent:''},reading={hidden:true,querySelector:()=>label};
- const elements={pointerModes:{dataset:{},querySelectorAll:()=>buttons},pointerReading:reading,selectedReading:{...reading}};
+ const modeToggle={textContent:'',setAttribute(name,value){attrs.set(name,value);}};
+ const elements={pointerModes:{dataset:{},querySelectorAll:()=>buttons},pointerModeToggle:modeToggle,pointerReading:reading,selectedReading:{...reading}};
  canvas.setPointerCapture=id=>captures.add(id);
  canvas.hasPointerCapture=id=>captures.has(id);
  canvas.releasePointerCapture=id=>captures.delete(id);
  globalThis.document={getElementById:id=>elements[id],body:{dataset:{},classList:{add(){},remove(){}}}};
  t.after(()=>delete globalThis.document);
  const subject={name:'Loose beam',kind:'Object'};
- const mouse=setupPointer({canvas,enabled:()=>true,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),recenter(){},redraw(){},focus(){}});
+ let enabled=true;
+ const mouse=setupPointer({canvas,enabled:()=>enabled,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),recenter(){},redraw(){},focus(){}});
  const send=(type,button,x,y=0)=>canvas.dispatchEvent(Object.assign(new Event(type),{pointerId:1,button,clientX:x,clientY:y}));
+ const toggle=(options={})=>mouse.key({key:'q',code:'KeyQ',preventDefault(){},...options});
+ assert.equal(modeToggle.textContent,'Q · Select');
  send('pointerdown',0,10);send('pointerup',0,10);
  assert.equal(mouse.selected,subject);assert.equal(casts.length,0);
- send('pointerdown',2,10);send('pointermove',2,12);send('pointerup',2,12);
+ assert.equal(toggle(),true);assert.equal(modeToggle.textContent,'Q · Cast');
+ assert.equal(toggle({repeat:true}),false);assert.equal(toggle({shiftKey:true}),false);
+ send('pointerdown',0,10);send('pointermove',0,12);send('pointerup',0,12);
  assert.deepEqual(casts,['cast']);assert.deepEqual(pan,[]);
- send('pointerdown',2,10);send('pointermove',2,12);send('pointermove',2,20);send('pointermove',2,24);send('pointerup',2,24);
+ send('pointerdown',0,10);send('pointermove',0,12);send('pointermove',0,20);send('pointermove',0,24);send('pointerup',0,24);
  assert.deepEqual(pan,[[10,0],[4,0]]);assert.equal(casts.length,1);
- send('pointerdown',2,10);mouse.suspend();send('pointerup',2,10);
+ send('pointerdown',2,10);send('pointerup',2,10);assert.equal(casts.length,1);
+ send('pointerdown',0,10);toggle();send('pointerup',0,10);
+ assert.equal(casts.length,1);assert.equal(mouse.mode,'select');
+ modeToggle.onclick();assert.equal(mouse.mode,'cast');
+ send('pointerdown',0,10);mouse.suspend();send('pointerup',0,10);
  assert.equal(casts.length,1);assert.equal(captures.size,0);
- buttons[2].onclick();send('pointerdown',2,10);send('pointerup',2,10);
+ enabled=false;assert.equal(toggle(),false);assert.equal(mouse.mode,'cast');enabled=true;
+ buttons[2].onclick();send('pointerdown',0,10);send('pointerup',0,10);
  assert.equal(casts.length,1);
  mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
 });

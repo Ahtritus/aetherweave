@@ -31,6 +31,7 @@ import {paintMapBase} from './map-art.mjs';
 import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
+import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
@@ -120,8 +121,8 @@ function carrierPosition(time){
 }
 function millerActions(){
  const {flags}=progress;
- if(!flags.riverReturned)return [['Ask about the wheel',()=>flags.millAwake?'Anwen: The brass eye woke up, but the race still runs dry. The tower keeper shut the far sluice ages ago.':'Anwen: Set a lantern by the glass eye. The older millers swore it could still catch a light.']];
- if(!flags.riverHome)return [['Tell Anwen what was under the stone',()=>reportRiver(progress)]];
+ if(!flags.riverReturned)return [['Ask about the wheel',()=>flags.millAwake?'Anwen: The brass eye woke up, but the race still runs dry. The tower keeper shut the far sluice ages ago.':'Anwen: Set a lantern by the glass eye. The older millers swore it could still catch a light.',flags.millAwake?'wheel-awake':'wheel-idle']];
+ if(!flags.riverHome)return [['Tell Anwen what was under the stone',()=>reportRiver(progress),'report-stone']];
  if(!flags.sluiceStarted)return [['Ask Anwen about the black roots',()=>{
   const message=beginSluice(progress);
   know(progress,'WARD','WATER');learn(progress,'ward');fillWaterskin(field);
@@ -129,16 +130,16 @@ function millerActions(){
   if(empty>=0)progress.slots[empty]='ward';
   waypoint=null;routes.value='';
   return message+(empty>=0?' Water Wall is prepared in slot '+(empty+1)+'.':' Prepare Water Wall in G.');
- }]];
+ },'black-roots']];
  const refill=['Fill the waterskin',()=>fillWaterskin(field)];
- if(progress.sluiceOutcome)return [['Ask about the lower cut',()=>progress.sluiceOutcome==='open'?'Anwen: The lower channel is running and we’ve put a watch on the grate. My grandmother’s ledger stays here, where the next keeper can find it.':'Anwen: The lower gate is pinned shut. My grandmother’s ledger stays here. Who knows what we’ll learn if we leave the roots in the quiet?'],refill];
+ if(progress.sluiceOutcome)return [['Ask about the lower cut',()=>progress.sluiceOutcome==='open'?'Anwen: The lower channel is running and we’ve put a watch on the grate. My grandmother’s ledger stays here, where the next keeper can find it.':'Anwen: The lower gate is pinned shut. My grandmother’s ledger stays here. Who knows what we’ll learn if we leave the roots in the quiet?','lower-cut'],refill];
  if(flags.sluiceSecured)return [
-  ['Read the keeper’s ledger',()=>keeperLedger],
+  ['Read the keeper’s ledger',()=>keeperLedger,'keeper-ledger'],
   ['Open the lower cut and post a watch',()=>sluiceOutcome(progress,'open')],
   ['Seal the lower cut and study the roots',()=>sluiceOutcome(progress,'sealed')],
   refill
  ];
- return [['Ask how to hold the windlass',()=> 'Anwen: Click the Water Wall slot to equip it. When you aim, its blue outline shows where it will rise. Line it up with the bronze seam and cast when you see the first bolt. In G, try 5 seconds to give yourself time to cast as soon as a vent lights.'],refill];
+ return [['Ask how to hold the windlass',()=> 'Anwen: Equip Water Wall and press Q for Cast. Line up the blue outline with the bronze seam and cast when you see the first bolt. In G, try 5 seconds to give yourself time to cast as soon as a vent lights.','windlass'],refill];
 }
 function millerGreeting(original){
  if(progress.sluiceOutcome==='open')return 'I heard the lower cut take water this morning. The watch is at the grate.';
@@ -154,28 +155,28 @@ const npcActions={
    const fresh=know(progress,'PROJECT','AETHER','THEN','MOVE','UP','DOWN','TOWARD','AWAY','FROM');
    learn(progress,'lift');progress.flags.sage=true;
    return (fresh.length?'Learned '+fresh.join(', ')+' and Lift. ':'')+'Elowen: Prepare Lift in G before you leave. At the tower, point at the blue stone and cast to raise it a metre. If your aether is low, draw from the well before heading east.';
-  }],
+  },'words-of-power'],
   ['Learn Push',()=>{
    learn(progress,'bridge_push');
    return 'Elowen teaches you Push. Prepare it in the Grimoire (G), then aim at the loose crate beside the square.';
-  }],
+  },'learn-push'],
   ['Read the bridge inscription',()=>{
    const {wordIds}=SpellCompiler.normalizeAethari(recipes.bridge_push.formula);
    know(progress,...wordIds.map(id=>id.toUpperCase()));
    return 'Keth means Force, Torr means Push, and Tov selects an object. Put the three words together in the Grimoire to write your own Push.';
-  }],
-  ['Ask about sporewisps',()=> 'Elowen: A sporewisp bares its eye before it shoots. A lamp won’t bother it, but a bright, brief flash from the front will break its aim. The keeper left a note by the tower road.'],
+  },'bridge-inscription'],
+  ['Ask about sporewisps',()=> 'Elowen: A sporewisp bares its eye before it shoots. A lamp won’t bother it, but a bright, brief flash from the front will break its aim. The keeper left a note by the tower road.','sporewisps'],
   ...(progress.learned.includes('lift')?[['Study the word HEAT',()=>{
    const [fresh]=know(progress,'HEAT');
    return (fresh?'Learned HEAT. ':'')+'Elowen: In your grimoire, try PROJECT HEAT AT TARGET WITH 24 J FOR 0.22 s WITHIN 24 m. Use THEN to fire again. Three hits should bring down a dry sporewisp.';
-  }]]:[]),
-  ['Ask why the river hangs',()=> 'Elowen rubs green grit between her fingers. “When the valley floor split, the water took its bed with it. We call the pull between the halves aether. A word gives it a direction. A spell spends the pull you have gathered.”']
+  },'learn-heat']]:[]),
+  ['Ask why the river hangs',()=> 'Elowen rubs green grit between her fingers. “When the valley floor split, the water took its bed with it. We call the pull between the halves aether. A word gives it a direction. A spell spends the pull you have gathered.”','high-river']
  ],
  miller:millerActions,
  sera:()=>[['Discuss guild contract',()=>guild(progress)],...(market(progress).tonic>4?[['Hire the cart an escort · 6 crowns',()=>insureCart(progress)]]:[]),['Sell spare monster parts',()=>sellParts(progress)]],
  ada:()=>[['Ask about the sporecap',()=>apothecary(progress)],['Buy tonic · '+market(progress).tonic+' crowns',buyTonic]],
- orin:()=>[[progress.flags.pint?'Talk about Ember Dart':'Buy Orin a pint · 3 crowns',()=>buyPint(progress)]],
- marta:()=>[['Buy hot stew · 3 crowns',()=>purchase(3,()=>heal(35))],['The river rhyme',()=> 'Marta sets a cup upside down. “Rain went up and the fish went too. Little white trout in a sky of blue.” My gran sang that when the mill went dry. She still salted the nets every spring.'],['Ask about Orin',()=> 'Marta: He is at the other end of the counter. Three crowns buys him a pint and you a spell.']],
+ orin:()=>[[progress.flags.pint?'Talk about Ember Dart':'Buy Orin a pint · 3 crowns',()=>buyPint(progress),progress.flags.pint?'ember-dart':null]],
+ marta:()=>[['Buy hot stew · 3 crowns',()=>purchase(3,()=>heal(35))],['The river rhyme',()=> 'Marta sets a cup upside down. “Rain went up and the fish went too. Little white trout in a sky of blue.” My gran sang that when the mill went dry. She still salted the nets every spring.','river-rhyme'],['Ask about Orin',()=> 'Marta: He is at the other end of the counter. Three crowns buys him a pint and you a spell.','orin']],
  odo:()=>[[progress.flags.armour?'Inspect reinforced coat':'Reinforce coat · 10 crowns',()=>progress.flags.armour?'Odo: That coat takes twenty percent off a beast’s blow.':purchase(10,()=>{progress.flags.armour=true;return 'Coat reinforced · incoming damage reduced by 20%.';})]],
  goldsmith:()=>[[progress.flags.focus?'Inspect silver focus':'Buy silver focus · 12 crowns',()=>progress.flags.focus?'Ysabet: Your focus draws five extra aether from a charged stone.':purchase(12,()=>{progress.flags.focus=true;return 'Silver focus fitted · draw five extra aether at a charged stone.';})]],
  innkeeper:()=>[['Rent a bed until 08:00 · '+(progress.flags.missedCart?8:5)+' crowns',()=>restAtInn(progress,player,true)],['Sleep by the hearth until 08:00',()=>restAtInn(progress,player,false)]],
@@ -190,21 +191,21 @@ const npcActions={
 function residentActions(row){
  if(bookOne&&bookResidents[row.id]){
   if(row.id==='innkeeper')return [
-   ['Tell Elara you travelled with Halden',()=>{
+   ...(!progress.flags.willowVisited?[['Tell Elara you travelled with Halden',()=>{
     progress.flags.willowVisited=true;
     return 'Put your pack under the eaves. If Halden sent you, he can hear about the mud later. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
-   }],
-   ...(progress.flags.caravanCargo?[['Ask about the mirror',()=> 'I sold the old one to a dyer named Ruth. She wrapped it at this table. The next morning there it was, in Halden’s wagon, with a strip of Ruth’s wrapping still on the handle. I’ve asked him to bring another.']]:[]),
-   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.']]:[])
+   },'halden-arrival']]:[]),
+   ...(progress.flags.caravanCargo?[['Ask about the mirror',()=> 'I sold the old one to a dyer named Ruth. She wrapped it at this table. The next morning there it was, in Halden’s wagon, with a strip of Ruth’s wrapping still on the handle. I’ve asked him to bring another.','mirror']]:[]),
+   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[])
   ];
-  if(row.id==='odo')return [['Look at the coals',()=> 'The firebox holds a bed of ash and cold iron. Edric has set dry kindling on the stone beside it.']];
-  if(row.id==='miller')return [['Inspect the millwheel',()=> 'The paddles are damp, but the axle is still. Sacks of grain wait beside the door.']];
-  if(row.id==='chaplain')return [['Ask about the bell',()=> 'Sister Ilyen: One bell for dawn. Three for evening. Many prayers in between.']];
+  if(row.id==='odo')return [['Look at the coals',()=> 'The firebox holds a bed of ash and cold iron. Edric has set dry kindling on the stone beside it.','cold-coals']];
+  if(row.id==='miller')return [['Inspect the millwheel',()=> 'The paddles are damp, but the axle is still. Sacks of grain wait beside the door.','idle-millwheel']];
+  if(row.id==='chaplain')return [['Ask about the bell',()=> 'Sister Ilyen: One bell for dawn. Three for evening. Many prayers in between.','bell-hours']];
  }
  if(row.id==='reeve')return [['Ask about the missing seal',()=>{
   if(progress.flags.sealPublic||progress.flags.sealEscrow)return hearingNotice();
   trackQuest('town');return openSealInquiry(progress);
- }],['Ask why the fair began',()=>townChronicle[1][1]]];
+ },progress.flags.sealPublic||progress.flags.sealEscrow?'hearing':null],['Ask why the fair began',()=>townChronicle[1][1],'turning-fair']];
  if(row.id==='justice'){
   const f=progress.flags;
   return f.sealOpened&&f.townSeal&&f.charter&&f.tallies&&!f.sealPublic&&!f.sealEscrow?[
@@ -212,15 +213,15 @@ function residentActions(row){
    ['Hold the seal and freeze surcharges · 12 crowns',()=>sealDecision(progress,'escrow')]
   ]:[['Ask what the court needs',()=>f.sealPublic||f.sealEscrow?hearingNotice():townObjective(progress).hint]];
  }
- const testimony=wardStories[row.id]?.map(([label,text,flag])=>[label,()=>{if(flag)progress.flags[flag]=true;return text;}])||[];
+ const testimony=wardStories[row.id]?.map(([label,text,flag],index)=>[label,()=>{if(flag)progress.flags[flag]=true;return text;},flag?.toLowerCase()||'testimony-'+index])||[];
  if(row.id==='wharfinger'&&(progress.flags.sealPublic||progress.flags.sealEscrow))testimony.push(['Ask about the hearing',()=>progress.flags.sealPublic?
   'Mira: I took the notice down to the boats. The other crews are bringing their tallies to court. If they want the old charter read aloud, I’ll read it myself.':
-  'Mira: First sack came off without a surcharge this morning. I’ll take that. I still want the original charter read aloud.']);
+  'Mira: First sack came off without a surcharge this morning. I’ll take that. I still want the original charter read aloud.','hearing']);
  if(row.id==='vane'&&(progress.flags.sealPublic||progress.flags.sealEscrow))testimony.push(['Ask about the hearing',()=>progress.flags.sealPublic?
   'Sabine: If the lease falls, the Warden can buy it back at the price he sold it. I sent him my father’s receipt.':
-  'Sabine: The auditors asked for my books before breakfast. They can start with the lease. I’ve been waiting six years to show someone the numbers.']);
+  'Sabine: The auditors asked for my books before breakfast. They can start with the lease. I’ve been waiting six years to show someone the numbers.','hearing']);
  if(row.id==='alchemist')testimony.push(
-  ['Learn Force Ring',()=>{learn(progress,'ring');return 'Learned Force Ring. Prepare it in G. The wave pushes outward on all sides.';}],
+  ['Learn Force Ring',()=>{learn(progress,'ring');return 'Learned Force Ring. Prepare it in G. The wave pushes outward on all sides.';},'force-ring'],
   [progress.flags.vossTrained?'Open the spell workshop':'Study spellcraft at the Lye Glass',()=>{
    const first=!progress.flags.vossTrained;
    progress.flags.vossTrained=true;know(progress,...workshopWords);learn(progress,'keeper');learn(progress,'pressure');
@@ -234,7 +235,7 @@ function residentActions(row){
   progress.gold+=3;return 'You roll '+roll+'. Bess slides three crowns across the slate, including your stake.';
  })]);
  const actions=[...(npcActions[row.id]?.()||[]),...testimony];
- return actions.length?actions:[['Talk',()=>row.story]];
+ return actions.length?actions:[['Talk',()=>row.story,'greeting']];
 }
 for(const resident of residents){const row=bookOne?{...resident,...bookResidents[resident.id]}:resident,b=buildings.find(b=>b.id===row.building),x=row.x??b.x-1+(row.offset||0),z=row.z??(row.inside?b.z+(row.zOffset||1):b.z+b.d/2+1.6),g=group(x,z),rig=actorSprite(g,row),e=register({...row,x,z,talkable:true,kind:row.role,description:row.story,actions:()=>residentActions(row)},g);e.rig=rig;if(row.id==='carrier')e.sack=round(g,0xb3915e,.42,.95,-.04,.32,.43,.28);npcVisuals.push(e);}
 for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=actorSprite(g,{id:'walker'+i,color:[0xa25943,0x697e6c,0x9e8b67,0x7d6f83,0xa0886b][i]}),stories=[
@@ -243,7 +244,10 @@ for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=actorSprite(g,
  ['Perrin','Stable hand','The grey mare came back alone. She still turns her head when a harness jingles.'],
  ['Ruth','Dyer','See that blue on the guild banner? Three vats of woad. They still owe me for the third.'],
  ['Moss','Bell ringer','I rang for wolves once. By the third stroke every shutter on this street was shut.']
- ],[name,kind,story]=stories[i],e=register({id:'townsfolk_'+i,talkable:true,name,kind,x,z,baseX:x,description:story,actions:()=>[['Ask about the cart',()=>progress.flags.fangs?'Heard the harness bells this morning. First load through the ford since the wolves came.':progress.flags.cartMended?'Alden got that wheel on. Ada has her medicine.':progress.flags.underwrite?'Saw the outriders leave. Ada’s keeping the old price for us.':story]]},g);e.baseZ=z;e.rig=rig;e.walker=true;npcVisuals.push(e);}
+ ],[name,kind,story]=stories[i],e=register({id:'townsfolk_'+i,talkable:true,name,kind,x,z,baseX:x,description:story,actions:()=>{
+  const {fangs,cartMended,underwrite}=progress.flags,phase=fangs?'road':cartMended?'wheel':underwrite?'escort':'waiting';
+  return [['Ask about the cart',()=>fangs?'Heard the harness bells this morning. First load through the ford since the wolves came.':cartMended?'Alden got that wheel on. Ada has her medicine.':underwrite?'Saw the outriders leave. Ada’s keeping the old price for us.':story,'cart-'+phase]];
+ }},g);e.baseZ=z;e.rig=rig;e.walker=true;npcVisuals.push(e);}
 function prop(id,x,z,draw,description,actions,{solid=true,w=.8,d=.8}={}){const o=objects[id]||{id,name:id,y:0,vx:0,vy:0,vz:0,props:{MASS:1,TEMPERATURE:18}};objects[id]=o;Object.assign(o,{id,x,z,description,kind:'Town object',actions});const g=group(x,z);draw(g);register(o,g);visuals.set(id,g);if(solid)barrier(x,z,w,d,id);return o;}
 const labTanks=vessels.map(({id,name,x,z,amount,capacity,color})=>{
  let water;
@@ -381,7 +385,7 @@ function updateRiverScenery(){
  animateMillrace(anim,returned);roots.visible=basinWater.visible=returned;
  for(const lamp of roadLamps)lamp.visible=returned;
 }
-const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=> 'Equip Magic Missile with 1, then right-click the dummy’s chest.']],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
+const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=> 'Equip Magic Missile with 1. Press Q for Cast, then click the dummy’s chest.']],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
 for(let i=0;i<7;i++){const x=-34+i*1.2,z=-17,g=group(x,z);box(g,0x6d5f48,0,.1,0,.95,.2,1.4);for(let k=0;k<5;k++)round(g,0x75945e,(k%2-.5)*.4,.3,(k-2)*.2,.18,.25,.15);const id='herb_'+i;register({id,name:'Meadow herbs',kind:'Garden',x,z,description:'Bram needs three bundles.',actions:()=>[['Gather herbs',()=>{if(progress.flags[id])return 'This patch has already been gathered.';progress.flags[id]=true;progress.bag.herbs=(progress.bag.herbs||0)+1;return 'Gathered meadow herbs.';}]]},g);}
 register({id:'east_gate',name:'East gate',kind:'Town gate',x:45,z:0,description:'The Greywood road.',actions:()=>[['Read the waystone',()=> 'Wolves near the gate. Sporewisps deeper in the trees. The old watchtower farther east.']]});
 if(arrivingSign)register({id:'book_waystone',name:'Alderwick waystone',kind:'Town sign',...arrivingSign,actions:()=>[['Read the town sign',()=> 'Follow the road into town. The Willow Inn and mill stand to the south. Edric’s forge and the shrine stand to the north. Open the map to track each door.']]});
@@ -506,6 +510,7 @@ setupWorkshop({
  onSaved:()=>{save();refreshHUD();}
 });
 $('openWorkshop').onclick=()=>{$('glossary').close();openDialog('workshop');};
+const availableTopics=e=>unheardActions(progress,e.id,e.actions?.()||[]);
 function setConversation(e){conversation=e;if(e)e.result='';showPanel();syncAimUI();}
 function showPanel(){
  const e=conversation,open=!!e;
@@ -515,8 +520,24 @@ function showPanel(){
  const portrait=$('portrait');
  portrait.dataset.style=e.style||(e.talkable?'person':'object');portrait.style.setProperty('--coat','#'+(e.color||0x667d73).toString(16).padStart(6,'0'));
  const actions=$('actions');actions.replaceChildren();
- for(const [text,act] of e.actions?.()||[]){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{if(!inReach(e)){$('info').textContent='Walk closer to '+e.name+' with a clear path.';return;}const coins=progress.gold;updateAfterAction(act());if(coins!==progress.gold)sound.cue('trade');if(conversation)actions.firstElementChild?.focus({preventScroll:true});};actions.append(b);}
+ for(const [text,act,topicId] of availableTopics(e)){
+  const button=document.createElement('button');button.type='button';button.textContent=text;
+  button.onclick=()=>{
+   if(!inReach(e)){$('info').textContent='Walk closer to '+e.name+' with a clear path.';return;}
+   const coins=progress.gold,result=act();
+   if(topicId&&result)recordTopic(progress,e.id,topicId,e.name,text,result);
+   updateAfterAction(result);
+   if(coins!==progress.gold)sound.cue('trade');
+   if(conversation)actions.firstElementChild?.focus({preventScroll:true});
+  };
+  actions.append(button);
+ }
+ if(!actions.children.length){
+  const leave=document.createElement('button');leave.type='button';leave.textContent='Continue';
+  leave.onclick=closeConversation;actions.append(leave);
+ }
 }
+function closeConversation(){setConversation(null);startAim();}
 function inReach(e){
  return e?.actions && e.g?.visible!==false && Math.abs((e.y||0)-player.y)<2 && distance(e)<=3.2 && !field.lineBlocked(player,e);
 }
@@ -526,11 +547,18 @@ function promptFor(e){
 function interact(e=nearby){
  if(!inReach(e))return say('Approach a person, supplies, or a golden monster drop.');
  sound.cue('select');
- if(e.talkable){setConversation(e);releaseAim();$('actions').querySelector('button')?.focus({preventScroll:true});return;}
+ if(e.talkable){
+  const topics=availableTopics(e);if(!topics.length)return;
+  setConversation(e);releaseAim();
+  // A resident with only an introduction can say it as soon as the panel opens.
+  if(topics.length===1&&topics[0][2]==='greeting')$('actions').firstElementChild.click();
+  else $('actions').firstElementChild?.focus({preventScroll:true});
+  return;
+ }
  const action=e.actions()[0];
  if(action)updateAfterAction(action[1]());
 }
-$('close').onclick=()=>{setConversation(null);$('resumeAim').focus({preventScroll:true});};
+$('close').onclick=closeConversation;
 const outdoorCamera=new T.OrthographicCamera(-22,22,13,-13,.1,130);
 const roomCamera=new T.OrthographicCamera(-15,15,8,-8,.1,60);
 const interiors=setupInteriors(scene);
@@ -611,7 +639,7 @@ function drawWardGuide(paused){
  }
  const node=pending?.next?.node||wardPreviewNode;
  let placement;
- if(!paused&&mouse.mode!=='explore'&&mouse.over&&node?.op==='WARD'){
+ if(!paused&&mouse.mode==='cast'&&mouse.over&&node?.op==='WARD'){
   try{placement=Field.wardPlacement(field,node,aimOnGround());}catch{}
  }
  spellEffects.guideWard(placement);
@@ -714,7 +742,7 @@ function currentObjective(){
  if(bookOne)return progress.flags.willowVisited?{title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. The map shows all four landmarks.'}:
   {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
  switch(lessonStage()){
-  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Use 1–8 to equip a spell, then right-click the dummy.'};
+  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Use 1–8 to equip a spell. Press Q for Cast, then click the dummy.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
   case 'write':return {title:'Write your first spell',label:'Millrace eye',target:'mill_eye',hint:'A spell is a set of instructions. Choose how bright your light will be and how long it will last.'};
   case 'light':return {title:'Bring light to the millrace',label:'Millrace eye',target:'mill_eye',hint:'Follow the gold marker to the brass eye. Stand close to the glass and cast your lesson spell. See what the mill does with the light.'};
@@ -763,6 +791,7 @@ $('startLesson').onclick=()=>{
  $('help').close();save();refreshHUD();
 };
 function journal(){
+ renderDialogueLog($('dialogueLog'),progress.dialogue);
  if(bookOne){
   const stone=progress.bridge.inscription==='attuned'?['Standing stone\nKeth Torr Tov · Push the selected object away.']:[];
   $('entries').textContent=[...caravanNotes(progress),...stone,currentObjective().hint].join('\n\n');
@@ -876,7 +905,7 @@ document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey||event.altKey)return;
  const key=event.key.toLowerCase();
  if(conversation){
-  if(key==='escape'||key==='f')$('close').click();
+  if(!event.repeat&&(key==='escape'||key==='f'))closeConversation();
   return;
  }
  if(aiming&&runeInput!==null){if(!event.repeat)runeKeydown(event);return;}
@@ -890,7 +919,7 @@ document.addEventListener('keydown',event=>{
  if(mouse.key(event))return;
  if(weave.down(event))return;
  if(key==='home'){event.preventDefault();returnToTraveller();return;}
- if(key==='q'){pressed.clear();setRuneInput('');return;}
+ if(key==='q'&&event.shiftKey){event.preventDefault();pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
   event.preventDefault();
   if(pending||timedWorking){pending=null;timedWorking=null;say('Released the active workings.');}
@@ -937,7 +966,7 @@ function refreshHUD(){
    b.classList.toggle('equipped',active);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell.color||'#a4aaa0');b.title=name.textContent+' · Cast '+progress.castingKeys[i+slotCount];b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':aiming?'Right-click cast · Right-drag pan':'M map · G grimoire · J journal';
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':aiming?'Q switch click · Drag to pan':'M map · G grimoire · J journal';
  $('workingStatus').hidden=!pending&&!timedWorking;
  if(pending||timedWorking){
   const timed=timedWorking?'Timed · '+Math.max(0,timedWorking.readyAt-field.time).toFixed(1)+' s':'';
@@ -1090,7 +1119,7 @@ function frame(now){
  interiorName=inside?.b.name||'';
  if(now>=nextPick){
   mouse.update(e=>e.g?.visible&&e.g.parent===(inside?interiors.scene:scene)&&e.props?.HEALTH!==0);
-  const pushArmed=!paused&&mouse.mode!=='explore'&&mouse.over&&aethariPhrase(activeFormula()||'');
+  const pushArmed=!paused&&mouse.mode==='cast'&&mouse.over&&aethariPhrase(activeFormula()||'');
   let pushReady=false;
   if(pushArmed){
    hovered=targetObject();
@@ -1105,7 +1134,7 @@ function frame(now){
  $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
  if(inside){questPin.hidden=true;positionPin(exitPin,inside.b.x,.05,inside.b.z+inside.b.d/2+.34,true);}
  else{exitPin.hidden=true;updateQuestPin();}
- const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e));
+ const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e)&&(!e.talkable||availableTopics(e).length));
  const preferred=mouse.mode==='select'?mouse.selected:hovered;
  nearby=(candidates.includes(preferred)?preferred:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
  nearPin.hidden=!nearby;

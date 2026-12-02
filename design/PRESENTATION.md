@@ -14,6 +14,8 @@ The HUD and conversation use dark timber, brass rules and pale ink. The Grimoire
 
 Keep the exploration HUD to compact vitals, the current objective, one ready working, and occasional world cues. Open the hotbar, mouse modes and navigation tools on demand. A scenery toggle hides the HUD while leaving movement available. A failed cast shows a short message near the field controls with the cause and a practical recovery step. Use illustrated, scrollable readers for longer conversations and discoveries such as Halden’s story and the standing stone. Keep meaningful actions at the foot of the reading and preserve keyboard access and journal entries.
 
+Asking a story topic files the answer in the journal under its speaker and removes the prompt. When the last available topic is read, leave the response on screen with a Continue action and return to movement on dismissal. Completed conversations leave the interaction prompt until new information is available. Trades, rest, refills and retryable requests remain available. Picking a topic records what the traveller heard. It does not select a story branch.
+
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |
 | Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |

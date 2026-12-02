@@ -48,8 +48,9 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.8 Unify K, V, G and field casting around one visible equipped working. Verify prepared selection, library search, temporary phrases, return to field, cancelled input and one spend per cast. Review the HUD, dialogue and magic screens together in the in-app browser.
 - [x] M03.9 Stage Halden's caravan conversation and the bridge handoff. Ask about the cargo and road, follow the lead to the stone, watch the crew take the beam and build the deck, and hear Halden's response. Verify that reload during the handoff completes the repair with one payment.
 - [ ] M03.10 Give failed casts a short, legible response. Verify that low aether reports the actual cost and reserve without spending or applying the effect, and offers the local way to recharge. Verify that ordinary aim failures still say what went wrong.
-- [ ] M03.11 Make selection, casting and survey available from one mouse layout. Check that left-click selects, right-click or Enter casts, and right-drag pans without spending. Keep the explicit modes available, collapse the field controls by default, and verify a toggle for a clean scenery view.
+- [ ] M03.11 Make selection, casting and survey accessible with one mouse button or trackpad. Verify Q toggles Select and Cast on both maps, a primary click performs the chosen action, and primary drag pans without spending. Check the compact mode indicator, Escape and modal focus, and the scenery toggle.
 - [ ] M03.12 Give the caravan and standing stone illustrated, player-paced story readers. Verify reading, closing, reply or glyph actions, and returning to movement in the in-app browser. Record image provenance.
+- [ ] M03.13 Remember NPC topics by speaker and topic. Discuss the caravan and town topics in any order, check that completed topics leave the active conversation and remain in the journal after reload, and exercise a repeatable service. Completed conversations return to movement once the final reply has been read.
 
 ## M04 · Use and edit spells in town
 
@@ -62,7 +63,7 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [ ] M04.5 Finish HUD, journal, map and trade for this route. Buy, cancel, rest, replenish and revisit. Test a player who spends all starting crowns. Verify ordinary jobs and the night quest can be tracked independently.
 - [ ] M04.6 Verify a shared heat operation on a combustible prop using two different casts. Wet the burning prop and observe cooling or extinction. Check that an environmental vapour effect and attunement to Steam have independent state.
 
-- [ ] M04.7 Deliver the radial wheel and editable loadouts. Check Q tap/hold, previous active spell, center cancel, pointer and keyboard selection, optional solo slowdown and persistence of slot references.
+- [ ] M04.7 Deliver the radial wheel and editable loadouts. Choose a binding compatible with one-button casting, and check previous active spell, center cancel, pointer and keyboard selection, optional solo slowdown and persistence of slot references.
 - [ ] M04.8 Deliver Quick Weave recipe extensions and Alt + scroll. Add Greater twice or Seek to an eligible base recipe, preview the updated quote and verify five magnitude tiers, attunement checks, original recipe preservation and ordinary zoom outside the overlay.
 
 ## M05 · Research and fight with authored magic

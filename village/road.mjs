@@ -16,7 +16,8 @@ import {soundscape} from './audio.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
-import {caravanNotes,roadConversation} from './road-story.mjs';
+import {caravanNotes,hasRoadConversation,roadConversation} from './road-story.mjs';
+import {recordTopic,renderDialogueLog} from './dialogue.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 
 const $=id=>document.getElementById(id);
@@ -77,7 +78,7 @@ function refreshStory(){
  const {inscription,pebbleMoved,repaired}=progress.bridge;
  const meeting=!progress.flags.caravanMet&&inscription==='unread';
  $('objectiveTitle').textContent=repaired?'Cross to Alderwick':progress.flags.bridgeHandoff?'The crew takes the timber':meeting?'Meet Halden Mercer':inscription!=='attuned'?'Read the standing stone':pebbleMoved?'Move the loose beam':'Try Push on the pebble';
- $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Aim at the small stone on the road and right-click or press Enter.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
+ $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Press Q for Cast and click the small stone on the road.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
  $('objectiveHint').hidden=false;
 }
 function refreshVitals(){
@@ -204,7 +205,9 @@ $('inscriptionCharge').onclick=()=>{
 $('inscription').addEventListener('close',()=>{if(!$('glossary').open)recoverFocus();});
 
 const roadDialogue=$('roadDialogue');
-function talk(actor,topic='greeting'){
+function talk(actor,topic){
+ const {line,choices,reply,prompt}=roadConversation(progress,actor.id,topic),replies=$('roadReplies');
+ if(!reply&&!choices.length)return;
  if(!roadDialogue.open){
   const illustrated=actor.id==='halden'&&!progress.bridge.repaired,portrait=$('roadPortrait');
   roadDialogue.classList.toggle('illustrated',illustrated);
@@ -217,23 +220,23 @@ function talk(actor,topic='greeting'){
  }
  if(actor.id==='halden'){
   progress.flags.caravanMet=true;
-  if(topic==='cargo')progress.flags.caravanCargo=true;
-  if(topic==='stone')progress.flags.caravanBell=true;
+  if(reply==='cargo')progress.flags.caravanCargo=true;
+  if(reply==='stone')progress.flags.caravanBell=true;
+  if(reply==='repaired')progress.flags.caravanPaidHeard=true;
  }
- const {line,choices}=roadConversation(progress,actor.id,topic),replies=$('roadReplies');
- if(actor.id==='halden'&&progress.bridge.repaired)progress.flags.caravanPaidHeard=true;
+ if(reply)recordTopic(progress,actor.id,reply,actor.name,prompt,line);
  $('roadLine').textContent=line;$('roadLine').parentElement.scrollTop=0;replies.replaceChildren();
  for(const [label,next] of choices){
   const button=document.createElement('button');button.type='button';button.textContent=label;
   button.onclick=()=>talk(actor,next);replies.append(button);
  }
- const leave=document.createElement('button');leave.type='button';leave.textContent=progress.bridge.repaired?'Continue toward Alderwick':'Back to the road';
+ const leave=document.createElement('button');leave.type='button';leave.textContent=choices.length?'Back to the road':'Continue';
  leave.onclick=()=>roadDialogue.close();replies.append(leave);
  replies.firstElementChild.focus();refreshStory();save();
 }
 roadDialogue.addEventListener('close',recoverFocus);
 const interactions=[
- ...[siteView.halden,...siteView.crew].map(actor=>({actor,label:'Talk to '+actor.name,run:()=>talk(actor),active:()=>!progress.flags.bridgeHandoff||actor===siteView.halden})),
+ ...[siteView.halden,...siteView.crew].map(actor=>({actor,label:'Talk to '+actor.name,run:()=>talk(actor),active:()=>(!progress.flags.bridgeHandoff||actor===siteView.halden)&&hasRoadConversation(progress,actor.id)})),
  {label:'Inspect standing stone',position:site.pillar,run:openInscription},
  {label:'Reset loose beam',position:site.handoff,active:()=>!beamUnavailable()&&Math.hypot(siteView.beam.x-site.beam[0],siteView.beam.z-site.beam[1])>.45,run:()=>{
   Object.assign(siteView.beam,{x:site.beam[0],z:site.beam[1],y:0,vx:0,vy:0,vz:0});say('The crew rolls the beam back into position.');
@@ -245,8 +248,8 @@ const interactions=[
  }}
 ];
 function refreshInteraction(){
- const withinReach=interactions.filter(item=>item.active?.()!==false).map(item=>({item,d:Math.hypot((item.actor?.x??item.position[0])-player.x,(item.actor?.z??item.position[1])-player.z)}))
-  .filter(({item,d})=>d<(item.actor?2.5:2.25)).sort((a,b)=>a.d-b.d);
+ const withinReach=interactions.map(item=>({item,d:Math.hypot((item.actor?.x??item.position[0])-player.x,(item.actor?.z??item.position[1])-player.z)}))
+  .filter(({item,d})=>d<(item.actor?2.5:2.25)&&item.active?.()!==false).sort((a,b)=>a.d-b.d);
  nearby=withinReach.find(entry=>mouse.selected&&entry.item.actor===mouse.selected)?.item??withinReach[0]?.item??null;
  notice.hidden=!nearby||!aiming;
  if(!notice.hidden){notice.textContent='F · '+nearby.label;notice.setAttribute('aria-label',nearby.label);}
@@ -259,18 +262,19 @@ $('readPrologue').textContent='Replay the Age of Embers';
 $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
- $('help').querySelector('p').textContent='Move with WASD and press F to interact. Left-click selects. Right-click or Enter casts. Right-drag pans, and Home returns to the traveller. F2 hides or restores the HUD.';
+ $('help').querySelector('p').textContent='Move with WASD and press F to interact. Q switches your click between Select and Cast. Drag to pan, and press Home to recenter. F2 hides or restores the HUD.';
  showRoadDialog('help');
 };
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
-$('interactionHint').textContent='Right-click cast · Right-drag pan';
+$('interactionHint').textContent='Q switch click · Drag to pan';
 $('resumeAim').onclick=resume;
 $('journal').onclick=()=>{
  const notes=caravanNotes(progress),state=progress.bridge.inscription;
  if(state!=='unread')notes.push('Standing stone\n'+readings[state]+(state==='attuned'?'\nKeth Torr Tov · Push the selected object away.':''));
  $('entries').textContent=notes.join('\n\n')||'A caravan is stopped at the broken crossing.';
+ renderDialogueLog($('dialogueLog'),progress.dialogue);
  showRoadDialog('book');
 };
 $('reset').onclick=()=>{$('confirmReset').hidden=false;};
@@ -376,7 +380,7 @@ function frame(now){
  cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,showWork?T.MathUtils.lerp(viewZ,-3.5,.52):viewZ,blend);
  camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
  mouse.update(e=>e.g.visible);
- const target=aiming&&mouse.mode!=='explore'&&mouse.over&&workings.ready?targetObject():null;
+ const target=aiming&&mouse.mode==='cast'&&mouse.over&&workings.ready?targetObject():null;
  let valid=false;
  if(target&&workings.ready){
   try{Field.quote(field,prepare(workings.ready.selection).body[0]);valid=true;}catch{}

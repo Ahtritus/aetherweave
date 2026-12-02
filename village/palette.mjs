@@ -225,7 +225,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
      note.textContent=key+' is already assigned.';rune.value=state.runes[spell.id]||'';return;
     }
     if(key)state.runes[spell.id]=key;else delete state.runes[spell.id];
-    rune.value=key||'';note.textContent=key?spell.name+' · Q, '+key.split('').join(' ')+', Enter.':'Rune combo cleared.';onChange();
+    rune.value=key||'';note.textContent=key?spell.name+' · Shift+Q, '+key.split('').join(' ')+', Enter.':'Rune combo cleared.';onChange();
    };
    label.append(rune);actions.append(label);
    if(spell.id.startsWith('custom_')){const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{state.custom=state.custom.filter(s=>s.id!==spell.id);state.slots=state.slots.map(id=>id===spell.id?null:id);delete state.runes[spell.id];onChange();showSpells();};actions.append(del);}

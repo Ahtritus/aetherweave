@@ -20,10 +20,10 @@
 <div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
 <div id="selectedReading" class="pointer-reading" hidden aria-label="Selected target" role="status"><strong></strong><small></small><p></p></div>
 <section id="runeOverlay" hidden aria-label="Quick rune casting">
- <kbd>Q</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
+ <kbd>Shift+Q</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
 </section>
 <header><span aria-hidden="true">✦</span><h1>Alderwick</h1><small id="district">Town square</small></header>
-<nav id="toolbar" aria-label="Game tools"><button id="sound" aria-label="Toggle game sound">Sound on</button><button id="mapButton">M · Map</button><button id="helpButton" aria-label="Help and controls">?</button><button id="fieldTools" type="button" aria-expanded="false" aria-controls="fieldToolsPanel pointerModes hotbar">Field controls</button><button id="sceneryView" type="button" aria-label="Hide HUD (F2)" aria-pressed="false" title="Hide HUD (F2)">◇</button></nav>
+<nav id="toolbar" aria-label="Game tools"><button id="sound" aria-label="Toggle game sound">Sound on</button><button id="mapButton">M · Map</button><button id="helpButton" aria-label="Help and controls">?</button><button id="pointerModeToggle" type="button">Q · Select</button><button id="fieldTools" type="button" aria-expanded="false" aria-controls="fieldToolsPanel pointerModes hotbar">Field controls</button><button id="sceneryView" type="button" aria-label="Hide HUD (F2)" aria-pressed="false" title="Hide HUD (F2)">◇</button></nav>
 <section id="vitals" aria-label="Character status">
  <div class="meter"><span>Vitality</span><progress id="health" max="100" value="100" aria-label="Health"></progress><strong id="healthText">100 / 100</strong></div>
  <div class="meter"><span>Aether</span><progress id="mana" max="50" value="50" aria-label="Aether"></progress><strong id="manaText">50 / 50</strong></div>
@@ -33,7 +33,7 @@
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
 <section id="resume" hidden aria-label="Game paused">
  <button id="resumeAim" type="button">Resume</button>
- <p id="captureHelp">WASD move · Right-click cast · Esc pause</p>
+ <p id="captureHelp">WASD move · Q switches Select and Cast · Esc pause</p>
 </section>
 <aside id="fieldNotice" hidden aria-hidden="true"><strong id="noticeTitle" hidden></strong><span id="feedback"></span></aside><span id="fieldAnnounce" class="sr-only" role="status" aria-atomic="true"></span>
 <footer id="storyDock">
@@ -116,7 +116,7 @@
  <section id="grimoireBindings" data-grimoire-page="bindings" hidden><p class="pause-note">Focus a key box and press an unused letter, digit or Shift chord.</p><div id="castingKeys"></div><button id="resetCastingKeys" type="button">Restore defaults</button><p id="castingKeyNote" role="status"></p></section>
  <button id="openWorkshop" type="button" hidden>Open the Lye Glass workshop</button>
 </dialog>
-<dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
+<dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="dialogueLog" hidden><summary>Conversations</summary><div></div></details><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
 <dialog id="inscription" class="story-reader" aria-labelledby="inscriptionTitle">
  <img class="reader-plate" src="./village/assets/the-standing-stone.webp" width="1280" height="853" loading="lazy" alt="A traveller reaches for a moss-covered stone above the broken crossing.">
  <section class="reader-page">
@@ -145,11 +145,11 @@
 </dialog>
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>
-<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Right-drag to pan and press Home to recenter.</dd>
-<dt>Mouse controls</dt><dd>Hover to read a subject. Left-click pins it, and right-click or Enter casts. Backtick cycles the optional modes. Choose Cast to use left-click for magic or Explore to survey without casting.</dd>
+<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Drag to pan and press Home to recenter.</dd>
+<dt>Mouse and trackpad</dt><dd>Press Q to switch your primary click between Select and Cast. Hover to read a subject. Enter casts directly. Explore is available in Field controls or with backtick.</dd>
 <dt>Aim and cast</dt><dd>Equip with 1–8. Shift+1–8 casts a slot directly outside Explore. Remap those keys in G.</dd>
 <dt>Quick Weave</dt><dd>Double-tap Shift or press V to search a spell or type an attuned phrase. Tab completes a name. Enter equips and Escape cancels.</dd>
-<dt>Rune combos</dt><dd>Press Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
+<dt>Rune combos</dt><dd>Press Shift+Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
 <dt>Utility spells</dt><dd>Point the reticle at a person or object to use TARGET. Aim at the ground to place Water Wall.</dd>
 <dt>Dodge and heal</dt><dd>C to dodge. R drinks a tonic.</dd>
 <dt>Talk, gather, loot</dt><dd>Press F when an interaction appears. Use Tab and Enter for replies.</dd>

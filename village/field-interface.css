@@ -162,6 +162,11 @@ body:not(.field-tools-open) #fieldToolsPanel:not(:has(#event:not([hidden]),#work
 #objectiveDetails[open] #chapter {display:block;margin-top:6px}
 #objectiveDetails p {margin:3px 0 5px;color:#eee0c4;font:14px/1.42 var(--book-type)}
 #sceneryView {min-width:31px;font-size:15px;line-height:1}
+body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b281d;border-color:#f1d292}
+#dialogueLog {margin-top:17px;border-top:1px solid var(--line);padding-top:10px}
+#dialogueLog summary {color:var(--gold);cursor:pointer}
+#dialogueLog article {padding:10px 0;border-bottom:1px solid var(--line)}
+#dialogueLog article p {font:16px/1.45 var(--book-type);margin:4px 0;white-space:pre-line}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,#fieldNotice:not(.failure)) {visibility:hidden}
 body.scenery-view #storyDock.conversation :is(.dock-tools,.dock-menu,#pointerModes) {display:none}

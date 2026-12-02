@@ -4,6 +4,7 @@ import {sluiceObjective,waterWallFormula} from './sluice.mjs';
 import {townObjective} from './town-story.mjs';
 import {aethariPhrase,compileLive} from './live-magic.mjs';
 import {defaultCastingKeys,defaultQuickWeaveKey,defaultRunes,restoreCastingKeys,restoreQuickWeaveKey,restoreRunes,slotCount} from './casting-keys.mjs';
+import {restoreDialogue} from './dialogue.mjs';
 import {cisternKeeper,pressurePair,vessels} from './spell-workshop.mjs';
 
 export const recipes={
@@ -119,7 +120,7 @@ export function newProgress(seed=7,chapter='frontier'){
  return {version:saveVersion,seed,chapter,checkpoint:book?'road':'town',gold:18,hp:100,mana:book?10:50,wardWater:0,
   bag:{tonic:3},learned:book?[]:['missile','push','lantern'],words,custom:[],bindings:assignWordKeys(words),
   slots:book?Array(slotCount).fill(null):['missile','push','water','fire',null,null,null,null],castingKeys:[...defaultCastingKeys],quickWeaveKey:defaultQuickWeaveKey,
-  runes:book?{}:{...defaultRunes},vessels:{},flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null,receipts:[],
+  runes:book?{}:{...defaultRunes},vessels:{},flags:{},dialogue:[],defeated:[],loot:[],playTime:0,eventCount:0,event:null,receipts:[],
   ...(book?{bridge:{inscription:'unread',pebbleMoved:false,repaired:false}}:{})};
 }
 function recipeVersion(formula){return {version:1, language:aethariPhrase(formula)?'aethari':'legacy', profileVersion:1};}
@@ -161,6 +162,7 @@ export function restoreProgress(raw,seed=7,chapter='frontier'){
   for(const {id,capacity} of vessels)if(Number.isFinite(p.vessels?.[id]))n.vessels[id]=Math.max(0,Math.min(capacity,p.vessels[id]));
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
+  n.dialogue=restoreDialogue(p.dialogue);
   if(Number.isFinite(p.wardWater))n.wardWater=Math.max(0,Math.min(SpellEngine.wardWaterCapacity,p.wardWater));
   if(n.flags.sluiceSecured&&['open','sealed'].includes(p.sluiceOutcome))n.sluiceOutcome=p.sluiceOutcome;
   if(['river','guild','town'].includes(p.trackedQuest)||p.trackedQuest==='sluice'&&n.flags.sluiceStarted)n.trackedQuest=p.trackedQuest;
