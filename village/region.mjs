@@ -68,9 +68,9 @@ export function createRegion(scene,seed){
  land.rotation.x=-Math.PI/2;land.position.y=-.035;scene.add(land);
  const cube=new T.BoxGeometry(),foliage=new T.IcosahedronGeometry(1,3);
  const parts=[
-  [cube,paintedMaterial(0xd5bb93,'stone')],[roofGeometry,paintedMaterial(0x875448,'roof')],
+  [cube,paintedMaterial(0xd5bb93,'plaster')],[roofGeometry,paintedMaterial(0x875448,'roof')],
   [cube,paintedMaterial(0x684d37,'wood')],[cube,paintedMaterial(0xe8c184)],
-  [foliage,new T.MeshStandardMaterial({color:0x587653,roughness:1})]
+  [foliage,paintedMaterial(0x74905c,'foliage')]
  ];
  const batches=parts.map(([geo,mat])=>{
   const mesh=new T.InstancedMesh(geo,mat,2400);mesh.count=0;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);return mesh;

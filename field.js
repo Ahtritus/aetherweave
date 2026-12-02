@@ -187,7 +187,7 @@
         a.ai='recover';a.timer=.4;a.stun=.4;
       }
       s.objects.self.props.AETHER-=cost;
-      addImpact(s,{x:a.x,y:a.y,z:a.z,dy:0,...vector,resource:'FORCE',color:0xb8e0cc},true);
+      addImpact(s,{x:a.x,y:a.y,z:a.z,dy:0,...vector,brushScale:Math.sqrt(n.definition.operations[0].magnitude.multiplier),resource:'FORCE',color:0xb8e0cc},true);
       return 'Pushed '+a.name+' · −'+cost.toFixed(1)+' ae';
     }
     if(n.op==='REVIVE'){
@@ -418,7 +418,7 @@
     s.onImpact?.(victim,damage,shot,winding&&victim.ai==='recover');
   }
   function addImpact(s,shot,hit){
-    s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
+    s.impacts.push({brushScale:shot.brushScale||1,x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
       radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,VAPOUR:1.4,STEAM:.9,FORCE:.5}[shot.resource]||.35)});
   }
   globalThis.Field={create,quote,cast,read,tick,release,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement,aimedObject};

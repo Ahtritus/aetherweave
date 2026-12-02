@@ -2,6 +2,16 @@
 
 **Updated 2 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
 
+## Active · M07.10
+
+Check an authored Push in motion at play scale for a distinct casting gesture, directed travel, contact and release.
+
+## 3 December 2026 · M07.9
+
+Implemented the approved river study in the shared material library, canopy instances, water shaders and presentation pass. Impact ribbons inherit resource, direction and compiled Push magnitude. See village/brush-profiles.mjs, village/river-paint.mjs, village/impact-brush.mjs and design/PRESENTATION.md.
+
+Assisted local Chrome, 1105 × 840, normal launch on port 8128, fresh public seed 7. Skipped the plates, positioned the traveller near the beam, saved River Hand from Keth Torr Tov and cast through the field. The result read “Pushed Loose bridge beam · −5.0 ae” and the crest and surface rings rendered on the timber. Reloaded with an isolated seed 31 town-arrival fixture and placed the traveller inside the Willow Inn. The east gate rendered warm plaster, roof and road surfaces. The interior displayed the hearth, furniture, traveller and Elara prompt. Captures are screenshots/paint-bridge.png, screenshots/paint-town.png and screenshots/paint-inn.png. These were assisted rendering checks. npm.cmd test passed 126/126, npm.cmd run build and git diff --check passed. Dense-grove performance on mobile and late-game scenes remain unmeasured. M07.8 remains next.
+
 ## Next session
 
 **Start with M07.8.** Open the normal launch on port 8128 with public seed `7` and the default camera. Start at 1105 × 840. Walk the path from the east gate around the Willow Inn, then approach the shrine from the east along the back of the exchange. Capture where the roof first covers the traveller and where the doorway becomes readable. Check entry and exit for both buildings, then repeat at 1280 × 720.

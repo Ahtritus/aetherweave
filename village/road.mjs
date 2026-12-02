@@ -31,7 +31,7 @@ const view=$('view');
 view.setAttribute('aria-label','Forest road and bridge');
 const fieldHud=setupFieldHud({focus:()=>view.focus({preventScroll:true}),recovery:'Draw aether from the standing stone.',...options});
 const scene=new T.Scene();
-scene.background=new T.Color(0x657b74);scene.fog=new T.FogExp2(0x81917e,.009);
+scene.background=new T.Color(0x657b74);scene.fog=new T.FogExp2(0xa5b5ac,.012);
 let renderer;
 try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
 catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
@@ -42,8 +42,8 @@ view.append(canvas);
 const presentation=createPresentation(renderer);
 const sun=new T.DirectionalLight(0xffe0ab,2.8);
 sun.position.set(-14,23,-12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-17,right:17,top:21,bottom:-21,far:75});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;
-scene.add(sun,sun.target,new T.HemisphereLight(0xcde5df,0x6a5c45,1.85));
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:21,bottom:-21,far:75});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;
+scene.add(sun,sun.target,new T.HemisphereLight(0xcde5df,0x696674,1.85));
 const siteView=buildBridgeScene(scene,seed);
 const spellEffects=createSpellEffects(scene);
 const field=Field.create(),player=field.objects.self;

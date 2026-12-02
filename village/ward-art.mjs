@@ -1,3 +1,4 @@
+import {riverPaint} from './river-paint.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {box,round,tube,paintedMaterial} from './art.mjs';
 
@@ -62,9 +63,9 @@ export function streetSign(g,name,x,y,z,angle=0){
 
 export function waterfront(scene,barrier){
  const quay=new T.Group(),fair=new T.Group();scene.add(quay,fair);
- const water=box(quay,0x438c91,-71,.045,0,31,.1,188);
- water.material=paintedMaterial(0x438c91,'stone').clone();water.material.roughness=.38;
- if(water.material.map){water.material.map=water.material.map.clone();water.material.map.repeat.set(3,13);}
+ const river=riverPaint(188,31,true);
+ const water=new T.Mesh(new T.PlaneGeometry(31,188),river.material);
+ water.rotation.x=-Math.PI/2;water.position.set(-71,.095,0);water.receiveShadow=true;quay.add(water);
  barrier(-74.85,0,23.3,210);
  for(const [start,end] of [[-105,-13.35],[-10.65,-1.35],[1.35,9.65],[12.35,105]]){
   barrier(-59.35,(start+end)/2,7.7,end-start);
@@ -126,6 +127,7 @@ export function waterfront(scene,barrier){
    ripple.scale.set(1,1+.55*Math.sin(i*5.3+time*.8),1);ripple.updateMatrix();
    wake.setMatrixAt(i,ripple.matrix);
   }
+  river.update(time);
   wake.instanceMatrix.needsUpdate=true;
  };
 }

@@ -1,5 +1,6 @@
+import {riverPaint} from './river-paint.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,round,tube} from './art.mjs';
+import {box,round,tube,paintedMaterial} from './art.mjs';
 import {sluiceSite} from './sluice.mjs';
 
 const brass = new T.MeshStandardMaterial({color:0xb7844d,metalness:.45,roughness:.55});
@@ -21,7 +22,7 @@ export function tideDial(group) {
 export function millrace(scene){
  const channel=new T.Group(),water=new T.Group();scene.add(channel);channel.add(water);
  const bed=new T.MeshStandardMaterial({color:0x3c504a,roughness:1});
- const current=new T.MeshStandardMaterial({color:0x389da1,emissive:0x205e61,roughness:.3});
+ const river=riverPaint(6.2,1.15),current=river.material;
  const bank=new T.MeshStandardMaterial({color:0x8c9181,roughness:.95});
  const strip=new T.PlaneGeometry(6.2,1.15);
  const base=new T.Mesh(strip,bed),stream=new T.Mesh(strip,current);
@@ -37,14 +38,14 @@ export function millrace(scene){
   streak.rotation.x=-Math.PI/2;water.add(streak);return streak;
  });
  return (time,flowing)=>{
-  water.visible=flowing;
+  river.update(time);water.visible=flowing;
   if(flowing)for(const [i,streak] of ripples.entries())streak.position.set(-1.18+(i*.43+time*1.7)%5.96,.116,2.8+Math.sin(i*2.3)*.46);
  };
 }
 
 export function lowerSluice(scene){
  const {seam,trail,vents}=sluiceSite;
- const path=new T.MeshStandardMaterial({color:0x877f67,roughness:.95});
+ const path=paintedMaterial(0x877f67,'ruin');
  const platform=new T.Mesh(new T.PlaneGeometry(19,8.4),path);
  platform.rotation.x=-Math.PI/2;platform.position.set(124,.055,8);scene.add(platform);
  for(const {x,z} of trail)round(scene,0xa6a18a,x,.08,z,.92,.1,.68);

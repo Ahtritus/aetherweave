@@ -49,7 +49,7 @@ let renderer,needsRender=true;try{renderer=new T.WebGLRenderer({antialias:true,p
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
 const presentation=createPresentation(renderer);
 const skyFill=new T.HemisphereLight(0xc4d9ee,0x746949,1);
-const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
+const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
 const cellarSite={id:'book_cellar',name:'Willow Inn cellar',x:0,z:-115,w:8,d:7};
 let inCellar=false;

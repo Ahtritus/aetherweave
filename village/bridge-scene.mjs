@@ -1,5 +1,6 @@
+import {riverPaint} from './river-paint.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,paintedMaterial,round,tube} from './art.mjs';
+import {box,paintedMaterial,round,tube,woods} from './art.mjs';
 import {actorSprite} from './sprites.mjs';
 import {random} from './world.mjs';
 import {bridgeSite as site,bridgeWords,repairPose} from './bridge.mjs';
@@ -10,6 +11,12 @@ function group(parent,[x,z]){
 }
 function surface(scene,x,y,z,w,d,color,kind){
  const mesh=new T.Mesh(new T.PlaneGeometry(w,d),paintedMaterial(color,kind));
+ if(mesh.material.map){
+  const tex=mesh.material.map.clone();
+  const metres=kind==='grass'?4.5:3;
+  tex.repeat.set(w/metres,d/metres);tex.needsUpdate=true;
+  mesh.material=mesh.material.clone();mesh.material.map=tex;mesh.material.bumpMap=tex;
+ }
  mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 }
 function plank(scene,color,x,y,z,w,h,d){
@@ -29,10 +36,11 @@ function wheel(wagon,x,z){
 export function buildBridgeScene(scene,seed){
  const rng=random(seed^0xa61e23), pickables=[],boxes=[];
  const range=site.bankNear-site.bankFar, middle=(site.bankFar+site.bankNear)/2;
- surface(scene,0,-.04,(40+site.bankNear)/2,72,40-site.bankNear,0x59734c,'grass');
- surface(scene,0,-.045,(site.bankFar-37)/2,72,site.bankFar+37,0x4e704d,'grass');
- const water=surface(scene,0,-.46,middle,72,range+.2,0x578983,'brush');
- water.material=new T.MeshStandardMaterial({color:0x407875,roughness:.39,metalness:.14});
+ surface(scene,0,-.04,(40+site.bankNear)/2,72,40-site.bankNear,0xa5a56b,'grass');
+ surface(scene,0,-.045,(site.bankFar-37)/2,72,site.bankFar+37,0x909e67,'grass');
+ const river=riverPaint(72,range+.2);
+ const water=new T.Mesh(new T.PlaneGeometry(72,range+.2),river.material);
+ water.rotation.x=-Math.PI/2;water.position.set(0,-.46,middle);water.receiveShadow=true;scene.add(water);
  const nearLength=23.5-site.bankNear,farLength=site.bankFar+28;
  surface(scene,0,.002,(23.5+site.bankNear)/2,4.6,nearLength,0x8f7c5f,'brush');
  surface(scene,0,.002,(site.bankFar-28)/2,4.6,farLength,0xa48d68,'brush');
@@ -47,15 +55,42 @@ export function buildBridgeScene(scene,seed){
   const m=box(scene,i%4?0x8eb3a4:0xacc5b6,-22+rng()*45,-.433,middle+(rng()-.5)*range,1.1+rng()*2,.018,.024);
   return {m,x:m.position.x,speed:.25+rng()*.32};
  });
+ const trees=[];
  for(let i=0;i<48;i++){
   const x=(rng()-.5)*43,z=(rng()-.5)*46;
   if(Math.abs(x)<5.6||z>site.bankFar-.5&&z<site.bankNear+.5)continue;
-  const height=3+rng()*6,tree=group(scene,[x,z]);
-  tube(tree,0x544034,0,height*.42,0,.14+height*.025,height*.84);
-  for(let tier=0;tier<4;tier++){
-   const diameter=height*(.32-tier*.047),branch=new T.Mesh(new T.ConeGeometry(diameter, height*.39,7),paintedMaterial([0x294e43,0x345b48,0x527158,0x6c8c61][tier],'foliage'));
-   branch.position.y=height*(.4+tier*.15);branch.rotation.y=rng()*Math.PI;branch.castShadow=true;tree.add(branch);
+  const h=3+rng()*6;
+  trees.push({x,z,h,tint:rng()*.64});
+  // Preserve the layout sequence used for rocks and roadside plants.
+  rng();rng();rng();
+ }
+ woods(scene,trees);
+ const bankRng=random(seed^0x4713);
+ for(const [z,inward] of [[site.bankFar,1],[site.bankNear,-1]]){
+  const positions=[],colors=[],indices=[];
+  for(let i=0;i<=144;i++){
+   const x=i*.5-36, lip=.25+.40*bankRng()+.17*Math.sin(x*1.4);
+   for(const [offset,y,shade] of [[-.18,.008,0x959768],[lip,-.22,0x807450],[lip+.34,-.48,0x605f48]]){
+    positions.push(x,y,z+inward*offset);
+    const c=new T.Color(shade).multiplyScalar(.87+.22*bankRng());colors.push(c.r,c.g,c.b);
+   }
+   if(i)for(let j=0;j<2;j++){const a=(i-1)*3+j;indices.push(a,a+3,a+1,a+1,a+3,a+4);}
   }
+  const geo=new T.BufferGeometry();geo.setIndex(indices);
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+  const mud=new T.Mesh(geo,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1}));
+  mud.receiveShadow=true;scene.add(mud);
+  const reeds=new T.BufferGeometry(),blades=[];
+  for(let patch=0;patch<58;patch++){
+   const cx=(bankRng()-.5)*67;if(Math.abs(cx)<2.5)continue;
+   for(let j=0;j<8;j++){
+    const x=cx+bankRng()*.65,base=z+inward*(.1+bankRng()*.35);
+    blades.push(x,-.15,base,x+.04,-.15,base+.02,x+.14,bankRng()*.63,base+.08);
+   }
+  }
+  reeds.setAttribute('position',new T.Float32BufferAttribute(blades,3));
+  scene.add(new T.Mesh(reeds,new T.MeshBasicMaterial({color:0x898b4c,side:T.DoubleSide})));
  }
  for(let i=0;i<98;i++){
   const x=(rng()-.5)*31,z=(rng()-.5)*37;
@@ -65,7 +100,7 @@ export function buildBridgeScene(scene,seed){
  }
  for(const z of [site.bankNear,site.bankFar])for(let i=-10;i<=10;i++){
   if(Math.abs(i)<2)continue;
-  const stone=round(scene,i%3?0x596864:0x7f8070,i*1.5,-.13,z+(rng()-.5)*.45,.6+rng()*.5,.24+rng()*.18,.47);
+  const stone=round(scene,i%3?0x596864:0x7f8070,i*1.5+bankRng()*.7,-.18,z+(rng()-.5)*.9,.16+rng()*.56,.14+rng()*.23,.2+bankRng()*.41);
   stone.material=paintedMaterial(i%3?0x596864:0x7f8070,'stone');
  }
 
@@ -166,6 +201,7 @@ export function buildBridgeScene(scene,seed){
   actor.x=x;actor.z=z;actor.g.position.set(x,0,z);actor.rig.update(camera,actor.rotation,walking,time,1);
  }
  function update({time,player,camera,heading,walking,repaired,repair,haldenWalk,attuned,beamPending,target,valid,reduced}){
+  river.update(time);
   for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+time*speed)%46);
   traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time,1);
   const first=haldenWalk<1.7,t=first?haldenWalk/1.7:(haldenWalk-1.7)/2.05;

@@ -10,6 +10,15 @@ const vertex = `
 
 const fragment = `
  uniform sampler2D world;
+ uniform sampler2D depthMap;
+ uniform vec2 texel;
+ uniform float depthSpan;
+ // Opposed samples cancel a continuous slope and pick up nearby concavities.
+ float contactShade(vec2 uv,vec2 offset,float center){
+  float a=(center-texture2D(depthMap,uv+offset).r)*depthSpan;
+  float b=(center-texture2D(depthMap,uv-offset).r)*depthSpan;
+  return smoothstep(.025,.32,a+b)*(1.-smoothstep(.45,1.2,max(abs(a),abs(b))));
+ }
  uniform vec2 cameraRemainder;
  uniform vec2 rushDirection;
  uniform float rush;
@@ -32,6 +41,10 @@ const fragment = `
    color.b = texture2D(world, sampleUv - fringe).b;
    color += vec3(0.07, 0.13, 0.15) * (edge * edge * rush);
   }
+  float depth=texture2D(depthMap,sampleUv).r;
+  float contact=contactShade(sampleUv,texel*vec2(3.,2.),depth)
+               +contactShade(sampleUv,texel*vec2(-2.,3.),depth);
+  color*=1.-contact*vec3(.07,.063,.045);
   float luminance = dot(color, vec3(.2126, .7152, .0722));
   // Tint reflected light gently while preserving the hue of each material.
   float shade = 1.0 - smoothstep(.025, .26, luminance);
@@ -49,7 +62,9 @@ export function createPresentation(renderer) {
   minFilter: T.NearestFilter,
   magFilter: T.NearestFilter
  });
+ target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const uniforms = {
+  depthMap: {value:target.depthTexture},depthSpan:{value:1},texel:{value:new T.Vector2()},
   world: { value: target.texture },
   cameraRemainder: { value: new T.Vector2() },
   rushDirection: { value: new T.Vector2() },
@@ -68,14 +83,16 @@ export function createPresentation(renderer) {
   get reducedMotion() { return reducedMotion.matches; },
   dispose() {target.dispose();screen.geometry.dispose();material.dispose();},
   resize(width, height) {
-   const scale = Math.min(devicePixelRatio || 1, 1920 / width, 1440 / height);
+   const scale = Math.min(devicePixelRatio || 1, 960 / width, 720 / height);
    const columns = Math.max(1, Math.round(width * scale));
    const rows = Math.max(1, Math.round(height * scale));
    target.setSize(columns, rows);
+   uniforms.texel.value.set(1/columns,1/rows);
    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, 1200 / height));
    renderer.setSize(width, height, false);
   },
   render(scene, camera, rush, direction, heading) {
+   uniforms.depthSpan.value=camera.far-camera.near;
    uniforms.rush.value = reducedMotion.matches ? 0 : rush;
    uniforms.rushDirection.value.set(
     -Math.cos(heading) * direction.x + Math.sin(heading) * direction.z,

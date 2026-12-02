@@ -1,13 +1,16 @@
 import * as T from '../node_modules/three/build/three.module.js';
+import {paintSurface,surfaceSeed} from './brush-profiles.mjs';
+import {random} from './world.mjs';
 const mats=new Map(),textures=new Map();
 const outline=new T.Shape();outline.moveTo(-.44,-.48);outline.lineTo(.44,-.48);outline.quadraticCurveTo(.48,-.48,.48,-.44);outline.lineTo(.48,.44);outline.quadraticCurveTo(.48,.48,.44,.48);outline.lineTo(-.44,.48);outline.quadraticCurveTo(-.48,.48,-.48,.44);outline.lineTo(-.48,-.44);outline.quadraticCurveTo(-.48,-.48,-.44,-.48);
 const cube=new T.ExtrudeGeometry(outline,{depth:.96,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1,steps:1,curveSegments:2});cube.center();
 const sphere=new T.SphereGeometry(1,24,16),cyl=new T.CylinderGeometry(.88,1,1,20);
-let noiseSeed=218;const noise=()=>{noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;return noiseSeed/4294967296;};
+
 export function paintedMaterial(color,kind='brush'){
  const key=color+':'+kind;if(mats.has(key))return mats.get(key);
  let tex=textures.get(kind);
  if(!tex&&typeof document!=='undefined'){
+  const noise=random(surfaceSeed(kind));
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const c=canvas.getContext('2d');
   c.fillStyle=kind==='grass'?'#bcc3a2':kind==='cobble'?'#a5a39a':'#dbd8cd';c.fillRect(0,0,256,256);
   for(let i=0;i<700;i++){const x=noise()*256,y=noise()*256;c.fillStyle=i%2?'#ffffff12':'#1c281c0c';c.fillRect(x,y,2+noise()*25,1+noise()*7);}
@@ -39,6 +42,7 @@ export function paintedMaterial(color,kind='brush'){
     if(i%6===0)c.fillRect(x+dx+1,y+dy-1,1,1);
    }
   }
+  paintSurface(c,kind);
   tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.anisotropy=4;textures.set(kind,tex);
  }
  const m=new T.MeshStandardMaterial({color,map:tex||null,bumpMap:tex||null,bumpScale:kind==='stone'||kind==='cobble'?.075:.028,roughness:.95});mats.set(key,m);return m;
@@ -85,15 +89,15 @@ export function house(g,b,{book=false}={}){
  const half=(w-1.65)/2;
  for(const side of [-1,1]){
   textured(box(roomFrame,stone,side*w/2,.22,0,.3,.44,d),stone,'stone');textured(box(roomFrame,stone,side*(half/2+.825),.22,d/2,half,.44,.3),stone,'stone');
-  textured(box(shell,plaster,side*w/2,h/2,0,.28,h,d),plaster,'brush');
+  textured(box(shell,plaster,side*w/2,h/2,0,.28,h,d),plaster,'plaster');
   for(const z of [-d/2,0,d/2])beam(shell,[side*w/2,.2,z],[side*(w/2+.05),h,z],.14);
   beam(shell,[side*w/2,h-.12,-d/2],[side*w/2,h-.12,d/2],.16);
-  textured(box(shell,plaster,side*(half/2+.825),h/2,d/2,half,h,.24),plaster,'brush');
+  textured(box(shell,plaster,side*(half/2+.825),h/2,d/2,half,h,.24),plaster,'plaster');
   window(shell,side*(w/2+ .16),1.25,0,side*Math.PI/2);
  }
- textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'brush');textured(box(roomFrame,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
+ textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'plaster');textured(box(roomFrame,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
  for(const side of [-1,1]){window(shell,side*w*.27,1.15,-d/2-.16,Math.PI);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
- textured(box(shell,plaster,0,h-.55,d/2,1.8,1.1,.25),plaster,'brush');
+ textured(box(shell,plaster,0,h-.55,d/2,1.8,1.1,.25),plaster,'plaster');
  // A genuine arched opening, with a matching walkable doorway.
  for(const side of [-1,1])for(let i=0;i<4;i++)textured(box(shell,stone,side*.98,.24+i*.45,d/2+.09,.3,.43,.34),stone,'stone');
  for(let i=0;i<12;i++){
@@ -107,8 +111,8 @@ export function house(g,b,{book=false}={}){
   for(let i=0;i<Math.ceil(w/2);i++)textured(box(shell,i%2?0xb9ac8b:0xc8b995,side*(1.26+i*.77),.26,d/2+.18,.73,.43,.36),stone,'stone');
  }
  beam(shell,[-w/2,h,d/2+.15],[w/2,h,d/2+.15],.19);
- const roofColor=b.id==='guild'?0x3f6794:b.id==='manor'?0x536895:b.id==='apothecary'?0x52716d:b.roof>.54?0x52717d:0x926650;
- const run=w/2+.7,front=d/2+.7,roofY=t=>h+rise*Math.pow(1-t,1.32)+Math.pow(t,8)*.22;
+ const roofColor=b.id==='guild'?0x3f6794:b.id==='manor'?0x536895:b.id==='apothecary'?0x52716d:b.roof>.79?0x61747a:b.roof>.46?0xb57450:0xa46246;
+ const run=w/2+.7,front=d/2+.7,roofY=t=>h+rise*Math.pow(1-t,1.32)+Math.pow(t,8)*(.12+.26*b.roof);
  for(const side of [-1,1]){
   const pos=[],uv=[],indices=[];
   for(let i=0;i<=12;i++){const t=i/12;for(const z of [-front,front]){pos.push(side*t*run,roofY(t),z);uv.push(t*2.2,z<0?0:2.8);}}
@@ -120,7 +124,7 @@ export function house(g,b,{book=false}={}){
  // Curved gables fill the roof, with exposed decorative trusses.
  for(const z of [-d/2,d/2]){
   const shape=new T.Shape();shape.moveTo(-w/2,0);shape.lineTo(w/2,0);for(let i=12;i>=0;i--)shape.lineTo(i/12*w/2,rise*Math.pow(1-i/12,1.32));for(let i=1;i<=12;i++)shape.lineTo(-i/12*w/2,rise*Math.pow(1-i/12,1.32));shape.closePath();
-  const mat=paintedMaterial(plaster).clone();mat.side=T.DoubleSide;const face=new T.Mesh(new T.ShapeGeometry(shape),mat);face.position.set(0,h,z);shell.add(face);
+  const mat=paintedMaterial(plaster,'plaster').clone();mat.side=T.DoubleSide;const face=new T.Mesh(new T.ShapeGeometry(shape),mat);face.position.set(0,h,z);shell.add(face);
   beam(shell,[0,h,z+.1],[0,h+rise,z+.1],.12);beam(shell,[-w/2,h,z+.1],[0,h+rise-.2,z+.1],.08);beam(shell,[w/2,h,z+.1],[0,h+rise-.2,z+.1],.08);
  }
  beam(shell,[0,h+rise+.03,-front-.1],[0,h+rise+.03,front+.1],.16,0x9b7443);
@@ -146,7 +150,7 @@ export function person(g,shade){
  return {arms,legs};
 }
 export function terrain(scene,r){
- const landMat=paintedMaterial(0x84956e,'grass').clone();if(landMat.map){landMat.map=landMat.map.clone();landMat.map.repeat.set(34.65,25.2);landMat.map.needsUpdate=true;}
+ const landMat=paintedMaterial(0xa3a76b,'grass').clone();if(landMat.map){landMat.map=landMat.map.clone();landMat.map.repeat.set(34.65,25.2);landMat.map.needsUpdate=true;}
  const land=new T.Mesh(new T.PlaneGeometry(330,240),landMat);land.rotation.x=-Math.PI/2;land.receiveShadow=true;scene.add(land);
  for(const road of [true,false]){const mat=paintedMaterial(0xc2b99b,'cobble').clone();if(mat.map){mat.map=mat.map.clone();mat.map.repeat.set(road?69.3:50.4,1.2);mat.map.needsUpdate=true;}const lane=new T.Mesh(new T.PlaneGeometry(road?330:240,4.6),mat);lane.rotation.x=-Math.PI/2;if(!road)lane.rotation.z=Math.PI/2;lane.position.y=road?.025:.03;// The two roads taper into the slate footpaths at the town common.
  lane.material.onBeforeCompile=shader=>{
@@ -264,11 +268,33 @@ export function woods(scene,rows){
   const trunk=add(bark,paintedMaterial(0x705037,'wood'),grove.length);
   const crown=pineCount<grove.length?add(broadleaf,leaves,(grove.length-pineCount)*3):null;
   const pine=pineCount?add(needles,leaves,pineCount*3):null;
+  // Broken canopy edges catch the sun as individual leaf clusters. Batch the
+  // marks per grove so a wood costs one extra draw call at any tree count.
+  const dabCount=84;
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-.9,0,0, .15,.3,.45, 1,.12,0, .1,-.16,-.48],3));
+  geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();
+  const dabs=new T.InstancedMesh(geometry,new T.MeshLambertMaterial({side:T.DoubleSide}),grove.length*dabCount);
+  dabs.receiveShadow=true;scene.add(dabs);
   let crownIndex=0,pineIndex=0;
   grove.forEach(({x,z,h,tint},i)=>{
+   const brush=random((Math.round(x*1031)^Math.round(z*1223))>>>0);
+   for(let j=0;j<dabCount;j++){
+    const tier=j%3,angle=brush()*Math.PI*2,vertical=brush()*1.8-.8;
+    const pineTree=tint>.48;
+    const radius=pineTree?h*(.32-tier*.055)*(1-vertical)*.65:h*.26*Math.sqrt(1-vertical*vertical);
+    const cx=pineTree?x:x+Math.sin(tier*2)*h*.13,cz=pineTree?z:z+Math.cos(tier*2)*h*.13;
+    const cy=h*(pineTree?.48+tier*.16:.62+tier*.085);
+    m.position.set(cx+Math.cos(angle)*radius,cy+vertical*h*.24,cz+Math.sin(angle)*radius);
+    m.rotation.set(brush()*.7,brush()*3,.15+brush()*.65);
+    const size=h*(.031+brush()*.029);
+    m.scale.set(size*1.6,size,size);m.updateMatrix();dabs.setMatrixAt(i*dabCount+j,m.matrix);
+    color.setHex(tint<.15?[0xcf904c,0xe8af61,0xb27a42][tier]:[0x93a367,0xaeb677,0x6d8b65][tier]);
+    dabs.setColorAt(i*dabCount+j,color.multiplyScalar(.72+.28*vertical));
+   }
    set(trunk,i,x,h*.28,z,.38,h*.56,.36);
    for(let k=0;k<3;k++){
-    color.setHSL(.245+tint*.045,.38,.25+k*.045+tint*.025);
+    color.setHex(tint<.15?[0xa96939,0xc38b47,0xd3a252][k]:[0x426457,0x63815b,0x8c995e][k]);
     if(tint>.48){
      const radius=h*(.32-k*.055);
      set(pine,pineIndex,x,h*(.48+k*.16),z,radius,h*.69,radius,k*.7);

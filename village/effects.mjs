@@ -1,8 +1,10 @@
 import * as T from '../node_modules/three/build/three.module.js';
 
+import {impactBrush} from './impact-brush.mjs';
+
 const white=0xf1f7ff;
 const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1),plane=new T.PlaneGeometry(1,1);
-const spellColors={AETHER:0xb6a0ff,FORCE:0xbaf1b0,WATER:0x7ce8fd,HEAT:0xffaf63,STEAM:0xd4e5da,VAPOUR:0xd2e3da,EMIT:0xffdf94,DODGE:0x8bddd4};
+const spellColors={AETHER:0xb6a0ff,FORCE:0x32d4ae,WATER:0x7ce8fd,HEAT:0xffaf63,STEAM:0xd4e5da,VAPOUR:0xd2e3da,EMIT:0xffdf94,DODGE:0x8bddd4};
 const waveVertex=`
  varying vec2 surface;
  void main(){
@@ -64,7 +66,7 @@ function arc(g,color,r,y,opacity=1){
  const curve=new T.CatmullRomCurve3(points);return mesh(g,new T.TubeGeometry(curve,24,.027,4,false),color,[1,1,1],[0,0,0],opacity);
 }
 function groundRing(g,color,r,opacity=.7){const m=mesh(g,ring,color,[r,r,r],[0,.05,0],opacity);m.rotation.x=-Math.PI/2;return m;}
-function release(g){g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
+function release(g){if(g.userData.ink){g.remove(g.userData.ink.group);g.userData.ink.dispose();}g.traverse(o=>{if(o.isMesh){if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
 function shotVisual(s){
  const g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;g.userData.kind=kind;
  if(kind==='AETHER'){
@@ -193,11 +195,16 @@ export function createSpellEffects(scene){
    if(s.resource==='HEAT')g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
   }
   for(const e of field.impacts){
-   active.add(e);const g=get(e,()=>{
+   active.add(e);const contact=get(e,()=>{
     burst(e,e.resource,field.time,.56,Math.max(1.65,(e.radius||0)*1.3));
-    return impactVisual(e);
+    const contact=new T.Group();
+    const particles=impactVisual(e);
+    const ink=impactBrush(spellColors[e.resource]||white,e.brushScale||1);
+    contact.add(particles,ink.group);contact.userData.ink=ink;
+    return contact;
    }),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
-   g.position.set(e.x,Math.max(.08,e.y||0),e.z);g.rotation.y=Math.atan2(e.dx||0,e.dz??1);
+   const g=contact.children[0];contact.userData.ink.update(f);
+   contact.position.set(e.x,Math.max(.08,e.y||0),e.z);contact.rotation.y=Math.atan2(e.dx||0,e.dz??1);
    if(e.resource==='FORCE'){g.children.forEach((m,i)=>{m.scale.setScalar(Math.max(.01,(f*1.8-i*.18))*r);m.material.opacity=(1-f)*(.8-i*.15);});}
    else if(e.resource==='WATER')g.children.forEach((m,i)=>{
     if(i===0)m.scale.setScalar(.2+f*r*1.3);
