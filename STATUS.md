@@ -6,6 +6,8 @@
 
 **Start with M07.8.** Open the normal launch on port 8128 with public seed `7` and the default camera. Start at 1105 × 840. Walk the path from the east gate around the Willow Inn, then approach the shrine from the east along the back of the exchange. Capture where the roof first covers the traveller and where the doorway becomes readable. Check entry and exit for both buildings, then repeat at 1280 × 720.
 
+**Production release.** Published `36200e0` to [GitHub Pages](https://ahtritus.github.io/aetherweave/) in [deployment run 46894630401](https://github.com/Ahtritus/aetherweave/actions/runs/46894630401). CI tests, build and deployment passed. HTTP checks against the public URLs matched the released road, town, job, approach, furnishing and field UI sources. The prologue opened in Chrome. Immediately after deployment, the in-app browser still showed the old first-cast cue. Browser access then became unavailable for a clean-cache replay. The full revised gameplay checks below used the local release sources.
+
 **M07.6 and M07.7 accepted on 2 December 2026.** [Road timing](village/road.mjs), [town interactions](village/game.mjs), [job objectives](village/book-jobs.mjs), [room furnishings](village/room-furnishings.mjs) and [landmark approaches](village/book-town.mjs). `npm.cmd test` passed 126/126. `npm.cmd run build`, JavaScript syntax checks and `git diff --check` passed. The port 8128 launch found an existing server, which served the updated modules in the Codex in-app browser.
 
 **Pre-fix production playthrough.** Codex in-app browser, 1105 × 840, fresh public layout seed `7`, mouse and keyboard. Played through the prologue, both bridge casts, Elara’s cellar, Edric’s forge, the night bell, Sister Ilyen and the closing scene. Returned to exploration. The first successful pebble cast was covered by Halden’s modal. The cellar was nearly black, kept the arrival objective, and only briefly named the task. Edric greeted the player with a cold-forge line after ignition, and the hovered fire bed won the interaction prompt. The mill had a table and shelf with no milling equipment. Closing the map required a separate Resume click.
@@ -82,6 +84,7 @@ Document verification on 2 December 2026 resolved 53 local references, found 47 
 
 | Date | Item | Evidence and handoff |
 | --- | --- | --- |
+| 2026-12-02 | M07.6–M07.7 | Shipped at `36200e0`. Public assets matched the release, and the local keyboard-and-mouse routes passed through the ending and both cellar variants. |
 | 2026-12-02 | M07.5 | Restored Halden’s recognition, the bell clue and its Willow Inn follow-through. Assisted route and automated evidence above. |
 | 2026-12-02 | M07.4 | Public opening polish shipped at `32b9e08`. Production and short-viewport evidence above. |
 | 2026-12-02 | M00.1 | GAME-BIBLE.md and design/ specify the setting, playable chapter, gameplay, Aethari vocabulary and grammar, research, presentation and later shared-world design. |
