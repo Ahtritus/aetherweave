@@ -3,6 +3,7 @@ import {chooseQuickWeaveKey,defaultCastingKeys,eventCastingKey,restoreQuickWeave
 import {aethariPhrase} from './live-magic.mjs';
 import {glyphImage} from './glyphs.mjs';
 import {inspectWorking,workingGlyph} from './working-set.mjs';
+import {magnitudeTiers,pushPhrase,reviseMagnitude} from './magnitude.mjs';
 
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
@@ -55,6 +56,10 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
  const bindings=getProgress().bindings;
  const dialog=$('glossary'),formula=$('spellFormula'),slotSelect=$('inscribeSlot');
  const steps=['keth','torr','tov'];
+ const tierSelect=$('draftTier'),scopeSelect=$('draftScope');
+ magnitudeTiers.forEach(({name},i)=>tierSelect.add(new Option(name,i)));
+ tierSelect.onchange=()=>setDraft(reviseMagnitude(formula.value.trim(),Number(tierSelect.value),scopeSelect.value));
+ scopeSelect.onchange=()=>compositionPreview();
  let editingId=null;
  function showPage(next){
   for(const tab of $('grimoireTabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.page===next));
@@ -81,7 +86,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
   for(const word of known){
    const b=document.createElement('button'),key=document.createElement('kbd'),glyph=glyphImage(word.toLowerCase());
    b.type='button';key.textContent=bindings[word]||'—';if(glyph)b.append(glyph);b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);
-   const definition=compiler.aethariWords[word.toLowerCase()];if(!definition)continue;
+   const definition=compiler.aethariWords[word.toLowerCase()];if(!definition||definition.family==='modifier')continue;
    const tile=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('small');
    tile.type='button';tile.dataset.word=definition.id;tile.className='guided-word';title.textContent=definition.translation;caption.textContent=definition.spokenName;
    tile.append(glyphImage(definition.id),title,caption);tile.onclick=()=>setDraft([formula.value.trim(),definition.spokenName].filter(Boolean).join(' '));tiles.append(tile);
@@ -91,13 +96,29 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
    if(!source.split(' ').filter(w=>compiler.words.includes(w)).every(w=>known.includes(w)))continue;
    const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>setDraft(source);presets.append(b);
   }
+  for(const [name,source] of [['Push an object',pushPhrase(2)],['Shape a sphere of light','Luma Orbis']]){
+   if(!known.includes('MIN')||!source.toUpperCase().split(' ').every(word=>known.includes(word)))continue;
+   const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=()=>setDraft(source);presets.append(button);
+  }
   $('composeLead').textContent=tiles.children.length?'Choose words by meaning to weave a phrase.':presets.children.length?'Choose an effect to start a draft.':'Read an inscription or learn a word from a teacher to start composing.';
  }
  $('chainSpell').onclick=()=>append('THEN');
  $('newSpell').onclick=resetDraft;
- $('undoWord').onclick=()=>setDraft(formula.value.trim().replace(/\s*\S+$/,''));
+ $('undoWord').onclick=()=>setDraft((formula.value.trim().match(/\([^()]*\)|\S+/g)||[]).slice(0,-1).join(' '));
+ function displayMagnitude(source){
+  $('draftMagnitude').hidden=true;
+  if(!getProgress().words.includes('MIN')||!aethariPhrase(source))return;
+  try{
+   const definition=compiler.normalizeAethari(source),hasForm=!!definition.form;
+   $('draftScopeLabel').hidden=!hasForm;
+   if(!hasForm)scopeSelect.value='essence';
+   const scope=scopeSelect.value==='form'?definition.form.magnitude:definition.operations[0].magnitude;
+   tierSelect.value=String(Math.log2(scope.multiplier)+2);$('draftMagnitude').hidden=false;
+  }catch{}
+ }
  function compositionPreview(){
-  const preview=$('composePreview'),draft=formula.value.trim(),tokens=draft?draft.split(/\s+/):[];
+  const preview=$('composePreview'),draft=formula.value.trim(),tokens=draft.match(/\([^()]*\)|\S+/g)||[];
+  displayMagnitude(draft);
   const words=$('draftWords');words.replaceChildren();
   for(const token of tokens.slice(0,12)){
    const item=document.createElement('li'),glyph=glyphImage(token.toLowerCase());
@@ -253,7 +274,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
    $('glossaryNote').textContent=error.message;
    if(error.wordIndex!==undefined){
     $('advancedCompose').open=true;
-    const field=formula,token=[...field.value.matchAll(/\S+/g)][error.wordIndex];
+    const field=formula,token=[...field.value.matchAll(/\([^()]*\)|\S+/g)][error.wordIndex];
     field.focus();field.setSelectionRange(token?.index??field.value.length,token?token.index+token[0].length:field.value.length);
    }
   }

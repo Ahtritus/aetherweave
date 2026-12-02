@@ -275,43 +275,70 @@
       translation: "Selected object", description: "Use the object selected by aim",
       discovery: "bridge-inscription", requiresAttunement: true,
       selection: "aim", targetKind: "object"
-    })
+    }),
+    min: Object.freeze({id:"min",family:"modifier",spokenName:"Min",glyphId:"min",translation:"Lesser",description:"Reduce the magnitude of the preceding essence or grouped form",discovery:"maeron",requiresAttunement:true,multiplier:.5}),
+    ghar: Object.freeze({id:"ghar",family:"modifier",spokenName:"Ghar",glyphId:"ghar",translation:"Greater",description:"Increase the magnitude of the preceding essence or grouped form",discovery:"maeron",requiresAttunement:true,multiplier:2}),
+    luma: Object.freeze({id:"luma",family:"essence",spokenName:"Luma",glyphId:"luma",translation:"Light",description:"Illumination",discovery:"maeron",requiresAttunement:true,operations:Object.freeze(["illuminate"])}),
+    orbis: Object.freeze({id:"orbis",family:"form",spokenName:"Orbis",glyphId:"orbis",translation:"Sphere",description:"A spherical manifestation",discovery:"maeron",requiresAttunement:true})
   });
 
   // Aim may supply a property-qualified selection for an omitted designation.
   // The definition retains a target slot so execution can resolve it at cast time.
   function normalizeAethari(phrase, {aim} = {}) {
-    const tokens = typeof phrase === "string" ? (phrase.match(/\S+/g) ?? []) : phrase;
-    const wordIds = [];
-    function fail(code, message, wordIndex = wordIds.length) {
+    const tokens = typeof phrase === "string" ? (phrase.match(/\([^()]*\)|\S+/g) ?? []) : phrase;
+    const wordIds = [];let cursor=0;
+    function fail(code, message, wordIndex = cursor) {
       throw Object.assign(new Error(message), {code, wordIndex});
     }
     function currentWord() {
-      const token = tokens[wordIds.length];
+      const token = tokens[cursor];
       const id = typeof token === "string" ? token.toLowerCase() : "";
       if (!Object.hasOwn(aethariWords, id)) fail("unknown-word", `Unknown Aethari word ${token}.`);
       return aethariWords[id];
     }
     function read(family, expected) {
-      if (wordIds.length === tokens.length) fail("missing-word", `Add ${expected}.`);
+      if (cursor === tokens.length) fail("missing-word", `Add ${expected}.`);
       const word = currentWord();
       if (word.family !== family) {
         fail("misplaced-word", `Expected ${expected} here. Move ${word.spokenName} to its ${word.family} slot.`);
       }
-      wordIds.push(word.id);
+      wordIds.push(word.id);cursor++;
       return word;
+    }
+    function scale(ids,scope){
+      const first=aethariWords[ids[0]];
+      if(ids.length>2||ids.some(id=>id!==first?.id))fail('conflicting-magnitude','Use Min or Ghar at most twice in the same scope.');
+      return {scope,multiplier:(first?.multiplier??1)**ids.length};
     }
 
     const essence = read("essence", "Keth (Force)");
+    const modifiers=[];
+    while(typeof tokens[cursor]==='string'&&aethariWords[tokens[cursor].toLowerCase()]?.family==='modifier'){
+      const word=aethariWords[tokens[cursor].toLowerCase()];
+      if(modifiers.length>=2||modifiers.length&&word.id!==modifiers[0])fail('conflicting-magnitude','Use Min or Ghar at most twice in the same scope.');
+      modifiers.push(word.id);wordIds.push(word.id);cursor++;
+    }
+    const magnitude=scale(modifiers,'essence');
+    if(essence.id==='luma'){
+      const group=typeof tokens[cursor]==='string'?tokens[cursor].match(/^\(([^()]+)\)$/)?.[1].trim().toLowerCase().split(/\s+/):null;
+      let formMagnitude={scope:'form',multiplier:1};
+      if(group){
+        const form=group.at(-1),ids=group.slice(0,-1);
+        if(form!=='orbis'||!ids.length||ids.some(id=>aethariWords[id]?.family!=='modifier'))fail('invalid-form','Use Orbis, or group its modifier as (Ghar Orbis).');
+        formMagnitude=scale(ids,'form');wordIds.push(...ids,form);cursor++;
+      }else read('form','Orbis (Sphere)');
+      if(cursor<tokens.length)fail('misplaced-word','Place essence modifiers after Luma and form modifiers inside the sphere group.');
+      return {schemaVersion:1,wordIds,inferredWordIds:[],translation:'Create a sphere of light that follows you.',form:{id:'orbis',magnitude:formMagnitude},anchor:'self',recipient:null,filter:null,operations:[{id:'illuminate',essenceId:'luma',magnitude}],children:[]};
+    }
     const behaviour = read("behaviour", "Torr (Push)");
     if (!essence.operations.includes(behaviour.operation)) {
       fail("incompatible-word", `${essence.spokenName} cannot supply ${behaviour.translation}.`, 1);
     }
 
-    const inferred = wordIds.length === tokens.length && aim?.kind === aethariWords.tov.targetKind &&
+    const inferred = cursor === tokens.length && aim?.kind === aethariWords.tov.targetKind &&
       Array.isArray(aim.properties) && behaviour.requiredProperties.every(property => aim.properties.includes(property));
     const designation = inferred ? aethariWords.tov : read("designation", "Tov (Selected object)");
-    if (wordIds.length < tokens.length) {
+    if (cursor < tokens.length) {
       const extra = currentWord();
       fail("misplaced-word", `Remove ${extra.spokenName} after the designation.`);
     }
@@ -332,7 +359,7 @@
       operations: [{
         id: behaviour.operation,
         essenceId: essence.id,
-        magnitude: {scope: "essence", multiplier: 1},
+        magnitude,
         direction: behaviour.direction,
         origin: behaviour.origin
       }],

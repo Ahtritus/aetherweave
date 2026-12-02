@@ -1,12 +1,18 @@
 (() => {
   "use strict";
   const impulseProfile = Object.freeze({version:1, cost:5, reach:6, impulse:12});
+  const impulseCosts=new Map([[.25,2],[.5,3],[1,5],[2,9],[4,17]]);
   function impulseSpec(definition) {
     const operation = definition.operations[0];
+    const scale=operation?.magnitude?.multiplier;
     if (definition.schemaVersion !== 1 || operation?.id !== 'impulse' || operation.essenceId !== 'keth' ||
-        operation.origin !== 'caster' || operation.direction !== 'away' || operation.magnitude.multiplier !== 1 ||
+        operation.origin !== 'caster' || operation.direction !== 'away' || operation.magnitude.scope!=='essence' || !impulseCosts.has(scale) ||
         definition.recipient.selection !== 'aim') throw Error('Unsupported impulse working.');
-    return impulseProfile;
+    return {...impulseProfile,cost:impulseCosts.get(scale),impulse:impulseProfile.impulse*scale};
+  }
+  function lightSpec(definition){
+    const scale=definition.operations[0].magnitude.multiplier,form=definition.form.magnitude.multiplier;
+    return {strength:90*scale,radius:2.4*form,duration:8};
   }
   const round = n => Number(n.toFixed(3));
   function world() {
@@ -46,13 +52,13 @@
           ?"Release "+n.strength+" J of "+n.resource.toLowerCase()+" in a "+Math.min(n.reach,projectileSpec(n,0).radius)+" m radius around you."
           :"Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m).");
         if(n.op==="WARD") add("Raise a "+round(wardSpec(n).width)+" m water wall "+(n.id?"at "+name(n.id):"where you aim")+" for "+n.duration+" s using "+n.amount+" L (reach "+n.reach+" m).");
-        if(n.op==="EMIT") add("Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
+        if(n.op==="EMIT") add(n.radius?`${n.definition.translation} ${n.strength} lm within a ${round(n.radius)} m radius for ${n.duration} s.`:"Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="IMPULSE"){
           add(n.definition.translation);
           if(n.definition.inferredWordIds.includes('tov'))add('Tov (Selected object) inferred from aim.');
-          add('Instantaneous · reach '+impulseSpec(n.definition).reach+' m.');
+          const spec=impulseSpec(n.definition);add('Instantaneous · reach '+spec.reach+' m. Impulse '+spec.impulse+' N·s.');
         }
         if(n.op==="TRANSFER") add("Transfer "+(n.partial?"up to ":"exactly ")+n.amount+(n.resource==="WATER"?" L of water":" J of heat")+" from the "+name(n.from)+" into the "+name(n.into)+range+".");
       }
@@ -199,5 +205,5 @@
     return Math.abs(x*ward.dz-z*ward.dx)<=ward.width/2&&y>=0&&y<=ward.height?fraction:null;
   }
   const forceCost=(strength,duration,loss=1)=>strength*duration*.003*loss;
-  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity,impulseSpec};
+  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity,impulseSpec,lightSpec};
 })();

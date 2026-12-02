@@ -10,6 +10,7 @@ export const bookLandmarks=Object.freeze({
  temple:{name:'Shrine of the Last Light',x:30.4,z:-16.5}
 });
 export const bookResidents={
+ sage:{name:'Maeron Vale',role:'Retired scholar',x:35.8,z:-.9,story:'A word can change the force of a working without changing what it does. Come see how far the same puck travels.'},
  innkeeper:{name:'Elara Wren',inside:true,zOffset:2.4,story:'Halden sends everyone to the Willow. It is kind of him, and terrible for my linen.'},
  odo:{name:'Edric Voss',story:'The forge is cold. Look under the ash and you will see the bed of old coals.'},
  miller:{name:'Anwen',building:'mill',x:undefined,z:undefined,story:'The stream still runs. The wheel has stood since morning.'},

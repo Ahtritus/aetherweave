@@ -9,7 +9,7 @@ import {advanceProgram,startProgram} from './live-magic.mjs';
 const {aethariWords, normalizeAethari} = globalThis.SpellCompiler;
 
 test('the bridge words have independent identities, translations and capabilities', () => {
-  const definitions = Object.values(aethariWords);
+  const definitions = ['keth','torr','tov'].map(id=>aethariWords[id]);
   assert.deepEqual(definitions.map(({id, family, translation}) => [id, family, translation]), [
     ['keth', 'essence', 'Force'],
     ['torr', 'behaviour', 'Push'],

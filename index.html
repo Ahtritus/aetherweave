@@ -103,6 +103,7 @@
    <section class="draft-page"><h3>Compose a working</h3><p id="composeLead">Choose words by meaning. Follow the reading as the phrase takes shape.</p>
     <div id="guidedWords" aria-label="Attuned words"></div><div id="composePresets" class="compose-tools" aria-label="Starting phrases"></div>
     <ol id="draftWords" aria-label="Words in the working"></ol><div class="compose-tools"><button type="button" id="undoWord">Undo</button><button type="button" id="newSpell">Clear draft</button></div>
+    <div id="draftMagnitude" class="compose-tools" hidden><label>Magnitude <select id="draftTier"></select></label><label id="draftScopeLabel">Apply to <select id="draftScope"><option value="essence">Essence</option><option value="form">Form</option></select></label></div>
     <details id="advancedCompose"><summary>Advanced wording</summary><label for="spellFormula">Spell formula</label><textarea id="spellFormula" spellcheck="false" maxlength="4000"></textarea><div id="composeWords" aria-label="Word shortcuts"></div><button type="button" id="chainSpell">Add next action</button></details>
    </section>
    <section class="reading-page"><h3>Reading</h3><div id="composePreview" aria-live="polite"></div>
@@ -115,6 +116,14 @@
  <section id="grimoireWords" data-grimoire-page="words" hidden><p id="wordCount"></p><input id="wordFilter" aria-label="Filter words of power" placeholder="Find a word"><div id="wordList"></div></section>
  <section id="grimoireBindings" data-grimoire-page="bindings" hidden><p class="pause-note">Focus a key box and press an unused letter, digit or Shift chord.</p><div id="castingKeys"></div><button id="resetCastingKeys" type="button">Restore defaults</button><p id="castingKeyNote" role="status"></p></section>
  <button id="openWorkshop" type="button" hidden>Open the Lye Glass workshop</button>
+</dialog>
+<dialog id="magnitudeLesson" aria-labelledby="magnitudeTitle">
+ <div class="dialogHead"><h2 id="magnitudeTitle">Maeron’s practice bench</h2><form method="dialog"><button>Close bench</button></form></div>
+ <p>Choose a strength and run the working. The bench resets the target and supplies its own aether.</p>
+ <p id="magnitudeDemonstration"></p>
+ <div class="bench-select"><label>Trial <select id="magnitudeKind"><option value="push">Clay puck</option><option value="light">Sphere of light</option></select></label><label>Working <select id="magnitudeTier"></select></label></div>
+ <div id="magnitudeRig" aria-hidden="true"><span></span></div><p id="magnitudePhrase"></p><p id="magnitudeReading"></p><p id="magnitudeResult" role="status"></p>
+ <div class="compose-tools"><button id="magnitudeRun" type="button">Run trial</button><button id="magnitudeCopy" type="button">Open in Grimoire</button></div>
 </dialog>
 <dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="dialogueLog" hidden><summary>Conversations</summary><div></div></details><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
 <dialog id="inscription" class="story-reader" aria-labelledby="inscriptionTitle">

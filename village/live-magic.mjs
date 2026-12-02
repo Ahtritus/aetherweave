@@ -10,6 +10,11 @@ export function compileLive(source,objects,target,{aimProjectiles=true}={}){
  const phrase=aethariPhrase(source);
  if(!phrase)return validateLiveProgram(SpellCompiler.compile(source,objects,target,{aimProjectiles}));
  const definition=SpellCompiler.normalizeAethari(phrase,{aim:Field.aimedObject(objects[target])});
+ if(definition.operations[0].id==='illuminate'){
+  const profile=SpellEngine.lightSpec(definition);
+  const node={op:'EMIT',resource:'LIGHT',id:'self',reach:0,...profile,definition};
+  return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
+ }
  const node={op:'IMPULSE',id:target??null,definition};
  return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
 }

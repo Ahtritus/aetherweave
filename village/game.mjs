@@ -32,6 +32,7 @@ import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './worki
 import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
+import {setupMagnitudeLesson} from './magnitude.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
@@ -190,6 +191,13 @@ const npcActions={
 };
 function residentActions(row){
  if(bookOne&&bookResidents[row.id]){
+  if(row.id==='sage')return [
+   ...(!progress.flags.maeronMagnitude?[['Learn Min and Ghar',()=>{
+    know(progress,'MIN','GHAR','LUMA','ORBIS');progress.flags.maeronMagnitude=true;
+    return 'Maeron sets a clay puck on the slate. “Min eases the push. Ghar gives it weight. Say either twice and the difference grows. You can do the same to Luma, our word for light. Put Ghar with Orbis and the light reaches farther while the near glass stays just as bright.”';
+   },'magnitude']]:[]),
+   ...(progress.flags.maeronMagnitude?[['Open the practice bench',()=>{closeConversation();refreshMagnitudeLesson();openDialog('magnitudeLesson');return 'Compare your workings on Maeron’s bench.';}]]:[])
+  ];
   if(row.id==='innkeeper')return [
    ...(!progress.flags.willowVisited?[['Tell Elara you travelled with Halden',()=>{
     progress.flags.willowVisited=true;
@@ -505,6 +513,8 @@ const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject(
 const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
  getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openPrepared:prepared,openGrimoire:glossary});
+const refreshMagnitudeLesson=setupMagnitudeLesson({prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),openGrimoire:glossary});
+$('magnitudeLesson').addEventListener('close',returnFromMagic);
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
  onSaved:()=>{save();refreshHUD();}
@@ -739,8 +749,11 @@ function lessonStage(){
  return progress.tutorialRecipe&&progress.custom.some(recipe=>recipe.id===progress.tutorialRecipe)?'light':'write';
 }
 function currentObjective(){
- if(bookOne)return progress.flags.willowVisited?{title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. The map shows all four landmarks.'}:
-  {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
+ if(bookOne){
+  if(!progress.flags.willowVisited)return {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
+  if(!progress.flags.maeronMagnitude)return {title:'Study with Maeron',label:'Maeron Vale',target:'sage',hint:'Find Maeron near the east gate. His practice bench compares how Min and Ghar change a working.'};
+  return {title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. You can return to Maeron’s practice bench at any time.'};
+ }
  switch(lessonStage()){
   case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Use 1–8 to equip a spell. Press Q for Cast, then click the dummy.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
@@ -821,6 +834,7 @@ if(!bookOne){
  for(const e of registry.filter(e=>e.talkable))routes.add(new Option(e.name+' · '+e.kind,e.id));
 }
 for(const b of bookOne?buildings.filter(b=>bookLandmarks[b.id]):places)routes.add(new Option(b.name,'place_'+b.id));
+if(bookOne)routes.add(new Option('Maeron Vale','sage'));
 routes.onchange=()=>{waypoint=routes.value;drawMap();};
 function trackQuest(quest){
  progress.trackedQuest=quest;waypoint=null;routes.value='';fieldHud.clear();

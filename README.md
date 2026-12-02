@@ -32,6 +32,8 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 Watch or skip the captioned Age of Embers opening. Meet Halden by the wagon to hear about his cargo, the crossing and the standing stone. Follow the road to the stone, decipher its glyphs and attune them to light them. Open the Grimoire, choose **Force**, **Push**, then **Selected object**. Name and inscribe your working. Practise on the pebble, then push the loose timber toward the two stakes. The stone restores your road reserve if you run dry. Nessa and Iven build the crossing and Halden points you to the Willow Inn. Read the town waystone or use the map to find the inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
+Meet Maeron Vale near the east gate to learn Min and Ghar. Open his practice bench, choose **Clay puck** or **Sphere of light**, and press **Run trial**. The bench provides its own aether. **Open in Grimoire** brings the chosen phrase into Compose. You can also edit a prepared Push from your recipes, change its **Magnitude**, and save it back to the same slot. For a sphere of light, **Apply to** chooses brightness or radius.
+
 ## The Turning Fair
 
 Find Maud Flint at Charter Hall about the missing seal. The investigation takes you from the parish archive to Lowwater Quay and the fair outside the south gate. Bring the evidence to the Weighhouse Court. The ruling changes the public notice and what people say about the contested water lease.

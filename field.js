@@ -123,7 +123,7 @@
       cost=amount*price;
     }else if(n.op==="SENSE")cost=0.1*loss;
     else {
-      cost=n.op==='EMIT'?n.strength*n.duration*.009*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
+      cost=n.op==='EMIT'?(n.strength*n.duration*.009+(n.radius||0)*.5)*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
       if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
     }
     if(checkAether&&ae+1e-9<cost)throw insufficientAether(s,cost,'Insufficient charge. Visit the exchange or gather ambient aether.');
@@ -167,7 +167,7 @@
       self.props.AETHER=Math.max(0,self.props.AETHER-cost);
       return 'Cast '+n.resource.toLowerCase()+' · −'+cost.toFixed(1)+' ae';
     }
-    const effect={op:n.op,id:a.id,into:b?.id,resource:n.resource,dir:n.dir,strength:n.strength,
+    const effect={op:n.op,id:a.id,into:b?.id,resource:n.resource,dir:n.dir,strength:n.strength,radius:n.radius,
       end:s.time+(n.duration || 1.2),start:s.time};
     let message="";
     if(n.op==="TRANSFER"){
@@ -231,7 +231,11 @@
     s.wards=s.wards.filter(ward=>ward.end>s.time);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
-      for(const e of s.effects)if(e.op==="EMIT")o.props.BRIGHTNESS+=lightAt(e.strength,s.objects[e.id],o);
+      for(const e of s.effects){
+        if(e.op!=='EMIT')continue;
+        const source=s.objects[e.id];
+        if(source&&(!e.radius||distance(source,o)<=e.radius))o.props.BRIGHTNESS+=lightAt(e.strength,source,o);
+      }
     }
     self.props.AETHER=Math.min(50,self.props.AETHER+dt*(s.regen??0.09));
     s.stock=Math.min(50,s.stock+dt*0.12);

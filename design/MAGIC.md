@@ -30,6 +30,8 @@ Kaer can occupy a behaviour slot and consumes its following designation as the a
 - **Validation.** Check vocabulary, compatibility, live target, reach, reserve and permissions before charging. A legal cast that misses spends its initial cost. Highlight the exact phrase fragment on failure and offer one actionable correction. A lost anchor or depleted reserve ends a sustained effect. Cap active effects, duration, repeating steps and affected subjects using an explicit profile with tests at its boundary.
 - **Advanced logic.** Torin starts the next clause on completion. Kyrath starts its child on the first eligible impact. A miss expires the projectile. Store event target and contact point independently of later aim changes. Unlock If, While, Until, Store, Recall and persistent enchantments in later schools. A published recipe records its version and bounds. Preview maximum cost or initial cost plus upkeep as appropriate.
 
+Maeron's Book I bench teaches Min, Ghar, Luma and Orbis. All five Push strengths reach 6 m, with respective cost of 2, 3, 5, 9 and 17 aether. The ordinary impulse is 12 N·s. The portable sphere of light lasts eight seconds and starts at 90 lm with a 2.4 m radius. The bench resets its target and reserve for each cast and offers the working to the Grimoire.
+
 ## Reference expressions
 
 | Inscription | Observable result | Distinguishing check |
@@ -37,6 +39,8 @@ Kaer can occupy a behaviour slot and consumes its following designation as the a
 | Keth Torr Tov | Push the aimed loose object away. | A fixed pillar rejects it. |
 | Keth Min Torr Tov | Apply a gentler push. | The pebble moves less at equal range. |
 | Keth Ghar Ghar Torr Tov | Fourfold force at the starting balance. | More costly and still subject to material and reserve limits. |
+| Luma Ghar Orbis | Twice the light output for eight seconds at the ordinary radius. | The near glass brightens, with the far glass still outside the radius. |
+| Luma (Ghar Orbis) | Twice the radius for eight seconds at ordinary light output. | The far glass lights up and the near glass reads the same as ordinary. |
 | Luma Orbis Kaer Sae Aev | A light follows the caster while fed. | Releasing it ends upkeep. |
 | Vael Ghar Thren Kaer Sae | A strong revolving fire ring follows the caster. | Expires after its ordinary duration. |
 | Vaelun Ghar Cyr Thren Kaer Sae Aev Vash | Hostile-selective sustained shadow flame. | Requires attunement to the compound, sustain and filter. |

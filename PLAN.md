@@ -47,10 +47,11 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.7 Make the Grimoire lead with assembling a working by meaning. Open it from the stone, distinguish deciphered and attuned glyphs by light and label, and inscribe and ready a new Push without typing a formula. Open a legacy recipe and confirm advanced editing still works.
 - [x] M03.8 Unify K, V, G and field casting around one visible equipped working. Verify prepared selection, library search, temporary phrases, return to field, cancelled input and one spend per cast. Review the HUD, dialogue and magic screens together in the in-app browser.
 - [x] M03.9 Stage Halden's caravan conversation and the bridge handoff. Ask about the cargo and road, follow the lead to the stone, watch the crew take the beam and build the deck, and hear Halden's response. Verify that reload during the handoff completes the repair with one payment.
-- [ ] M03.10 Give failed casts a short, legible response. Verify that low aether reports the actual cost and reserve without spending or applying the effect, and offers the local way to recharge. Verify that ordinary aim failures still say what went wrong.
-- [ ] M03.11 Make selection, casting and survey accessible with one mouse button or trackpad. Verify Q toggles Select and Cast on both maps, a primary click performs the chosen action, and primary drag pans without spending. Check the compact mode indicator, Escape and modal focus, and the scenery toggle.
-- [ ] M03.12 Give the caravan and standing stone illustrated, player-paced story readers. Verify reading, closing, reply or glyph actions, and returning to movement in the in-app browser. Record image provenance.
-- [ ] M03.13 Remember NPC topics by speaker and topic. Discuss the caravan and town topics in any order, check that completed topics leave the active conversation and remain in the journal after reload, and exercise a repeatable service. Completed conversations return to movement once the final reply has been read.
+- [x] M03.10 Give failed casts a short, legible response. Show the actual cost, reserve and local way to recharge. Verify rejection applies no effect or spend and ordinary aim failures give a reason.
+- [x] M03.11 Make selection, casting and survey accessible with one mouse button or trackpad. Q toggles Select and Cast, primary drag pans without spending, and the compact HUD has a scenery toggle.
+- [x] M03.12 Give the caravan and standing stone illustrated, player-paced story readers with glyph or reply actions. Record image provenance.
+- [x] M03.13 Remember topics by speaker and topic, retire read replies, keep their journal entries across reload, and leave repeatable services available.
+- [ ] M03.14 Revisit the opening storyboard’s vertical scroll and review the music against the road, town and combat scenes.
 
 ## M04 · Use and edit spells in town
 
@@ -81,6 +82,7 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 
 - [ ] M05.9 Deliver optional hold-to-weave word bindings. Build the fire ring through a live sequence, release to equip and click to cast. Compare it to a typed phrase. Test conflicting keys, cancel, invalid sequence and focus loss.
 - [ ] M05.10 Exercise compiled targeting and gestures on projectile, area, directional, self, object and multi-point fixtures. Check charged release, channel end, toggle cancellation, switching with a bound working active, shared upkeep at exhaustion and cancellation before placement commits. Play the Veilgate casting encounter in the casting spec and save the improvised spell from recents.
+- [ ] M05.11 Clear stale hostile health displays when the player disengages or returns to town. Make Force Push recognize eligible movable wolves without permitting pushes on fixed scenery or invalid targets.
 
 ## M06 · The Whisper Beneath
 
