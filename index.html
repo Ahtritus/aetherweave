@@ -30,7 +30,7 @@
   <div id="portrait" aria-hidden="true" data-style="narrator"><span class="portrait-emblem">✦</span><span class="portrait-cloak"></span><span class="portrait-neck"></span><span class="portrait-face"></span><span class="portrait-hair"></span><span class="portrait-hat"></span></div>
   <section id="narration" aria-label="Instructions">
    <h2 id="objectiveTitle">The river overhead</h2>
-   <details id="objectiveDetails"><summary>Details</summary><small id="chapter">The High River</small><p id="objectiveHint" hidden></p><div><button id="switchQuest" hidden></button> <button id="track">Find the glass eye</button></div></details>
+   <details id="objectiveDetails"><summary>Details</summary><small id="chapter">The High River</small><p id="objectiveHint" hidden></p><div><button id="switchQuest" hidden></button> <button id="track">Find the glass eye</button></div></details><button id="firstSpellAction" type="button" hidden>Open Grimoire</button><p id="firstCastHint" hidden></p>
    <div id="lessonActions" hidden><button id="lessonAction" hidden></button><button id="skipLesson">Skip tutorial</button></div>
   </section>
   <section id="panel" hidden aria-label="Conversation"><button id="close" aria-label="Close conversation">×</button><div class="speaker-line"><small id="kind"></small></div><h2 id="title"></h2><p id="info" role="status"></p><div id="actions" aria-label="Dialogue choices"></div></section>
@@ -87,11 +87,11 @@
  </section>
  <section id="grimoireCompose" data-grimoire-page="compose" hidden>
   <form id="saveSpell" novalidate>
-   <section class="draft-page"><h3>Compose a working</h3><p id="composeLead">Choose words by meaning. Follow the reading as the phrase takes shape.</p>
+   <section class="draft-page"><h3 id="composeTitle">Compose a working</h3><p id="composeLead">Choose words by meaning. Follow the reading as the phrase takes shape.</p>
     <div id="guidedWords" aria-label="Attuned words"></div><div id="composePresets" class="compose-tools" aria-label="Starting phrases"></div>
     <ol id="draftWords" aria-label="Words in the working"></ol><div class="compose-tools"><button type="button" id="undoWord">Undo</button><button type="button" id="newSpell">Clear draft</button></div>
     <div id="draftMagnitude" class="compose-tools" hidden><label>Magnitude <select id="draftTier"></select></label><label id="draftScopeLabel">Apply to <select id="draftScope"><option value="essence">Essence</option><option value="form">Form</option></select></label></div>
-    <details id="advancedCompose"><summary>Advanced wording</summary><label for="spellFormula">Spell formula</label><textarea id="spellFormula" spellcheck="false" maxlength="4000"></textarea><div id="composeWords" aria-label="Word shortcuts"></div><button type="button" id="chainSpell">Add next action</button></details>
+    <details id="advancedCompose"><summary id="wordingLabel">Advanced wording</summary><label for="spellFormula">Spell formula</label><textarea id="spellFormula" spellcheck="false" maxlength="4000" aria-describedby="firstPhraseExample"></textarea><p id="firstPhraseExample" hidden>Keth Torr Tov</p><div id="composeWords" aria-label="Word shortcuts"></div><button type="button" id="chainSpell">Add next action</button></details>
    </section>
    <section class="reading-page"><h3>Reading</h3><div id="composePreview" aria-live="polite"></div>
     <label for="spellName">Name</label><input id="spellName" placeholder="Name your working" maxlength="32">
@@ -118,8 +118,9 @@
  <img class="reader-plate" src="./village/assets/the-standing-stone.webp" width="1280" height="853" loading="lazy" alt="A traveller reaches for a moss-covered stone above the broken crossing.">
  <section class="reader-page">
   <div class="dialogHead"><h2 id="inscriptionTitle">The standing stone</h2><form method="dialog"><button aria-label="Close inscription">Close</button></form></div>
-  <div class="reader-copy" tabindex="0" aria-label="Inscription reading"><p id="inscriptionReading" aria-live="polite"></p><ol id="inscriptionWords" aria-label="Glyphs in reading order"></ol></div>
-  <div class="inscription-actions"><button id="inscriptionNext"></button><button id="inscriptionGrimoire" hidden>Open Grimoire</button><button id="inscriptionCharge" hidden>Draw aether</button></div>
+  <ol id="inscriptionWords" aria-label="Glyphs in reading order"></ol>
+  <div class="reader-copy inscription-copy" tabindex="0" aria-label="Inscription reading"><p id="inscriptionReading" aria-live="polite"></p><p id="inscriptionImpression"></p></div>
+  <div class="inscription-actions"><button id="inscriptionNext"></button><button id="inscriptionGrimoire" hidden>Create your first spell</button><button id="inscriptionCharge" hidden>Draw aether</button></div>
  </section>
 </dialog>
 <dialog id="roadDialogue" aria-labelledby="roadSpeaker">
@@ -127,8 +128,8 @@
  <div class="reader-copy" tabindex="0" aria-label="Conversation text"><p id="roadLine" aria-live="polite"></p></div><div id="roadReplies" aria-label="Replies"></div></section>
 </dialog>
 <dialog id="ageOpening" aria-labelledby="ageTitle">
+ <figure id="agePlate" role="img"></figure>
  <div id="ageScroll" tabindex="0" aria-label="Illustrated prologue">
-  <figure id="agePlate" role="img"></figure>
   <div class="age-caption"><p id="agePosition"></p><h2 id="ageTitle">The Age of Embers</h2><p id="ageCaption" aria-live="polite"></p></div>
  </div>
  <div class="age-actions"><button id="agePrevious">Previous</button><button id="ageNext" autofocus>Next</button><button id="agePause">Play slides</button><button id="ageSkip">Skip to the road</button><button id="ageSound" aria-label="Toggle opening sound">Sound on</button></div>

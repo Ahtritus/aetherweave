@@ -74,6 +74,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  syncMode();
  return {
   get mode(){return mode;},get selected(){return selected;},get over(){return !!location;},
+  setCastMode(){change('cast');},
   leaveExplore(){if(mode==='explore')change('select');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){

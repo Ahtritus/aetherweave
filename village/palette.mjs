@@ -50,7 +50,13 @@ function expandAction(text,bindings,compiler){
  }).join('');
 }
 
-export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProgress,getRecipes,getReady,ready,prepare,save,onChange,getRecents=()=>[]}){
+export function firstPushStep(source){
+ const words=source.replace(/#[^\n]*/g,'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const order=['keth','torr','tov'];
+ return words.length<=order.length&&words.every((word,i)=>word===order[i])?words.length:-1;
+}
+
+export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProgress,getRecipes,getReady,ready,prepare,save,onChange,getRecents=()=>[],firstSpell=()=>false}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
  const words=[...compiler.words,...Object.keys(compiler.aethariWords).map(id=>id.toUpperCase())];
  const bindings=getProgress().bindings;
@@ -61,6 +67,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
  tierSelect.onchange=()=>setDraft(reviseMagnitude(formula.value.trim(),Number(tierSelect.value),scopeSelect.value));
  scopeSelect.onchange=()=>compositionPreview();
  let editingId=null;
+ const guided=()=>!editingId&&firstSpell();
  function showPage(next){
   for(const tab of $('grimoireTabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.page===next));
   for(const page of dialog.querySelectorAll('[data-grimoire-page]'))page.hidden=page.dataset.grimoirePage!==next;
@@ -90,7 +97,14 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
    const tile=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('small');
    tile.type='button';tile.dataset.word=definition.id;tile.className='guided-word';title.textContent=definition.translation;caption.textContent=definition.spokenName;
    if(glyph)tile.append(glyphImage(definition.id));
-   tile.append(title,caption);tile.onclick=()=>setDraft([formula.value.trim(),definition.spokenName].filter(Boolean).join(' '));tiles.append(tile);
+   tile.append(title,caption);tile.onclick=()=>{
+    const draft=guided()?formula.value.replace(/#[^\n]*/g,'').trim():formula.value.trim();
+    setDraft([draft,definition.spokenName].filter(Boolean).join(' '));
+    if(!guided())return;
+    const step=firstPushStep(formula.value);
+    if(step===steps.length)$('spellName').focus();
+    else tiles.querySelector('.suggested')?.focus();
+   };tiles.append(tile);
   }
   const presets=$('composePresets');presets.replaceChildren();
   for(const [name,source] of [['Cast a light','EMIT LIGHT AT SELF'],['Send a bolt of aether','PROJECT AETHER AT TARGET WITH 12 J FOR 0.2 s WITHIN 20 m'],['Lift yourself','MOVE SELF UP'],['Lift an object','MOVE TARGET UP'],['Hold an object','HOLD TARGET'],['Raise a water wall',waterWallFormula]]){
@@ -126,10 +140,27 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
    if(glyph)item.append(glyph);item.append(token);words.append(item);
   }
   if(tokens.length>12){const remainder=document.createElement('li');remainder.textContent='+'+(tokens.length-12);words.append(remainder);}
-  const step=tokens.length<steps.length&&tokens.every((word,i)=>word.toLowerCase()===steps[i])?steps[tokens.length]:null;
-  for(const tile of $('guidedWords').children)tile.classList.toggle('suggested',tile.dataset.word===step);
+  const stepIndex=firstPushStep(draft),step=steps[stepIndex],tutorial=guided();
+  const name=$('spellName'),create=$('saveReadyButton'),saveOnly=$('saveRecipeButton');
+  dialog.classList.toggle('first-spell',tutorial);
+  $('composeTitle').textContent=tutorial?'Create your first spell':'Compose a working';
+  $('wordingLabel').textContent=tutorial?'Write the words instead':'Advanced wording';
+  $('firstPhraseExample').hidden=!tutorial;
+  for(const tile of $('guidedWords').children){
+   const selected=tile.dataset.word===step;
+   tile.classList.toggle('suggested',selected);
+   tile.disabled=tutorial&&!selected;
+  }
   $('undoWord').disabled=!tokens.length;
-  $('saveRecipeButton').disabled=$('saveReadyButton').disabled=false;
+  saveOnly.hidden=tutorial;
+  saveOnly.disabled=false;create.disabled=tutorial&&stepIndex!==steps.length;
+  if(tutorial){
+   const guidance=['Choose Force (Keth) to begin.','Choose Push (Torr) to move something away.','Choose Selected object (Tov) to cast at what you point to.','Name your spell, then choose Create and ready spell.'];
+   $('composeLead').textContent=guidance[stepIndex]||'Use Force, Push and Selected object in that order. Choose Undo or clear the draft to try again.';
+   create.textContent='Create and ready spell';
+   if(stepIndex===steps.length&&!name.value)name.value='Push';
+   if(stepIndex!==steps.length){preview.textContent=stepIndex<0?'The phrase is Keth Torr Tov.':'Moves the object you aim at. Costs 5 aether per cast.';return;}
+  }else if(!editingId)create.textContent='Inscribe and ready';
   if(!draft){preview.textContent='Your reading appears as you add words.';return;}
   if(step==='torr'){
    preview.textContent='Force is the essence. Choose what it should do.';return;
@@ -155,7 +186,9 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
   if(source){resetDraft();setDraft(source);$('advancedCompose').open=!aethariPhrase(source);}
   else{fillSlots(slotSelect.options.length?slotSelect.value:undefined);compositionPreview();}
   showPage(page);
-  onOpen();dialog.showModal();$('grimoireTabs').querySelector('[aria-pressed=true]').focus();
+  onOpen();dialog.showModal();
+  const nextControl=page==='compose'&&guided()?$('guidedWords').querySelector('.suggested')||$('spellName'):null;
+  (nextControl||$('grimoireTabs').querySelector('[aria-pressed=true]')).focus();
  }
  $('words').onclick=()=>glossary();dialog.addEventListener('close',onClose);
  function showWords(){
@@ -262,8 +295,9 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
  }
  $('saveSpell').onsubmit=e=>{
   e.preventDefault();
-  const name=$('spellName').value.trim(),source=formula.value.trim(),slot=slotSelect.value,readyNow=e.submitter===$('saveReadyButton');
+  const name=$('spellName').value.trim(),source=formula.value.trim(),slot=slotSelect.value,readyNow=e.submitter===$('saveReadyButton')||guided();
   try{
+   if(guided()&&firstPushStep(source)!==steps.length)throw Error('Add Force, Push and Selected object in that order.');
    if(!source)throw Error('Add a word or choose a starting phrase.');
    if(!name){$('spellName').focus();throw Error('Give this working a name.');}
    const id=save(name,source,editingId);if(slot!=='')getProgress().slots[Number(slot)]=id;

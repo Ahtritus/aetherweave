@@ -18,7 +18,12 @@ export function setupAgeOpening({progress,sound,save,onOpen,onClose,road=true}){
  function schedule(){stopTimer();if(!paused&&dialog.open)timer=setTimeout(advance,agePlates[page].duration);}
  function render(resetScroll=true){
   const plate=agePlates[page];
-  $('agePlate').style.backgroundPosition=plate.position;$('agePlate').setAttribute('aria-label',plate.image);
+  const art=$('agePlate');
+  art.style.backgroundPosition=plate.position;art.setAttribute('aria-label',plate.image);
+  if(resetScroll&&art.animate&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   art.getAnimations().forEach(animation=>animation.cancel());
+   art.animate([{opacity:.3},{opacity:1}],{duration:720,easing:'ease-out'});
+  }
   $('ageTitle').textContent=plate.title;$('agePosition').textContent=`${page+1} of ${agePlates.length}`;$('ageCaption').textContent=plate.caption;
   $('agePrevious').disabled=page===0;next.textContent=page===agePlates.length-1?(road&&!replay?'Enter the forest road':'Finish replay'):'Next';
   if(resetScroll)scroll.scrollTop=0;
@@ -38,6 +43,11 @@ export function setupAgeOpening({progress,sound,save,onOpen,onClose,road=true}){
  pause.onclick=()=>{paused=!paused;render(false);};
  scroll.addEventListener('scroll',()=>{if(!paused&&scroll.scrollTop>0){paused=true;render(false);}},{passive:true});
  $('ageSkip').onclick=()=>dialog.close('skipped');
+ dialog.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==='ArrowRight'){event.preventDefault();advance();}
+  if(event.key==='ArrowLeft'&&page>0){event.preventDefault();page--;render();}
+ });
  dialog.addEventListener('close',()=>{
   stopTimer();
   if(finishAgeOpening(progress,replay))save();

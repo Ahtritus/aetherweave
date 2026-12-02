@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';
 import '../engine.js';
-import {spellSource} from './palette.mjs';
+import {firstPushStep,spellSource} from './palette.mjs';
+
+test('the first spell guides each prefix and accepts the same words when written',()=>{
+ assert.deepEqual(['','Keth','Keth Torr','Keth Torr Tov'].map(firstPushStep),[0,1,2,3]);
+ assert.equal(firstPushStep('keth\nTORR\tTov # travel notes'),3);
+ assert.equal(firstPushStep('Keth Tov Torr'),-1);
+ assert.equal(firstPushStep('Keth Torr Tov Torr'),-1);
+});
 
 test('custom keys resolve according to the current quick-cast word',()=>{
  const bindings={EMIT:'X',LIGHT:'Y',TARGET:'Z',TEMPERATURE:'T'};

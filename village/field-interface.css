@@ -219,22 +219,51 @@ body.aether-rejected #weaveActive {border-color:#dfa87c}
  width:min(970px,calc(100vw - 26px));height:min(470px,calc(100dvh - 30px));
  max-height:calc(100dvh - 28px);margin:auto;padding:0;overflow:hidden;
  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;
+ background:#231d20;border-color:#937658;
 }
 #inscription.story-reader[open],#roadDialogue.illustrated[open] {display:grid}
-#inscription.story-reader::backdrop,#roadDialogue.illustrated::backdrop {background:#171b14bd;backdrop-filter:blur(2px)}
+#inscription.story-reader::backdrop,#roadDialogue.illustrated::backdrop {background:#130e12eb;backdrop-filter:none}
 .reader-plate,#roadDialogue.illustrated #roadPortrait img {display:block;width:100%;height:100%;min-height:0;object-fit:cover}
 #inscription .reader-plate {object-position:63% center}
 #roadDialogue.illustrated #roadPortrait {display:block;min-height:0;border:0}
 .story-reader .reader-page,.illustrated .reader-page {
  display:flex;flex-direction:column;min-width:0;min-height:0;
  padding:clamp(15px,3vw,26px);border-left:1px solid #a58b59;
+ background:linear-gradient(155deg,#372822,#231d20 58%);
 }
 .reader-copy {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#9a855a #2b2b23}
 .story-reader .reader-copy,.illustrated .reader-copy {flex:1}
+.illustrated .reader-copy {min-height:min(78px,25dvh)}
 .reader-copy:focus-visible {outline-offset:-2px}
 #inscriptionReading,#roadDialogue.illustrated #roadLine {margin:6px 0 13px;font:clamp(17px,2.1vw,22px)/1.5 var(--book-type);color:#f2e4c5;white-space:pre-line}
 .story-reader .inscription-actions,.illustrated #roadReplies {border-top:1px solid var(--line);margin-top:9px;padding-top:11px}
 #inscription.story-reader #inscriptionWords {margin-bottom:8px;padding-inline:2px}
+#inscription.story-reader .dialogHead {margin-bottom:8px;padding-bottom:8px;flex:none}
+#inscription.story-reader #inscriptionWords {flex:none;margin:0 0 8px;padding:0;gap:6px}
+#inscription.story-reader #inscriptionWords li {min-width:0;min-height:0;padding:7px 3px;gap:2px;overflow-wrap:anywhere}
+#inscription.story-reader #inscriptionWords .aethari-glyph {width:clamp(26px,6vw,42px);height:clamp(26px,6vw,42px);margin-bottom:1px}
+#inscription.story-reader #inscriptionWords strong {font-size:clamp(12px,2.7vw,17px)}
+#inscriptionReading {margin:4px 0 6px;font-size:clamp(16px,2.1vw,21px);line-height:1.25}
+#inscriptionImpression {color:#d2bca1;font:15px/1.35 var(--book-type);margin:5px 0}
+#inscription .inscription-actions {flex:none}
+#inscriptionNext,#inscriptionGrimoire {background:#dfbb7e;color:#271c1b;border-color:#efcd96;font-weight:650}
+#inscriptionNext:hover,#inscriptionGrimoire:hover {background:#efce98}
+.illustrated #roadReplies button,.illustrated .dialogHead button,#inscriptionCharge {background:#3a2d28;color:#f2e0c4;border-color:#8c745b}
+.illustrated #roadReplies button:hover,.illustrated .dialogHead button:hover,#inscriptionCharge:hover {background:#513b32}
+#roadDialogue.illustrated #roadReplies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:5px;max-height:42%;overflow:auto;overscroll-behavior:contain;scrollbar-color:#a58b59 #231d20}
+#roadDialogue.illustrated #roadReplies button {width:100%;text-align:left;line-height:1.27;overflow-wrap:anywhere}
+#firstSpellAction {pointer-events:auto;background:#e0bd80;color:#251d17;border-color:#edca94;font-weight:650}
+#firstCastHint {margin:4px 0 0;color:#f1dfbd;font:14px/1.35 var(--book-type)}
+#glossary.first-spell #composeTitle {font-size:clamp(24px,4vw,34px)}
+#glossary.first-spell #composeLead {min-height:2.5em;margin-bottom:7px;font-size:17px;color:#46331f}
+#glossary.first-spell #guidedWords button.suggested {background:#f8e1ad;border-color:#79512c;box-shadow:inset 0 -3px #c39356}
+#glossary.first-spell #guidedWords button:disabled {opacity:.64}
+#glossary.first-spell #guidedWords {grid-template-columns:repeat(3,minmax(0,1fr))}
+#glossary.first-spell #guidedWords button {padding:7px 4px;gap:3px;min-width:0}
+#glossary.first-spell #guidedWords strong {font-size:clamp(12px,2.8vw,17px)}
+#glossary.first-spell #guidedWords .aethari-glyph {width:27px;height:27px}
+#glossary.first-spell #composePresets,#glossary.first-spell #chainSpell {display:none}
+#firstPhraseExample {margin:4px 0;font-family:monospace;color:#483727}
 
 @media(max-width:650px){
  #saveSpell {grid-template-columns:1fr;gap:19px}
@@ -248,8 +277,17 @@ body.aether-rejected #weaveActive {border-color:#dfa87c}
  body:not(.field-tools-open) #storyDock:not(.conversation) {grid-template-columns:minmax(0,1fr);gap:4px}
  body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:1;grid-row:2;justify-content:end}
  #fieldNotice {bottom:77px}
- #inscription.story-reader,#roadDialogue.illustrated {height:min(690px,calc(100dvh - 22px));grid-template-columns:1fr;grid-template-rows:minmax(88px,30%) minmax(0,1fr)}
+ #inscription.story-reader,#roadDialogue.illustrated {height:min(690px,calc(100dvh - 22px));grid-template-columns:1fr;grid-template-rows:minmax(0,clamp(66px,24dvh,170px)) minmax(0,1fr)}
  .story-reader .reader-page,.illustrated .reader-page {padding:12px 14px;border-left:0;border-top:1px solid #a58b59}
  #inscriptionWords .aethari-glyph {width:34px;height:34px}
  #inscriptionWords li {min-height:100px;padding-top:8px}
 }
+@media(max-height:450px){
+ #inscription.story-reader,#roadDialogue.illustrated {grid-template-rows:minmax(0,1fr)}
+ #inscription.story-reader .reader-page,#roadDialogue.illustrated .reader-page {padding:9px 13px}
+ #inscription.story-reader .dialogHead h2,#roadDialogue.illustrated .dialogHead h2 {font-size:20px}
+ #inscription.story-reader .inscription-actions {margin-top:3px;padding-top:5px}
+ #inscription #inscriptionReading,#roadDialogue.illustrated #roadLine {font-size:15px}
+ #roadDialogue.illustrated #roadReplies {max-height:51%;padding-top:6px}
+}
+@media(max-width:650px) and (max-height:450px){#inscription.story-reader .reader-plate,#roadDialogue.illustrated #roadPortrait{display:none}}

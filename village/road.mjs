@@ -73,10 +73,16 @@ const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
 cameraFocus.set(player.x,0,player.z-2);
 
 function say(message){fieldHud.show(message);}
+function needsFirstSpell(){return progress.bridge.inscription==='attuned'&&!progress.bridge.pebbleMoved&&!learnedRecipes(progress).length;}
 function refreshStory(){
  const {inscription,pebbleMoved,repaired}=progress.bridge;
  const meeting=!progress.flags.caravanMet&&inscription==='unread';
- $('objectiveTitle').textContent=repaired?'Cross to Alderwick':progress.flags.bridgeHandoff?'The crew takes the timber':meeting?'Meet Halden Mercer':inscription!=='attuned'?'Read the standing stone':pebbleMoved?'Move the loose beam':'Try Push on the pebble';
+ const compose=needsFirstSpell(),firstCast=inscription==='attuned'&&!pebbleMoved&&!compose;
+ $('objectiveTitle').textContent=repaired?'Cross to Alderwick':progress.flags.bridgeHandoff?'The crew takes the timber':meeting?'Meet Halden Mercer':inscription!=='attuned'?'Read the standing stone':compose?'Create your first spell':pebbleMoved?'Move the loose beam':'Try Push on the pebble';
+ $('firstSpellAction').hidden=!compose;
+ const beamCast=pebbleMoved&&!repaired&&!progress.flags.bridgeHandoff;
+ $('firstCastHint').hidden=!firstCast&&!beamCast;
+ $('firstCastHint').textContent=beamCast?'Stand within 6 m, on the side away from the stakes. Click the beam to push it toward them.':'In Cast mode (Q), click the small stone by the standing stone. Push costs 5 aether.';
  $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Press Q for Cast and click the small stone on the road.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
  $('objectiveHint').hidden=false;
 }
@@ -156,11 +162,14 @@ function syncInput(){
 function recoverFocus(){if(!document.querySelector('dialog[open]'))resume();}
 function readyWorking(selection,slot){
  if(!(slot===undefined?workings.equip(selection):workings.select(slot)))return false;
- mouse.leaveExplore();refreshBar();return true;
+ if(!progress.bridge.pebbleMoved&&aethariPhrase(workings.ready.formula)?.toLowerCase()==='keth torr tov')mouse.setCastMode();
+ else mouse.leaveExplore();
+ refreshBar();return true;
 }
 const glossary=setupGrimoire({getObjects:()=>field.objects,getTarget:()=>targetObject()?.id,quote,getReady:()=>workings.ready,ready:readyWorking,
  getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare,save:(name,source,id)=>saveRecipe(progress,name,source,field.objects,id,targetObject()?.id),
- onOpen:suspend,onClose:recoverFocus,onChange:()=>{save();refreshBar();},getRecents:()=>weave.recents()});
+ onOpen:suspend,onClose:recoverFocus,onChange:()=>{save();refreshBar();},getRecents:()=>weave.recents(),firstSpell:needsFirstSpell});
+ $('firstSpellAction').onclick=()=>glossary('compose');
 const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:suspend,onClose:recoverFocus,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>field.objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare,quote,
  getReady:()=>workings.ready,equip:readyWorking,onOpen:suspend,onClose:recoverFocus,openPrepared:prepared,openGrimoire:glossary});
@@ -173,7 +182,7 @@ const impressions={
  unread:'The river is loud behind you. Close to the stone, you can hear water ticking from the moss between the cuts.',
  read:'Your fingers find a second groove inside the first. Someone cut these marks to be followed by touch. Their names surface in order.',
  deciphered:'You can make out the sense of the line. Your hand is still cold against the stone. Trace the cuts a second time and see if they answer.',
- attuned:'The strokes hold a steady warmth. In the Grimoire, place Force beside Push, then give the working something to move.'
+ attuned:'The strokes hold a steady warmth. The words are yours to use.'
 };
 function updateInscription(){
  const state=progress.bridge.inscription,list=$('inscriptionWords');list.replaceChildren();
@@ -184,7 +193,8 @@ function updateInscription(){
   item.dataset.glyphState=state;stage.className='glyph-stage';stage.textContent={unread:'Unread',read:'Read',deciphered:'Deciphered',attuned:'Attuned'}[state];
   item.append(glyphImage(id),label,meaning,stage);list.append(item);
  }
- $('inscriptionReading').textContent=impressions[state]+'\n\n'+readings[state];$('inscriptionReading').parentElement.scrollTop=0;
+ $('inscriptionReading').textContent=readings[state];$('inscriptionImpression').textContent=impressions[state];$('inscriptionReading').parentElement.scrollTop=0;
+ $('inscriptionGrimoire').textContent=needsFirstSpell()?'Create your first spell':'Open Grimoire';
  $('inscriptionNext').textContent={unread:'Read glyphs',read:'Decipher phrase',deciphered:'Attune words'}[state]||'';
  $('inscriptionNext').hidden=state==='attuned';$('inscriptionGrimoire').hidden=state!=='attuned';
  $('inscriptionCharge').hidden=state!=='attuned'||player.props.AETHER>=10;
