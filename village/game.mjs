@@ -18,7 +18,8 @@ import {createPresentation} from './presentation.mjs';
 import {outlyingPlaces,openSealInquiry,sealDecision,townChronicle,townObjective,wardStories} from './town-story.mjs';
 import {streetAnimal,waterfront} from './ward-art.mjs';
 import {advanceProgram,aethariPhrase,startProgram} from './live-magic.mjs';
-import {eventCastingKey} from './casting-keys.mjs';
+import {eventCastingKey,slotCount} from './casting-keys.mjs';
+import {setupQuickWeave} from './quick-weave.mjs';
 import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.mjs';
 import {openAdventure,saveSelection} from './saves.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
@@ -414,16 +415,20 @@ function castPlan(plan){
  pending=stepWorking(startProgram(plan,field.time),{starting:true});
  castReady=field.time+.24;
 }
-let activeSlot=0;
+let activeSlot=0,equippedWeave=null;
 function equipSlot(i){
  const spell=learnedRecipes(progress).find(r=>r.id===progress.slots[i]);
  if(!spell){say('Prepare a learned spell in the grimoire (G).');return false;}
- activeSlot=i;refreshHUD();
+ activeSlot=i;equippedWeave=null;refreshHUD();
  return true;
 }
 function castRecipe(id){
  if(!id)return say('Prepare a learned spell in the grimoire (G).');
  try{castPlan(prepareFrontier({id}));}catch(error){say(error.message);}
+}
+function castActive(){
+ if(!equippedWeave){castRecipe(progress.slots[activeSlot]);return;}
+ try{castPlan(prepareFrontier(equippedWeave.selection));weave.remember(equippedWeave.selection);}catch(error){say(error.message);}
 }
 function setRuneInput(value){
  runeInput=value;
@@ -450,7 +455,10 @@ function runeKeydown(event){
  if(/^[a-z0-9 ]$/i.test(key)&&runeInput.length<48)setRuneInput(runeInput+key.toUpperCase());
 }
 const saveFrontier=(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId,targetObject()?.id);
-const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:n=>Field.quote(field,n,n.op==='PROJECT'?projectileAim():undefined,{checkAether:false}),flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();}});
+const quoteFrontier=n=>Field.quote(field,n,n.op==='PROJECT'?projectileAim():undefined,{checkAether:false});
+const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:quoteFrontier,flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();},getRecents:()=>weave.recents()});
+const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
+ equip:candidate=>{equippedWeave=candidate;refreshHUD();},onOpen:releaseAim,onClose:()=>{if(!$('quickWeave').open)startAim();}});
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
  onSaved:()=>{save();refreshHUD();}
@@ -548,17 +556,18 @@ function followPlayer(dt){
  }
 }
 function activeFormula(){
- const slot=progress.slots[activeSlot];
+ if(equippedWeave?.selection.source)return equippedWeave.selection.source;
+ const slot=equippedWeave?.selection.id??progress.slots[activeSlot];
  return (recipes[slot]||progress.custom.find(recipe=>recipe.id===slot))?.formula;
 }
 let wardPreviewKey,wardPreviewNode;
 function drawWardGuide(paused){
- const slot=progress.slots[activeSlot],formula=activeFormula();
+ const selection=equippedWeave?.selection||{id:progress.slots[activeSlot]},formula=activeFormula(),slot=selection.id;
  const key=formula&&slot+'|'+formula;
  if(key!==wardPreviewKey){
   wardPreviewKey=key;wardPreviewNode=null;
   if(/^(?:\s|#[^\n]*\n)*WARD\b/i.test(formula||'')){
-   try{wardPreviewNode=prepareCast(progress,objects,undefined,{id:slot,aimProjectiles:true}).body[0];}catch{}
+   try{wardPreviewNode=prepareCast(progress,objects,undefined,{...selection,aimProjectiles:true}).body[0];}catch{}
   }
  }
  const node=pending?.next?.node||wardPreviewNode;
@@ -574,6 +583,7 @@ function syncAimUI(){
 }
 function releaseAim(){
  aiming=false;pressed.clear();
+ weave.reset();
  setRuneInput(null);
  syncAimUI();
 }
@@ -598,7 +608,7 @@ canvas.addEventListener('pointerdown',event=>{
  if(!aiming){startAim();return;}
  if(runeInput!==null)return;
  pointCursor(event);
- castRecipe(progress.slots[activeSlot]);
+ castActive();
 });
 function returnToTraveller(){
  surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
@@ -660,7 +670,7 @@ function lessonStage(){
 }
 function currentObjective(){
  switch(lessonStage()){
-  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Point at the dummy and click to cast Magic Missile. Use 1–4 to equip a spell.'};
+  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Point at the dummy and click to cast Magic Missile. Use 1–8 to equip a spell.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
   case 'write':return {title:'Write your first spell',label:'Millrace eye',target:'mill_eye',hint:'A spell is a set of instructions. Choose how bright your light will be and how long it will last.'};
   case 'light':return {title:'Bring light to the millrace',label:'Millrace eye',target:'mill_eye',hint:'Follow the gold marker to the brass eye. Stand close to the glass and cast your lesson spell. See what the mill does with the light.'};
@@ -828,6 +838,7 @@ document.addEventListener('keydown',event=>{
  if(key==='m')$('mapButton').click();
  if(key==='escape')releaseAim();
  if(!aiming)return;
+ if(weave.down(event))return;
  if(surveyOffset.lengthSq()){if(key==='home'||key===' ')returnToTraveller();event.preventDefault();return;}
  if(key==='q'){pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
@@ -841,9 +852,9 @@ document.addEventListener('keydown',event=>{
  if(key==='r')useTonic();
  if(key==='t')$('lessonAction').click();
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
- if(binding>=0&&binding<4)equipSlot(binding);
- if(binding>=4)castRecipe(progress.slots[binding-4]);
- if(key==='enter'&&event.target===$('view'))castRecipe(progress.slots[activeSlot]);
+ if(binding>=0&&binding<slotCount)equipSlot(binding);
+ if(binding>=slotCount)castRecipe(progress.slots[binding-slotCount]);
+ if(key==='enter'&&event.target===$('view'))castActive();
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
   const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
@@ -853,7 +864,7 @@ document.addEventListener('keydown',event=>{
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;feedbackUntil=0;save();refreshHUD();}
  }
 });
-document.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{pressed.clear();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
+document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
 let hudSlots='',interiorName='',hitMarkerUntil=0;
 function refreshHUD(){
  $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('mana').toggleAttribute('data-low',player.props.AETHER<12);$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
@@ -861,7 +872,8 @@ function refreshHUD(){
  const q=currentObjective(),dest=getDestination(),chapter=trackedQuest(progress);
  $('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=dest?'Map · '+Math.round(distance(dest))+' m':'Map';$('district').textContent=interiorName||(player.x>112&&player.z>3?'Lower sluice':player.x>96?'Old watchtower':player.x>48?'Greywood frontier':player.x<-45?'Lowwater Quay':player.z>45?'Southgate Fair':player.z<-9?'Charter Ward':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=chapters[chapter];
  $('waterskin').hidden=!progress.flags.sluiceStarted;$('waterskin').textContent='Waterskin · '+Number(field.water.toFixed(2))+' / '+SpellEngine.wardWaterCapacity+' L';
- const key=activeSlot+'|'+progress.slots.join(',')+'|'+progress.castingKeys.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
+ $('weaveActive').hidden=!equippedWeave;$('weaveActive').textContent=equippedWeave?.selection.source||equippedWeave?.name||'';
+ const key=activeSlot+'|'+Boolean(equippedWeave)+'|'+progress.slots.join(',')+'|'+progress.castingKeys.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
  if(hudSlots!==key){
   hudSlots=key;$('hotbar').replaceChildren();
   progress.slots.forEach((id,i)=>{
@@ -869,7 +881,8 @@ function refreshHUD(){
    number.textContent=progress.castingKeys[i];name.textContent=spell?.name||locked?.name||'Empty';name.className='spell-name';icon.className='spell-icon';
    const shapes={missile:'<path d="m5 19 14-14-4 10-10 4Zm4-4 6-6M4 9l3-3M12 21l3-3"/>',push:'<path d="M6 5q9 7 0 14M12 3q11 9 0 18M3 12h5"/>',water:'<path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13Z M8 15q0 4 4 4"/>',fire:'<path d="M13 2c4 7-3 7 1 12 2-1 3-3 3-5 7 8 2 14-5 13C3 22 2 14 7 9c-1 5 1 5 2 6-2-6 4-8 4-13Z"/>'};
    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[id]||'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>')+'</svg>';
-   b.classList.toggle('locked',!spell);b.classList.toggle('equipped',i===activeSlot&&!!spell);b.setAttribute('aria-pressed',String(i===activeSlot));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?' · Cast '+progress.castingKeys[i+4]:' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
+   const active=!equippedWeave&&i===activeSlot;
+   b.classList.toggle('locked',!spell);b.classList.toggle('equipped',active&&!!spell);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?' · Cast '+progress.castingKeys[i+slotCount]:' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
  $('interactionHint').textContent=surveyOffset.lengthSq()?'Survey · Click to return to traveller':conversation?'Esc · Leave conversation':aiming?'Left click cast · Q rune combos · Esc pause':'M map · G grimoire · J journal';
@@ -1031,7 +1044,7 @@ function frame(now){
   if(pushArmed){
    hovered=targetObject();
    try{
-    const [node]=prepareCast(progress,objects,hovered?.id,{id:progress.slots[activeSlot],aimProjectiles:true}).body;
+    const [node]=prepareCast(progress,objects,hovered?.id,{...(equippedWeave?.selection||{id:progress.slots[activeSlot]}),aimProjectiles:true}).body;
     pushReady=!Field.quote(field,node,undefined,{checkAether:false}).warning;
    }catch{}
   }else hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;

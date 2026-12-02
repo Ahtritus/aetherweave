@@ -76,10 +76,10 @@ test('nested repeats keep lexical scope and enforce the live step and timing lim
 test('casting chord and rune remaps survive reload and old saves get defaults',()=>{
  const p=newProgress(),field=rig();
  const id=saveRecipe(p,'My light','EMIT LIGHT AT SELF',field.objects);
- p.castingKeys[0]='Z';p.castingKeys[4]='Shift+Z';p.runes[id]='P4';p.vessels.voss_cistern=14;
+ p.castingKeys[0]='Z';p.castingKeys[8]='Shift+Z';p.runes[id]='P4';p.vessels.voss_cistern=14;
  const restored=restoreProgress(JSON.stringify(p));
  assert.equal(restored.castingKeys[0],'Z');
- assert.equal(restored.castingKeys[4],'Shift+Z');
+ assert.equal(restored.castingKeys[8],'Shift+Z');
  assert.equal(restored.runes[id],'P4');
  assert.equal(restored.vessels.voss_cistern,14);
  assert.equal(eventCastingKey({code:'Digit1',key:'!',shiftKey:true}),'Shift+1');

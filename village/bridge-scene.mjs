@@ -1,0 +1,156 @@
+import * as T from '../node_modules/three/build/three.module.js';
+import {box,paintedMaterial,round,tube} from './art.mjs';
+import {actorSprite} from './sprites.mjs';
+import {random} from './world.mjs';
+import {bridgeSite as site,bridgeWords} from './bridge.mjs';
+import {paintGlyphs} from './glyphs.mjs';
+
+function group(parent,[x,z]){
+ const model=new T.Group();model.position.set(x,0,z);parent.add(model);return model;
+}
+function surface(scene,x,y,z,w,d,color,kind){
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,d),paintedMaterial(color,kind));
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+function plank(scene,color,x,y,z,w,h,d){
+ const mesh=box(scene,color,x,y,z,w,h,d);mesh.material=paintedMaterial(color,'wood');return mesh;
+}
+function slate(scene,color,x,y,z,w,h,d){
+ const mesh=box(scene,color,x,y,z,w,h,d);mesh.material=paintedMaterial(color,'stone');return mesh;
+}
+function wheel(wagon,x,z){
+ const frame=group(wagon,[x,z]);frame.position.y=.7;
+ const rim=new T.Mesh(new T.TorusGeometry(.62,.058,8,24),paintedMaterial(0x574034,'wood'));
+ rim.rotation.y=Math.PI/2;frame.add(rim);
+ for(let i=0;i<6;i++)plank(frame,0x896442,0,0,0,.08,1.16,.075).rotation.x=i*Math.PI/6;
+ tube(frame,0x4e4941,0,0,0,.16,.22).rotation.z=Math.PI/2;
+}
+
+export function buildBridgeScene(scene,seed){
+ const rng=random(seed^0xa61e23), pickables=[],boxes=[],actors=[];
+ const range=site.bankNear-site.bankFar, middle=(site.bankFar+site.bankNear)/2;
+ surface(scene,0,-.04,(26+site.bankNear)/2,48,26-site.bankNear,0x59734c,'grass');
+ surface(scene,0,-.045,-19,48,2*(19+site.bankFar),0x4e704d,'grass');
+ const water=surface(scene,0,-.46,middle,48,range+.2,0x578983,'brush');
+ water.material=new T.MeshStandardMaterial({color:0x407875,roughness:.39,metalness:.14});
+ surface(scene,0,.002,(16+site.bankNear)/2,4.6,16-site.bankNear,0x8d7855,'grass');
+ surface(scene,0,.002,(site.bankFar-19)/2,4.6,site.bankFar+19,0x9e895f,'grass');
+ for(const side of [-1,1])surface(scene,side*1.05,.012,6.2,.19,19.3,0x75684c,'grass');
+ const ripples=Array.from({length:28},(_,i)=>{
+  const m=box(scene,i%4?0x8eb3a4:0xacc5b6,-22+rng()*45,-.433,middle+(rng()-.5)*range,1.1+rng()*2,.018,.024);
+  return {m,x:m.position.x,speed:.25+rng()*.32};
+ });
+ for(let i=0;i<48;i++){
+  const x=(rng()-.5)*43,z=(rng()-.5)*46;
+  if(Math.abs(x)<5.6||z>site.bankFar-.5&&z<site.bankNear+.5)continue;
+  const height=3+rng()*6,tree=group(scene,[x,z]);
+  tube(tree,0x544034,0,height*.42,0,.14+height*.025,height*.84);
+  for(let tier=0;tier<4;tier++){
+   const diameter=height*(.32-tier*.047),branch=new T.Mesh(new T.ConeGeometry(diameter, height*.39,7),paintedMaterial([0x294e43,0x345b48,0x527158,0x6c8c61][tier],'foliage'));
+   branch.position.y=height*(.4+tier*.15);branch.rotation.y=rng()*Math.PI;branch.castShadow=true;tree.add(branch);
+  }
+ }
+ for(let i=0;i<98;i++){
+  const x=(rng()-.5)*31,z=(rng()-.5)*37;
+  if(z>site.bankFar-.25&&z<site.bankNear+.25||Math.abs(x)<2.55)continue;
+  if(Math.abs(x)>5.3)round(scene,0x657558,x,.12,z,.35+rng()*.8,.18+rng()*.24,.39+rng()*.7);
+  else for(let j=0;j<3;j++)tube(scene,i%3?0x8b9461:0xe3c58b,x+(j-1)*.11,.12,z+j*.05,.027,.18+rng()*.23).rotation.z=(j-1)*.28;
+ }
+ for(const z of [site.bankNear,site.bankFar])for(let i=-10;i<=10;i++){
+  if(Math.abs(i)<2)continue;
+  const stone=round(scene,i%3?0x596864:0x7f8070,i*1.5,-.13,z+(rng()-.5)*.45,.6+rng()*.5,.24+rng()*.18,.47);
+  stone.material=paintedMaterial(i%3?0x596864:0x7f8070,'stone');
+ }
+
+ const wagon=group(scene,site.wagon);wagon.rotation.y=-.23;
+ plank(wagon,0x72513b,0,.76,0,1.52,.19,3.3);
+ for(const side of [-1,1]){
+  plank(wagon,0x92623f,side*.79,1.01,0,.13,.48,3.3);
+  plank(wagon,0x63513a,side*.55,.84,-2.1,.085,.13,1.8);
+  for(const z of [-1.04,1.04])wheel(wagon,side*.84,z);
+ }
+ for(let i=0;i<5;i++)round(wagon,i%2?0xb08b56:0xa07a55,(i%2-.5)*.77,.99+i*.09,.88-i*.49,.37,.36,.53);
+ for(let i=0;i<5;i++){
+  const batten=new T.Mesh(new T.TorusGeometry(.8,.036,6,20,Math.PI),paintedMaterial(0x78624c,'wood'));
+  batten.position.set(0,1.18,-1.25+i*.62);wagon.add(batten);
+ }
+ const cover=new T.Mesh(new T.CylinderGeometry(.81,.81,2.55,20,1,true,0,Math.PI),paintedMaterial(0xa69065,'brush').clone());
+ cover.material.side=T.DoubleSide;cover.rotation.x=Math.PI/2;cover.position.set(0,1.22,0);wagon.add(cover);
+ boxes.push({id:'wagon',x:site.wagon[0],z:site.wagon[1],w:1.9,d:3.25});
+
+ function subject(id,name,position,draw,mass,footprint){
+  const g=group(scene,position),[x,z]=position;
+  draw(g);
+  const entity={id,name,x,y:0,z,vx:0,vy:0,vz:0,movable:mass>0,props:{MASS:mass||80},g};
+  g.userData.entity=entity;pickables.push(g);
+  if(footprint)boxes.push({id,x,z,w:footprint[0],d:footprint[1]});
+  return entity;
+ }
+ const pillar=subject('pillar','Standing stone',site.pillar,g=>{
+  slate(g,0x788982,0,.15,0,1.55,.32,1.02);
+  slate(g,0x6d7f76,0,1.16,0,1.16,1.96,.63).rotation.z=-.06;
+  slate(g,0x748581,.03,2.088,0,.98,.35,.58).rotation.z=-.09;
+  const canvas=document.createElement('canvas');canvas.width=108;canvas.height=45;
+  paintGlyphs(canvas.getContext('2d'),bridgeWords);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+  const plate=new T.Mesh(new T.PlaneGeometry(1.07,.45),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,opacity:.94}));
+  plate.position.set(.035,1.49,.327);g.add(plate);
+ },0,[1.26,.82]);
+ const pebble=subject('pebble','Practice pebble',site.pebble,g=>{
+  const m=new T.Mesh(new T.DodecahedronGeometry(.32),paintedMaterial(0xbcaa79,'stone'));m.scale.set(1,.68,.94);m.position.y=.20;m.castShadow=true;g.add(m);
+ },1);
+ const beam=subject('beam','Loose bridge beam',site.beam,g=>{
+  plank(g,0xc38a54,0,.24,0,2.15,.45,.47).rotation.y=.14;
+  for(const x of [-.84,.84])plank(g,0x4d4c40,x,.254,x*-.14,.16,.49,.51).rotation.y=.14;
+ },3,[2.05,.47]);
+ const handoff=new T.Group();handoff.position.set(site.handoff[0],.015,site.handoff[1]);scene.add(handoff);
+ for(const x of [-.87,.87]){tube(handoff,0xcdb97d,x,.135,0,.065,.26);plank(handoff,0xb5a16b,x,.03,0,.12,.03,.55);}
+ for(let i=0;i<7;i++)box(handoff,0xe0c481,-.66+i*.22,.008,0,.105,.015,.033);
+ const incomplete=new T.Group(),completed=new T.Group();scene.add(incomplete,completed);completed.visible=false;
+ for(const z of [site.bankNear+.14,site.bankFar-.1]){
+  slate(scene,0x878571,0,-.055,z,4.04,.42,.63);
+  for(const x of [-1.75,1.75])tube(scene,0x6d5442,x,.36,z,.13,.8);
+ }
+ for(const x of [-1.26,1.26]){
+  plank(incomplete,0x81604a,x,-.09,site.bankNear-.39,.25,.26,1.19).rotation.x=.24;
+  plank(incomplete,0x7e6147,x,.09,site.bankFar+.44,.22,.22,.94);
+  plank(completed,0x926b4a,x,-.16,middle,.24,.24,range+.6);
+ }
+ for(let i=0;i<17;i++)plank(completed,i%3?0x9c7c57:0xac8660,0,.007,site.bankNear-i*range/16,3.6,.12,range/16-.016);
+ for(const side of [-1,1]){
+  plank(completed,0x644d39,side*1.61,.67,middle,.12,.13,range);
+  for(let i=1;i<4;i++)tube(completed,0x816047,side*1.61,.37,site.bankNear-i*range/4,.08,.75);
+ }
+
+ const gate=group(scene,site.gate);
+ for(const [side,x] of [[-1,-2.4],[1,2.4]]){
+  slate(gate,0x9e9a83,x,1.36,0,1.12,2.72,1.03);
+  slate(gate,0x777d6f,x,2.65,0,1.32,.37,1.19);
+  for(let i=0;i<9;i++)tube(gate,0x705d47,x+side*(.65+i*.44),.82,0,.11,1.7+i*.022);
+ }
+ plank(gate,0x72513a,0,2.82,0,5.4,.25,.38);
+ plank(gate,0x9c734c,0,2.51,.24,2.01,.44,.15);
+ for(const x of [-.84,.84])round(gate,0xffcb6e,x,2.39,.33,.075,.13,.08);
+
+ function person(id,name,point,style,color){
+  const g=group(scene,point),actor={id,name,x:point[0],z:point[1],g,rotation:Math.PI*.3};
+  actors.push({...actor,rig:actorSprite(g,{id,style,color})});return actor;
+ }
+ const halden=person('halden','Halden Mercer',site.halden,'guard',0x827052);
+ const crew=[person('crew-a','Caravan crew',[-2.35,-2.15],'person',0xb07849),person('crew-b','Caravan crew',[2.7,-1.55],'person',0x9f7765)];
+ const traveller=group(scene,site.start),travellerRig=actorSprite(traveller,{id:'self',color:0x356d79});
+ const cue=new T.Mesh(new T.RingGeometry(.71,.81,40),new T.MeshBasicMaterial({color:0xc6e9b8,side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false}));
+ cue.rotation.x=-Math.PI/2;cue.visible=false;scene.add(cue);
+ function update({time,player,camera,heading,walking,repaired,beamPending,target,valid}){
+  for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+time*speed)%46);
+  traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time,1);
+  for(const actor of actors)actor.rig.update(camera,actor.rotation,false,time,1);
+  for(const entity of [pebble,beam])entity.g.position.set(entity.x,Math.max(0,entity.y),entity.z);
+  for(const e of [beam]){const obstacle=boxes.find(b=>b.id===e.id);obstacle.x=e.x;obstacle.z=e.z;}
+  completed.visible=repaired;incomplete.visible=!repaired;beam.g.visible=!repaired;handoff.visible=!repaired&&beamPending;
+  if(repaired)for(const [i,actor] of crew.entries())actor.g.position.set(i?2.25:-2.25,0,-2.9);
+  cue.visible=!!target&&target.g.visible;
+  if(cue.visible){cue.position.set(target.x,.04,target.z);cue.scale.setScalar(target===beam?1.65:target===pebble?.58:1);cue.material.color.setHex(valid?0xc6e9b8:0xd9ab79);}
+ }
+ return {pillar,pebble,beam,halden,gate,boxes,pickables,update};
+}

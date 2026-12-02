@@ -26,13 +26,13 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 
 **Depends on M01.** Deliver a complete greybox road encounter before polishing town assets.
 
-- [ ] M02.1 Build the forest road, caravan, pillar, loose beam and crossing. Show the destination, obstruction and walkable route in the exploration camera. A new character starts here from the normal launch screen.
-- [ ] M02.2 Implement inscription and Grimoire views for three original glyphs. Inspect, decipher, attune, assemble, preview cost, name, equip and cast Push with pointer and keyboard. Validate focus recovery, empty draft and invalid target.
-- [ ] M02.3 Give Halden and the crew a working crossing. Move the pebble, push the beam within reach, see the crew repair it and reach town. Retry after running dry. Reload before and after completion and receive the payment once.
+- [x] M02.1 Build the forest road, caravan, pillar, loose beam and crossing. Show the destination, obstruction and walkable route in the exploration camera. A new character starts here from the normal launch screen.
+- [x] M02.2 Implement inscription and Grimoire views for three original glyphs. Inspect, decipher, attune, assemble, preview cost, name, equip and cast Push with pointer and keyboard. Validate focus recovery, empty draft and invalid target.
+- [x] M02.3 Give Halden and the crew a working crossing. Move the pebble, push the beam within reach, see the crew repair it and reach town. Retry after running dry. Reload before and after completion and receive the payment once.
 - [ ] M02.4 Observe a fresh player on the route. Record whether they choose the beam, recognize the cost and understand why it moved. Fix a documented blocker and replay the route. If a fresh participant is unavailable, keep the observation open and continue independent work.
 
-- [ ] M02.5 Deliver eight-slot selection and aimed mouse casting through the bridge HUD. Verify selecting never spends aether, repeated clicks cast the active spell, remapping works and existing four-slot saves keep their assignments. [Casting in play](design/CASTING.md)
-- [ ] M02.6 Deliver Quick Weave for saved-name search and raw attuned phrases. Check Tab completion, valid Enter-to-equip, invalid feedback, cancel, independent sprint and a remappable open action. Compare one temporary Push to the named spell on the same target.
+- [x] M02.5 Deliver eight-slot selection and aimed mouse casting through the bridge HUD. Verify selecting never spends aether, repeated clicks cast the active spell, remapping works and existing four-slot saves keep their assignments. [Casting in play](design/CASTING.md)
+- [x] M02.6 Deliver Quick Weave for saved-name search and raw attuned phrases. Check Tab completion, valid Enter-to-equip, invalid feedback, cancel, independent sprint and a remappable open action. Compare one temporary Push to the named spell on the same target.
 
 ## M03 · Establish the visual identity and arrival
 

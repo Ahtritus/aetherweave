@@ -1,6 +1,7 @@
 import {waterWallFormula} from './sluice.mjs';
-import {defaultCastingKeys,eventCastingKey,runeKey} from './casting-keys.mjs';
+import {chooseQuickWeaveKey,defaultCastingKeys,eventCastingKey,restoreQuickWeaveKey,runeKey,slotCount} from './casting-keys.mjs';
 import {aethariPhrase,compileLive} from './live-magic.mjs';
+import {glyphImage} from './glyphs.mjs';
 
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
@@ -47,7 +48,7 @@ function expandAction(text,bindings,compiler){
  }).join('');
 }
 
-export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange}){
+export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange,getRecents=()=>[]}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
  const words=[...compiler.words,...Object.keys(compiler.aethariWords).map(id=>id.toUpperCase())];
  const bindings=getProgress().bindings;
@@ -56,7 +57,7 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
  function append(text,field=$('spellFormula')){const start=field.selectionStart??field.value.length,end=field.selectionEnd??start,prefix=start&&!/\s$/.test(field.value.slice(0,start))?' ':'';field.setRangeText(prefix+text+' ',start,end,'end');field.focus();field.dispatchEvent(new Event('input'));}
  function wordChips(){
   const list=$('composeWords');list.replaceChildren();
-  for(const word of getProgress().words){const b=document.createElement('button'),key=document.createElement('kbd');b.type='button';key.textContent=bindings[word]||'—';b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);}
+  for(const word of getProgress().words){const b=document.createElement('button'),key=document.createElement('kbd'),glyph=glyphImage(word.toLowerCase());b.type='button';key.textContent=bindings[word]||'—';if(glyph)b.append(glyph);b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);}
   const presets=$('composePresets');presets.replaceChildren();
   for(const [name,formula] of [['Lift yourself','MOVE SELF UP'],['Lift target','MOVE TARGET UP'],['Hold target','HOLD TARGET'],['Light yourself','EMIT LIGHT AT SELF'],['Water Wall',waterWallFormula]]){
    if(!formula.split(' ').filter(w=>compiler.words.includes(w)).every(w=>getProgress().words.includes(w)))continue;
@@ -174,6 +175,7 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
    const label=document.createElement('label'),input=document.createElement('input');
    const known=getProgress().words.includes(word);
    const definition=compiler.aethariWords[word.toLowerCase()];
+   if(definition)label.append(glyphImage(definition.id));
    label.append(definition?word+' · '+definition.translation:word,input);input.value=bindings[word] || '';input.placeholder=known?'Key':'Locked';input.maxLength=3;input.disabled=!known;label.classList.toggle('unknown',!known);
    input.setAttribute('aria-label',word+' key');
    input.oninput=()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');};
@@ -190,10 +192,10 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
  function showCastingKeys(){
   const state=getProgress(),grid=$('castingKeys');
   grid.replaceChildren();
-  for(let slot=0;slot<4;slot++){
+  for(let slot=0;slot<slotCount;slot++){
    const row=document.createElement('div'),title=document.createElement('strong');
    title.textContent='Slot '+(slot+1);row.append(title);
-   for(const [label,index] of [['Equip',slot],['Cast',slot+4]]){
+   for(const [label,index] of [['Equip',slot],['Cast',slot+slotCount]]){
     const field=document.createElement('label'),input=document.createElement('input');
     field.textContent=label+' ';input.readOnly=true;input.value=state.castingKeys[index];input.setAttribute('aria-label',label+' slot '+(slot+1));
     input.onkeydown=event=>{
@@ -201,7 +203,7 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
      event.preventDefault();
      const key=eventCastingKey(event),note=$('castingKeyNote');
      if(!key){note.textContent='Choose an unused letter, digit or Shift chord.';return;}
-     if(state.castingKeys.some((value,i)=>value===key&&i!==index)){note.textContent=key+' is already assigned.';return;}
+     if(key===state.quickWeaveKey||state.castingKeys.some((value,i)=>value===key&&i!==index)){note.textContent=key+' is already assigned.';return;}
      state.castingKeys[index]=key;input.value=key;
      note.textContent=label+' slot '+(slot+1)+' with '+key+'.';onChange();
     };
@@ -209,9 +211,18 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
    }
    grid.append(row);
   }
+  const label=document.createElement('label'),input=document.createElement('input');
+  label.textContent='Open Quick Weave ';input.readOnly=true;input.value=state.quickWeaveKey;input.setAttribute('aria-label','Open Quick Weave key');
+  input.onkeydown=event=>{
+   if(['Tab','Escape'].includes(event.key)||event.ctrlKey||event.altKey||event.metaKey)return;
+   event.preventDefault();const key=chooseQuickWeaveKey(eventCastingKey(event),state.castingKeys);
+   if(!key){$('castingKeyNote').textContent='Choose an unused letter or digit.';return;}
+   state.quickWeaveKey=key;input.value=key;$('castingKeyNote').textContent='Open Quick Weave with '+key+'.';onChange();
+  };
+  label.append(input);grid.append(label);
  }
  $('resetCastingKeys').onclick=()=>{
-  getProgress().castingKeys=[...defaultCastingKeys];showCastingKeys();
+  const state=getProgress();state.castingKeys=[...defaultCastingKeys];state.quickWeaveKey=restoreQuickWeaveKey(null,state.castingKeys);showCastingKeys();
   $('castingKeyNote').textContent='Default casting keys restored.';onChange();
  };
  function showSpells(){
@@ -220,7 +231,7 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
    const p=document.createElement('article'),title=document.createElement('strong'),hint=document.createElement('small'),actions=document.createElement('div');
    title.textContent=spell.name;hint.textContent=spell.hint||'Your own working';actions.className='recipe-actions';p.append(title,hint,actions);
    const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. PROJECT follows your aim. TARGET is the subject under your reticle at the start.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
-   for(let i=0;i<4;i++){
+   for(let i=0;i<slotCount;i++){
     const button=document.createElement('button');button.textContent='Slot '+(i+1);button.classList.toggle('equipped',getProgress().slots[i]===spell.id);
     button.onclick=()=>{getProgress().slots[i]=spell.id;onChange();showSpells();};actions.append(button);
    }
@@ -240,6 +251,12 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
    if(spell.id.startsWith('custom_')){const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{state.custom=state.custom.filter(s=>s.id!==spell.id);state.slots=state.slots.map(id=>id===spell.id?null:id);delete state.runes[spell.id];onChange();showSpells();};actions.append(del);}
    list.append(p);
   }
+  const recents=$('recentWorkings');recents.replaceChildren();
+  for(const source of getRecents()){
+   const button=document.createElement('button');button.type='button';button.textContent=source;
+   button.onclick=()=>{$('newSpell').click();$('spellFormula').value=source;compositionPreview();$('spellName').focus();};recents.append(button);
+  }
+  recents.parentElement.hidden=!recents.children.length;
  }
  $('saveSpell').onsubmit=e=>{
   e.preventDefault();
@@ -248,7 +265,13 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
    if(!name||!source)throw Error('Enter a name and a formula.');
    save(name,source,editingId);e.currentTarget.reset();compositionPreview();editingId=null;$('saveRecipeButton').textContent='Save spell';showSpells();onChange();
    $('glossaryNote').textContent='Saved '+name+'. Press K to find it.';
-  }catch(error){$('glossaryNote').textContent=error.message;}
+  }catch(error){
+   $('glossaryNote').textContent=error.message;
+   if(error.wordIndex!==undefined){
+    const field=$('spellFormula'),token=[...field.value.matchAll(/\S+/g)][error.wordIndex];
+    field.focus();field.setSelectionRange(token?.index??field.value.length,token?token.index+token[0].length:field.value.length);
+   }
+  }
  };
  return {open,glossary};
 }

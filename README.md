@@ -13,8 +13,9 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
-- Use 1–4 to equip a spell. Point with the cursor, then left-click or press Enter to cast. Shots can miss and hit cover.
-- Shift+1–4 casts a prepared slot directly. Change both equip and cast keys under **Casting keys** in G.
+- Use 1–8 to equip a spell. Point with the cursor, then left-click or press Enter to cast. Shots can miss and hit cover.
+- Shift+1–8 casts a prepared slot directly. Change both equip and cast keys under **Casting keys** in G.
+- Double-tap Shift or press V to open **Quick Weave**. Search for a spell or type an attuned phrase. Tab completes a name, Enter equips, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
 - Press Q to enter runes while looking at the world. Type a saved combo and press Enter. The starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Approach a person or object and press F when its glow and interaction prompt appear. Use Tab and Enter to choose replies. Esc closes the conversation.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
@@ -24,6 +25,10 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 - Esc pauses the world. Select Resume to return to the game. Help can replay the field lessons or start a new adventure.
 
 The gold objective marker guides you through the gates on the way to a destination. Choose a different quest in the journal or track a town landmark on the map.
+
+## Book I · The Whisper Beneath
+
+From Halden’s wagon, follow the road to the standing stone. Inspect, decipher and attune its three glyphs. Compose `Keth Torr Tov` in the Grimoire, give it a name, and prepare it in any slot. Aim at the pebble to practise, then push the loose beam toward the two stakes. The standing stone restores your road reserve if you run dry. Cross the repaired bridge and enter Alderwick at the gate.
 
 ## The Turning Fair
 

@@ -1,8 +1,13 @@
-import {listAdventureSeeds,saveSelection} from './saves.mjs';
+import {listAdventureSeeds,openAdventure,saveSelection} from './saves.mjs';
 
 const {chapter,seed}=saveSelection(location.search);
 if(chapter){
- await import('./game.mjs');
+ let road=false;
+ if(chapter==='book-one'){
+  try{road=openAdventure(localStorage,chapter,seed).progress.checkpoint==='road';}
+  catch{road=true;}
+ }
+ if(road)await import('./road.mjs');else await import('./game.mjs');
 }else{
  const $=id=>document.getElementById(id);
  const campaign=$('campaign'),seedInput=$('launchSeed'),saved=$('savedSeed');

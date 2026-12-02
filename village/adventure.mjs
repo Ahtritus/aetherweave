@@ -3,7 +3,7 @@ import {assignWordKeys} from './word-keys.mjs';
 import {sluiceObjective,waterWallFormula} from './sluice.mjs';
 import {townObjective} from './town-story.mjs';
 import {aethariPhrase,compileLive} from './live-magic.mjs';
-import {defaultCastingKeys,defaultRunes,restoreCastingKeys,restoreRunes} from './casting-keys.mjs';
+import {defaultCastingKeys,defaultQuickWeaveKey,defaultRunes,restoreCastingKeys,restoreQuickWeaveKey,restoreRunes,slotCount} from './casting-keys.mjs';
 import {cisternKeeper,pressurePair,vessels} from './spell-workshop.mjs';
 
 export const recipes={
@@ -118,7 +118,7 @@ export function newProgress(seed=7,chapter='frontier'){
  const book=chapter==='book-one', words=book?[]:[...starterWords];
  return {version:saveVersion,seed,chapter,checkpoint:book?'road':'town',gold:18,hp:100,mana:book?10:50,wardWater:0,
   bag:{tonic:3},learned:book?[]:['missile','push','lantern'],words,custom:[],bindings:assignWordKeys(words),
-  slots:book?[null,null,null,null]:['missile','push','water','fire'],castingKeys:[...defaultCastingKeys],
+  slots:book?Array(slotCount).fill(null):['missile','push','water','fire',null,null,null,null],castingKeys:[...defaultCastingKeys],quickWeaveKey:defaultQuickWeaveKey,
   runes:book?{}:{...defaultRunes},vessels:{},flags:{},defeated:[],loot:[],playTime:0,eventCount:0,event:null,receipts:[],
   ...(book?{bridge:{inscription:'unread',pebbleMoved:false,repaired:false}}:{})};
 }
@@ -152,8 +152,11 @@ export function restoreProgress(raw,seed=7,chapter='frontier'){
   if(Array.isArray(p.custom))n.custom=p.custom.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('custom_')&&typeof r.name==='string'&&typeof r.formula==='string'&&r.formula.length<=4000).slice(0,32)
    .map(r=>({...recipeVersion(r.formula),...r}));
   if(n.custom.some(recipe=>recipe.id===p.tutorialRecipe))n.tutorialRecipe=p.tutorialRecipe;
-  if(Array.isArray(p.slots)&&p.slots.length===4)n.slots=p.slots.map(k=>recipes[k]||n.custom.some(r=>r.id===k)?k:null);
+  if(Array.isArray(p.slots)&&[4,slotCount].includes(p.slots.length))n.slots=n.slots.map((_,i)=>{
+   const id=p.slots[i];return Object.hasOwn(recipes,id)||n.custom.some(recipe=>recipe.id===id)?id:null;
+  });
   n.castingKeys=restoreCastingKeys(p.castingKeys);
+  n.quickWeaveKey=restoreQuickWeaveKey(p.quickWeaveKey,n.castingKeys);
   n.runes=restoreRunes(p.runes??n.runes,learnedRecipes(n));
   for(const {id,capacity} of vessels)if(Number.isFinite(p.vessels?.[id]))n.vessels[id]=Math.max(0,Math.min(capacity,p.vessels[id]));
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
