@@ -2,7 +2,7 @@ export const agePlates=[
  {title:'Creation',image:'A golden current draws mountains from a dark sea beneath the stars.',caption:'The Firstborn spoke into the Aether. The words took weight. The mountains rose, and living things found their names.',position:'0% 0%',duration:8000},
  {title:'Radiance',image:'Teachers and listeners gather beneath the arches of a sunlit aqueduct city.',caption:'In the Age of Radiance, mortals learned enough of the First Tongue to carry water, raise cities and keep the dark outside their doors.',position:'100% 0%',duration:9000},
  {title:'The Sundering',image:'A broken arch and a stream of light hang above an ash-covered chasm.',caption:'Then came the Sundering. The roads broke. The Firstborn fell silent. Generations kept what they could remember in songs, stone and craft.',position:'0% 100%',duration:8500},
- {title:'The Age of Embers',image:'A caravan approaches a village across a stream in morning light.',caption:'Now the roads are filling again, and the old inscriptions have begun to answer. You travel with Halden Mercer to Alderwick.',position:'100% 100%',duration:9000}
+ {title:'The Age of Embers',image:'A caravan approaches a village across a stream in morning light.',caption:'The forests grew over the ruins. Roads opened again, and people went back to taking glass and salt to market. But the gods were not the only things the world had forgotten.',position:'100% 100%',duration:10000}
 ];
 
 export function finishAgeOpening(progress,replay){

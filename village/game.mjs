@@ -30,7 +30,7 @@ import {paintMapBase} from './map-art.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
-import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
+import {heardTopic,recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
 import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {setupSpellWheel} from './spell-wheel.mjs';
@@ -241,7 +241,9 @@ function residentActions(row){
     return 'Put your pack under the eaves. If Halden sent you, he can hear about the mud later. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
    },'halden-arrival']]:[]),
    ...(progress.flags.caravanCargo?[['Ask about the mirror',()=> 'I sold the old one to a dyer named Ruth. She wrapped it at this table. The next morning there it was, in Halden’s wagon, with a strip of Ruth’s wrapping still on the handle. I’ve asked him to bring another.','mirror']]:[]),
-   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[]),
+   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=>heardTopic(progress,'halden','weaver-stone')
+    ?'“Under the bridge?” Elara sets her cup down. “I heard it through the cellar floor. I thought the sound was coming down the chimney.” She looks toward the shrine. “Ask Ilyen how many times she pulled the rope.”'
+    :'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[]),
    ...(!progress.flags.bookCellarLesson?[['Ask about the dark cellar',()=>{
     progress.flags.bookCellarLesson=true;know(progress,'LUMA','ORBIS','KAER','SAE','AEV');learn(progress,'cellar_lamp');
     return 'Elara: My tapers won’t take in the damp. Hearth Light binds a light to you. Use it to find the marked cask at the far end. Backspace releases it. It will also help you read the old tablet outside the shrine.';

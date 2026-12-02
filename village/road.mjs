@@ -179,10 +179,10 @@ const adjustMagnitude=magnitudeScroll({getWorking:()=>workings.ready,prepare,rea
 
 const readings={unread:'Three signs are cut into the stone. Follow the marks from left to right.',read:'The wear on the cut edges reveals the reading order.',deciphered:'The whole line asks Force to push the selected object away from its caster.',attuned:'The three words are attuned. You can now put them into a working.'};
 const impressions={
- unread:'The river is loud behind you. Close to the stone, you can hear water ticking from the moss between the cuts.',
- read:'Your fingers find a second groove inside the first. Someone cut these marks to be followed by touch. Their names surface in order.',
+ unread:'The birds have gone quiet. Close to the stone, you can hear water ticking from the moss between the cuts.',
+ read:'Your fingers find a second groove inside the first. Before you can make sense of the marks, you know how each one sounds.',
  deciphered:'You can make out the sense of the line. Your hand is still cold against the stone. Trace the cuts a second time and see if they answer.',
- attuned:'The strokes hold a steady warmth. The words are yours to use.'
+ attuned:'You lift your hand. The cuts are still warm. You can feel what the words would do before you have said them.'
 };
 function updateInscription(){
  const state=progress.bridge.inscription,list=$('inscriptionWords');list.replaceChildren();
@@ -222,7 +222,7 @@ $('inscription').addEventListener('close',()=>{if(!$('glossary').open)recoverFoc
 const roadDialogue=$('roadDialogue');
 function talk(actor,topic){
  const {line,choices,reply,prompt}=roadConversation(progress,actor.id,topic),replies=$('roadReplies');
- if(!reply&&!choices.length)return;
+ if(!reply&&!choices.length)return false;
  if(!roadDialogue.open){
   const illustrated=actor.id==='halden'&&!progress.bridge.repaired,portrait=$('roadPortrait');
   roadDialogue.classList.toggle('illustrated',illustrated);
@@ -236,7 +236,7 @@ function talk(actor,topic){
  if(actor.id==='halden'){
   progress.flags.caravanMet=true;
   if(reply==='cargo')progress.flags.caravanCargo=true;
-  if(reply==='stone')progress.flags.caravanBell=true;
+  if(reply==='stone'||reply==='weaver-stone')progress.flags.caravanBell=true;
   if(reply==='repaired')progress.flags.caravanPaidHeard=true;
  }
  if(reply)recordTopic(progress,actor.id,reply,actor.name,prompt,line);
@@ -248,6 +248,7 @@ function talk(actor,topic){
  const leave=document.createElement('button');leave.type='button';leave.textContent=choices.length?'Back to the road':'Continue';
  leave.onclick=()=>roadDialogue.close();replies.append(leave);
  replies.firstElementChild.focus();refreshStory();save();
+ return true;
 }
 roadDialogue.addEventListener('close',recoverFocus);
 const interactions=[
@@ -350,11 +351,12 @@ function pin(node,x,y,z,visible){
 function advanceRepair(dt){
  const result=observeBridge(progress,field.objects);
  if(result==='practice'){
-  say('The pebble shifts. The same working can move the timber.');refreshStory();save();
+  if(!talk(siteView.halden,'weaver')){refreshStory();save();}
  }
  if(result==='handoff'){
   Object.assign(siteView.beam,{movable:false,vx:0,vy:0,vz:0});
   say('Nessa: There. Iven, take the far end.');refreshStory();save();
+  if(talk(siteView.halden,'weaver'))return;
  }
  if(!progress.flags.bridgeHandoff)return;
  repairElapsed+=dt*(presentation.reducedMotion?2:1);
@@ -383,7 +385,9 @@ function frame(now){
   if(progress.flags.caravanMet||progress.bridge.repaired)haldenWalk=Math.min(3.75,haldenWalk+dt);
  }
  const showingOpening=$('ageOpening').open;
- sound.update(showingOpening?'prologue':'greywood',!showingOpening&&(!aiming||Math.hypot(player.x-site.pillar[0],player.z-site.pillar[1])<2.25));
+ const nearStone=Math.hypot(player.x-site.pillar[0],player.z-site.pillar[1])<2.25;
+ roadSounds[1].active=!nearStone;
+ sound.update(showingOpening?'prologue':'greywood',!showingOpening&&(!aiming||nearStone));
  sound.ambient(roadSounds,player,false,!showingOpening);
  if(!dt&&!renderDirty)return;
  refreshInteraction();

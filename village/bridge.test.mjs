@@ -4,6 +4,7 @@ import '../compiler.js';import '../engine.js';import '../field.js';
 import {newProgress,prepareCast,restoreProgress,saveRecipe} from './adventure.mjs';
 import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
 import {caravanNotes,roadConversation} from './road-story.mjs';
+import {recordTopic} from './dialogue.mjs';
 import {defaultCastingKeys,restoreCastingKeys,restoreQuickWeaveKey} from './casting-keys.mjs';
 import {shiftTaps,weaveCandidate} from './quick-weave.mjs';
 
@@ -84,6 +85,41 @@ test('Halden gives a cargo lead, a bell witness and the inn after the repair',()
  assert.match(caravanNotes(restoreProgress(JSON.stringify(p)))[0],/three bell strokes twice/);
  p.bridge.repaired=true;
  assert.match(roadConversation(p,'halden','repaired').line,/six crowns.*Elara/);
+});
+
+test('Halden recognizes the first moved object once, and a missed reply survives reload',()=>{
+ for(const [id,expected,x,z] of [['pebble','practice',.8,6],['beam','handoff',-.85,3]]){
+  let p=newProgress(7,'book-one');const field=bridgeField();
+  for(let i=0;i<3;i++)advanceInscription(p);
+  Object.assign(field.objects.self,{x,z});
+  const [working]=prepareCast(p,field.objects,id,{source:'Keth Torr Tov'}).body;
+  field.objects.self.props.AETHER=4;
+  assert.throws(()=>Field.cast(field,working),{code:'insufficient-aether'});
+  assert.equal(observeBridge(p,field.objects),'');
+  assert.equal(roadConversation(p,'halden','weaver').reply,null);
+  assert.equal(roadConversation(p,'halden','weaver-stone').reply,null);
+  field.objects.self.props.AETHER=10;
+  Field.cast(field,working);
+  let milestone='';
+  for(let i=0;i<60&&!milestone;i++){Field.tick(field,.02);milestone=observeBridge(p,field.objects);}
+  assert.equal(milestone,expected);
+  const first=roadConversation(p,'halden','weaver');
+  assert.match(first.line,/You’re a weaver/);
+  assert.match(first.line,id==='pebble'?/pebble/:/timber/);
+  assert.deepEqual(first.choices.map(([,topic])=>topic),['weaver-stone']);
+  assert.equal(recordTopic(p,'halden',first.reply,'Halden Mercer',first.prompt,first.line),true);
+  p=restoreProgress(JSON.stringify(p));
+  assert.equal(roadConversation(p,'halden','weaver').reply,null);
+  assert.ok(roadConversation(p,'halden').choices.some(([,topic])=>topic==='weaver-stone'));
+  const clue=roadConversation(p,'halden','weaver-stone');
+  assert.match(clue.line,/under the bridge.*cuts lit/);
+  assert.equal(recordTopic(p,'halden',clue.reply,'Halden Mercer',clue.prompt,clue.line),true);
+  p=restoreProgress(JSON.stringify(p));
+  assert.equal(roadConversation(p,'halden','weaver-stone').reply,null);
+  assert.match(caravanNotes(p).join('\n'),/from under the bridge/);
+  assert.equal(field.objects.self.props.AETHER,5);
+  assert.equal(p.gold,18);
+ }
 });
 
 test('the standing stone restores the retry reserve without oversupply',()=>{
