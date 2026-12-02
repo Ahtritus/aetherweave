@@ -17,8 +17,8 @@ export function checkForge(progress,coals){
  return coals.props.BURNING&&coals.props.TEMPERATURE>=coals.materialState.ignition&&finishTownJob(progress,'forge');
 }
 
-export function checkCellar(progress,reading,effects){
- return reading.props.BRIGHTNESS>=14&&effects.some(e=>e.op==='EMIT'&&e.id==='self'&&e.upkeep)&&finishTownJob(progress,'cellar');
+export function checkCellar(progress,reading){
+ return reading.props.BRIGHTNESS>=14&&finishTownJob(progress,'cellar');
 }
 
 export function wheelShaft(repaired=false){
@@ -60,7 +60,7 @@ export function bookObjective(progress){
  const f=progress.flags;
  switch(progress.bookTracked){
   case 'forge':return {title:bookTrackLabels.forge,label:f.bookForgeLesson?'Forge coals':'Edric Voss',target:f.bookForgeLesson?'forge_coals':'odo',hint:f.bookForgeLit?'Edric’s forge is working.':'Warm the forge coals with a fire bolt or Banked Ember.'};
-  case 'cellar':return {title:bookTrackLabels.cellar,label:'Willow Inn',target:'innkeeper',hint:f.bookCellarLit?'Elara’s marked cask was found.':'Ask Elara about the dark cellar and bring Hearth Light to the far cask.'};
+  case 'cellar':return {title:bookTrackLabels.cellar,label:'Willow Inn',target:'innkeeper',hint:f.bookCellarLit?'Elara’s marked cask was found.':'Use the hatch at the Willow Inn and light the far cask. Ask Elara if you need a light spell.'};
   case 'mill':return {title:bookTrackLabels.mill,label:'Anwen',target:'miller',hint:f.bookMillRepaired?'The mill is grinding again.':'Open the mill headgate or use Miller’s Turn on the axle.'};
   case 'steam':return f.bookSteamLensClean?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Steam cleared the soot from the shrine lantern.'}:
    progress.words.includes('VANYR')?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Inscribe Vanyr with Launch and Selected object. Try your spell on the sooted shrine lantern.'}:

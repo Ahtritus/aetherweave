@@ -46,7 +46,7 @@ Entities expose only the properties that apply. A loose beam exposes material, m
 | Contact | Required properties | Observable result |
 | --- | --- | --- |
 | Force on beam | Movable, mass, transform | Displacement depends on impulse and mass. Fixed stone rejects a targeted Push. |
-| Spherical light | Source transform, radius, brightness at each recipient | Essence magnitude scales emitted lumens. Form magnitude sets the affected radius. At a fixed distance within the radius, light output determines the recipient's illumination. |
+| Spherical light | Source transform, radius, brightness at each recipient | Essence magnitude scales emitted lumens. Form magnitude sets the affected radius. At a fixed distance within the radius, light output determines the recipient's illumination. Elara’s cask uses the measured brightness at its chalk mark. Sufficient light completes the job once, including before the lesson or with a temporary spell. |
 | Fire on dry wood | Heat input, combustible, moisture | Crossing the ignition threshold sets burning. An authored fire bolt and the inherited Banked Ember feed the same heat operation. Banked Ember requires residual embers. |
 | Water on burning object | Water input, burning, temperature | Cool and extinguish when the threshold is met. A short-lived vapour effect can result. |
 | Fire and water on a boiler | Temperature, water volume, vapour pressure and latched vane | Water fills and fire heats the same boiler. Captured vapour moves the vane and records evidence for Steam research. |

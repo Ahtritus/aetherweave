@@ -37,7 +37,7 @@ import {setupSpellWheel} from './spell-wheel.mjs';
 import {canAttuneSteam,recordSteamProof,steamBoiler,steamPhrase,steamReading} from './steam.mjs';
 const $=id=>document.getElementById(id),{progress,publicRun,sound}=run,{seed,chapter}=progress;
 const bookOne=chapter==='book-one';
-const releasedActions=new Set([...Object.keys(bookResidents),'ivo','outfitter','well','book_waystone','forge_coals','forge_kindling','forge_boiler','shrine_lens','cellar_cask','cellar_steps','wayfarers_tablet','book_mill_axle','book_mill_headgate','book_beans']);
+const releasedActions=new Set([...Object.keys(bookResidents),'ivo','outfitter','well','book_waystone','forge_coals','forge_kindling','forge_boiler','shrine_lens','cellar_hatch','cellar_cask','cellar_steps','wayfarers_tablet','book_mill_axle','book_mill_headgate','book_beans']);
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
 const field=Field.create(),objects=field.objects,player=objects.self;
 player.name='You';
@@ -118,7 +118,11 @@ function save(){
  for(const {id} of vessels)progress.vessels[id]=objects[id].props.VOLUME;
  try{run.write?.();}catch(error){console.warn(error);}
 }
-function updateAfterAction(message){needsRender=true;say(message);save();refreshHUD();if(conversation){conversation.result=message;showPanel();}}
+function updateAfterAction(message){
+ needsRender=true;save();refreshHUD();
+ if(conversation){conversation.result=message;showPanel();}
+ else if(message)say(message);
+}
 function finishJobReading(job,message){
  if(publicRun&&progress.bookTracked===job){progress.bookTracked='arrival';waypoint=null;routes.value='';}
  updateAfterAction(message);
@@ -244,14 +248,19 @@ function residentActions(row){
    ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=>heardTopic(progress,'halden','weaver-stone')
     ?'“Under the bridge?” Elara sets her cup down. “I heard it through the cellar floor. I thought the sound was coming down the chimney.” She looks toward the shrine. “Ask Ilyen how many times she pulled the rope.”'
     :'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[]),
-   ...(!progress.flags.bookCellarLesson?[['Ask about the dark cellar',()=>{
+   ...(progress.flags.bookCellarLit?[['Report on the marked cask',()=>{
+    progress.flags.willowVisited=true;
+    return 'Elara: Winter Press? That’s the one. I’ll fetch it for supper.';
+   },'cellar-lit']]:[]),
+   ...(!progress.flags.bookCellarLesson?[[progress.flags.bookCellarLit?'Ask Elara to teach Hearth Light':'Ask about the dark cellar',()=>{
     progress.flags.bookCellarLesson=true;know(progress,'LUMA','ORBIS','KAER','SAE','AEV');learn(progress,'cellar_lamp');
-    return 'Elara: My tapers won’t take in the damp. Hearth Light binds a light to you. Use it to find the marked cask at the far end. Backspace releases it. It will also help you read the old tablet outside the shrine.';
+    return (progress.flags.bookCellarLit?'You managed the cellar already. Here’s a light you can keep beside you.':'My tapers won’t take in the damp. The cask at the far end has a chalk mark. Any light bright enough to read it will do.')+
+     ' Hearth Light is in your Grimoire. It follows you until your aether runs out or you release it with Backspace. Try it on the old tablet outside the shrine, too.';
    },'cellar']]:[]),
-   ...(progress.flags.bookCellarLesson?[
-    ['Go down to the cellar',()=>{enterCellar();return 'Find the chalk mark on the last cask.';}],
-    ...(progress.flags.bookCellarLit?[['Report on the marked cask',()=> 'Elara: That’s the one with the good cider. I can restock the kitchen by morning.','cellar-lit']]:[])
-   ]:[]),
+   ...(progress.flags.bookCellarLesson&&workings.ready?.selection.id!=='cellar_lamp'?[['Ready Hearth Light',()=>{
+    readyWorking({id:'cellar_lamp'});return 'Hearth Light is ready. In the cellar, switch to Cast mode with Q if needed, then click.';
+   }]]:[]),
+   ['Go down to the cellar',enterCellar],
    ...(publicRun&&progress.flags.bookNightWitness&&!progress.flags.bookOpeningComplete?[['Tell Elara what Ilyen heard',()=>{
     const ending=finishOpening(progress);
     if(!ending)return 'Finish helping in town, then return when you have heard the bell.';
@@ -418,18 +427,25 @@ function makeCellar(){
  return {b,g,shell,roomFrame};
 }
 function enterCellar(){
- closeConversation();readyWorking({id:'cellar_lamp'});
+ closeConversation();
  inCellar=true;Object.assign(player,{x:cellarSite.x,z:cellarSite.z+2.62,y:0,vx:0,vy:0,vz:0});
+ return progress.flags.bookCellarLit?'Back in the Willow Inn cellar.':'Find the chalk mark on the last cask.';
 }
 function leaveCellar(){
  closeConversation();inCellar=false;Object.assign(player,{x:innSite.x,z:innSite.z+2.75,y:0,vx:0,vy:0,vz:0});
  return 'Back in the Willow Inn.';
 }
+if(bookOne)prop('cellar_hatch',innSite.x+2.65,innSite.z-.55,g=>{
+ box(g,0x3f3025,0,.035,0,1.52,.07,1.24);
+ for(const x of [-.52,-.26,0,.26,.52])box(g,0x886649,x,.08,0,.25,.05,1.08);
+ for(const x of [-.49,.49])box(g,0x535455,x,.116,-.37,.09,.026,.27);
+ box(g,0xa69066,0,.13,.34,.25,.065,.075);
+},'A timber hatch leads to the Willow Inn cellar.',()=>[['Go down to the cellar',enterCellar]],{solid:false}).name='Cellar hatch';
 const ciderCask=bookOne?prop('cellar_cask',cellarSite.x,cellarSite.z-2.3,g=>{
  tube(g,0x976744,0,.52,0,.55,1.04);
  for(const y of [.2,.85])tube(g,0x3d3830,0,y,0,.57,.075);
  box(g,0xd4cb9b,0,.63,.544,.19,.12,.03);
-},'An old cask with a chalk mark.',()=>[['Read the chalk mark',()=>progress.flags.bookCellarLit?'The chalk mark reads “Winter Press”.':'Hold Hearth Light near the far cask to read the mark.']],{solid:false}):null;
+},'An old cask with a chalk mark.',()=>[['Read the chalk mark',()=>progress.flags.bookCellarLit?'The chalk mark reads “Winter Press”.':'Bring a light close enough to read the chalk.']],{solid:false}):null;
 if(ciderCask)ciderCask.name='Marked cider cask';
 const cellarSteps=bookOne?prop('cellar_steps',cellarSite.x,cellarSite.z+2.9,g=>{
  for(let i=0;i<4;i++)box(g,0x766350,0,.09+i*.06,-.52+i*.17,1.4,.14,.24);
@@ -733,7 +749,7 @@ setupWorkshop({
 });
 $('openWorkshop').onclick=()=>{$('glossary').close();openDialog('workshop');};
 const availableTopics=e=>unheardActions(progress,e.id,e.actions?.()||[]);
-function setConversation(e){conversation=e;if(e)e.result='';showPanel();syncAimUI();}
+function setConversation(e){conversation=e;if(e){e.result='';fieldHud.clear();}showPanel();syncAimUI();}
 function showPanel(){
  const e=conversation,open=!!e;
  $('panel').hidden=!open;$('narration').hidden=open;$('storyDock').classList.toggle('conversation',open);if(!open)return;
@@ -1314,7 +1330,7 @@ function frame(now){
    if(checkForge(progress,forge.bed)){
     sound.cue('discovery');finishJobReading('forge',`Edric’s coals are ready for the first iron. Earned ${townJobRewards.forge} crowns.`);
    }
-   if(inCellar&&checkCellar(progress,ciderCask,field.effects))finishJobReading('cellar',`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
+   if(inCellar&&checkCellar(progress,ciderCask))finishJobReading('cellar',`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
    if(checkMill(progress,millAxle))finishJobReading('mill',`The mill catches and runs. Earned ${townJobRewards.mill} crowns.`);
    if(bookWheel)bookWheel.rotation.z=-millAxle.shaft.angle;
    beanLeaves.scale.y=.35+garden.props.GROWTH;

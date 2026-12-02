@@ -16,7 +16,7 @@ Keep the exploration HUD to compact vitals, the current objective, one ready wor
 
 The public prologue fills the screen with its illustrated plates over a warm charcoal field. Captions and navigation stay legible over the image. Players can step through the plates with the arrow keys, and reduced motion skips the fade. At the standing stone, keep all three glyphs and the next action outside the scrollable prose. First-spell composition highlights one word at a time, with an explicit typed phrase as an alternate input. Creating the spell readies it and switches the road pointer to Cast mode for the pebble exercise.
 
-Asking a story topic files the answer in the journal under its speaker and removes the prompt. When the last available topic is read, leave the response on screen with a Continue action and return to movement on dismissal. Completed conversations leave the interaction prompt until new information is available. Trades, rest, refills and retryable requests remain available. Picking a topic records what the traveller heard. It does not select a story branch.
+Asking a story topic displays the answer once in the conversation and files it in the journal under its speaker. Use the transient field notice for feedback outside the conversation. When the last available topic is read, leave the response on screen with a Continue action and return to movement on dismissal. Completed conversations leave the interaction prompt until new information is available. Trades, rest, refills and retryable requests remain available. Picking a topic records what the traveller heard. It does not select a story branch.
 
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |

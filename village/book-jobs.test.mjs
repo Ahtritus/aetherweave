@@ -77,13 +77,36 @@ test('Hearth Light follows movement, exposes the cask, and ends on release, anch
  Field.cast(field,light);Field.tick(field,.5);
  assert.equal(reading.props.BRIGHTNESS,12);assert.ok(player.props.AETHER<40-Field.quote(field,light,{},{checkAether:false}).cost);
  player.x=7;Field.tick(field,.5);assert.ok(reading.props.BRIGHTNESS>14);
- assert.ok(checkCellar(progress,reading,field.effects));assert.equal(checkCellar(progress,reading,field.effects),false);
+ assert.ok(checkCellar(progress,reading));assert.equal(checkCellar(progress,reading),false);
  assert.equal(Field.release(field),true);Field.tick(field,.1);assert.equal(reading.props.BRIGHTNESS,12);
  Field.cast(field,light);player.props.AETHER=.07;Field.tick(field,.2);
  assert.equal(player.props.AETHER,0);assert.equal(field.effects.length,0);assert.match(messages.at(-1),/ran out/);
  player.props.AETHER=10;Field.cast(field,light);player.props.HEALTH=0;Field.tick(field,.1);
  assert.equal(field.effects.length,0);assert.match(messages.at(-1),/anchor was lost/);
  assert.equal(restoreProgress(progress).gold,18+townJobRewards.cellar);
+});
+
+test('a temporary light learned from Maeron exposes the cask before Elara teaches Hearth Light',()=>{
+ const {progress,field}=setup(),player=field.objects.self;
+ const cask={id:'cask',name:'Cask',x:6,y:0,z:2,props:{BRIGHTNESS:12}};field.objects.cask=cask;
+ know(progress,'LUMA','ORBIS','MIN');
+ const castLight=source=>{
+  const [light]=prepareCast(progress,field.objects,undefined,{source}).body;
+  Field.cast(field,light);Field.tick(field,.02);
+ };
+ castLight('Luma Orbis');
+ assert.equal(checkCellar(progress,cask),false);
+ Field.tick(field,8);player.x=4.5;castLight('Luma Min Orbis');
+ assert.ok(cask.props.BRIGHTNESS>12&&cask.props.BRIGHTNESS<14);
+ assert.equal(checkCellar(progress,cask),false);
+ Field.tick(field,8);castLight('Luma Orbis');
+ assert.equal(field.effects.some(effect=>effect.upkeep),false);
+ assert.equal(checkCellar(progress,cask),true);
+ assert.equal(progress.flags.bookCellarLesson,undefined);
+ const loaded=restoreProgress(JSON.stringify(progress));
+ assert.equal(checkCellar(loaded,cask),false);
+ assert.equal(loaded.gold,18+townJobRewards.cellar);
+ assert.equal(hearNightBell(loaded),true);
 });
 
 test('water flow and Miller’s Turn independently move the shaft, then the restored flow survives reload',()=>{
