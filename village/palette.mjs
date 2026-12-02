@@ -1,7 +1,8 @@
 import {waterWallFormula} from './sluice.mjs';
 import {chooseQuickWeaveKey,defaultCastingKeys,eventCastingKey,restoreQuickWeaveKey,runeKey,slotCount} from './casting-keys.mjs';
-import {aethariPhrase,compileLive} from './live-magic.mjs';
+import {aethariPhrase} from './live-magic.mjs';
 import {glyphImage} from './glyphs.mjs';
+import {inspectWorking,workingGlyph} from './working-set.mjs';
 
 const movementWords = {I:'TOWARD',O:'AWAY'};
 const actionWords = {Q:'SENSE',R:'TRANSFER'};
@@ -48,135 +49,103 @@ function expandAction(text,bindings,compiler){
  }).join('');
 }
 
-export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,onClose,getProgress,getRecipes,prepare,save,onChange,getRecents=()=>[]}){
+export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProgress,getRecipes,getReady,ready,prepare,save,onChange,getRecents=()=>[]}){
  const $=id=>document.getElementById(id), compiler=SpellCompiler;
  const words=[...compiler.words,...Object.keys(compiler.aethariWords).map(id=>id.toUpperCase())];
  const bindings=getProgress().bindings;
- let spells=getRecipes();
- let active=0, rows=[], current=null,editingId=null;
- function append(text,field=$('spellFormula')){const start=field.selectionStart??field.value.length,end=field.selectionEnd??start,prefix=start&&!/\s$/.test(field.value.slice(0,start))?' ':'';field.setRangeText(prefix+text+' ',start,end,'end');field.focus();field.dispatchEvent(new Event('input'));}
+ const dialog=$('glossary'),formula=$('spellFormula'),slotSelect=$('inscribeSlot');
+ const steps=['keth','torr','tov'];
+ let editingId=null;
+ function showPage(next){
+  for(const tab of $('grimoireTabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.page===next));
+  for(const page of dialog.querySelectorAll('[data-grimoire-page]'))page.hidden=page.dataset.grimoirePage!==next;
+ }
+ for(const tab of $('grimoireTabs').children)tab.onclick=()=>showPage(tab.dataset.page);
+ function setDraft(text){formula.value=text;compositionPreview();}
+ function append(text,field=formula){const start=field.selectionStart??field.value.length,end=field.selectionEnd??start,prefix=start&&!/\s$/.test(field.value.slice(0,start))?' ':'';field.setRangeText(prefix+text+' ',start,end,'end');field.focus();compositionPreview();}
+ function fillSlots(preferred){
+  const state=getProgress(),recipes=getRecipes();slotSelect.replaceChildren();
+  slotSelect.add(new Option('Library only',''));
+  state.slots.forEach((id,slot)=>slotSelect.add(new Option(state.castingKeys[slot]+' · '+(recipes.find(recipe=>recipe.id===id)?.name||'Empty'),String(slot))));
+  const empty=state.slots.indexOf(null);
+  slotSelect.value=preferred??(empty<0?'':String(empty));
+ }
+ function resetDraft(){
+  editingId=null;$('spellName').value='';$('advancedCompose').open=false;
+  $('saveRecipeButton').textContent='Inscribe';$('saveReadyButton').textContent='Inscribe and ready';
+  $('glossaryNote').textContent='';fillSlots();setDraft('');
+ }
  function wordChips(){
   const list=$('composeWords');list.replaceChildren();
-  for(const word of getProgress().words){const b=document.createElement('button'),key=document.createElement('kbd'),glyph=glyphImage(word.toLowerCase());b.type='button';key.textContent=bindings[word]||'—';if(glyph)b.append(glyph);b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);}
-  const presets=$('composePresets');presets.replaceChildren();
-  for(const [name,formula] of [['Lift yourself','MOVE SELF UP'],['Lift target','MOVE TARGET UP'],['Hold target','HOLD TARGET'],['Light yourself','EMIT LIGHT AT SELF'],['Water Wall',waterWallFormula]]){
-   if(!formula.split(' ').filter(w=>compiler.words.includes(w)).every(w=>getProgress().words.includes(w)))continue;
-   const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{
-    const field=$('spellFormula'),prior=field.value.trimEnd();
-    field.setSelectionRange(field.value.length,field.value.length);
-    append(prior&&!/(?:\bTHEN|;)$/i.test(prior)?'THEN '+formula:formula);
-   };presets.append(b);
+  const known=getProgress().words,tiles=$('guidedWords');tiles.replaceChildren();
+  for(const word of known){
+   const b=document.createElement('button'),key=document.createElement('kbd'),glyph=glyphImage(word.toLowerCase());
+   b.type='button';key.textContent=bindings[word]||'—';if(glyph)b.append(glyph);b.append(key,' '+word);b.onclick=()=>append(word);list.append(b);
+   const definition=compiler.aethariWords[word.toLowerCase()];if(!definition)continue;
+   const tile=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('small');
+   tile.type='button';tile.dataset.word=definition.id;tile.className='guided-word';title.textContent=definition.translation;caption.textContent=definition.spokenName;
+   tile.append(glyphImage(definition.id),title,caption);tile.onclick=()=>setDraft([formula.value.trim(),definition.spokenName].filter(Boolean).join(' '));tiles.append(tile);
   }
+  const presets=$('composePresets');presets.replaceChildren();
+  for(const [name,source] of [['Cast a light','EMIT LIGHT AT SELF'],['Send a bolt of aether','PROJECT AETHER AT TARGET WITH 12 J FOR 0.2 s WITHIN 20 m'],['Lift yourself','MOVE SELF UP'],['Lift an object','MOVE TARGET UP'],['Hold an object','HOLD TARGET'],['Raise a water wall',waterWallFormula]]){
+   if(!source.split(' ').filter(w=>compiler.words.includes(w)).every(w=>known.includes(w)))continue;
+   const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>setDraft(source);presets.append(b);
+  }
+  $('composeLead').textContent=tiles.children.length?'Choose words by meaning to weave a phrase.':presets.children.length?'Choose an effect to start a draft.':'Read an inscription or learn a word from a teacher to start composing.';
  }
  $('chainSpell').onclick=()=>append('THEN');
- $('newSpell').onclick=()=>{editingId=null;$('saveSpell').reset();compositionPreview();$('saveRecipeButton').textContent='Save spell';$('glossaryNote').textContent='New working. Click word tiles or enter keys separated by spaces.';};
- function describe(plan){
-  let text=SpellEngine.explain(plan,getObjects());
-  if(plan.body.some(n=>['IF','LET','REPEAT'].includes(n.op)))return text+'\n\nReadings are taken as the working runs. Each executed action pays its own aether cost.';
-  try{
-   const quotes=plan.body.map(n=>quote(n));
-   const cost=quotes.reduce((total,entry)=>total+entry.cost,0),reserve=getObjects().self.props.AETHER;
-   text+='\n'+(plan.interval?'Estimated aether per run':plan.body.length>1?'Estimated sequence cost':'Aether cost')+' · '+cost.toFixed(2)+' ae'+(reserve+1e-9<cost?' · '+reserve.toFixed(1)+' ae available':'');
-   for(const entry of quotes){
-    if(entry.warning)text+='\n'+entry.warning;
-    else if(entry.a&&entry.targetDistance!==undefined)text+='\n'+entry.a.name+' · '+entry.targetDistance.toFixed(1)+' m';
-   }
-  }catch(error){text+='\n'+error.message;}
-  if(plan.body.some(n=>n.op==='EMIT')){
-   const reach=Math.max(...plan.body.filter(n=>n.op==='EMIT').map(n=>flashReach(n.strength)));
-   text+='\n'+(reach?`Dazzles a winding-up sporewisp within ${reach.toFixed(1)} m if it faces the light and can see it. A shorter pulse costs less.`:'Steady light. Sporewisps need a pulse of at least 400 lm to break their aim. More lumens and longer duration both cost more aether.');
-  }
-  const heat=plan.body.filter(n=>n.op==='PROJECT'&&n.resource==='HEAT');
-  if(heat.length)text+='\n'+heat.length+(heat.length===1?' heat shot.':' heat shots. Keep aiming between shots.')+' More joules per shot spend more aether.';
-  const wards=plan.body.filter(n=>n.op==='WARD');
-  if(wards.length)text+='\n'+wards.reduce((total,n)=>total+n.amount,0)+' L of water from your waterskin. More litres make a wider wall. More seconds cost more aether. The wall catches spells from either side.';
-  return text;
- }
+ $('newSpell').onclick=resetDraft;
+ $('undoWord').onclick=()=>setDraft(formula.value.trim().replace(/\s*\S+$/,''));
  function compositionPreview(){
-  const preview=$('composePreview'),draft=$('spellFormula').value;
-  if(!draft.trim()){preview.textContent='';return;}
+  const preview=$('composePreview'),draft=formula.value.trim(),tokens=draft?draft.split(/\s+/):[];
+  const words=$('draftWords');words.replaceChildren();
+  for(const token of tokens.slice(0,12)){
+   const item=document.createElement('li'),glyph=glyphImage(token.toLowerCase());
+   if(glyph)item.append(glyph);item.append(token);words.append(item);
+  }
+  if(tokens.length>12){const remainder=document.createElement('li');remainder.textContent='+'+(tokens.length-12);words.append(remainder);}
+  const step=tokens.length<steps.length&&tokens.every((word,i)=>word.toLowerCase()===steps[i])?steps[tokens.length]:null;
+  for(const tile of $('guidedWords').children)tile.classList.toggle('suggested',tile.dataset.word===step);
+  $('undoWord').disabled=!tokens.length;
+  $('saveRecipeButton').disabled=$('saveReadyButton').disabled=false;
+  if(!draft){preview.textContent='Your reading appears as you add words.';return;}
+  if(step==='torr'){
+   preview.textContent='Force is the essence. Choose what it should do.';return;
+  }
   try{
    const source=spellSource(draft,bindings,compiler),objects=getObjects(),aim=getTarget();
    const targets=aim||aethariPhrase(source)?[aim]:[undefined,...Object.keys(objects)];
    let failure;
    for(const target of targets){
     try{
-     const plan=compileLive(source,objects,target);
-     preview.textContent=(!aim&&target?'Preview target · '+objects[target].name+'\n\n':'')+describe(plan);
+     const {translation,cost,warnings}=inspectWorking(prepare({source},target),objects,quote);
+     preview.textContent=[translation,cost,...warnings].join('\n');
      return;
     }catch(error){failure??=error;}
    }
    throw failure;
   }catch(error){preview.textContent=error.message;}
  }
- $('spellFormula').addEventListener('input',compositionPreview);
- function compile(source,id){return prepare({source,id});}
- function refresh(){
-  spells=getRecipes();
-  const query=$('seq').value.trim().toLowerCase();
-  rows=spells.filter(s=>!query||s.name.toLowerCase().includes(query));
-  current=rows.find(s=>s.name.toLowerCase()===query) || null;
-  const list=$('spellResults');list.replaceChildren();
-  rows.forEach((spell,i)=>{
-   const button=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('small'),kbd=document.createElement('kbd');
-   const slot=getProgress().slots.indexOf(spell.id);
-   name.textContent=spell.name;desc.textContent=spell.hint || 'Your own working';kbd.textContent=slot<0?'':getProgress().castingKeys[slot];
-   button.append(name,desc,kbd);button.classList.toggle('active',i===active);
-   button.onclick=()=>{ $('seq').value=spell.name;active=i;refresh();$('seq').focus(); };
-   list.append(button);
-  });
-  const input=$('seq').value.trim(), candidate=current?.formula || input;
-  const target=getObjects()[getTarget()];
-  $('targetLabel').textContent=target?'Under your reticle · '+target.name:'Point at a person or object before casting a working that uses TARGET.';
-  $('cast').disabled=!candidate;
-  if(!input){$('spellPreview').textContent='Choose a spell, or type a sequence such as ELFS.';return;}
-  try{
-   const plan=compile(candidate,current?.id);
-   let text=describe(plan);
-   for(const n of plan.body)if(n.op==='MOVE'&&n.dir==='UP'&&n.strength<(getObjects()[n.id]?.props.MASS||0)*9.81)text+='\nTo lift '+getObjects()[n.id].name+', use more than '+Math.ceil(getObjects()[n.id].props.MASS*9.81)+' N. This lower force only reduces their effective weight.';
-   $('spellPreview').textContent=text;
-  }catch(error){$('spellPreview').textContent=rows.length&&!current?'Choose a result below or keep typing.':error.message;}
+ formula.addEventListener('input',compositionPreview);
+ function glossary(page=getRecipes().length?'library':'compose',source){
+  if(document.querySelector('dialog[open]'))return;
+  $('wordFilter').value='';showWords();showSpells();showCastingKeys();wordChips();
+  if(source){resetDraft();setDraft(source);$('advancedCompose').open=!aethariPhrase(source);}
+  else{fillSlots(slotSelect.options.length?slotSelect.value:undefined);compositionPreview();}
+  showPage(page);
+  onOpen();dialog.showModal();$('grimoireTabs').querySelector('[aria-pressed=true]').focus();
  }
- function open(){
-  if($('glossary').open||$('palette').open)return;
-  $('seq').value='';active=0;$('palette').showModal();onOpen();refresh();$('seq').focus();
- }
- function submit(){
-  const query=$('seq').value.trim();
-  if(!query&&rows[active]){$('seq').value=rows[active].name;refresh();}
-  try{const plan=compile(current?.formula || $('seq').value.trim(),current?.id);cast(plan);$('palette').close();}
-  catch(error){$('spellPreview').textContent=error.message;}
- }
- $('magic').onclick=open;$('cast').onclick=submit;
- $('palette').addEventListener('close',onClose);
- $('seq').oninput=()=>{active=0;refresh();};
- $('seq').onkeydown=e=>{
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-   if(!rows.length)return;
-   e.preventDefault();active=(active+rows.length+(e.key==='ArrowDown'?1:-1))%rows.length;refresh();
-   $('spellResults').children[active]?.scrollIntoView({block:'nearest'});return;
-  }
-  if(e.key==='Enter'){
-   e.preventDefault();
-   if(rows[active]&&!current&&$('seq').value.trim()) {
-    try{compile($('seq').value); }catch{$('seq').value=rows[active].name;refresh();}
-   }
-   submit();
-  }
- };
- function glossary(){
-  $('wordFilter').value='';showWords();showSpells();showCastingKeys();wordChips();$('glossary').showModal();onOpen();
- }
- $('words').onclick=glossary;$('glossary').addEventListener('close',onClose);
+ $('words').onclick=()=>glossary();dialog.addEventListener('close',onClose);
  function showWords(){
   const filter=$('wordFilter').value.toUpperCase(), list=$('wordList');list.replaceChildren();
-  $('wordCount').textContent=getProgress().words.length+' / '+words.length+' words understood';
-  for(const word of words.filter(w=>w.includes(filter))){
+  const state=getProgress(),deciphered=['deciphered','attuned'].includes(state.bridge?.inscription),catalog=state.chapter==='book-one'?words.filter(word=>state.words.includes(word)||deciphered&&steps.includes(word.toLowerCase())):words;
+  $('wordCount').textContent=state.words.length?state.words.length+' words available to weave':'No attuned words yet';
+  for(const word of catalog.filter(w=>w.includes(filter))){
    const label=document.createElement('label'),input=document.createElement('input');
    const known=getProgress().words.includes(word);
    const definition=compiler.aethariWords[word.toLowerCase()];
-   if(definition)label.append(glyphImage(definition.id));
-   label.append(definition?word+' · '+definition.translation:word,input);input.value=bindings[word] || '';input.placeholder=known?'Key':'Locked';input.maxLength=3;input.disabled=!known;label.classList.toggle('unknown',!known);
+   if(definition){label.append(glyphImage(definition.id));label.dataset.glyphState=known?'attuned':deciphered?'deciphered':'unread';}
+   label.append(definition?definition.spokenName+' · '+definition.translation+' · '+(known?'Attuned':deciphered?'Deciphered':'Unknown'):word,input);input.value=bindings[word] || '';input.placeholder=known?'Key':'Locked';input.maxLength=3;input.disabled=!known;label.classList.toggle('unknown',!known);
    input.setAttribute('aria-label',word+' key');
    input.oninput=()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');};
    input.onchange=()=>{
@@ -227,15 +196,26 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
  };
  function showSpells(){
   const list=$('savedSpells');list.replaceChildren();
+  const current=getReady();$('grimoireReady').textContent=current?'Ready · '+(current.selection.source||current.name):'';
+  $('libraryEmpty').hidden=getRecipes().length>0;
   for(const spell of getRecipes()){
-   const p=document.createElement('article'),title=document.createElement('strong'),hint=document.createElement('small'),actions=document.createElement('div');
-   title.textContent=spell.name;hint.textContent=spell.hint||'Your own working';actions.className='recipe-actions';p.append(title,hint,actions);
-   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Inspect';inspect.onclick=()=>{editingId=spell.id.startsWith('custom_')?spell.id:null;$('spellFormula').value=spell.formula;$('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Update spell':'Save spell';$('glossaryNote').textContent=editingId?'Editing '+spell.name+'. PROJECT follows your aim. TARGET is the subject under your reticle at the start.':'A copy of '+spell.name+'. To change or save it, first learn all of its words.';compositionPreview();$('spellFormula').scrollIntoView({block:'center',behavior:'smooth'});};actions.append(inspect);
-   for(let i=0;i<slotCount;i++){
-    const button=document.createElement('button');button.textContent='Slot '+(i+1);button.classList.toggle('equipped',getProgress().slots[i]===spell.id);
-    button.onclick=()=>{getProgress().slots[i]=spell.id;onChange();showSpells();};actions.append(button);
-   }
+   const p=document.createElement('article'),title=document.createElement('strong'),heading=document.createElement('div'),hint=document.createElement('small'),actions=document.createElement('div');
+   title.textContent=spell.name;hint.textContent=spell.hint||'Your own working';heading.className='library-title';heading.append(workingGlyph(spell.formula),title);actions.className='recipe-actions';p.append(heading,hint,actions);
+   const inspect=document.createElement('button');inspect.textContent=spell.id.startsWith('custom_')?'Edit':'Make a copy';inspect.onclick=()=>{
+    resetDraft();editingId=spell.id.startsWith('custom_')?spell.id:null;
+    $('spellName').value=editingId?spell.name:'';$('saveRecipeButton').textContent=editingId?'Save changes':'Inscribe';$('saveReadyButton').textContent=editingId?'Save and ready':'Inscribe and ready';
+    const slot=getProgress().slots.indexOf(spell.id);if(editingId)fillSlots(slot<0?'':String(slot));
+    $('advancedCompose').open=!aethariPhrase(spell.formula);setDraft(spell.formula);showPage('compose');$('grimoireTabs').querySelector('[data-page="compose"]').focus();
+   };actions.append(inspect);
+   const equip=document.createElement('button');equip.textContent='Ready in Cast';equip.onclick=()=>{if(ready({id:spell.id}))dialog.close('ready');};actions.prepend(equip);
    const state=getProgress(),label=document.createElement('label'),rune=document.createElement('input');
+   const slotLabel=document.createElement('label'),slotList=document.createElement('select');
+   const assigned=state.slots.flatMap((id,i)=>id===spell.id?[state.castingKeys[i]]:[]);
+   slotList.add(new Option(assigned.length?'Prepared · '+assigned.join(', '):'Assign slot',''));
+   state.slots.forEach((id,i)=>slotList.add(new Option(state.castingKeys[i]+' · '+(getRecipes().find(recipe=>recipe.id===id)?.name||'Empty'),String(i))));
+   slotList.setAttribute('aria-label','Assign slot for '+spell.name);
+   slotList.onchange=()=>{if(slotList.value==='')return;state.slots[Number(slotList.value)]=spell.id;onChange();showSpells();};
+   slotLabel.append(slotList);actions.append(slotLabel);
    label.className='rune-binding';label.textContent='Rune combo ';
    rune.maxLength=6;rune.value=state.runes[spell.id]||'';rune.placeholder='e.g. KF';rune.setAttribute('aria-label',spell.name+' rune combo');
    rune.onchange=()=>{
@@ -254,24 +234,29 @@ export function setupPalette({getObjects,getTarget,quote,flashReach,cast,onOpen,
   const recents=$('recentWorkings');recents.replaceChildren();
   for(const source of getRecents()){
    const button=document.createElement('button');button.type='button';button.textContent=source;
-   button.onclick=()=>{$('newSpell').click();$('spellFormula').value=source;compositionPreview();$('spellName').focus();};recents.append(button);
+   button.onclick=()=>{resetDraft();setDraft(source);$('advancedCompose').open=!aethariPhrase(source);showPage('compose');$('spellName').focus();};recents.append(button);
   }
   recents.parentElement.hidden=!recents.children.length;
  }
  $('saveSpell').onsubmit=e=>{
   e.preventDefault();
-  const name=$('spellName').value.trim(), source=$('spellFormula').value.trim();
+  const name=$('spellName').value.trim(),source=formula.value.trim(),slot=slotSelect.value,readyNow=e.submitter===$('saveReadyButton');
   try{
-   if(!name||!source)throw Error('Enter a name and a formula.');
-   save(name,source,editingId);e.currentTarget.reset();compositionPreview();editingId=null;$('saveRecipeButton').textContent='Save spell';showSpells();onChange();
-   $('glossaryNote').textContent='Saved '+name+'. Press K to find it.';
+   if(!source)throw Error('Add a word or choose a starting phrase.');
+   if(!name){$('spellName').focus();throw Error('Give this working a name.');}
+   const id=save(name,source,editingId);if(slot!=='')getProgress().slots[Number(slot)]=id;
+   resetDraft();onChange();
+   if(readyNow&&ready({id},slot===''?undefined:Number(slot))){dialog.close('ready');return;}
+   showSpells();showPage('library');$('grimoireTabs').querySelector('[data-page="library"]').focus();
+   $('glossaryNote').textContent=name+(slot===''?' is in the Grimoire. Find it in Quick Weave.':' is prepared in slot '+(Number(slot)+1)+'.');
   }catch(error){
    $('glossaryNote').textContent=error.message;
    if(error.wordIndex!==undefined){
-    const field=$('spellFormula'),token=[...field.value.matchAll(/\S+/g)][error.wordIndex];
+    $('advancedCompose').open=true;
+    const field=formula,token=[...field.value.matchAll(/\S+/g)][error.wordIndex];
     field.focus();field.setSelectionRange(token?.index??field.value.length,token?token.index+token[0].length:field.value.length);
    }
   }
  };
- return {open,glossary};
+ return glossary;
 }

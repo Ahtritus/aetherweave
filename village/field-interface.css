@@ -1,0 +1,153 @@
+/* Leather and brass in the field, paper and ink inside the book. */
+:root {
+ --ink:#f0e3c8;--muted:#cabd9f;--gold:#dfbf78;--line:#a78d5d69;
+ --paper:#e1d0ac;--paper-ink:#32291f;
+ --book-type:"Palatino Linotype","Book Antiqua",Georgia,serif;
+}
+button,input,textarea,select {border-radius:2px}
+button,select {background:#302f24}
+button:hover {background:#3d4435;border-color:var(--gold)}
+kbd {border-color:#baa5735c;color:#ebd5a5}
+dialog {
+ background:linear-gradient(135deg,#3d3a2b,#292a20 50%,#23261d);
+ border:1px solid #aa8c54;border-radius:3px;
+ box-shadow:0 22px 72px #15160ed9,inset 0 0 0 3px #23231a;
+}
+dialog::backdrop {background:#141812a6;backdrop-filter:blur(2px)}
+body:has(dialog[open]) #storyDock {visibility:hidden}
+.dialogHead {padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dialogHead h2 {color:#f4dfb0;font-family:var(--book-type)}
+.dialogHead button {padding:4px 9px;background:transparent;color:inherit}
+dialog p {text-wrap:pretty}
+
+header h1 {font-size:24px;color:#ffefc8;text-shadow:0 2px 8px #211b12}
+header small {color:#f0deba;text-shadow:0 1px 4px #201b12}
+#toolbar button,#radarButton {background:#282b20e8;border-color:#a58958a6}
+#vitals {background:linear-gradient(104deg,#24251ae8,#22251bbd);border-color:#b29564}
+#health,#mana {height:7px;border:1px solid #d4b88858}
+#health::-webkit-progress-value {background:#c16f5b}#health::-moz-progress-bar {background:#c16f5b}
+#mana::-webkit-progress-value {background:#97bba9}#mana::-moz-progress-bar {background:#97bba9}
+body:has(#reticle:not([hidden])) #storyDock:not(.conversation) #textWindow {
+ background:linear-gradient(90deg,#27271cec,#282a20df 72%,#282a20b0);border-left-color:#b69d6c;
+}
+#storyDock.conversation #textWindow {background:#27291feb;border-color:#806f4d;border-top-color:#c1a46b}
+#interactionHint,.bar button,#resume {background:#292c21e8}
+#workingStatus,#event {color:#f0d5a0}
+.field-workings {display:grid;gap:4px;justify-items:end;min-width:0}
+#weaveActive {
+ display:inline-flex;align-items:center;gap:7px;padding:4px 9px;max-width:min(48ch,80vw);
+ background:#26291fe8;border-color:#8e784e;color:#f0dbb0;font:14px/1.3 var(--book-type);
+}
+#weaveActive span:not(.working-mark) {min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-pointer-mode="cast"] #weaveActive {background:#444733;border-color:#e1c57f}
+.working-mark {display:inline-grid;place-items:center;min-width:1em}
+#hotbar button {background:#25271edf;border-color:#88764b70;color:#e7d6b6;min-height:31px;padding-block:4px}
+#hotbar button.equipped,#pointerModes button[aria-pressed="true"] {background:#d4b97d;color:#2b281d;border-color:#f1d292;box-shadow:none}
+#hotbar .equipped kbd,#hotbar button.equipped .aethari-glyph {color:#30291c}
+#hotbar button.locked {opacity:.54}
+#pointerModes button {background:#2b3025;color:#f2dfb8;border-color:#9c8253}
+.pointer-reading,.near-pin,.road-sign,.room-exit {background:#252a20f2;border-color:#a58a55;color:#f1dfb6}
+#reticle {color:#e0c391}#reticle.on-target,#reticle.hit {color:#ffdf94}
+
+#palette,#quickWeave {width:min(520px,calc(100vw - 24px));margin-top:min(14dvh,110px)}
+#preparedCurrent,#weaveCurrent {color:#ead29a;margin:12px 0}
+#weaveCurrent:empty,#grimoireReady:empty,#glossaryNote:empty {display:none}
+#preparedEmpty {color:var(--muted)}
+#spellResults {max-height:min(43dvh,360px);gap:3px}
+#spellResults button,#weaveResults button {
+ display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#1f251c;
+ text-align:left;color:#f0dfbd;border-width:0 0 1px;padding:8px 9px;
+}
+#spellResults button[aria-pressed="true"],#weaveResults button[aria-pressed="true"] {background:#424837;border-color:#c7ab70}
+#spellResults button:hover,#weaveResults button:hover {background:#3c4433}
+#spellResults strong {font:18px var(--book-type)}
+#weaveResults {display:grid;gap:2px;max-height:22dvh;overflow:auto;color:var(--muted)}
+#weaveResults button {grid-template-columns:auto 1fr}
+#weaveQuery {background:#1c2119;border-color:#9c8558}
+#weavePreview {border-left:2px solid #b2975f;padding:8px 12px;background:#22271d;font:15px/1.48 var(--book-type)}
+.magic-links {display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#weaveEquip {background:#d4b97d;color:#282419;font-weight:600}
+
+#glossary {
+ color-scheme:light;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 30px);
+ padding:clamp(15px,3vw,32px);color:var(--paper-ink);border:5px solid #3a3223;border-radius:4px;
+ background:radial-gradient(ellipse at 10% 0%,#fff0c955,transparent 70%),repeating-linear-gradient(0deg,transparent 0 3px,#6d522009 3px 4px),var(--paper);
+ box-shadow:0 0 0 1px #a68751,0 24px 88px #14140edc,inset 0 0 25px #8c623649;
+}
+#glossary :is(h2,h3) {color:#332a20}
+#glossary .dialogHead {border-color:#8d6d4359}
+#glossary .dialogHead h2 {font-size:clamp(30px,5vw,48px);letter-spacing:-.025em}
+#glossary :is(button,input,textarea,select) {color:#312a20;background:#f2e5c6;border-color:#96764e81}
+#glossary button:hover {background:#f8ecd2;border-color:#6e512f}
+#glossary :focus-visible {outline-color:#584428}
+#glossary :is(small,.pause-note) {color:#614f37}
+#grimoireTabs {display:flex;gap:3px;flex-wrap:wrap;border-bottom:1px solid #a38055aa;margin:9px 0 13px}
+#grimoireTabs button {background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;font:17px var(--book-type);padding:9px 15px 7px}
+#grimoireTabs button[aria-pressed="true"] {border-bottom-color:#6e5331;background:#fff3d086}
+#glossaryNote {margin:0 0 12px;padding:8px 10px;color:#43311e;background:#f5e7c7;border-left:2px solid #96734b}
+#saveSpell {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin:0}
+#saveSpell h3 {margin:0 0 9px;font-size:24px}
+.reading-page {border-left:1px solid #9c7a4b63;padding-left:clamp(15px,3vw,32px)}
+.reading-page label,#advancedCompose label {display:block;margin:10px 0 4px;color:#55422c;font-weight:600}
+#spellName,#inscribeSlot,#spellFormula {width:100%;min-width:0;padding:7px 9px}
+#spellFormula {display:block;min-height:90px;resize:vertical;font:14px/1.5 ui-monospace,monospace}
+#composeLead {margin:0 0 13px;color:#5e4c35;font:16px/1.4 var(--book-type)}
+#guidedWords {display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:7px}
+#guidedWords:empty,#composePresets:empty {display:none}
+#guidedWords button {display:grid;justify-self:stretch;justify-items:center;align-content:start;gap:5px;padding:12px 6px;background:#e8d8b6;text-align:center}
+#guidedWords strong {font:600 17px var(--book-type);overflow-wrap:anywhere}
+#guidedWords button.suggested {background:#f8eac9;border:1px solid #826235;box-shadow:inset 0 2px #bf9d61}
+#guidedWords .aethari-glyph {width:35px;height:35px;color:#745521;filter:drop-shadow(0 0 4px #efc46f)}
+#draftWords {display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:46px;margin:15px 0 4px;padding:6px 0;border-block:1px solid #92704a78;list-style:none}
+#draftWords:empty {display:none}
+#draftWords li {display:flex;align-items:center;gap:5px;padding:3px 7px;background:#d4bf96;color:#31271a;font:15px/1.35 var(--book-type);overflow-wrap:anywhere;max-width:100%}
+#draftWords .aethari-glyph,.library-title .aethari-glyph {color:#715426}
+#advancedCompose {border-top:1px solid #9c7a4b69;margin-top:13px;padding-top:9px}
+#advancedCompose summary {cursor:pointer;color:#503d26}
+#composeWords kbd {color:#594020;border:0}
+#composePreview {min-height:70px;padding:8px 11px;color:#4b3724;border-left-color:#987448;font:16px/1.47 var(--book-type)}
+.inscribe-actions {display:flex;gap:5px;flex-wrap:wrap;margin-top:13px}
+#glossary #saveReadyButton,#glossary .recipe-actions button:first-child {background:#3d4938;color:#fff0d0;border-color:#586049}
+#glossary #saveReadyButton:hover,#glossary .recipe-actions button:first-child:hover {background:#4c583f}
+#savedSpells {grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:0 23px}
+#savedSpells article {min-width:0;padding:9px 0 13px;border-color:#9c7a4b78}
+.library-title {display:flex;align-items:center;gap:8px}
+#savedSpells strong {font:22px var(--book-type)}
+#savedSpells small {margin-left:26px}
+#savedSpells .recipe-actions {align-items:center}
+#savedSpells .recipe-actions select {max-width:min(100%,160px);font-size:12px;padding:3px 6px}
+#glossary .rune-binding {color:#58442e}
+#wordCount,#grimoireReady {color:#58442e;font:16px var(--book-type)}
+#wordList {max-height:52dvh;grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
+#wordList label {min-width:0;gap:6px;padding:5px;border-bottom:1px solid #9c7a4b62}
+#wordList label.unknown {color:#5e4c35;opacity:.8}
+#wordList input {width:55px}
+#wordList .aethari-glyph {color:#7a6546}
+#wordList [data-glyph-state="attuned"] .aethari-glyph {color:#6e4f1d;filter:drop-shadow(0 0 4px #ffbd53)}
+
+#inscriptionWords li {background:#252820;color:#efe0b8;border-color:#8b7857}
+#inscriptionWords .aethari-glyph {color:#a59e7d}
+#inscriptionWords [data-glyph-state="attuned"] {border-color:#ceab64;background:#3a3828}
+#inscriptionWords [data-glyph-state="attuned"] .aethari-glyph {color:#ffdfa0;filter:drop-shadow(0 0 7px #f2a648) drop-shadow(0 0 2px #e59b44)}
+.glyph-stage {color:#bfb18e;font-size:11px}
+[data-glyph-state="attuned"] .glyph-stage {color:#ffdc8e}
+
+#roadDialogue {width:min(780px,calc(100vw - 24px));max-height:58dvh;margin:auto auto clamp(12px,4vh,38px);padding:17px 22px 21px;grid-template-columns:116px minmax(0,1fr);gap:20px;border-top:2px solid #c0a067}
+#roadDialogue[open] {display:grid}
+#roadDialogue::backdrop {background:linear-gradient(0deg,#15190c97,#181c1250 45%,#181c1225);backdrop-filter:none}
+#roadPortrait {display:grid;place-items:end center;align-self:stretch;background:radial-gradient(ellipse at 50% 75%,#69563dbd,transparent 70%);border-right:1px solid #a78c5972}
+#roadPortrait canvas {display:block;width:min(100%,103px);height:auto;max-height:165px;object-fit:contain}
+#roadLine {margin:13px 0 12px;color:#f1e4c5;font:clamp(16px,2vw,21px)/1.4 var(--book-type)}
+#roadReplies {display:flex;flex-wrap:wrap;gap:6px}
+#roadReplies button {text-align:left;padding:6px 9px}
+#roadReplies button:last-child {background:transparent;color:#e7c681}
+
+@media(max-width:650px){
+ #saveSpell {grid-template-columns:1fr;gap:19px}
+ .reading-page {padding:13px 0 0;border-left:0;border-top:1px solid #9c7a4b78}
+ #grimoireTabs button {padding-inline:9px}
+ #roadDialogue {grid-template-columns:67px minmax(0,1fr);gap:11px;padding:12px}
+ #view .near-pin {top:47%;max-width:90vw;white-space:normal}
+ header h1 {font-size:18px}
+ #hotbar button {min-height:26px}
+}

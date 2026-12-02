@@ -2,7 +2,7 @@ import * as T from '../node_modules/three/build/three.module.js';
 import {box,paintedMaterial,round,tube} from './art.mjs';
 import {actorSprite} from './sprites.mjs';
 import {random} from './world.mjs';
-import {bridgeSite as site,bridgeWords} from './bridge.mjs';
+import {bridgeSite as site,bridgeWords,repairPose} from './bridge.mjs';
 import {paintGlyphs} from './glyphs.mjs';
 
 function group(parent,[x,z]){
@@ -27,7 +27,7 @@ function wheel(wagon,x,z){
 }
 
 export function buildBridgeScene(scene,seed){
- const rng=random(seed^0xa61e23), pickables=[],boxes=[],actors=[];
+ const rng=random(seed^0xa61e23), pickables=[],boxes=[];
  const range=site.bankNear-site.bankFar, middle=(site.bankFar+site.bankNear)/2;
  surface(scene,0,-.04,(40+site.bankNear)/2,72,40-site.bankNear,0x59734c,'grass');
  surface(scene,0,-.045,(site.bankFar-37)/2,72,site.bankFar+37,0x4e704d,'grass');
@@ -93,27 +93,33 @@ export function buildBridgeScene(scene,seed){
   if(footprint)boxes.push({id,x,z,w:footprint[0],d:footprint[1]});
   return entity;
  }
+ let inscription,attunedPlate;
  const pillar=subject('pillar','Standing stone',site.pillar,g=>{
   slate(g,0x788982,0,.15,0,1.55,.32,1.02);
   slate(g,0x6d7f76,0,1.16,0,1.16,1.96,.63).rotation.z=-.06;
   slate(g,0x748581,.03,2.088,0,.98,.35,.58).rotation.z=-.09;
-  const canvas=document.createElement('canvas');canvas.width=108;canvas.height=45;
-  paintGlyphs(canvas.getContext('2d'),bridgeWords);
-  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-  const plate=new T.Mesh(new T.PlaneGeometry(1.07,.45),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,opacity:.94}));
-  plate.position.set(.035,1.52,.345);g.add(plate);
+  function plate(attuned){
+   const canvas=document.createElement('canvas');canvas.width=108;canvas.height=45;
+   paintGlyphs(canvas.getContext('2d'),bridgeWords,{attuned});
+   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+   const mesh=new T.Mesh(new T.PlaneGeometry(1.07,.45),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false,opacity:.94}));
+   mesh.position.set(.035,1.52,.345);g.add(mesh);return mesh;
+  }
+  inscription=plate(false);attunedPlate=plate(true);attunedPlate.visible=false;
  },0,[1.26,.82]);
  const pebble=subject('pebble','Practice pebble',site.pebble,g=>{
   const m=new T.Mesh(new T.DodecahedronGeometry(.32),paintedMaterial(0xbcaa79,'stone'));m.scale.set(1,.68,.94);m.position.y=.20;m.castShadow=true;g.add(m);
  },1);
  const beam=subject('beam','Loose bridge beam',site.beam,g=>{
-  plank(g,0xc38a54,0,.24,0,2.15,.45,.47).rotation.y=.14;
-  for(const x of [-.84,.84])plank(g,0x4d4c40,x,.254,x*-.14,.16,.49,.51).rotation.y=.14;
- },3,[2.05,.47]);
+  plank(g,0xc38a54,0,.21,0,3.6,.39,.4);
+  for(const x of [-1.55,1.55])plank(g,0x4d4c40,x,.221,0,.17,.42,.44);
+  g.rotation.y=.11;
+ },3,[3.55,.48]);
  const handoff=new T.Group();handoff.position.set(site.handoff[0],.015,site.handoff[1]);scene.add(handoff);
  for(const x of [-.87,.87]){tube(handoff,0xcdb97d,x,.135,0,.065,.26);plank(handoff,0xb5a16b,x,.03,0,.12,.03,.55);}
  for(let i=0;i<7;i++)box(handoff,0xe0c481,-.66+i*.22,.008,0,.105,.015,.033);
- const incomplete=new T.Group(),completed=new T.Group();scene.add(incomplete,completed);completed.visible=false;
+ const incomplete=new T.Group(),completed=new T.Group(),rails=new T.Group();scene.add(incomplete,completed);completed.add(rails);completed.visible=false;
+ const boards=[],joists=[];
  for(const z of [site.bankNear+.14,site.bankFar-.1]){
   slate(scene,0x878571,0,-.055,z,4.04,.42,.63);
   for(const x of [-1.75,1.75])tube(scene,0x6d5442,x,.36,z,.13,.8);
@@ -121,12 +127,14 @@ export function buildBridgeScene(scene,seed){
  for(const x of [-1.26,1.26]){
   plank(incomplete,0x81604a,x,-.09,site.bankNear-.39,.25,.26,1.19).rotation.x=.24;
   plank(incomplete,0x7e6147,x,.09,site.bankFar+.44,.22,.22,.94);
-  plank(completed,0x926b4a,x,-.16,middle,.24,.24,range+.6);
+  joists.push(plank(completed,0x926b4a,x,-.19,middle,.27,.27,range+.6));
  }
- for(let i=0;i<17;i++)plank(completed,i%3?0x9c7c57:0xac8660,0,.007,site.bankNear-i*range/16,3.6,.12,range/16-.016);
+ for(let i=0;i<17;i++)boards.push(plank(completed,i%3?0x9c7c57:0xac8660,0,.007,site.bankNear-i*range/16,3.6,.12,range/16-.016));
+ const stack=group(scene,[-2.75,site.bankNear+1.08]);
+ for(let i=0;i<5;i++)plank(stack,i%2?0x9c7c57:0xac8660,0,.08+i*.075,0,.65,.068,2.7);
  for(const side of [-1,1]){
-  plank(completed,0x644d39,side*1.61,.67,middle,.12,.13,range);
-  for(let i=1;i<4;i++)tube(completed,0x816047,side*1.61,.37,site.bankNear-i*range/4,.08,.75);
+  plank(rails,0x644d39,side*1.61,.67,middle,.12,.13,range);
+  for(let i=1;i<4;i++)tube(rails,0x816047,side*1.61,.37,site.bankNear-i*range/4,.08,.75);
  }
 
  const gate=group(scene,site.gate);
@@ -140,24 +148,63 @@ export function buildBridgeScene(scene,seed){
  for(const x of [-.84,.84])round(gate,0xffcb6e,x,2.39,.33,.075,.13,.08);
 
  function person(id,name,point,style,color){
-  const g=group(scene,point),actor={id,name,kind:id==='halden'?'Caravan master':'Traveller',x:point[0],z:point[1],g,rotation:Math.PI*.3};
-  g.userData.entity=actor;pickables.push(g);actors.push({...actor,rig:actorSprite(g,{id,style,color})});return actor;
+  const g=group(scene,point),actor={id,name,kind:id==='halden'?'Caravan master':id==='crew-a'?'Roadwright':'Wagon driver',x:point[0],z:point[1],g,home:point,rotation:Math.PI*.3,rig:actorSprite(g,{id,style,color})};
+  g.userData.entity=actor;pickables.push(g);return actor;
  }
  const halden=person('halden','Halden Mercer',site.halden,'guard',0x827052);
- const crew=[person('crew-a','Caravan crew',[-2.35,-2.15],'person',0xb07849),person('crew-b','Caravan crew',[2.7,-1.55],'person',0x9f7765)];
+ const crew=[person('crew-a','Nessa',[-2.35,-2.15],'person',0xb07849),person('crew-b','Iven',[2.7,-1.55],'person',0x9f7765)];
  const traveller=group(scene,site.start),travellerRig=actorSprite(traveller,{id:'self',color:0x356d79});
  const cue=new T.Mesh(new T.RingGeometry(.71,.81,40),new T.MeshBasicMaterial({color:0xc6e9b8,side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false}));
  cue.rotation.x=-Math.PI/2;cue.visible=false;scene.add(cue);
- function update({time,player,camera,heading,walking,repaired,beamPending,target,valid}){
+ const pulse=new T.Mesh(new T.RingGeometry(.64,.73,28),new T.MeshBasicMaterial({color:0xffd88f,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+ pulse.rotation.x=-Math.PI/2;scene.add(pulse);pulse.visible=false;
+ let force=null;
+ const mix=T.MathUtils.lerp;
+ function poseActor(actor,x,z,time,camera){
+  const dx=x-actor.x,dz=z-actor.z,walking=Math.hypot(dx,dz)>.002;
+  if(walking)actor.rotation=Math.atan2(dx,dz);
+  actor.x=x;actor.z=z;actor.g.position.set(x,0,z);actor.rig.update(camera,actor.rotation,walking,time,1);
+ }
+ function update({time,player,camera,heading,walking,repaired,repair,haldenWalk,attuned,beamPending,target,valid,reduced}){
   for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+time*speed)%46);
   traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time,1);
-  for(const actor of actors)actor.rig.update(camera,actor.rotation,false,time,1);
+  const first=haldenWalk<1.7,t=first?haldenWalk/1.7:(haldenWalk-1.7)/2.05;
+  poseActor(halden,mix(first?site.halden[0]:.15,first?.15:-2.05,t),mix(first?site.halden[1]:6.8,first?6.8:-.1,t),time,camera);
   for(const entity of [pebble,beam])entity.g.position.set(entity.x,Math.max(0,entity.y),entity.z);
-  for(const e of [beam]){const obstacle=boxes.find(b=>b.id===e.id);obstacle.x=e.x;obstacle.z=e.z;}
-  completed.visible=repaired;incomplete.visible=!repaired;beam.g.visible=!repaired;handoff.visible=!repaired&&beamPending;
-  if(repaired)for(const [i,actor] of crew.entries())actor.g.position.set(i?2.25:-2.25,0,-2.9);
+  const obstacle=boxes.find(b=>b.id===beam.id);obstacle.x=beam.x;obstacle.z=beam.z;
+  const building=repair!==null,pose=building?repairPose(repair,beam):null,laid=repaired||!!pose&&pose.settle>=1;
+  completed.visible=repaired||building;incomplete.visible=!laid;beam.g.visible=!laid;handoff.visible=!repaired&&!building&&beamPending;
+  if(pose){
+   beam.g.position.set(pose.x,.65*pose.lift-.35*pose.settle,pose.z);beam.g.rotation.y=.11+pose.angle;
+  }
+  for(const joist of joists)joist.visible=laid;
+  const deckAge=building?repair-pose.deckStart:0;
+  for(const [i,board] of boards.entries()){
+   const place=building?deckAge-i*pose.boardInterval:0;
+   board.visible=repaired||building&&place>=0;
+   board.position.y=.007+(reduced||repaired?0:Math.max(0,1-place/.2)*.38);
+  }
+  rails.visible=repaired||building&&pose.rails>0;rails.scale.y=repaired?1:pose?.rails||0;
+  stack.visible=!repaired;stack.scale.y=building?Math.max(.04,1-deckAge/2.4):1;
+  for(const [i,actor] of crew.entries()){
+   const side=i?1:-1;
+   let [x,z]=actor.home;
+   if(repaired){x=i?1.22:-1.94;z=i?site.bankFar+.8:site.bankNear+.68;}
+   else if(pose){
+    const reachX=mix(actor.home[0],beam.x+side*1.75,pose.approach),reachZ=mix(actor.home[1],beam.z+.34,pose.approach);
+    x=mix(reachX,i?1.22:-1.94,pose.carry);z=mix(reachZ,site.bankNear+.68,pose.carry);
+    if(deckAge>.45&&i===1)z=mix(z,site.bankFar+.8,Math.min(1,(deckAge-.45)/2.2));
+   }
+   poseActor(actor,x,z,time,camera);
+  }
+  inscription.visible=!attuned;attunedPlate.visible=attuned;
+  pulse.visible=!!force&&time-force.time<.34;
+  if(pulse.visible){
+   const t=(time-force.time)/.34,k=reduced?1:Math.min(1,t*2.3);
+   pulse.position.set(mix(force.x,force.tx,k),.045,mix(force.z,force.tz,k));pulse.scale.setScalar(.27+t*.85);pulse.material.opacity=(1-t)*.86;
+  }
   cue.visible=!!target&&target.g.visible;
   if(cue.visible){cue.position.set(target.x,.04,target.z);cue.scale.setScalar(target===beam?1.65:target===pebble?.58:1);cue.material.color.setHex(valid?0xc6e9b8:0xd9ab79);}
  }
- return {pillar,pebble,beam,halden,gate,boxes,pickables,update};
+ return {pillar,pebble,beam,halden,crew,gate,boxes,pickables,update,push(origin,target,time){force={x:origin.x,z:origin.z,tx:target.x,tz:target.z,time};}};
 }

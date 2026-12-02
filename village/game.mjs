@@ -1,6 +1,6 @@
 import {highRiver,lowerSluice,millrace,tideDial} from './high-river.mjs';
 import {beginSluice,cancelSluiceDefense,fillWaterskin,keeperLedger,resolveSluiceBolt,sluiceObjective,sluiceOutcome,sluiceSite,sluiceWarning,startSluiceDefense,stepSluiceDefense} from './sluice.mjs';
-import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,flashReach,drawAether,restAtInn} from './adventure.mjs';
+import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,drawAether,restAtInn} from './adventure.mjs';
 import {dressSquare} from './square.mjs';
 import {actorSprite} from './sprites.mjs';
 import {soundscape} from './audio.mjs';
@@ -10,7 +10,7 @@ import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
 import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
 import {recipes,itemNames,enemies,newProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies} from './adventure.mjs';
-import {setupPalette} from './palette.mjs';
+import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {createRegion,worldHalf} from './region.mjs';
@@ -28,6 +28,8 @@ import {setupPointer} from './pointer.mjs';
 import {enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
 import {chimneySmoke} from './chimney-smoke.mjs';
 import {paintMapBase} from './map-art.mjs';
+import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
+import {caravanNotes} from './road-story.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const sound=soundscape($('sound'),$('prologueSound'),$('ageSound'));
@@ -185,9 +187,14 @@ const npcActions={
 };
 function residentActions(row){
  if(bookOne&&bookResidents[row.id]){
-  if(row.id==='innkeeper')return [['Tell Elara you travelled with Halden',()=>{
-   progress.flags.willowVisited=true;return 'Elara Wren: Put your pack under the eaves. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
-  }]];
+  if(row.id==='innkeeper')return [
+   ['Tell Elara you travelled with Halden',()=>{
+    progress.flags.willowVisited=true;
+    return 'Put your pack under the eaves. If Halden sent you, he can hear about the mud later. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
+   }],
+   ...(progress.flags.caravanCargo?[['Ask about the mirror',()=> 'I sold the old one to a dyer named Ruth. She wrapped it at this table. The next morning there it was, in Halden’s wagon, with a strip of Ruth’s wrapping still on the handle. I’ve asked him to bring another.']]:[]),
+   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.']]:[])
+  ];
   if(row.id==='odo')return [['Look at the coals',()=> 'The firebox holds a bed of ash and cold iron. Edric has set dry kindling on the stone beside it.']];
   if(row.id==='miller')return [['Inspect the millwheel',()=> 'The paddles are damp, but the axle is still. Sacks of grain wait beside the door.']];
   if(row.id==='chaplain')return [['Ask about the bell',()=> 'Sister Ilyen: One bell for dawn. Three for evening. Many prayers in between.']];
@@ -409,7 +416,7 @@ function targetObject(){
  const target=(mouse.mode==='select'?selected||aimed:aimed||selected);
  return target&&!field.lineBlocked(player,target)?target:null;
 }
-function prepareFrontier(args){return prepareCast(progress,objects,targetObject()?.id,{...args,aimProjectiles:true});}
+function prepareFrontier(args,target=targetObject()?.id){return prepareCast(progress,objects,target,{...args,aimProjectiles:true});}
 function releaseSpell(node){
  const aim=node.op==='PROJECT'?projectileAim():node.op==='WARD'?aimOnGround():undefined;
  const message=Field.cast(field,node,aim);
@@ -438,15 +445,13 @@ function castPlan(plan){
  }
  if(pending)throw Error('Your previous sequence is still running.');
  if(field.time<castReady)throw Error('Your focus needs a moment before the next cast.');
- // Keep the immediate failure in the palette instead of closing it on a bad cast.
  pending=stepWorking(startProgram(plan,field.time),{starting:true});
  castReady=field.time+.24;
 }
-let activeSlot=0,equippedWeave=null;
+const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
 function equipSlot(i){
- const spell=learnedRecipes(progress).find(r=>r.id===progress.slots[i]);
- if(!spell){say('Prepare a learned spell in the grimoire (G).');return false;}
- activeSlot=i;equippedWeave=null;refreshHUD();
+ if(!workings.select(i)){say('Prepare a working in the Grimoire (G).');return false;}
+ refreshHUD();
  return true;
 }
 function castRecipe(id){
@@ -454,8 +459,9 @@ function castRecipe(id){
  try{castPlan(prepareFrontier({id}));}catch(error){say(error.message);}
 }
 function castActive(){
- if(!equippedWeave){castRecipe(progress.slots[activeSlot]);return;}
- try{castPlan(prepareFrontier(equippedWeave.selection));weave.remember(equippedWeave.selection);}catch(error){say(error.message);}
+ const selection=workings.ready?.selection;
+ if(!selection){say('Ready a working in Prepared (K) or Quick Weave.');return;}
+ try{castPlan(prepareFrontier(selection));weave.remember(selection);}catch(error){say(error.message);}
 }
 function setRuneInput(value){
  runeInput=value;
@@ -483,9 +489,15 @@ function runeKeydown(event){
 }
 const saveFrontier=(name,formula,editingId)=>saveRecipe(progress,name,formula,objects,editingId,targetObject()?.id);
 const quoteFrontier=n=>Field.quote(field,n,n.op==='PROJECT'?projectileAim():undefined,{checkAether:false});
-const palette=setupPalette({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:quoteFrontier,flashReach,cast:castPlan,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,save:saveFrontier,onOpen:releaseAim,onClose:()=>$('resumeAim').focus({preventScroll:true}),onChange:()=>{save();refreshHUD();},getRecents:()=>weave.recents()});
+function readyInCast(selection,slot){
+ if(!(slot===undefined?workings.equip(selection):workings.select(slot)))return false;
+ mouse.readyCast();refreshHUD();return true;
+}
+function returnFromMagic(){if(!document.querySelector('dialog[open]'))startAim();}
+const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:quoteFrontier,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,prepare:prepareFrontier,save:saveFrontier,ready:readyInCast,onOpen:releaseAim,onClose:returnFromMagic,onChange:()=>{save();refreshHUD();},getRecents:()=>weave.recents()});
+const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyInCast,onOpen:releaseAim,onClose:returnFromMagic,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
- equip:candidate=>{equippedWeave=candidate;refreshHUD();},onOpen:releaseAim,onClose:()=>{if(!$('quickWeave').open)startAim();}});
+ getReady:()=>workings.ready,equip:readyInCast,onOpen:releaseAim,onClose:returnFromMagic,openPrepared:prepared,openGrimoire:glossary});
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
  onSaved:()=>{save();refreshHUD();}
@@ -582,13 +594,11 @@ function followPlayer(dt){
  }
 }
 function activeFormula(){
- if(equippedWeave?.selection.source)return equippedWeave.selection.source;
- const slot=equippedWeave?.selection.id??progress.slots[activeSlot];
- return (recipes[slot]||progress.custom.find(recipe=>recipe.id===slot))?.formula;
+ return workings.ready?.formula;
 }
 let wardPreviewKey,wardPreviewNode;
 function drawWardGuide(paused){
- const selection=equippedWeave?.selection||{id:progress.slots[activeSlot]},formula=activeFormula(),slot=selection.id;
+ const selection=workings.ready?.selection,formula=activeFormula(),slot=selection?.id;
  const key=formula&&slot+'|'+formula;
  if(key!==wardPreviewKey){
   wardPreviewKey=key;wardPreviewNode=null;
@@ -751,7 +761,8 @@ $('startLesson').onclick=()=>{
 };
 function journal(){
  if(bookOne){
-  $('entries').textContent='Forest road · Standing stone\nKeth Torr Tov · Push the selected object away.\n\nHalden’s crew repaired the bridge and paid you 6 crowns. '+currentObjective().hint;
+  const stone=progress.bridge.inscription==='attuned'?['Standing stone\nKeth Torr Tov · Push the selected object away.']:[];
+  $('entries').textContent=[...caravanNotes(progress),...stone,currentObjective().hint].join('\n\n');
   openDialog('book');return;
  }
  const river=tideObjective(progress),contract=guildObjective(progress),sluice=sluiceObjective(progress),inquiry=townObjective(progress);
@@ -867,8 +878,8 @@ document.addEventListener('keydown',event=>{
  }
  if(aiming&&runeInput!==null){if(!event.repeat)runeKeydown(event);return;}
  if(event.repeat)return;
- if(key==='k')palette.open();
- if(key==='g')palette.glossary();
+ if(key==='k'){prepared();return;}
+ if(key==='g'){glossary();return;}
  if(key==='j')journal();
  if(key==='m')$('mapButton').click();
  if(key==='escape')releaseAim();
@@ -889,7 +900,7 @@ document.addEventListener('keydown',event=>{
  if(key==='t')$('lessonAction').click();
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
  if(binding>=0&&binding<slotCount)equipSlot(binding);
- if(binding>=slotCount&&mouse.mode!=='explore')castRecipe(progress.slots[binding-slotCount]);
+ if(binding>=slotCount&&mouse.mode!=='explore'&&equipSlot(binding-slotCount))castActive();
  if(key==='enter'&&event.target===$('view')&&mouse.mode==='cast')castActive();
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
@@ -908,8 +919,8 @@ function refreshHUD(){
  const q=currentObjective(),dest=getDestination(),chapter=trackedQuest(progress);
  $('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('track').textContent=dest?'Map · '+Math.round(distance(dest))+' m':'Map';$('district').textContent=interiorName||(bookOne&&player.x>39?'East gate':player.x>112&&player.z>3?'Lower sluice':player.x>96?'Old watchtower':player.x>48?'Greywood frontier':player.x<-45?'Lowwater Quay':player.z>45?'Southgate Fair':player.z<-9?'Charter Ward':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=bookOne?'The Whisper Beneath':chapters[chapter];
  $('waterskin').hidden=!progress.flags.sluiceStarted;$('waterskin').textContent='Waterskin · '+Number(field.water.toFixed(2))+' / '+SpellEngine.wardWaterCapacity+' L';
- $('weaveActive').hidden=!equippedWeave;$('weaveActive').textContent=equippedWeave?.selection.source||equippedWeave?.name||'';
- const key=activeSlot+'|'+Boolean(equippedWeave)+'|'+progress.slots.join(',')+'|'+progress.castingKeys.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
+ const ready=workings.ready;renderReadied($('weaveActive'),ready,progress.castingKeys);$('weaveKey').textContent=progress.quickWeaveKey;
+ const key=ready?.slot+'|'+progress.slots.join(',')+'|'+progress.castingKeys.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
  if(hudSlots!==key){
   hudSlots=key;$('hotbar').replaceChildren();
   progress.slots.forEach((id,i)=>{
@@ -917,7 +928,8 @@ function refreshHUD(){
    number.textContent=progress.castingKeys[i];name.textContent=spell?.name||locked?.name||'Empty';name.className='spell-name';icon.className='spell-icon';
    const shapes={missile:'<path d="m5 19 14-14-4 10-10 4Zm4-4 6-6M4 9l3-3M12 21l3-3"/>',push:'<path d="M6 5q9 7 0 14M12 3q11 9 0 18M3 12h5"/>',water:'<path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13Z M8 15q0 4 4 4"/>',fire:'<path d="M13 2c4 7-3 7 1 12 2-1 3-3 3-5 7 8 2 14-5 13C3 22 2 14 7 9c-1 5 1 5 2 6-2-6 4-8 4-13Z"/>'};
    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[id]||'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>')+'</svg>';
-   const active=!equippedWeave&&i===activeSlot;
+   if(spell&&aethariPhrase(spell.formula))icon.replaceChildren(workingGlyph(spell.formula));
+   const active=i===ready?.slot;
    b.classList.toggle('locked',!spell);b.classList.toggle('equipped',active&&!!spell);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?' · Cast '+progress.castingKeys[i+slotCount]:' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
@@ -1079,7 +1091,7 @@ function frame(now){
   if(pushArmed){
    hovered=targetObject();
    try{
-    const [node]=prepareCast(progress,objects,hovered?.id,{...(equippedWeave?.selection||{id:progress.slots[activeSlot]}),aimProjectiles:true}).body;
+    const [node]=prepareCast(progress,objects,hovered?.id,{...workings.ready?.selection,aimProjectiles:true}).body;
     pushReady=!Field.quote(field,node,undefined,{checkAether:false}).warning;
    }catch{}
   }else hovered=paused?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;

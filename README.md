@@ -17,12 +17,12 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 - Use the mode buttons or press backtick (`) to cycle **Select**, **Cast**, and **Explore**. In Explore, drag the map view. Press Home or switch modes to return to your character.
 - Use 1–8 to equip a spell. In Cast, aim with the cursor and left-click or press Enter. Shots can miss and hit cover. Object spells can also use a pinned target.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.
-- Double-tap Shift or press V to open **Quick Weave**. Search for a spell or type an attuned phrase. Tab completes a name, Enter equips, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
+- Press K for **Prepared**. Click a working or press its slot key to ready it in Cast. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
 - Press Q to enter runes while looking at the world. Type a saved combo and press Enter. The starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Walk through a doorway to enter the overhead room, and through the marked door to return to the street. Approach a person or object and press F when the interaction prompt appears. Use Tab and Enter to choose replies. Esc closes the conversation.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
 - Use Sound to toggle the score, effects and local ambience. The music changes between the prologue, town, forest and combat. Nearby water, animals and workshops have their own sounds. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
-- K opens the casting palette. G opens the grimoire to prepare spells, read words of power, assign shortcuts, and write recipes.
+- G opens the **Grimoire**. Compose by choosing words and reading the result, then inscribe and assign the working to a slot. Open **Advanced wording** for explicit formulas and logic. Use **Words** and **Keys** to review attunements and set shortcuts.
 - J opens the journal and the Salt March chronicle. M opens the map. T advances the field lesson when prompted.
 - Esc pauses the world. Select Resume to return to the game. Help can replay the field lessons or start a new adventure.
 
@@ -30,7 +30,7 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 ## Book I · The Whisper Beneath
 
-Watch or skip the captioned Age of Embers opening. You can replay it from Help. From Halden’s wagon, follow the road to the standing stone. Inspect, decipher and attune its three glyphs. Compose `Keth Torr Tov` in the Grimoire, give it a name, and prepare it in any slot. Switch to Cast, practise on the pebble, then push the loose beam toward the two stakes. The standing stone restores your road reserve if you run dry. Cross the repaired bridge and enter Alderwick at the gate. Read the waystone or use the map to find Willow Inn, Edric’s forge, the mill and the Shrine of the Last Light.
+Watch or skip the captioned Age of Embers opening. Meet Halden by the wagon to hear about his cargo, the crossing and the standing stone. Follow the road to the stone, decipher its glyphs and attune them to light them. Open the Grimoire, choose **Force**, **Push**, then **Selected object**. Name and inscribe your working. Practise on the pebble, then push the loose timber toward the two stakes. The stone restores your road reserve if you run dry. Nessa and Iven build the crossing and Halden points you to the Willow Inn. Read the town waystone or use the map to find the inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
 ## The Turning Fair
 

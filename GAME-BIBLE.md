@@ -48,8 +48,8 @@ Keep the market, river, forge and inn lively enough that players notice what goe
 | Beat | Player does | World response |
 | --- | --- | --- |
 | The Age of Embers | Watch or skip an illustrated creation prologue. | Both paths reach the morning caravan with the same inventory and story state. |
-| Forest road | Walk with Halden, speak to travellers, inspect the damaged bridge. | A standing stone resonates as the ambient road sounds recede. |
-| First inscription | Discover **Keth Torr Tov**, try it on a pebble, aim at a loose beam and push it within reach of the crew. | The crew repairs the crossing. Halden pays once and recommends the Willow Inn. |
+| Forest road | Meet Halden Mercer by his wagon. Ask about the shipment, the bridge, or the marks on the old stone. | Mereth lamp glass and shrine salt give Halden a reason to reach town safely. His account of the three repeated bells gives the player a witness to remember. |
+| First inscription | Discover **Keth Torr Tov**, try it on a pebble, aim at a loose beam and push it within reach of the crew. | The roadwrights carry and lower the timber into its socket, then lay the decking. Halden pays once and sends the traveller to Elara at the Willow Inn. |
 | An ordinary afternoon | Choose the cold forge, idle mill or cellar lantern. The gardener can follow as a Life demonstration. | Hot coals, a turning wheel or a lit cellar resolve the corresponding need. A valid alternate solution earns the same outcome. |
 | The scholar | Demonstrate a working to Maeron. Try Min or Ghar on a familiar phrase. | He offers access to research in exchange for inscriptions and field observations. |
 | First night | Rest at the Willow Inn. Hear three bell strikes repeat. Walk through suspended rain as motionless lanterns hang over the street. | The word **Rethael** surfaces. Water falls again. Maeron asks whether you heard it too. Players who went straight to bed can meet him here. |

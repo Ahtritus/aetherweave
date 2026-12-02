@@ -44,6 +44,9 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.4 Add free-cursor Select, Cast and Explore modes to the road and town. Hover reads the visible subject, Select pins it without spending aether, Cast releases magic, and Explore drags the view without acting on the world. Compare hover-only and pinned details in the browser. Verify keyboard switching, click-versus-drag, and focus recovery.
 - [x] M03.5 Give buildings a dedicated overhead interior view on entry. Walk across a doorway in both directions and verify framing, collision, an interior interaction and return to the exterior camera.
 - [x] M03.6 Refine player and NPC art, map and ambient world presentation. Review natural-looking people at playing scale, a legible illustrated map, chimney smoke, and localized water, wildlife and work sounds with mute. Record art and sound provenance.
+- [x] M03.7 Make the Grimoire lead with assembling a working by meaning. Open it from the stone, distinguish deciphered and attuned glyphs by light and label, and inscribe and ready a new Push without typing a formula. Open a legacy recipe and confirm advanced editing still works.
+- [x] M03.8 Unify K, V, G and field casting around one visible equipped working. Verify prepared selection, library search, temporary phrases, return to field, cancelled input and one spend per cast. Review the HUD, dialogue and magic screens together in the in-app browser.
+- [x] M03.9 Stage Halden's caravan conversation and the bridge handoff. Ask about the cargo and road, follow the lead to the stone, watch the crew take the beam and build the deck, and hear Halden's response. Verify that reload during the handoff completes the repair with one payment.
 
 ## M04 · Use and edit spells in town
 

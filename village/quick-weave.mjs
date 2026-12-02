@@ -1,4 +1,5 @@
 import {chooseQuickWeaveKey,eventCastingKey} from './casting-keys.mjs';
+import {inspectWorking,workingGlyph} from './working-set.mjs';
 
 export function weaveCandidate(value,recipes){
  const query=value.trim(),normalized=query.toLowerCase();
@@ -29,28 +30,39 @@ export function shiftTaps(open){
  };
 }
 
-export function setupQuickWeave({getProgress,getRecipes,getObjects,prepare,quote,equip,onOpen,onClose}){
+export function setupQuickWeave({getProgress,getRecipes,getObjects,getReady,prepare,quote,equip,onOpen,onClose,openPrepared,openGrimoire}){
  const $=id=>document.getElementById(id),dialog=$('quickWeave'),query=$('weaveQuery'),preview=$('weavePreview');
  const recents=[];
+ function results(recipes){
+  const list=$('weaveResults'),search=query.value.trim().toLowerCase();list.replaceChildren();
+  for(const recipe of recipes.filter(entry=>entry.name.toLowerCase().includes(search))){
+   const button=document.createElement('button');button.type='button';button.append(workingGlyph(recipe.formula),recipe.name);
+   button.setAttribute('aria-pressed',String(recipe.name.toLowerCase()===search));
+   button.onclick=()=>{query.value=recipe.name;query.oninput();query.focus();};list.append(button);
+  }
+  if(!search&&!recipes.length)list.textContent='Saved workings will appear here.';
+ }
  function reading(){
-  const candidate=weaveCandidate(query.value,getRecipes());
+  const recipes=getRecipes(),candidate=weaveCandidate(query.value,recipes);results(recipes);
   $('weaveSuggestion').textContent=candidate.suggestion?'Tab completes '+candidate.suggestion+'.':'';
+  $('weaveEquip').disabled=!candidate.selection;
+  $('weaveGrimoire').textContent=candidate.selection?.source?'Open draft in Grimoire':'Grimoire';
   if(!candidate.selection){preview.textContent='';return null;}
   try{
-   const plan=prepare(candidate.selection),lines=[SpellEngine.explain(plan,getObjects())];
-   if(plan.body.some(node=>['IF','LET','REPEAT'].includes(node.op)))lines.push('Cost depends on the actions taken.');
-   else{
-    const readings=plan.body.map(quote);
-    lines.push('Initial cost · '+readings.reduce((sum,entry)=>sum+entry.cost,0).toFixed(2)+' ae');
-    for(const entry of readings)if(entry.warning)lines.push(entry.warning);
-   }
-   preview.textContent=lines.join('\n');
+   const objects=getObjects(),{translation,cost,warnings}=inspectWorking(prepare(candidate.selection),objects,quote);
+   preview.textContent=[translation,cost,...warnings].join('\n');
    return candidate;
-  }catch(error){preview.textContent=error.message;query.setAttribute('aria-invalid','true');return null;}
+  }catch(error){
+   preview.textContent=error.message;
+   if(candidate.selection.id&&/point at|choose a target/i.test(error.message))return candidate;
+   query.setAttribute('aria-invalid','true');return null;
+  }
  }
  function open(){
   if(document.querySelector('dialog[open]'))return;
-  onOpen();dialog.showModal();query.value='';query.removeAttribute('aria-invalid');reading();query.focus();
+  onOpen();dialog.showModal();
+  const current=getReady();$('weaveCurrent').textContent=current?'Ready · '+(current.selection.source||current.name):'';
+  query.value='';query.removeAttribute('aria-invalid');reading();query.focus();
  }
  const shift=shiftTaps(open);
  query.oninput=()=>{query.removeAttribute('aria-invalid');reading();};
@@ -61,10 +73,15 @@ export function setupQuickWeave({getProgress,getRecipes,getObjects,prepare,quote
  };
  $('weaveForm').onsubmit=event=>{
   event.preventDefault();const candidate=reading();
-  if(candidate){equip(candidate);dialog.close('equip');}else query.focus();
+  if(candidate&&equip(candidate.selection))dialog.close('ready');else query.focus();
  };
  dialog.addEventListener('close',onClose);
  $('openWeave').onclick=open;
+ $('weavePrepared').onclick=()=>{dialog.close('prepared');openPrepared();};
+ $('weaveGrimoire').onclick=()=>{
+  const source=weaveCandidate(query.value,getRecipes()).selection?.source;
+  dialog.close('grimoire');openGrimoire(source?'compose':undefined,source);
+ };
  return {
   open,reset:shift.reset,recents:()=>[...recents],
   remember(selection){

@@ -16,13 +16,15 @@ export function glyphImage(id){
  return svg;
 }
 
-export function paintGlyphs(context,ids){
+export function paintGlyphs(context,ids,{attuned=false}={}){
  context.lineWidth=1.05;context.lineCap='round';context.lineJoin='round';
  ids.forEach((id,i)=>{
   context.save();context.translate(9+i*29,9);
   const path=new Path2D(glyphs[id]);
   context.strokeStyle='#101b1b';context.stroke(path);
-  context.translate(.45,-.46);context.strokeStyle='#c6c5a3';context.stroke(path);
+  context.translate(.45,-.46);context.strokeStyle=attuned?'#ffe3a1':'#c6c5a3';
+  if(attuned){context.lineWidth=1.55;context.shadowBlur=7;context.shadowColor='#ffc566';}
+  context.stroke(path);
   context.restore();
  });
 }

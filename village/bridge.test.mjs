@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
 import {newProgress,prepareCast,restoreProgress,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,observeBridge,reachAlderwick} from './bridge.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
+import {caravanNotes,roadConversation} from './road-story.mjs';
 import {defaultCastingKeys,restoreCastingKeys,restoreQuickWeaveKey} from './casting-keys.mjs';
 import {shiftTaps,weaveCandidate} from './quick-weave.mjs';
 
@@ -36,18 +37,53 @@ test('the authored bridge phrase advances practice and repairs the crossing by b
   for(let i=0;i<60;i++){Field.tick(field,.02);const msg=observeBridge(p,field.objects);if(msg)messages.push(msg);}
   return messages;
  }
- assert.match(push('pebble',.8,6).join(' '),/pebble moved/);
+ assert.deepEqual(push('pebble',.8,6),['practice']);
  assert.equal(p.bridge.pebbleMoved,true);assert.equal(p.bridge.repaired,false);
  assert.equal(restoreProgress(JSON.stringify(p)).bridge.pebbleMoved,true);
  assert.equal(bridgeBlocked(0,-5,.3,false),true);assert.equal(reachAlderwick(p),false);
- assert.match(push('beam',-.85,3).join(' '),/6 crowns/);
+ assert.deepEqual(push('beam',-.85,3),['handoff']);
  assert.equal(field.objects.self.props.AETHER,0);
+ assert.equal(p.gold,18);assert.equal(p.bridge.repaired,false);assert.equal(reachAlderwick(p),false);
+ assert.equal(finishBridge(p),true);assert.equal(finishBridge(p),false);
  assert.equal(bridgeBlocked(0,-5,.3,true),false);
  assert.equal(bridgeBlocked(2,-5,.3,true),true);
  assert.equal(reachAlderwick(p),true);
  const loaded=restoreProgress(JSON.stringify(p));
  assert.equal(loaded.checkpoint,'town');assert.equal(loaded.gold,24);
  assert.equal(reachAlderwick(loaded),false);assert.equal(observeBridge(loaded,field.objects),'');assert.equal(loaded.gold,24);
+});
+
+test('reload resumes a pending handoff with the reward still unclaimed',()=>{
+ const p=newProgress(7,'book-one'),field=bridgeField();
+ const [x,z]=bridgeSite.handoff;
+ Object.assign(field.objects.beam,{x,z});p.bridge.pebbleMoved=true;p.mana=0;
+ assert.equal(observeBridge(p,field.objects),'handoff');
+ const loaded=restoreProgress(JSON.stringify(p));
+ assert.equal(loaded.flags.bridgeHandoff,true);assert.equal(loaded.mana,0);assert.equal(loaded.gold,18);
+ assert.equal(observeBridge(loaded,field.objects),'');assert.equal(finishBridge(loaded),true);
+ assert.deepEqual(loaded.receipts,['bridge-payment']);assert.equal(loaded.gold,24);
+ assert.equal(finishBridge(restoreProgress(JSON.stringify(loaded))),false);
+});
+
+test('the repair lifts and settles the beam before the deck and rails are complete',()=>{
+ const [x,z]=bridgeSite.handoff,origin={x,z};
+ assert.equal(repairPose(0,origin).z,z);
+ assert.equal(repairPose(0,origin).lift,0);
+ assert.ok(repairPose(1.8,origin).lift>.9);
+ const finished=repairPose(repairDuration,origin);
+ assert.equal(finished.lift,0);assert.equal(finished.settle,1);assert.equal(finished.angle,Math.PI/2);
+ assert.ok(repairDuration>finished.deckStart+16*finished.boardInterval);assert.equal(finished.rails,1);
+});
+
+test('Halden gives a cargo lead, a bell witness and the inn after the repair',()=>{
+ const p=newProgress(7,'book-one');
+ assert.ok(roadConversation(p,'halden').choices.some(([,topic])=>topic==='cargo'));
+ assert.match(roadConversation(p,'halden','cargo').line,/Mereth.*Elara/);
+ assert.match(roadConversation(p,'halden','stone').line,/three times.*again/);
+ p.flags.caravanBell=true;
+ assert.match(caravanNotes(restoreProgress(JSON.stringify(p)))[0],/three bell strokes twice/);
+ p.bridge.repaired=true;
+ assert.match(roadConversation(p,'halden','repaired').line,/six crowns.*Elara/);
 });
 
 test('the standing stone restores the retry reserve without oversupply',()=>{

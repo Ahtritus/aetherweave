@@ -10,6 +10,8 @@ The Age of Embers is inhabited and prosperous. Its darkness comes from the disap
 
 Draw people as solid figures with matte cloth, leather, hair and skin in local colors. Use normal lighting and ground contact to read depth. Reserve luminous outlines for supernatural effects. Entering a building switches to its own overhead room view with a close framing, visible doorway and furnished perimeter. Crossing back over the threshold restores the exterior framing. Render the map as a drawn landscape with irregular banks, paths and legible landmarks. Smoke marks a burning hearth. Local ambience follows the river, working yards, birds and occasional dogs, with quieter outdoor sound inside rooms.
 
+The HUD and conversation use dark timber, brass rules and pale ink. The Grimoire opens like a parchment field book with a word reading opposite the draft. The casting overlays share its typography and use the same name and glyph as the ready working in the HUD. A deciphered inscription remains muted. Attuned strokes hold a steady amber light and carry a readable Attuned label. Keep dialogue close to the scene with a portrait, named speaker, and explicit replies. Show bridge work through foot travel, carrying, settling the beam and laying boards.
+
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |
 | Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |

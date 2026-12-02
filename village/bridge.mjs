@@ -6,6 +6,7 @@ export const bridgeSite=Object.freeze({
  bankNear:-3.7,bankFar:-7.2,crossingHalfWidth:1.85
 });
 export const bridgeWords=['keth','torr','tov'];
+export const repairDuration=5.3;
 const inscriptionStates=['unread','read','deciphered','attuned'];
 
 export function advanceInscription(progress){
@@ -26,16 +27,30 @@ export function bridgeBlocked(x,z,margin,repaired){
 export function observeBridge(progress,objects){
  if(!progress.bridge.pebbleMoved&&Math.hypot(objects.pebble.x-bridgeSite.pebble[0],objects.pebble.z-bridgeSite.pebble[1])>=.3){
   progress.bridge.pebbleMoved=true;
-  return 'The pebble moved. Aim at the loose beam and push it toward the marked bank.';
+  return 'practice';
  }
- if(progress.bridge.repaired)return '';
+ if(progress.bridge.repaired||progress.flags.bridgeHandoff)return '';
  const beam=objects.beam;
- if(beam.z<=-.12&&beam.z>=bridgeSite.bankNear&&Math.abs(beam.x)<=1.85){
-  progress.bridge.repaired=true;
-  awardCrowns(progress,'bridge-payment',6);
-  return 'Halden’s crew sets the beam and lays the planks. Halden pays 6 crowns and recommends the Willow Inn.';
+ if(beam.z<=-.12&&beam.z>=bridgeSite.bankNear&&Math.abs(beam.x-bridgeSite.handoff[0])<=1.45){
+  progress.flags.bridgeHandoff=true;
+  return 'handoff';
  }
  return '';
+}
+
+export function finishBridge(progress){
+ if(progress.bridge.repaired||!progress.flags.bridgeHandoff)return false;
+ progress.bridge.repaired=true;delete progress.flags.bridgeHandoff;
+ awardCrowns(progress,'bridge-payment',6);return true;
+}
+
+const smooth=t=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x);};
+const mix=(a,b,t)=>a+(b-a)*t;
+export function repairPose(time,origin){
+ const approach=smooth(time/.95),carry=smooth((time-.95)/1.7),settle=smooth((time-2.35)/.45);
+ const x=mix(origin.x,-1.26,carry),z=mix(origin.z,(bridgeSite.bankNear+bridgeSite.bankFar)/2,carry);
+ const lift=smooth((time-.86)/.3)*(1-settle),angle=mix(0,Math.PI/2,carry);
+ return {approach,carry,x,z,lift,angle,settle,deckStart:2.63,boardInterval:.128,rails:smooth((time-4.72)/.52)};
 }
 
 export function drawRoadCharge(progress){

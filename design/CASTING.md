@@ -6,14 +6,16 @@ At the broken bridge, equip Push, switch to Cast, aim at the beam and click. At 
 
 The cursor stays visible. Select is the default. Hover shows the subject under the cursor and clicking pins its reading and selects it as a target. In Cast, an aimed subject takes priority over the pinned target for object workings. Free-aimed projectiles follow the cursor. Explore uses left drag to pan without selecting or casting. The three modes are available as buttons and the backtick key cycles through them. Leaving Explore returns the camera to the traveller. Explicit keyboard cast shortcuts still work outside Explore.
 
+The field shows one ready working and its prepared slot when assigned. **K** opens the prepared slots for fast selection. **V** and double-tap Shift search the whole Grimoire and accept an attuned phrase for immediate use. **G** is the durable library and place to compose, inscribe and assign slots. All three can return the player to Cast with the same ready working. Equipping leaves the reserve intact until an explicit field cast. A successful temporary working appears in the Grimoire's recent workings.
+
 ## Choosing a working
 
 | Surface | Input and result |
 | --- | --- |
-| Hotbar | 1–8 select a prepared slot. The HUD marks the active spell. In Cast mode, left-click uses it at the current aim. Show occupied slots prominently and make all eight reachable. |
+| Hotbar and Prepared | 1–8 select a prepared slot. K opens assigned slots and shows the ready working. Select a row or press its slot key to enter Cast with it. In Cast mode, left-click releases it at the current aim. |
 | Spell wheel | Hold Q, point to a saved spell and release Q to equip. Release in the center or cancel to retain the current spell. Tap Q to swap with the previous active spell. Wheel choices can equip directly without taking a hotbar slot. Customize wheels for combat, defence, exploration, artificing or gathering. Offer optional solo slowdown. Multiplayer time continues. |
 | Quick Weave | Double-tap Shift to search by spell name or word, enter raw Aethari, or extend a saved expression. Tab completes, Enter equips a valid selection or draft, Escape restores world input. Show the translation, target mode, initial cost, upkeep and any word-level error. Equipping spends no aether. |
-| Grimoire | Research, compose with tiles and logic, test, name, inscribe and arrange loadouts. Recent successful improvised expressions can be inspected and permanently saved here. Editing a named recipe preserves slot references. |
+| Grimoire | Choose words by meaning with a live translation. An inscription opens directly to its relevant words. Name and inscribe the working, then assign or ready it. Advanced editing provides the raw phrase, numbers and logic. Recent successful improvised expressions can be inspected and permanently saved here. Editing a named recipe preserves slot references. |
 
 For **Quick Weave**, entering **Inferno Aegis** selects the learned recipe. Entering **Vael Ghar Thren Kaer Sae** equips a temporary expression. Entering **Fireball + Ghar + Ghar** copies the base expression into a draft and amplifies its essence. **Fireball + Kyren** adds Seek when supported and known. Validate the resulting composition with the normal knowledge and magnitude rules. On rejection, keep the draft and highlight the cause. Equipping a temporary spell preserves the original recipe and prepared slots. Keep the current session's recent successful casts available after combat. Naming one in the Grimoire makes it durable.
 
@@ -42,8 +44,9 @@ A click in Cast mode casts an ordinary working. A held channel pays upkeep until
 | Mouse mode, zoom, survey | Backtick or HUD buttons, mouse wheel, left-drag in Explore |
 | Interact, consumable, journal, map | E, R, J, M |
 | Equip, cast, previous spell, wheel | 1–8, left-click in Cast, tap Q, hold Q |
-| Quick Weave, magnitude, live weaving, Grimoire | Double-tap Shift, Alt + scroll, hold Tab, G |
-| Cancel | Escape dismisses the foremost input mode before opening the menu. Right-click cancels active targeting, otherwise right-drag rotates. |
+| Prepared, Quick Weave, Grimoire | K, V or double-tap Shift, G |
+| Magnitude and live weaving | Alt + scroll, hold Tab |
+| Cancel | Escape dismisses the foremost input mode before opening the menu. Right-drag surveys when no placement gesture is active. |
 
 All actions are rebindable. Honor existing player bindings during migration and expose conflicts with the proposed defaults. Two brief Shift taps open search. A held sprint does not count as a tap. Playtest tap/hold thresholds and provide a remappable single-key palette action. In text fields, Tab completes or navigates. Holding Tab starts weaving only in gameplay. A release that equips, confirms a menu choice or dismisses a panel cannot also cast. Losing focus cancels a pending gesture and releases a held channel. Offer keyboard selection for wheel items and buttons for magnitude changes.
 

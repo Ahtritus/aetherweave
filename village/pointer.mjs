@@ -64,6 +64,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  document.body.dataset.pointerMode=mode;
  return {
   get mode(){return mode;},get selected(){return selected;},get over(){return !!location;},
+  readyCast(){change('cast');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){
    if(event.code!=='Backquote'||event.repeat)return false;

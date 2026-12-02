@@ -3,7 +3,7 @@ import {createAmbience} from './ambience.mjs';
 const musicVolume={prologue:.46,town:.24,greywood:.27,combat:.44};
 const cues={
  step:[.32,'footstep00','footstep01','footstep02','footstep03'],
- dodge:[.5,'cloth3'],hit:[.64,'chop'],trade:[.43,'handleCoins'],select:[.3,'bookFlip1'],
+ dodge:[.5,'cloth3'],hit:[.64,'chop'],joinery:[.35,'chop'],trade:[.43,'handleCoins'],select:[.3,'bookFlip1'],
  AETHER:[.55,'magical_2'],FORCE:[.5,'magical_3'],WATER:[.52,'magical_6'],HEAT:[.6,'magical_4'],
  EMIT:[.52,'magical_1'],utility:[.52,'magical_5'],discovery:[.72,'magical_7'],
  wolf:[.38,'cloth3'],spore:[.36,'magical_6'],boss:[.48,'magical_4']
