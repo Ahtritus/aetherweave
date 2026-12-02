@@ -46,7 +46,9 @@ body[data-pointer-mode="cast"] #weaveActive {background:#444733;border-color:#e1
 #hotbar .equipped kbd,#hotbar button.equipped .aethari-glyph {color:#30291c}
 #hotbar button.locked {opacity:.54}
 #pointerModes button {background:#2b3025;color:#f2dfb8;border-color:#9c8253}
-.pointer-reading,.near-pin,.road-sign,.room-exit {background:#252a20f2;border-color:#a58a55;color:#f1dfb6}
+.pointer-reading,.near-pin,.road-sign,.room-exit,.room-cue {background:#252a20f2;border-color:#a58a55;color:#f1dfb6}
+button.near-pin {pointer-events:auto}
+.room-cue {position:absolute;transform:translate(-50%,-125%);pointer-events:none;border-width:1px;border-style:solid;padding:4px 9px;font:13px Georgia,serif}
 #reticle {color:#e0c391}#reticle.on-target,#reticle.hit {color:#ffdf94}
 
 #palette,#quickWeave {width:min(520px,calc(100vw - 24px));margin-top:min(14dvh,110px)}
@@ -197,7 +199,7 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 #magnitudeRig[data-ran] span {transition:left .55s ease-out,width .35s ease,opacity .2s ease}
 @media(prefers-reduced-motion:reduce){#magnitudeRig[data-ran] span {transition:none}}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,#fieldNotice:not(.failure)) {visibility:hidden}
+body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,.room-cue,#fieldNotice:not(.failure)) {visibility:hidden}
 body.scenery-view #storyDock.conversation :is(.dock-tools,.dock-menu,#pointerModes) {display:none}
 body.scenery-view #toolbar button:not(#sceneryView) {display:none}
 body.scenery-view #sceneryView {opacity:.55}

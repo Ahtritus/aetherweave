@@ -38,6 +38,10 @@ export function observeBridge(progress,objects){
  return '';
 }
 
+export function firstPushReactionReady(elapsed,object){
+ return elapsed>=1.45||elapsed>=.72&&Math.hypot(object.vx,object.vz)<.35;
+}
+
 export function finishBridge(progress){
  if(progress.bridge.repaired||!progress.flags.bridgeHandoff)return false;
  progress.bridge.repaired=true;delete progress.flags.bridgeHandoff;

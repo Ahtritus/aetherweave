@@ -1,6 +1,6 @@
 import * as T from '../node_modules/three/build/three.module.js';
 import {learnedRecipes,prepareCast,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,observeBridge,repairDuration} from './bridge.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,firstPushReactionReady,observeBridge,repairDuration} from './bridge.mjs';
 import {buildBridgeScene} from './bridge-scene.mjs';
 import {activeRun as run,prepareTownArrival} from './run-session.mjs';
 import {createPresentation} from './presentation.mjs';
@@ -18,7 +18,7 @@ import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes,hasRoadConversation,roadConversation} from './road-story.mjs';
-import {recordTopic,renderDialogueLog} from './dialogue.mjs';
+import {heardTopic,recordTopic,renderDialogueLog} from './dialogue.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 
 const $=id=>document.getElementById(id);
@@ -69,6 +69,7 @@ const cameraFocus=new T.Vector3(),pointer=new T.Vector2(),pinPoint=new T.Vector3
 const roadPan=new T.Vector2();
 let zoom=9.8,aiming=true,renderDirty=true,lastFrame=performance.now(),heading=Math.PI,nearby=null,castReady=0;
 let repairElapsed=0,haldenWalk=0,repairCue=0;
+let firstPush=progress.flags.bridgeHandoff||progress.bridge.pebbleMoved?{at:-2,target:siteView.pebble}:null;
 const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
 cameraFocus.set(player.x,0,player.z-2);
 
@@ -82,7 +83,7 @@ function refreshStory(){
  $('firstSpellAction').hidden=!compose;
  const beamCast=pebbleMoved&&!repaired&&!progress.flags.bridgeHandoff;
  $('firstCastHint').hidden=!firstCast&&!beamCast;
- $('firstCastHint').textContent=beamCast?'Stand within 6 m, on the side away from the stakes. Click the beam to push it toward them.':'In Cast mode (Q), click the small stone by the standing stone. Push costs 5 aether.';
+ $('firstCastHint').textContent=beamCast?'Stand within 6 m, on the side away from the stakes. Click the beam to push it toward them.':'Step onto the road for a clear view, then click the pebble in Cast mode (Q). Push costs 5 aether.';
  $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Press Q for Cast and click the small stone on the road.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
  $('objectiveHint').hidden=false;
 }
@@ -350,12 +351,17 @@ function pin(node,x,y,z,visible){
 }
 function advanceRepair(dt){
  const result=observeBridge(progress,field.objects);
- if(result==='practice'){
-  if(!talk(siteView.halden,'weaver')){refreshStory();save();}
- }
+ if(result==='practice'){refreshStory();save();}
  if(result==='handoff'){
   Object.assign(siteView.beam,{movable:false,vx:0,vy:0,vz:0});
   say('Nessa: There. Iven, take the far end.');refreshStory();save();
+ }
+ if(result&&!firstPush&&!heardTopic(progress,'halden','weaver')){
+  firstPush={at:field.time,target:result==='practice'?siteView.pebble:siteView.beam};
+ }
+ if(firstPush){
+  if(!firstPushReactionReady(field.time-firstPush.at,firstPush.target))return;
+  firstPush=null;
   if(talk(siteView.halden,'weaver'))return;
  }
  if(!progress.flags.bridgeHandoff)return;

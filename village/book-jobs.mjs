@@ -1,3 +1,5 @@
+import {heardTopic} from './dialogue.mjs';
+
 export const townJobRewards=Object.freeze({forge:6,cellar:5,mill:7});
 
 export function finishTownJob(progress,job){
@@ -18,8 +20,10 @@ export function checkForge(progress,coals){
 }
 
 export function checkCellar(progress,reading){
- return reading.props.BRIGHTNESS>=14&&finishTownJob(progress,'cellar');
+ return cellarMarkVisible(reading)&&finishTownJob(progress,'cellar');
 }
+
+export const cellarMarkVisible=reading=>reading.props.BRIGHTNESS>=14;
 
 export function wheelShaft(repaired=false){
  const flow=repaired ? .86 : 0;
@@ -36,6 +40,11 @@ export const bookTracks=['arrival','forge','cellar','mill','night','steam'];
 export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell',steam:'Fire and water'};
 
 const finishedJobs=[['bookForgeLit','The forge is warm again.'],['bookCellarLit','The Willow Inn has its winter cider.'],['bookMillRepaired','The millwheel turns again.']];
+
+export function townJobReport(progress,job){
+ const [flag,speaker,topic]=job==='forge'?['bookForgeLit','odo','forge-lit']:['bookCellarLit','innkeeper','cellar-lit'];
+ return !!progress.flags[flag]&&!heardTopic(progress,speaker,topic);
+}
 
 export function releaseObjective(progress){
  const f=progress.flags;
@@ -59,8 +68,15 @@ export function finishOpening(progress){
 export function bookObjective(progress){
  const f=progress.flags;
  switch(progress.bookTracked){
-  case 'forge':return {title:bookTrackLabels.forge,label:f.bookForgeLesson?'Forge coals':'Edric Voss',target:f.bookForgeLesson?'forge_coals':'odo',hint:f.bookForgeLit?'Edric’s forge is working.':'Warm the forge coals with a fire bolt or Banked Ember.'};
-  case 'cellar':return {title:bookTrackLabels.cellar,label:'Willow Inn',target:'innkeeper',hint:f.bookCellarLit?'Elara’s marked cask was found.':'Use the hatch at the Willow Inn and light the far cask. Ask Elara if you need a light spell.'};
+  case 'forge':
+   if(townJobReport(progress,'forge'))return {title:'Report the lit forge',label:'Edric Voss',target:'odo',hint:'Speak to Edric beside the lit coals. The forge work is done.'};
+   if(f.bookForgeLit)return {title:bookTrackLabels.forge,hint:'Edric’s forge is working. Ask about the brass vane to try a separate experiment.'};
+   return f.bookForgeLesson?{title:'Light Edric’s forge coals',label:'Forge coals',target:'forge_coals',hint:'Cast Banked Ember or a fire bolt on the coals beside Edric. The bed across the door is for practice.'}:
+    {title:bookTrackLabels.forge,label:'Edric Voss',target:'odo',hint:'Ask Edric about the cold forge.'};
+  case 'cellar':
+   if(townJobReport(progress,'cellar'))return {title:'Report the marked cask',label:'Elara Wren',target:'innkeeper',hint:'Tell Elara the chalk mark reads Winter Press.'};
+   if(f.bookCellarLit)return {title:bookTrackLabels.cellar,hint:'Elara knows which cask to fetch for supper.'};
+   return {title:bookTrackLabels.cellar,label:'Willow Inn',target:'innkeeper',hint:'Use the hatch at the Willow Inn and light the far cask. Ask Elara if you need a light spell.'};
   case 'mill':return {title:bookTrackLabels.mill,label:'Anwen',target:'miller',hint:f.bookMillRepaired?'The mill is grinding again.':'Open the mill headgate or use Miller’s Turn on the axle.'};
   case 'steam':return f.bookSteamLensClean?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Steam cleared the soot from the shrine lantern.'}:
    progress.words.includes('VANYR')?{title:bookTrackLabels.steam,label:'Shrine lantern',target:'shrine_lens',hint:'Inscribe Vanyr with Launch and Selected object. Try your spell on the sooted shrine lantern.'}:

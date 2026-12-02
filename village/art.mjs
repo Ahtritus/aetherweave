@@ -66,11 +66,22 @@ function banner(g,x,y,z,color){
  beam(g,[x-.55,y+.08,z],[x+.55,y+.08,z],.045,0xc3a354);
  const emblem=new T.Mesh(new T.CircleGeometry(.14,4),new T.MeshStandardMaterial({color:0xf4d88d,side:T.DoubleSide}));emblem.position.set(x,y-.57,z+.02);emblem.rotation.z=Math.PI/4;g.add(emblem);
 }
-export function house(g,b){
+export function house(g,b,{book=false}={}){
  const {w,d}=b,h=b.id==='manor'?4.7:3.75,rise=b.id==='guild'?3.9:3.3;
  const shell=new T.Group(),roomFrame=new T.Group();g.add(shell);
  textured(box(g,stone,0,.03,0,w,.08,d),stone,'stone');
- for(let i=0;i<8;i++)textured(box(g,0xbd9a66,(i+.5)*w/8-w/2,.077,0,w/8-.018,.018,d-.12),0xbd9a66,'wood');
+ const flagstone=book&&['smith','temple','hall','court','jail'].includes(b.id);
+ if(flagstone){
+  const color=b.id==='smith'?0x79746c:0xa39a82;
+  const columns=Math.ceil(w/2),rows=Math.ceil(d/1.65);
+  for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+   const tile=[color,color-0x090703,color-0x060506][(row*7+column*11)%3];
+   textured(box(g,tile,(column+.5)*w/columns-w/2,.077,(row+.5)*d/rows-d/2,w/columns-.032,.018,d/rows-.032),tile,'stone');
+  }
+ }else for(let i=0;i<8;i++){
+  const color=book?[0xb99a6d,0xad8b61,0xc1a277][(i+(b.roof>.5?1:0))%3]:0xbd9a66;
+  textured(box(g,color,(i+.5)*w/8-w/2,.077,0,w/8-.018,.018,d-.12),color,'wood');
+ }
  const half=(w-1.65)/2;
  for(const side of [-1,1]){
   textured(box(roomFrame,stone,side*w/2,.22,0,.3,.44,d),stone,'stone');textured(box(roomFrame,stone,side*(half/2+.825),.22,d/2,half,.44,.3),stone,'stone');
@@ -118,8 +129,10 @@ export function house(g,b){
  banner(shell,w/2-.65,h-.2,d/2+.31,roofColor);
  const flue=box(shell,0x826d53,-w*.29,h+2.8,-d*.22,1.02,.2,1.04);
  textured(box(shell,stone,-w*.29,h+1.2,-d*.22,.8,3.1,.85),stone,'stone');
- const shelf=box(roomFrame,oak,-w*.23,.96,-d/2+.28,1.9,.13,.44);
- for(let i=0;i<4;i++)tube(roomFrame,[0xc69a63,0x829e94,0x927785,0xbba05e][i],shelf.position.x-.66+i*.43,1.2,-d/2+.28,.11,.31);
+ if(!book){
+  const shelf=box(roomFrame,oak,-w*.23,.96,-d/2+.28,1.9,.13,.44);
+  for(let i=0;i<4;i++)tube(roomFrame,[0xc69a63,0x829e94,0x927785,0xbba05e][i],shelf.position.x-.66+i*.43,1.2,-d/2+.28,.11,.31);
+ }
  return {shell,roomFrame,chimney:{x:b.x+flue.position.x,y:flue.position.y+.1,z:b.z+flue.position.z}};
 }
 export function table(g){textured(box(g,oak,0,.91,0,2.5,.16,.85),oak,'wood');for(const x of [-1,1])for(const z of [-.3,.3])beam(g,[x,0,z],[x*.95,.85,z],.09);}
@@ -143,7 +156,7 @@ export function terrain(scene,r){
  const flowers=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),paintedMaterial(0xffffff),220),m=new T.Object3D();
  for(let i=0;i<flowers.count;i++){const x=(r()-.5)*85,z=(r()-.5)*70;m.position.set(x,.11,z);m.scale.set(.09,.12,.09);if(Math.abs(x)<3||Math.abs(z)<3||Math.abs(x)<24&&Math.abs(z)<20)m.scale.setScalar(0);m.updateMatrix();flowers.setMatrixAt(i,m.matrix);flowers.setColorAt(i,new T.Color(i%4?0x6b864c:0xc2a2d3));}scene.add(flowers);return land;
 }
-export function meadowGrass(scene,r,groundWaves){
+export function meadowGrass(scene,r,groundWaves,keepClear=()=>false){
  const vertices=[];
  for(let blade=0;blade<5;blade++){
   const x=(r()-.5)*.33,z=(r()-.5)*.28,w=.024+r()*.024,h=.26+r()*.42;
@@ -192,6 +205,7 @@ export function meadowGrass(scene,r,groundWaves){
    transform.position.set(x,.012,z);
    transform.rotation.y=r()*Math.PI*2;
    transform.scale.set(size,(forest?.95:.63)*size,size);
+   if(keepClear(x,z))continue;
    transform.updateMatrix();
    grass.setMatrixAt(written,transform.matrix);
    grass.setColorAt(written++,color.setHex(shades[i%shades.length]));

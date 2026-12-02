@@ -4,6 +4,7 @@ import {random} from './world.mjs';
 import {townPlaces,wardResidents} from './town-story.mjs';
 import {jailCell,wardLandmark,streetSign} from './ward-art.mjs';
 import {bookLandmarks,dressBookLandmark} from './book-town.mjs';
+import {furnishBookRoom} from './room-furnishings.mjs';
 
 export const establishments=[
  ['tavern','The Crooked Hart','Tavern',-15,13,10,8],
@@ -72,7 +73,7 @@ export function buildTown(scene,buildings,addBarrier,{book=false}={}){
  stones.receiveShadow=true;paving.add(stones);
  for(const b of buildings){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
-  const houseViews=house(g,b);shells.push({b,g,...houseViews});
+  const houseViews=house(g,b,{book});shells.push({b,g,...houseViews});
   wardLandmark(houseViews.shell,b);
   if(book&&bookLandmarks[b.id])dressBookLandmark(houseViews.shell,b);
   if(b.id==='jail'){
@@ -108,6 +109,7 @@ export function buildTown(scene,buildings,addBarrier,{book=false}={}){
   for(const s of [-1,1]){addBarrier(b.x+s*b.w/2,b.z,.22,b.d);addBarrier(b.x+s*(half/2+.825),b.z+b.d/2,half,.22);}
   addBarrier(b.x,b.z-b.d/2,b.w,.22);
   box(g,0xb9ab8c,0,.04,b.d/2+1,2.2,.06,2.5);
+  if(book){furnishBookRoom(houseViews.roomFrame,b,addBarrier);continue;}
   const furniture=new T.Group();furniture.position.set(-2,0,-1.5);g.add(furniture);table(furniture);addBarrier(b.x-2,b.z-1.5,2.5,.85);
   if(b.id==='smith'){
    box(g,0x696b66,2,.6,-1,2,1.2,2);box(g,book?0x333636:0xeb733e,2,1.23,-1,1.5,.09,1.5);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
 import {newProgress,prepareCast,restoreProgress,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,firstPushReactionReady,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
 import {caravanNotes,roadConversation} from './road-story.mjs';
 import {recordTopic} from './dialogue.mjs';
 import {defaultCastingKeys,restoreCastingKeys,restoreQuickWeaveKey} from './casting-keys.mjs';
@@ -103,6 +103,13 @@ test('Halden recognizes the first moved object once, and a missed reply survives
   let milestone='';
   for(let i=0;i<60&&!milestone;i++){Field.tick(field,.02);milestone=observeBridge(p,field.objects);}
   assert.equal(milestone,expected);
+  const contactTime=field.time,target=field.objects[id];
+  assert.equal(firstPushReactionReady(0,target),false);
+  for(let i=0;i<28;i++)Field.tick(field,.02);
+  assert.equal(firstPushReactionReady(field.time-contactTime,target),false);
+  if(id==='pebble')assert.ok(Math.hypot(target.x-bridgeSite.pebble[0],target.z-bridgeSite.pebble[1])>1);
+  for(let i=0;i<46;i++)Field.tick(field,.02);
+  assert.equal(firstPushReactionReady(field.time-contactTime,target),true);
   const first=roadConversation(p,'halden','weaver');
   assert.match(first.line,/You’re a weaver/);
   assert.match(first.line,id==='pebble'?/pebble/:/timber/);

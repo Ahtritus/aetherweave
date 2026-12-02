@@ -5,7 +5,7 @@ import {dressSquare} from './square.mjs';
 import {actorSprite} from './sprites.mjs';
 import {bakery,buyBread,market,tradeCharge,villageClock,insureCart,checkMedicineDeadline} from './adventure.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
+import {box,round,tube,terrain,meadowGrass,instanceScenery,paintedMaterial} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
 import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
 import {recipes,itemNames,enemies,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies,engagedEnemy} from './adventure.mjs';
@@ -21,7 +21,7 @@ import {eventCastingKey,slotCount} from './casting-keys.mjs';
 import {setupQuickWeave} from './quick-weave.mjs';
 import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.mjs';
 import {activeRun as run} from './run-session.mjs';
-import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints} from './book-town.mjs';
+import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints,dressBookApproaches} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
@@ -32,7 +32,7 @@ import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 import {heardTopic,recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
-import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobRewards,wheelShaft} from './book-jobs.mjs';
+import {bookObjective,bookTrackLabels,bookTracks,cellarMarkVisible,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobReport,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {setupSpellWheel} from './spell-wheel.mjs';
 import {canAttuneSteam,recordSteamProof,steamBoiler,steamPhrase,steamReading} from './steam.mjs';
 const $=id=>document.getElementById(id),{progress,publicRun,sound}=run,{seed,chapter}=progress;
@@ -55,7 +55,7 @@ const cellarSite={id:'book_cellar',name:'Willow Inn cellar',x:0,z:-115,w:8,d:7};
 let inCellar=false;
 const barrier=(x,z,w,d,id)=>boxes.push({x,z,w,d,id});
 const outsideRelease=(x,z,r)=>publicRun&&(x<-(44-r)||x>82-r||Math.abs(z)>44-r||(x>46&&Math.abs(z)>21-r));
-const obstacle=(x,z,r=.32,id)=>inCellar?!insideFootprint(cellarSite,{x,z},-r):outsideRelease(x,z,r)||Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
+const obstacle=(x,z,r=.32,id)=>inCellar?(!insideFootprint(cellarSite,{x,z},-r)||blocked(x,z,cellarObstacles,r)):outsideRelease(x,z,r)||Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
 const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});forest(scene,progress.seed,barrier,enemies);
@@ -73,6 +73,7 @@ const millSite=buildings.find(b=>b.id==='mill')??{x:2,z:3};
 const smithSite=buildings.find(b=>b.id==='smith');
 const innSite=buildings.find(b=>b.id==='inn');
 const workPoints=bookOne?bookWorkPoints(smithSite,millSite):null;
+const clearPaths=bookOne?dressBookApproaches(scene,{inn:innSite,smith:smithSite,mill:millSite,temple:buildings.find(b=>b.id==='temple')}):[];
 const townSounds=[{id:'mill-water',kind:'water',x:millSite.x+2,z:millSite.z},{id:'mill-axle',kind:'mill',x:millSite.x,z:millSite.z},
  {id:'quay-water',kind:'water',x:-59,z:0},{id:'bird-grove',kind:'birds',x:11,z:10},
  {id:'yard-dog',kind:'dog',x:35,z:21},{id:'forge-hammer',kind:'work',x:smithSite.x,z:smithSite.z},
@@ -93,8 +94,10 @@ scene.traverse(mesh=>{
 const region=createRegion(scene,seed);
 const labels=document.createElement('div');labels.id='signs';$('view').append(labels);
 const exitPin=document.createElement('span');exitPin.className='room-exit';exitPin.textContent='Door to the street';exitPin.hidden=true;$('view').append(exitPin);
+const cellarPin=document.createElement('span');cellarPin.className='room-cue';cellarPin.textContent='Cider cask';cellarPin.hidden=true;$('view').append(cellarPin);
 function label(text,kind='building-sign'){const e=document.createElement('button');e.className=kind;e.textContent=text;labels.append(e);return e;}
-const questPin=label('Your destination','quest-pin'),nearPin=document.createElement('div');
+const questPin=label('Your destination','quest-pin'),nearPin=document.createElement('button');
+nearPin.type='button';nearPin.onclick=()=>interact();
 nearPin.className='near-pin';nearPin.hidden=true;$('view').append(nearPin);
 const interactKey=document.createElement('kbd'),interactLabel=document.createElement('span');
 interactKey.textContent='F';nearPin.append(interactKey,interactLabel);
@@ -124,9 +127,12 @@ function updateAfterAction(message){
  else if(message)say(message);
 }
 function finishJobReading(job,message){
- if(publicRun&&progress.bookTracked===job){progress.bookTracked='arrival';waypoint=null;routes.value='';}
+ if(job==='mill')clearJobTracking(job);
+ else if(publicRun&&(!progress.bookTracked||progress.bookTracked==='arrival'))trackTownJob(job);
  updateAfterAction(message);
 }
+function trackTownJob(job){progress.bookTracked=job;waypoint=null;routes.value='';}
+function clearJobTracking(job){if(publicRun&&progress.bookTracked===job)trackTownJob('arrival');}
 function purchase(cost,action){if(progress.gold<cost)return 'You need '+cost+' crowns.';const result=action();if(result===false)return 'You do not need that right now.';progress.gold-=cost;return result;}
 function heal(amount){if(player.props.HEALTH>=100)return false;player.props.HEALTH=Math.min(100,player.props.HEALTH+amount);return 'Recovered '+amount+' vitality.';}
 function buyTonic(){return purchase(market(progress).tonic,()=>{progress.bag.tonic=(progress.bag.tonic||0)+1;return 'Bought a healing tonic. Press R to drink it.';});}
@@ -240,6 +246,10 @@ function residentActions(row){
    ...(progress.flags.maeronMagnitude&&progress.flags.bookForgeLesson&&!progress.words.includes('KYREN')?[['Learn Kyren (Seek)',()=>{know(progress,'KYREN');return 'Maeron: Add Kyren to a launched bolt and it will bend toward the first target you mark. Try a saved fire bolt followed by + Seek in Quick Weave.';},'seek']]:[])
   ];
   if(row.id==='innkeeper')return [
+   ...(townJobReport(progress,'cellar')?[['Report on the marked cask',()=>{
+    progress.flags.willowVisited=true;clearJobTracking('cellar');
+    return 'Winter Press? That’s the one. I’ll fetch it for supper.';
+   },'cellar-lit']]:[]),
    ...(!progress.flags.willowVisited?[['Tell Elara you travelled with Halden',()=>{
     progress.flags.willowVisited=true;
     return 'Put your pack under the eaves. If Halden sent you, he can hear about the mud later. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
@@ -248,17 +258,15 @@ function residentActions(row){
    ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=>heardTopic(progress,'halden','weaver-stone')
     ?'“Under the bridge?” Elara sets her cup down. “I heard it through the cellar floor. I thought the sound was coming down the chimney.” She looks toward the shrine. “Ask Ilyen how many times she pulled the rope.”'
     :'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[]),
-   ...(progress.flags.bookCellarLit?[['Report on the marked cask',()=>{
-    progress.flags.willowVisited=true;
-    return 'Elara: Winter Press? That’s the one. I’ll fetch it for supper.';
-   },'cellar-lit']]:[]),
    ...(!progress.flags.bookCellarLesson?[[progress.flags.bookCellarLit?'Ask Elara to teach Hearth Light':'Ask about the dark cellar',()=>{
+    progress.flags.willowVisited=true;
     progress.flags.bookCellarLesson=true;know(progress,'LUMA','ORBIS','KAER','SAE','AEV');learn(progress,'cellar_lamp');
-    return (progress.flags.bookCellarLit?'You managed the cellar already. Here’s a light you can keep beside you.':'My tapers won’t take in the damp. The cask at the far end has a chalk mark. Any light bright enough to read it will do.')+
-     ' Hearth Light is in your Grimoire. It follows you until your aether runs out or you release it with Backspace. Try it on the old tablet outside the shrine, too.';
+    return (progress.flags.bookCellarLit?'You managed the cellar already. Here’s a light you can keep beside you.':'The chalk is already on the large cask across from the stairs. Bring a light close enough to read it.')+
+     ' Hearth Light follows you after you cast it. Press Backspace to release it. If you’re out of aether, draw from the town well or rent a room here.';
    },'cellar']]:[]),
-   ...(progress.flags.bookCellarLesson&&workings.ready?.selection.id!=='cellar_lamp'?[['Ready Hearth Light',()=>{
-    readyWorking({id:'cellar_lamp'});return 'Hearth Light is ready. In the cellar, switch to Cast mode with Q if needed, then click.';
+   ...(progress.flags.bookCellarLesson&&workings.ready?.selection.id!=='cellar_lamp'?[[(progress.flags.bookCellarLit?'Ready Hearth Light':'Ready Hearth Light and go down'),()=>{
+    readyWorking({id:'cellar_lamp'});mouse.setCastMode();
+    return progress.flags.bookCellarLit?'Hearth Light is ready. Click in Cast mode to light it.':enterCellar();
    }]]:[]),
    ['Go down to the cellar',enterCellar],
    ...(publicRun&&progress.flags.bookNightWitness&&!progress.flags.bookOpeningComplete?[['Tell Elara what Ilyen heard',()=>{
@@ -272,20 +280,24 @@ function residentActions(row){
    ['Rest by the hearth until dawn',()=>restAtWillow(false)]
   ];
   if(row.id==='odo')return [
-   ...(!progress.flags.bookForgeLesson?[['Ask about the cold forge',()=>{
+   ...(townJobReport(progress,'forge')?[['Tell Edric the coals caught',()=>{
+    clearJobTracking('forge');
+    return 'The coals have held. Six crowns for your work. If you’re staying in town, Elara keeps a room at the Willow Inn.';
+   },'forge-lit']]:[]),
+   ...(!progress.flags.bookForgeLesson?[[(progress.flags.bookForgeLit?'Ask about fire workings':'Ask about the cold forge'),()=>{
     progress.flags.bookForgeLesson=true;know(progress,'VAEL','DRAEV','TOV','NYR');learn(progress,'rekindle');learn(progress,'quench');
-    return 'Edric: Put a fire bolt into the bed and the dry kindling will catch. Or try Banked Ember. My grandfather’s working revives yesterday’s heat. There’s a spare frame for trying fire and water.';
+    if(publicRun&&!progress.flags.bookForgeLit)trackTownJob('forge');
+    return 'Banked Ember revives yesterday’s heat. A fire bolt can kindle it too. The working coals are right beside me. The bed on the other side of the door is for practice.';
    },'cold-coals']]:[]),
    ...(progress.flags.bookForgeLesson?[
-    ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Fire, Launch and Selected object.';}],
-    ['Ready Banked Ember',()=>{closeConversation();readyWorking({id:'rekindle'});return 'Banked Ember readied. Aim at the forge coals.';}],
     ...(progress.flags.bookForgeLit?[
-     ['Ask how the forge is running',()=> 'Edric: The coals have held. Your payment should see you through the next few nights.','forge-lit'],
      ['Ask about the brass vane',()=>{
       progress.flags.bookSteamClue=true;
       return 'Edric: The copper pot needs both water and heat. Try one without the other and read the gauge. When the vapour stays in the pipe, it lifts the brass vane. There’s a word scratched beneath the catch.';
      },'steam-clue']
-    ]:[])
+    ]:[]),
+    ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Fire, Launch and Selected object.';}],
+    ['Ready Banked Ember',()=>{closeConversation();readyWorking({id:'rekindle'});mouse.setCastMode();return 'Banked Ember ready. Click the marked forge coals beside Edric.';}]
    ]:[])
   ];
   if(row.id==='miller')return [
@@ -411,29 +423,37 @@ if(shrineLens){
  shrineLens.props.SOOT=progress.flags.bookSteamLensClean?0:1;soot.visible=shrineLens.props.SOOT>0;
  if(!soot.visible)shrineLens.description='The clean glass reveals a scratched dedication.';
 }
+const cellarObstacles=[];
 const cellarShell=bookOne?makeCellar():null;
+let caskChalk;
 function makeCellar(){
  const b=cellarSite,g=new T.Group(),shell=new T.Group(),roomFrame=new T.Group();
  g.position.set(b.x,0,b.z);
- box(roomFrame,0x706453,0,-.11,0,b.w,.22,b.d);
+ box(roomFrame,0x686356,0,-.11,0,b.w,.22,b.d).material=paintedMaterial(0x686356,'stone');
+ box(roomFrame,0x625547,0,.22,-b.d/2,b.w,.44,.25);
  for(const side of [-1,1]){
-  box(roomFrame,0x74695d,side*b.w/2,.85,0,.25,1.7,b.d);
-  box(roomFrame,0x665d55,0,.65,side*b.d/2,b.w,1.3,.25);
-  for(const z of [-2.4,-1.15,.1,1.35]){
-   tube(roomFrame,0x795438,side*2.84,.45,z,.41,.9);
-   for(const y of [.25,.65])tube(roomFrame,0x3e3a32,side*2.84,y,z,.43,.068);
+  box(roomFrame,0x74695d,side*b.w/2,.28,0,.25,.56,b.d);
+  box(roomFrame,0x665d55,side*2.45,.24,b.d/2,3.1,.48,.25);
+  for(const z of side===-1?[-2.55,-1.24,.55,1.65]:[-1.8,-.58,1.2]){
+   const x=side*2.88;
+   tube(roomFrame,0x795438,x,.45,z,.43,.9);
+   for(const y of [.25,.65])tube(roomFrame,0x3e3a32,x,y,z,.45,.068);
+   cellarObstacles.push({x:b.x+x,z:b.z+z,w:.74,d:.74});
   }
  }
+ box(roomFrame,0x514437,1.56,.3,-2.49,.78,.6,.64);
+ box(roomFrame,0x867458,1.56,.62,-2.49,.84,.09,.72);
+ cellarObstacles.push({x:b.x+1.56,z:b.z-2.49,w:.78,d:.64},{x:b.x,z:b.z-2.3,w:.93,d:.93});
  return {b,g,shell,roomFrame};
 }
 function enterCellar(){
  closeConversation();
  inCellar=true;Object.assign(player,{x:cellarSite.x,z:cellarSite.z+2.62,y:0,vx:0,vy:0,vz:0});
- return progress.flags.bookCellarLit?'Back in the Willow Inn cellar.':'Find the chalk mark on the last cask.';
+ return '';
 }
 function leaveCellar(){
  closeConversation();inCellar=false;Object.assign(player,{x:innSite.x,z:innSite.z+2.75,y:0,vx:0,vy:0,vz:0});
- return 'Back in the Willow Inn.';
+ return '';
 }
 if(bookOne)prop('cellar_hatch',innSite.x+2.65,innSite.z-.55,g=>{
  box(g,0x3f3025,0,.035,0,1.52,.07,1.24);
@@ -442,9 +462,11 @@ if(bookOne)prop('cellar_hatch',innSite.x+2.65,innSite.z-.55,g=>{
  box(g,0xa69066,0,.13,.34,.25,.065,.075);
 },'A timber hatch leads to the Willow Inn cellar.',()=>[['Go down to the cellar',enterCellar]],{solid:false}).name='Cellar hatch';
 const ciderCask=bookOne?prop('cellar_cask',cellarSite.x,cellarSite.z-2.3,g=>{
- tube(g,0x976744,0,.52,0,.55,1.04);
- for(const y of [.2,.85])tube(g,0x3d3830,0,y,0,.57,.075);
- box(g,0xd4cb9b,0,.63,.544,.19,.12,.03);
+ tube(g,0xa0744a,0,.55,0,.66,1.1);
+ for(const y of [.28,.9])tube(g,0x3d3830,0,y,0,.68,.075);
+ tube(g,0x785534,0,1.1,0,.58,.055);
+ caskChalk=new T.Group();g.add(caskChalk);
+ for(const angle of [-.65,.65])box(caskChalk,0xede0b6,0,1.139,0,.39,.019,.055).rotation.y=angle;
 },'An old cask with a chalk mark.',()=>[['Read the chalk mark',()=>progress.flags.bookCellarLit?'The chalk mark reads “Winter Press”.':'Bring a light close enough to read the chalk.']],{solid:false}):null;
 if(ciderCask)ciderCask.name='Marked cider cask';
 const cellarSteps=bookOne?prop('cellar_steps',cellarSite.x,cellarSite.z+2.9,g=>{
@@ -754,7 +776,8 @@ function showPanel(){
  const e=conversation,open=!!e;
  $('panel').hidden=!open;$('narration').hidden=open;$('storyDock').classList.toggle('conversation',open);if(!open)return;
  $('kind').textContent=e.kind||'Greywood';$('title').textContent=e.name;
- $('info').textContent=e.result||(e.id==='miller'?millerGreeting(e.description):e.description)||'A creature of the Greywood.';
+ const greeting=bookOne&&e.id==='odo'&&progress.flags.bookForgeLit?'The coals are holding. I can get back to the iron.':e.id==='miller'?millerGreeting(e.description):e.description;
+ $('info').textContent=e.result||greeting||'A creature of the Greywood.';
  const portrait=$('portrait');
  portrait.dataset.style=e.style||(e.talkable?'person':'object');portrait.style.setProperty('--coat','#'+(e.color||0x667d73).toString(16).padStart(6,'0'));
  const actions=$('actions');actions.replaceChildren();
@@ -780,6 +803,8 @@ function inReach(e){
  return e?.actions && e.g?.visible!==false && Math.abs((e.y||0)-player.y)<2 && distance(e)<=3.2 && !field.lineBlocked(player,e);
 }
 function promptFor(e){
+ if(bookOne&&e.id==='odo'&&townJobReport(progress,'forge'))return 'Report the lit forge to Edric';
+ if(bookOne&&e.id==='innkeeper'&&townJobReport(progress,'cellar'))return 'Report the marked cask to Elara';
  return e.talkable?'Talk to '+e.name:(e.actions()[0]?.[0]||e.name);
 }
 function interact(e=nearby){
@@ -839,10 +864,10 @@ function projectileAim(){
 function followPlayer(dt){
  if(interiors.current){
   const {b}=interiors.current,aspect=innerWidth/innerHeight;
-  const halfHeight=Math.max((b.d+2.65)/1.8,(b.w+2.4)/(2*aspect));
+  const halfHeight=Math.max((b.d+3.4)/1.8,(b.w+2.4)/(2*aspect));
   Object.assign(roomCamera,{top:halfHeight,bottom:-halfHeight,right:halfHeight*aspect,left:-halfHeight*aspect});
   roomCamera.updateProjectionMatrix();
-  const x=b.x+surveyOffset.x,z=b.z+.78+surveyOffset.z;
+  const x=b.x+surveyOffset.x,z=b.z+.38+surveyOffset.z;
   roomCamera.position.set(x,22,z+6.2);roomCamera.lookAt(x,0,z);roomCamera.updateMatrixWorld();
   return;
  }
@@ -974,8 +999,22 @@ function lessonStage(){
  return progress.tutorialRecipe&&progress.custom.some(recipe=>recipe.id===progress.tutorialRecipe)?'light':'write';
 }
 function currentObjective(){
+ if(inCellar){
+  if(progress.flags.bookCellarLit)return {title:'Return upstairs',fieldHint:townJobReport(progress,'cellar')?'Use the stairs and tell Elara the cask reads “Winter Press.”':'Use the stairs to return to the Willow Inn.'};
+  const ready=workings.ready;
+  let fieldHint='Return upstairs and ask Elara about the dark cellar, or ready a light in your Grimoire (G).';
+  if(field.effects.some(effect=>effect.op==='EMIT'&&insideFootprint(cellarSite,objects[effect.id]||player)))fieldHint='Bring the light close to the large cask across from the stairs.';
+  else if(/^luma\b/i.test(aethariPhrase(ready?.formula||'')||'')){
+   fieldHint=player.props.AETHER===0?'Out of aether. Go upstairs to rent a room, or draw from the town well.':
+    `${mouse.mode==='cast'?'Click':'Press Q for Cast, then click'} to cast ${ready.name}. Bring the light to the far cask.`;
+  }
+  return {title:'Read the chalk on the cider cask',fieldHint};
+ }
  if(publicRun&&(!progress.bookTracked||progress.bookTracked==='arrival'||progress.bookTracked==='night'&&progress.flags.bookNightWitness))return releaseObjective(progress);
- if(bookOne)return bookObjective(progress);
+ if(bookOne){
+  const objective=bookObjective(progress);
+  return progress.bookTracked==='forge'&&['odo','forge_coals'].includes(objective.target)&&!conversation?{...objective,fieldHint:objective.hint}:objective;
+ }
  switch(lessonStage()){
   case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Use 1–8 to equip a spell. Press Q for Cast, then click the dummy.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
@@ -1129,7 +1168,9 @@ function drawMap(){
  if(dest){ctx.strokeStyle='#efd08d';ctx.beginPath();ctx.arc(sx(dest.x),sz(dest.z),8,0,Math.PI*2);ctx.stroke();}
  ctx.fillStyle='#28494a';ctx.beginPath();ctx.arc(sx(player.x),sz(player.z),5,0,Math.PI*2);ctx.fill();ctx.fillText('You',sx(player.x),sz(player.z)+18);
 }
-$('mapButton').onclick=()=>{drawMap();openDialog('map');};
+let resumeAfterMap=false;
+$('mapButton').onclick=()=>{resumeAfterMap=aiming;drawMap();openDialog('map');};
+$('map').addEventListener('close',()=>{if(resumeAfterMap)startAim();resumeAfterMap=false;});
 $('track').onclick=()=>{waypoint=null;routes.value='';$('mapButton').click();};
 questPin.onclick=()=>$('mapButton').click();
 function routeMarker(dest){
@@ -1199,6 +1240,7 @@ function refreshHUD(){
  bakery(progress);restock(market(progress).tonic===4);const clock=villageClock(progress);$('clock').textContent='Day '+clock.day+' · '+String(clock.hour).padStart(2,'0')+':'+String(clock.minute).padStart(2,'0');
  const q=currentObjective(),dest=getDestination(),chapter=trackedQuest(progress);
  $('objectiveTitle').textContent=q.title;$('objectiveHint').textContent=q.hint;$('objectiveHint').hidden=!q.hint;$('track').textContent=dest?'Map · '+Math.round(distance(dest))+' m':'Map';$('district').textContent=interiorName||(bookOne&&player.x>39?'East gate':player.x>112&&player.z>3?'Lower sluice':player.x>96?'Old watchtower':player.x>48?'Greywood frontier':player.x<-45?'Lowwater Quay':player.z>45?'Southgate Fair':player.z<-9?'Charter Ward':player.z>24?'Southgate quarter':'Town square');$('chapter').textContent=bookOne?'The Whisper Beneath':chapters[chapter];
+ const fieldHint=$('firstCastHint');fieldHint.hidden=!q.fieldHint;fieldHint.textContent=q.fieldHint||'';
  $('waterskin').hidden=!progress.flags.sluiceStarted;$('waterskin').textContent='Waterskin · '+Number(field.water.toFixed(2))+' / '+SpellEngine.wardWaterCapacity+' L';
  const ready=workings.ready;renderReadied($('weaveActive'),ready,progress.castingKeys);$('weaveKey').textContent=progress.quickWeaveKey;
  const key=ready?.slot+'|'+progress.slots.join(',')+'|'+progress.castingKeys.join(',')+'|'+progress.learned.join(',')+'|'+progress.custom.map(s=>s.id+':'+s.name).join(',');
@@ -1267,7 +1309,7 @@ field.onShotEnd=(shot,outcome)=>{
 };
 const effectsLayer=new T.Group();scene.add(effectsLayer);
 const spellEffects=createSpellEffects(effectsLayer);
-meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves);
+meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves,bookOne?(x,z)=>blocked(x,z,clearPaths,.16)||buildings.some(b=>insideFootprint(b,{x,z},.34)):undefined);
 const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
 function showLift(o){
@@ -1328,9 +1370,9 @@ function frame(now){
   if(forge){
    forge.draw();kindling.draw();
    if(checkForge(progress,forge.bed)){
-    sound.cue('discovery');finishJobReading('forge',`Edric’s coals are ready for the first iron. Earned ${townJobRewards.forge} crowns.`);
+    sound.cue('discovery');finishJobReading('forge',`The forge is lit. Earned ${townJobRewards.forge} crowns. Speak to Edric beside the coals.`);
    }
-   if(inCellar&&checkCellar(progress,ciderCask))finishJobReading('cellar',`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
+   if(inCellar&&checkCellar(progress,ciderCask))finishJobReading('cellar',`The chalk reads “Winter Press.” Earned ${townJobRewards.cellar} crowns. Tell Elara upstairs.`);
    if(checkMill(progress,millAxle))finishJobReading('mill',`The mill catches and runs. Earned ${townJobRewards.mill} crowns.`);
    if(bookWheel)bookWheel.rotation.z=-millAxle.shaft.angle;
    beanLeaves.scale.y=.35+garden.props.GROWTH;
@@ -1421,9 +1463,15 @@ function frame(now){
  $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
  if(inside){questPin.hidden=true;exitPin.textContent=inCellar?'Stairs to the inn':'Door to the street';positionPin(exitPin,inside.b.x,.05,inside.b.z+inside.b.d/2+(inCellar?-.45:.34),true);}
  else{exitPin.hidden=true;updateQuestPin();}
+ if(inCellar){
+  caskChalk.visible=cellarMarkVisible(ciderCask)||!!progress.flags.bookCellarLit;
+  cellarPin.textContent=progress.flags.bookCellarLit?'Winter Press':'Cider cask';
+  positionPin(cellarPin,ciderCask.x,1.2,ciderCask.z);
+ }else cellarPin.hidden=true;
  const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e)&&(!e.talkable||availableTopics(e).length));
- const preferred=mouse.mode==='select'?mouse.selected:hovered;
- nearby=(candidates.includes(preferred)?preferred:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
+ const preferred=mouse.mode==='select'&&candidates.includes(mouse.selected)?mouse.selected:null;
+ const report=bookOne&&candidates.find(e=>e.id==='odo'&&townJobReport(progress,'forge')||e.id==='innkeeper'&&townJobReport(progress,'cellar'));
+ nearby=preferred||report||(candidates.includes(hovered)?hovered:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
  nearPin.hidden=!nearby;
  if(nearby){
   interactLabel.textContent=promptFor(nearby);

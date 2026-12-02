@@ -4,8 +4,9 @@ import '../compiler.js';
 import '../engine.js';
 import '../field.js';
 import {drawAether,engagedEnemy,know,learn,newProgress,prepareCast,restAtInn,restoreProgress,spawnEnemy,tradeCharge} from './adventure.mjs';
-import {bookObjective,checkCellar,checkForge,checkMill,combustible,finishTownJob,hearNightBell,townJobRewards,wheelShaft} from './book-jobs.mjs';
+import {bookObjective,checkCellar,checkForge,checkMill,combustible,finishTownJob,hearNightBell,townJobReport,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {musicStep} from './audio.mjs';
+import {recordTopic} from './dialogue.mjs';
 
 function setup(){
  const progress=newProgress(4,'book-one'),field=Field.create();field.regen=0;
@@ -46,6 +47,23 @@ test('wetting hot kindling cools and extinguishes it, creating vapour without te
  assert.equal(coals.props.BURNING,false);
  assert.ok(field.impacts.some(impact=>impact.resource==='VAPOUR'));
  assert.equal(progress.words.includes('VANYR'),false);
+});
+
+test('lit jobs track their report until its dialogue is read, including after reload',()=>{
+ for(const [job,speaker,topic] of [['forge','odo','forge-lit'],['cellar','innkeeper','cellar-lit']]){
+  const {progress}=setup();
+  progress.bookTracked=job;progress.flags.bookForgeLesson=true;
+  assert.equal(townJobReport(progress,job),false);
+  assert.equal(finishTownJob(progress,job),true);
+  const loaded=restoreProgress(progress);
+  assert.equal(bookObjective(loaded).target,speaker);
+  assert.equal(townJobReport(loaded,job),true);
+  recordTopic(loaded,speaker,topic,speaker,'Report','Thank you.');
+  assert.equal(townJobReport(restoreProgress(loaded),job),false);
+  assert.equal(bookObjective(loaded).target,undefined);
+  assert.equal(finishTownJob(loaded,job),false);
+  assert.equal(loaded.gold,18+townJobRewards[job]);
+ }
 });
 
 test('Push moves an engaged wolf during its windup and its health display eligibility ends at sanctuary',()=>{

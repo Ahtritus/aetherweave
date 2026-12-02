@@ -35,8 +35,8 @@ export function setupInteriors(street){
    if(room){
     scene.add(room);
     const cellar=building.b?.id==='book_cellar';
-    light.intensity=cellar?.075:1.55;
-    fill.intensity=cellar?.1:1.45;
+    light.intensity=cellar?.38:1.55;
+    fill.intensity=cellar?.55:1.45;
     light.target.position.copy(room.position);
     light.position.copy(room.position).add(new T.Vector3(-7,12,5));
    }

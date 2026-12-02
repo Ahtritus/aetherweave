@@ -25,6 +25,34 @@ export function bookWorkPoints(smith,mill){
   beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11},lens:{x:28.1,z:-10.45}};
 }
 
+export function dressBookApproaches(scene,{inn,smith,mill,temple}){
+ const clear=[];
+ function footway(points,color){
+  for(let i=1;i<points.length;i++){
+   const [x,z]=points[i-1],[endX,endZ]=points[i],dx=endX-x,dz=endZ-z;
+   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.64));
+   for(let step=0;step<steps;step++){
+    const t=step/steps,offset=.10*Math.sin(step*2.3+i);
+    const stone=round(scene,color,x+dx*t+offset,.071,z+dz*t-offset,.38+Math.abs(offset),.055,.31+Math.abs(offset));
+    stone.rotation.y=step*.67;
+    clear.push({x:stone.position.x,z:stone.position.z,w:.93,d:.86});
+   }
+  }
+ }
+ const innFront=inn.z+inn.d/2;
+ footway([[inn.x+6.9,2],[inn.x+6.4,innFront-.43],[inn.x+4.8,innFront+1.8],[inn.x,innFront+2]],0x9b947b);
+ const forgeFront=smith.z+smith.d/2;
+ const yard=box(scene,0x79705e,smith.x+.04,.052,forgeFront+1.68,6.9,.095,3.5);
+ yard.material=paintedMaterial(0x79705e,'stone');
+ clear.push({x:yard.position.x,z:yard.position.z,w:7.0,d:3.65});
+ footway([[smith.x-1,forgeFront+3.35],[smith.x-1.6,forgeFront+5.6],[smith.x+.6,0]],0x8c897c);
+ const millFront=mill.z+mill.d/2;
+ footway([[mill.x,millFront+1.5],[mill.x+1.5,millFront+2.7],[mill.x+4.5,millFront+3.9]],0xa8a18c);
+ const shrineFront=temple.z+temple.d/2;
+ footway([[39.1,shrineFront+2.0],[temple.x+3.5,shrineFront+2.2],[temple.x,shrineFront+1.75]],0x9e9c96);
+ return clear;
+}
+
 function wood(g,color,...dimensions){
  const m=box(g,color,...dimensions);m.material=paintedMaterial(color,'wood');return m;
 }
