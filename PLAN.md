@@ -51,23 +51,23 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.11 Make selection, casting and survey accessible with one mouse button or trackpad. Q toggles Select and Cast, primary drag pans without spending, and the compact HUD has a scenery toggle.
 - [x] M03.12 Give the caravan and standing stone illustrated, player-paced story readers with glyph or reply actions. Record image provenance.
 - [x] M03.13 Remember topics by speaker and topic, retire read replies, keep their journal entries across reload, and leave repeatable services available.
-- [ ] M03.14 Revisit the opening storyboard’s vertical scroll and review the music against the road, town and combat scenes.
+- [x] M03.14 Revisit the opening storyboard’s vertical scroll and review the music against the road, town and combat scenes.
 
 ## M04 · Use and edit spells in town
 
 **Depends on M02.1–M02.3.** M03 art can advance alongside functional work.
 
-Implementation through M04.8 and the paired M03.14 and M05.11 follow-ups are ready for a live Book I run. Keep the boxes open until the player-facing evidence in [STATUS.md](STATUS.md) is recorded.
+The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual testing. Automated results and the browser access limitation are recorded in [STATUS.md](STATUS.md).
 
-- [ ] M04.1 Give Maeron a demonstration and teach Min and Ghar. Preview, cast and compare five magnitude tiers on the same target. Attach Greater to essence and to form on a bench fixture and verify that size and intensity change independently. Save an edit and preserve its prepared slot.
-- [ ] M04.2 Make Edric's forge accept two routes, kindling fresh fire or reviving existing embers with an inherited working. The coal temperature completes the job. A repeat visit after reload shows the hot forge and one payment.
-- [ ] M04.3 Complete Elara's cellar with a portable light. Bind it to Self, sustain it while walking and release it. Verify anchor loss or empty aether ends upkeep. Give the player another reason to equip it outside the cellar.
-- [ ] M04.4 Restore the mill using water flow or a taught rotation working. Verify actual shaft motion, an NPC response and persistent completion. Let the gardener demonstrate Life through an inherited expression. The player can reach the inn after any one job.
-- [ ] M04.5 Finish HUD, journal, map and trade for this route. Buy, cancel, rest, replenish and revisit. Test a player who spends all starting crowns. Verify ordinary jobs and the night quest can be tracked independently.
-- [ ] M04.6 Verify a shared heat operation on a combustible prop using two different casts. Wet the burning prop and observe cooling or extinction. Check that an environmental vapour effect and attunement to Steam have independent state.
+- [x] M04.1 Give Maeron a demonstration and teach Min and Ghar. Preview, cast and compare five magnitude tiers on the same target. Attach Greater to essence and to form on a bench fixture and verify that size and intensity change independently. Save an edit and preserve its prepared slot.
+- [x] M04.2 Make Edric's forge accept two routes, kindling fresh fire or reviving existing embers with an inherited working. The coal temperature completes the job. A repeat visit after reload shows the hot forge and one payment.
+- [x] M04.3 Complete Elara's cellar with a portable light. Bind it to Self, sustain it while walking and release it. Verify anchor loss or empty aether ends upkeep. Give the player another reason to equip it outside the cellar.
+- [x] M04.4 Restore the mill using water flow or a taught rotation working. Verify actual shaft motion, an NPC response and persistent completion. Let the gardener demonstrate Life through an inherited expression. The player can reach the inn after any one job.
+- [x] M04.5 Finish HUD, journal, map and trade for this route. Buy, cancel, rest, replenish and revisit. Test a player who spends all starting crowns. Verify ordinary jobs and the night quest can be tracked independently.
+- [x] M04.6 Verify a shared heat operation on a combustible prop using two different casts. Wet the burning prop and observe cooling or extinction. Check that an environmental vapour effect and attunement to Steam have independent state.
 
-- [ ] M04.7 Deliver the radial wheel and editable loadouts. Choose a binding compatible with one-button casting, and check previous active spell, center cancel, pointer and keyboard selection, optional solo slowdown and persistence of slot references.
-- [ ] M04.8 Deliver Quick Weave recipe extensions and Alt + scroll. Add Greater twice or Seek to an eligible base recipe, preview the updated quote and verify five magnitude tiers, attunement checks, original recipe preservation and ordinary zoom outside the overlay.
+- [x] M04.7 Deliver the radial wheel and editable loadouts. Choose a binding compatible with one-button casting, and check previous active spell, center cancel, pointer and keyboard selection, optional solo slowdown and persistence of slot references.
+- [x] M04.8 Deliver Quick Weave recipe extensions and Alt + scroll. Add Greater twice or Seek to an eligible base recipe, preview the updated quote and verify five magnitude tiers, attunement checks, original recipe preservation and ordinary zoom outside the overlay.
 
 ## M05 · Research and fight with authored magic
 
@@ -84,7 +84,7 @@ Implementation through M04.8 and the paired M03.14 and M05.11 follow-ups are rea
 
 - [ ] M05.9 Deliver optional hold-to-weave word bindings. Build the fire ring through a live sequence, release to equip and click to cast. Compare it to a typed phrase. Test conflicting keys, cancel, invalid sequence and focus loss.
 - [ ] M05.10 Exercise compiled targeting and gestures on projectile, area, directional, self, object and multi-point fixtures. Check charged release, channel end, toggle cancellation, switching with a bound working active, shared upkeep at exhaustion and cancellation before placement commits. Play the Veilgate casting encounter in the casting spec and save the improvised spell from recents.
-- [ ] M05.11 Clear stale hostile health displays when the player disengages or returns to town. Make Force Push recognize eligible movable wolves without permitting pushes on fixed scenery or invalid targets.
+- [x] M05.11 Clear stale hostile health displays when the player disengages or returns to town. Make Force Push recognize eligible movable wolves without permitting pushes on fixed scenery or invalid targets.
 
 ## M06 · The Whisper Beneath
 
