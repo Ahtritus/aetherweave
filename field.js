@@ -61,17 +61,20 @@
     if(length<.001)throw Error('Step away from the selected object to push it.');
     return {a,targetDistance,vector:{dx:dx/length,dz:dz/length}};
   }
+  function insufficientAether(s,required,fallback){
+    return Object.assign(Error(s.emptyAetherMessage||fallback),{code:'insufficient-aether',required,available:s.objects.self.props.AETHER});
+  }
   function quote(s,n,aim,{checkAether=true}={}){
     const self=s.objects.self,obj=id=>inReach(s,id,n.reach??n.expr?.reach);
     if(n.op==='IMPULSE'){
       const spec=SpellEngine.impulseSpec(n.definition),cost=spec.cost;
+      if(checkAether && self.props.AETHER<cost)throw insufficientAether(s,cost,'Not enough aether.');
       let target;
       try{target=resolveImpulse(s,n,spec);}
       catch(error){
         if(checkAether)throw error;
         return {cost,warning:error.message};
       }
-      if(checkAether && self.props.AETHER<cost)throw Error(s.emptyAetherMessage||'Not enough aether.');
       return {...target,cost,impulse:spec.impulse};
     }
     if(n.op==='WARD'){
@@ -79,14 +82,14 @@
       if(checkAether){
         const ward=wardPlacement(s,n,aim);
         if(!(s.water>=n.amount))throw Error('Your waterskin needs '+n.amount+' L. Refill with Anwen or at the catch basin.');
-        if(self.props.AETHER+1e-9<cost)throw Error(s.emptyAetherMessage||'Insufficient charge.');
+        if(self.props.AETHER+1e-9<cost)throw insufficientAether(s,cost,'Insufficient charge.');
         return {cost,ward};
       }
       return {cost};
     }
     if(n.op==="PROJECT"&&(aim||n.radial)){
       const spec=SpellEngine.projectileSpec(n,0);
-      if(checkAether&&self.props.AETHER<spec.cost)throw Error(s.emptyAetherMessage||"Insufficient charge.");
+      if(checkAether&&self.props.AETHER<spec.cost)throw insufficientAether(s,spec.cost,'Insufficient charge.');
       if(n.radial)return {cost:spec.cost,spec};
       const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
       if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
@@ -108,15 +111,22 @@
       const supply=water?a.props.VOLUME:Math.max(0,(a.props.TEMPERATURE+273.15)*thermal(a));
       const room=water?b.props.CAPACITY-b.props.VOLUME:Infinity;
       amount=Math.min(n.amount,supply,room,ae/price);
-      if(amount<=0.00001)throw Error(supply<=0?"Source is empty.":room<=0?"Destination is full.":"Your aether reserve is empty.");
-      if(!n.partial && amount<n.amount)throw Error("Insufficient supply, space or charge for an exact transfer.");
+      if(amount<=0.00001){
+        if(supply<=0||room<=0)throw Error(supply<=0?'Source is empty.':'Destination is full.');
+        if(checkAether&&ae/price<=0.00001)throw insufficientAether(s,Math.min(n.amount,supply,room)*price,'Your aether reserve is empty.');
+        throw Error('Too little material can be transferred.');
+      }
+      if(!n.partial && amount<n.amount){
+        if(supply>=n.amount&&room>=n.amount)throw insufficientAether(s,n.amount*price,'Insufficient supply, space or charge for an exact transfer.');
+        throw Error('Insufficient supply, space or charge for an exact transfer.');
+      }
       cost=amount*price;
     }else if(n.op==="SENSE")cost=0.1*loss;
     else {
       cost=n.op==='EMIT'?n.strength*n.duration*.009*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
       if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
     }
-    if(checkAether&&ae+1e-9<cost)throw Error(s.emptyAetherMessage||"Insufficient charge. Visit the exchange or gather ambient aether.");
+    if(checkAether&&ae+1e-9<cost)throw insufficientAether(s,cost,'Insufficient charge. Visit the exchange or gather ambient aether.');
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){

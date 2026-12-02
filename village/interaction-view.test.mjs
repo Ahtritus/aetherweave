@@ -3,17 +3,83 @@ import test from 'node:test';
 import * as T from 'three';
 import {createAmbience,localSound} from './ambience.mjs';
 import {enteredBuilding,setupInteriors} from './interiors.mjs';
-import {pointerAction,pointerModes} from './pointer.mjs';
+import {pointerAction,pointerModes,setupPointer} from './pointer.mjs';
+import {castNotice,setupFieldHud} from './field-hud.mjs';
 
-test('only short left gestures select or cast in their matching mode',()=>{
+test('a right click casts, a drag never casts, and a left click follows the chosen mode',()=>{
  assert.deepEqual(pointerModes,['select','cast','explore']);
  assert.equal(pointerAction('select',0,0),'select');
  assert.equal(pointerAction('cast',0,1),'cast');
  for(const mode of pointerModes){
   assert.equal(pointerAction(mode,0,6),null);
-  assert.equal(pointerAction(mode,2,0),null);
+  assert.equal(pointerAction(mode,2,6),null);
  }
+ assert.equal(pointerAction('select',2,0),'cast');
+ assert.equal(pointerAction('cast',2,0),'cast');
+ assert.equal(pointerAction('explore',2,0),null);
  assert.equal(pointerAction('explore',0,0),null);
+});
+
+test('the cast notice separates low reserve from targeting errors',()=>{
+ const recovery='Draw aether from the standing stone.';
+ assert.deepEqual(castNotice({code:'insufficient-aether',required:5,available:0},recovery),{
+  title:'Not enough aether',detail:'5 ae needed · 0 ae available. Draw aether from the standing stone.',low:true
+ });
+ assert.deepEqual(castNotice(Error('Aim at a movable object.'),recovery),{
+  title:'Cast failed',detail:'Aim at a movable object.',low:false
+ });
+});
+
+test('the field input listeners separate pan, selection, cast and interrupted gestures',t=>{
+ const canvas=new EventTarget(),attrs=new Map(),captures=new Set(),pan=[],casts=[];
+ const buttons=pointerModes.map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
+ const label={textContent:''},reading={hidden:true,querySelector:()=>label};
+ const elements={pointerModes:{dataset:{},querySelectorAll:()=>buttons},pointerReading:reading,selectedReading:{...reading}};
+ canvas.setPointerCapture=id=>captures.add(id);
+ canvas.hasPointerCapture=id=>captures.has(id);
+ canvas.releasePointerCapture=id=>captures.delete(id);
+ globalThis.document={getElementById:id=>elements[id],body:{dataset:{},classList:{add(){},remove(){}}}};
+ t.after(()=>delete globalThis.document);
+ const subject={name:'Loose beam',kind:'Object'};
+ const mouse=setupPointer({canvas,enabled:()=>true,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),recenter(){},redraw(){},focus(){}});
+ const send=(type,button,x,y=0)=>canvas.dispatchEvent(Object.assign(new Event(type),{pointerId:1,button,clientX:x,clientY:y}));
+ send('pointerdown',0,10);send('pointerup',0,10);
+ assert.equal(mouse.selected,subject);assert.equal(casts.length,0);
+ send('pointerdown',2,10);send('pointermove',2,12);send('pointerup',2,12);
+ assert.deepEqual(casts,['cast']);assert.deepEqual(pan,[]);
+ send('pointerdown',2,10);send('pointermove',2,12);send('pointermove',2,20);send('pointermove',2,24);send('pointerup',2,24);
+ assert.deepEqual(pan,[[10,0],[4,0]]);assert.equal(casts.length,1);
+ send('pointerdown',2,10);mouse.suspend();send('pointerup',2,10);
+ assert.equal(casts.length,1);assert.equal(captures.size,0);
+ buttons[2].onclick();send('pointerdown',2,10);send('pointerup',2,10);
+ assert.equal(casts.length,1);
+ mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
+});
+
+test('the compact HUD toggles its controls and shows a low-reserve notice in scenery view',t=>{
+ const makeNode=()=>{
+  const classes=new Set(),attrs=new Map();
+  return {textContent:'',hidden:true,classList:{
+   has:name=>classes.has(name),contains:name=>classes.has(name),remove:name=>classes.delete(name),
+   toggle(name,on=!classes.has(name)){if(on)classes.add(name);else classes.delete(name);return on;}
+  },getAttribute:name=>attrs.get(name),setAttribute:(name,value)=>attrs.set(name,value)};
+ };
+ const elements=Object.fromEntries(['storyDock','fieldTools','sceneryView','fieldNotice','noticeTitle','feedback','fieldAnnounce','objectiveDetails'].map(id=>[id,makeNode()]));
+ const document=new EventTarget();document.body=makeNode();document.getElementById=id=>elements[id];document.querySelector=()=>null;
+ globalThis.document=document;
+ let focusCount=0;
+ const hud=setupFieldHud({focus:()=>focusCount++,recovery:'Draw from the stone.'});
+ t.after(()=>{hud.clear();delete globalThis.document;});
+ elements.fieldTools.onclick();assert.equal(elements.fieldTools.getAttribute('aria-expanded'),'true');
+ const sceneryKey=()=>document.dispatchEvent(Object.assign(new Event('keydown'),{key:'F2'}));
+ sceneryKey();assert.equal(focusCount,1);assert.equal(elements.fieldTools.getAttribute('aria-expanded'),'false');
+ assert.equal(document.body.classList.contains('scenery-view'),true);
+ hud.failed({code:'insufficient-aether',required:5,available:1.5});
+ assert.equal(elements.fieldNotice.hidden,false);assert.equal(elements.noticeTitle.textContent,'Not enough aether');
+ assert.equal(elements.fieldAnnounce.textContent,'Not enough aether. 5 ae needed · 1.5 ae available. Draw from the stone.');
+ assert.equal(document.body.classList.contains('aether-rejected'),true);
+ hud.clear();assert.equal(elements.fieldNotice.hidden,true);assert.equal(document.body.classList.contains('aether-rejected'),false);
+ sceneryKey();assert.equal(document.body.classList.contains('scenery-view'),false);
 });
 
 test('door threshold keeps an open room stable until the traveller clears the boundary',()=>{

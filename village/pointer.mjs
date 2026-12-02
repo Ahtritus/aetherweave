@@ -1,7 +1,10 @@
 export const pointerModes=['select','cast','explore'];
+const dragThreshold=5;
 
 export function pointerAction(mode,button,travel){
- if(button!==0||travel>5)return null;
+ if(mode==='explore'||travel>dragThreshold)return null;
+ if(button===2)return 'cast';
+ if(button!==0)return null;
  return mode==='select'?'select':mode==='cast'?'cast':null;
 }
 
@@ -38,9 +41,9 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  canvas.addEventListener('pointerdown',event=>{
   if(!enabled()||![0,2].includes(event.button))return;
   track(event);focus();
-  gesture={id:event.pointerId,button:event.button,mode,x:event.clientX,y:event.clientY,travel:0};
+  if(gesture)return;
+  gesture={id:event.pointerId,button:event.button,mode,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,travel:0,dragging:false};
   canvas.setPointerCapture(event.pointerId);
-  if(mode==='explore'||event.button===2)document.body.classList.add('panning');
  });
  canvas.addEventListener('pointermove',event=>{
   if(!enabled())return;
@@ -48,7 +51,12 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   if(gesture?.id!==event.pointerId)return;
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
   gesture.travel+=Math.hypot(dx,dy);gesture.x=event.clientX;gesture.y=event.clientY;
-  if(gesture.mode==='explore'||gesture.button===2)pan(dx,dy);
+  if(gesture.mode!=='explore'&&gesture.button!==2)return;
+  if(gesture.dragging){pan(dx,dy);return;}
+  if(gesture.travel>dragThreshold){
+   gesture.dragging=true;document.body.classList.add('panning');
+   pan(event.clientX-gesture.startX,event.clientY-gesture.startY);
+  }
  });
  canvas.addEventListener('pointerup',event=>{
   if(gesture?.id!==event.pointerId)return;
@@ -64,7 +72,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  document.body.dataset.pointerMode=mode;
  return {
   get mode(){return mode;},get selected(){return selected;},get over(){return !!location;},
-  readyCast(){change('cast');},
+  leaveExplore(){if(mode==='explore')change('select');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){
    if(event.code!=='Backquote'||event.repeat)return false;

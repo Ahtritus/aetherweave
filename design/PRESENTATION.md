@@ -12,6 +12,8 @@ Draw people as solid figures with matte cloth, leather, hair and skin in local c
 
 The HUD and conversation use dark timber, brass rules and pale ink. The Grimoire opens like a parchment field book with a word reading opposite the draft. The casting overlays share its typography and use the same name and glyph as the ready working in the HUD. A deciphered inscription remains muted. Attuned strokes hold a steady amber light and carry a readable Attuned label. Keep dialogue close to the scene with a portrait, named speaker, and explicit replies. Show bridge work through foot travel, carrying, settling the beam and laying boards.
 
+Keep the exploration HUD to compact vitals, the current objective, one ready working, and occasional world cues. Open the hotbar, mouse modes and navigation tools on demand. A scenery toggle hides the HUD while leaving movement available. A failed cast shows a short message near the field controls with the cause and a practical recovery step. Use illustrated, scrollable readers for longer conversations and discoveries such as Halden’s story and the standing stone. Keep meaningful actions at the foot of the reading and preserve keyboard access and journal entries.
+
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |
 | Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |

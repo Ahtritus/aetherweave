@@ -91,6 +91,20 @@ test('the standing stone restores the retry reserve without oversupply',()=>{
  assert.equal(drawRoadCharge(p),true);assert.equal(p.mana,10);assert.equal(drawRoadCharge(p),false);
 });
 
+test('an unaffordable Push exposes its actual cost while leaving reserve and beam unchanged',()=>{
+ const p=newProgress(7,'book-one'),field=bridgeField(),{self,beam}=field.objects;
+ for(let i=0;i<3;i++)advanceInscription(p);
+ self.x=-.85;self.z=3;self.props.AETHER=2.5;
+ const [working]=prepareCast(p,field.objects,'beam',{source:'Keth Torr Tov'}).body;
+ assert.throws(()=>Field.cast(field,working),{code:'insufficient-aether',required:5,available:2.5});
+ assert.equal(self.props.AETHER,2.5);assert.equal(beam.vx,0);assert.equal(beam.vz,0);assert.equal(field.impacts.length,0);
+ const [unpitched]=prepareCast(p,field.objects,undefined,{source:'Keth Torr Tov'}).body;
+ assert.throws(()=>Field.cast(field,unpitched),{code:'insufficient-aether',required:5,available:2.5});
+ self.props.AETHER=10;
+ assert.throws(()=>Field.cast(field,unpitched),/Aim at a movable object/);
+ assert.equal(self.props.AETHER,10);
+});
+
 test('eight-slot migration preserves old bindings even when a default collides',()=>{
  const old=['5','2','3','4','Shift+6','Shift+2','Shift+3','Shift+4'];
  const keys=restoreCastingKeys(old);

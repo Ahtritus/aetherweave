@@ -47,6 +47,9 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.7 Make the Grimoire lead with assembling a working by meaning. Open it from the stone, distinguish deciphered and attuned glyphs by light and label, and inscribe and ready a new Push without typing a formula. Open a legacy recipe and confirm advanced editing still works.
 - [x] M03.8 Unify K, V, G and field casting around one visible equipped working. Verify prepared selection, library search, temporary phrases, return to field, cancelled input and one spend per cast. Review the HUD, dialogue and magic screens together in the in-app browser.
 - [x] M03.9 Stage Halden's caravan conversation and the bridge handoff. Ask about the cargo and road, follow the lead to the stone, watch the crew take the beam and build the deck, and hear Halden's response. Verify that reload during the handoff completes the repair with one payment.
+- [ ] M03.10 Give failed casts a short, legible response. Verify that low aether reports the actual cost and reserve without spending or applying the effect, and offers the local way to recharge. Verify that ordinary aim failures still say what went wrong.
+- [ ] M03.11 Make selection, casting and survey available from one mouse layout. Check that left-click selects, right-click or Enter casts, and right-drag pans without spending. Keep the explicit modes available, collapse the field controls by default, and verify a toggle for a clean scenery view.
+- [ ] M03.12 Give the caravan and standing stone illustrated, player-paced story readers. Verify reading, closing, reply or glyph actions, and returning to movement in the in-app browser. Record image provenance.
 
 ## M04 · Use and edit spells in town
 

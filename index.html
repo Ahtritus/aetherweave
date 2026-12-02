@@ -23,7 +23,7 @@
  <kbd>Q</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
 </section>
 <header><span aria-hidden="true">✦</span><h1>Alderwick</h1><small id="district">Town square</small></header>
-<nav id="toolbar" aria-label="Game tools"><button id="sound" aria-label="Toggle game sound">Sound on</button><button id="mapButton">M · Map</button><button id="helpButton" aria-label="Help and controls">?</button></nav>
+<nav id="toolbar" aria-label="Game tools"><button id="sound" aria-label="Toggle game sound">Sound on</button><button id="mapButton">M · Map</button><button id="helpButton" aria-label="Help and controls">?</button><button id="fieldTools" type="button" aria-expanded="false" aria-controls="fieldToolsPanel pointerModes hotbar">Field controls</button><button id="sceneryView" type="button" aria-label="Hide HUD (F2)" aria-pressed="false" title="Hide HUD (F2)">◇</button></nav>
 <section id="vitals" aria-label="Character status">
  <div class="meter"><span>Vitality</span><progress id="health" max="100" value="100" aria-label="Health"></progress><strong id="healthText">100 / 100</strong></div>
  <div class="meter"><span>Aether</span><progress id="mana" max="50" value="50" aria-label="Aether"></progress><strong id="manaText">50 / 50</strong></div>
@@ -33,22 +33,22 @@
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
 <section id="resume" hidden aria-label="Game paused">
  <button id="resumeAim" type="button">Resume</button>
- <p id="captureHelp">WASD move · Choose Cast to use magic · Esc pause</p>
+ <p id="captureHelp">WASD move · Right-click cast · Esc pause</p>
 </section>
+<aside id="fieldNotice" hidden aria-hidden="true"><strong id="noticeTitle" hidden></strong><span id="feedback"></span></aside><span id="fieldAnnounce" class="sr-only" role="status" aria-atomic="true"></span>
 <footer id="storyDock">
  <nav id="pointerModes" aria-label="Mouse mode" data-mode="select" title="Backtick (`) switches mouse mode"><button type="button" data-mode="select" aria-pressed="true">Select</button><button type="button" data-mode="cast" aria-pressed="false">Cast</button><button type="button" data-mode="explore" aria-pressed="false">Explore</button></nav>
  <div class="dock-tools"><span id="interactionHint">M map · G grimoire · J journal</span><section class="field-workings" aria-label="Ready and prepared workings"><button id="weaveActive" type="button" title="Open prepared workings (K)" aria-live="polite">No working ready</button><div id="hotbar" aria-label="Prepared spells"></div></section></div>
  <div id="textWindow">
   <div id="portrait" aria-hidden="true" data-style="narrator"><span class="portrait-emblem">✦</span><span class="portrait-cloak"></span><span class="portrait-neck"></span><span class="portrait-face"></span><span class="portrait-hair"></span><span class="portrait-hat"></span></div>
   <section id="narration" aria-label="Instructions">
-   <div class="speaker-line"><small id="chapter">The High River</small><div><button id="switchQuest" hidden></button> <button id="track">Find the glass eye</button></div></div>
    <h2 id="objectiveTitle">The river overhead</h2>
-   <p id="feedback" role="status">Green water moves above the roofs. A brass eye stands under it in the square.</p>
-   <p id="objectiveHint" hidden></p><div id="lessonActions" hidden><button id="lessonAction" hidden></button><button id="skipLesson">Skip tutorial</button></div>
+   <details id="objectiveDetails"><summary>Details</summary><small id="chapter">The High River</small><p id="objectiveHint" hidden></p><div><button id="switchQuest" hidden></button> <button id="track">Find the glass eye</button></div></details>
+   <div id="lessonActions" hidden><button id="lessonAction" hidden></button><button id="skipLesson">Skip tutorial</button></div>
   </section>
   <section id="panel" hidden aria-label="Conversation"><button id="close" aria-label="Close conversation">×</button><div class="speaker-line"><small id="kind"></small></div><h2 id="title"></h2><p id="info" role="status"></p><div id="actions" aria-label="Dialogue choices"></div></section>
  </div>
- <div class="dock-menu"><div class="bar"><button id="magic"><kbd>K</kbd> Prepared</button><button id="openWeave"><kbd id="weaveKey">V</kbd> Quick Weave</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section></div>
+ <div class="dock-menu" id="fieldToolsPanel"><div class="bar"><button id="magic"><kbd>K</kbd> Prepared</button><button id="openWeave"><kbd id="weaveKey">V</kbd> Quick Weave</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section></div>
 </footer>
 
 <dialog id="prologue" aria-labelledby="prologueTitle">
@@ -117,14 +117,17 @@
  <button id="openWorkshop" type="button" hidden>Open the Lye Glass workshop</button>
 </dialog>
 <dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
-<dialog id="inscription" aria-labelledby="inscriptionTitle">
- <div class="dialogHead"><h2 id="inscriptionTitle">The standing stone</h2><form method="dialog"><button aria-label="Close inscription">Close</button></form></div>
- <p id="inscriptionReading" aria-live="polite"></p><ol id="inscriptionWords" aria-label="Glyphs in reading order"></ol>
- <div class="inscription-actions"><button id="inscriptionNext"></button><button id="inscriptionGrimoire" hidden>Open Grimoire</button><button id="inscriptionCharge" hidden>Draw aether</button></div>
+<dialog id="inscription" class="story-reader" aria-labelledby="inscriptionTitle">
+ <img class="reader-plate" src="./village/assets/the-standing-stone.webp" width="1280" height="853" loading="lazy" alt="A traveller reaches for a moss-covered stone above the broken crossing.">
+ <section class="reader-page">
+  <div class="dialogHead"><h2 id="inscriptionTitle">The standing stone</h2><form method="dialog"><button aria-label="Close inscription">Close</button></form></div>
+  <div class="reader-copy" tabindex="0" aria-label="Inscription reading"><p id="inscriptionReading" aria-live="polite"></p><ol id="inscriptionWords" aria-label="Glyphs in reading order"></ol></div>
+  <div class="inscription-actions"><button id="inscriptionNext"></button><button id="inscriptionGrimoire" hidden>Open Grimoire</button><button id="inscriptionCharge" hidden>Draw aether</button></div>
+ </section>
 </dialog>
 <dialog id="roadDialogue" aria-labelledby="roadSpeaker">
- <div id="roadPortrait" aria-hidden="true"></div><section><div class="dialogHead"><h2 id="roadSpeaker"></h2><form method="dialog"><button aria-label="Leave conversation">Leave</button></form></div>
- <p id="roadLine" aria-live="polite"></p><div id="roadReplies" aria-label="Replies"></div></section>
+ <div id="roadPortrait"></div><section class="reader-page"><div class="dialogHead"><h2 id="roadSpeaker"></h2><form method="dialog"><button aria-label="Leave conversation">Leave</button></form></div>
+ <div class="reader-copy" tabindex="0" aria-label="Conversation text"><p id="roadLine" aria-live="polite"></p></div><div id="roadReplies" aria-label="Replies"></div></section>
 </dialog>
 <dialog id="ageOpening" aria-labelledby="ageTitle">
  <figure id="agePlate" role="img"></figure>
@@ -137,13 +140,13 @@
  <div class="dialogHead"><h2 id="quickWeaveTitle">Quick Weave</h2><form method="dialog"><button aria-label="Cancel Quick Weave">Cancel</button></form></div>
  <p id="weaveCurrent"></p>
  <form id="weaveForm"><label for="weaveQuery">Spell name or phrase</label><input id="weaveQuery" autocomplete="off" maxlength="4000" spellcheck="false">
-  <div id="weaveResults" aria-label="Spell library"></div><p id="weaveSuggestion"></p><div id="weavePreview" role="status"></div><button id="weaveEquip">Ready in Cast</button></form>
+  <div id="weaveResults" aria-label="Spell library"></div><p id="weaveSuggestion"></p><div id="weavePreview" role="status"></div><button id="weaveEquip">Ready</button></form>
  <div class="magic-links"><button id="weavePrepared" type="button">Prepared workings</button><button id="weaveGrimoire" type="button">Grimoire</button></div>
 </dialog>
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>
-<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Right-drag to survey the region, then click to return to your traveller.</dd>
-<dt>Mouse modes</dt><dd>Hover to read a subject. Select pins it with a click. In Cast, click or press Enter to use the equipped spell. In Explore, drag the view. Backtick switches modes.</dd>
+<dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Right-drag to pan and press Home to recenter.</dd>
+<dt>Mouse controls</dt><dd>Hover to read a subject. Left-click pins it, and right-click or Enter casts. Backtick cycles the optional modes. Choose Cast to use left-click for magic or Explore to survey without casting.</dd>
 <dt>Aim and cast</dt><dd>Equip with 1–8. Shift+1–8 casts a slot directly outside Explore. Remap those keys in G.</dd>
 <dt>Quick Weave</dt><dd>Double-tap Shift or press V to search a spell or type an attuned phrase. Tab completes a name. Enter equips and Escape cancels.</dd>
 <dt>Rune combos</dt><dd>Press Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
@@ -151,7 +154,7 @@
 <dt>Dodge and heal</dt><dd>C to dodge. R drinks a tonic.</dd>
 <dt>Talk, gather, loot</dt><dd>Press F when an interaction appears. Use Tab and Enter for replies.</dd>
 <dt>Pause and resume</dt><dd>Esc pauses the game. Select Resume to return.</dd>
-<dt>Tools</dt><dd>M map, G grimoire, K prepared workings, J journal, T field lesson</dd>
+<dt>Tools</dt><dd>M map, G grimoire, K prepared workings, J journal, T field lesson. F2 hides or restores the HUD.</dd>
 <dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo or rent a bed at the Wayfarer’s Rest.</dd></dl>
 <p>Progress saves on this device. Defeated enemies and dropped loot are remembered.</p><button id="startLesson">Play tutorial</button><button id="readPrologue">Read the prologue</button><a href="./" id="changeAdventure">Choose adventure</a><button id="reset">Start a new adventure…</button><button id="confirmReset" hidden>Confirm: erase this adventure</button></dialog>
 <div id="loading"><span>✦</span><h2>Alderwick</h2><p>Opening the east road…</p></div>

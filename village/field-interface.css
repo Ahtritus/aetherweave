@@ -142,6 +142,66 @@ body[data-pointer-mode="cast"] #weaveActive {background:#444733;border-color:#e1
 #roadReplies button {text-align:left;padding:6px 9px}
 #roadReplies button:last-child {background:transparent;color:#e7c681}
 
+/* Keep only the field essentials on-screen between interactions. */
+body:not(.field-tools-open) :is(#toolbar #sound,#mapButton,#helpButton,#radarButton,#pointerModes,#hotbar,#interactionHint,#storyDock .bar,#clock,#vitals p) {display:none}
+.bridge-road.field-tools-open #interactionHint {display:block}
+.bridge-road.field-tools-open .dock-tools {justify-content:space-between}
+body:not(.field-tools-open) #vitals {width:min(172px,52vw);padding:5px 8px}
+body:not(.field-tools-open) #vitals .meter {height:16px;grid-template-columns:35px 1fr 49px;gap:5px}
+body:not(.field-tools-open) #storyDock:not(.conversation) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
+body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:2;grid-row:1;min-height:0;margin:0}
+body:not(.field-tools-open) #storyDock:not(.conversation) #textWindow {grid-column:1;grid-row:1;justify-self:start;width:auto;max-width:min(430px,100%)}
+body:not(.field-tools-open) #storyDock:not(.conversation) .dock-menu {grid-column:1/-1;margin:0;padding:0}
+body:not(.field-tools-open) #fieldToolsPanel:not(:has(#event:not([hidden]),#workingStatus:not([hidden]))) {display:none}
+#storyDock:not(.conversation) #textWindow {min-height:0;padding:7px 11px;background:#25281fdc;border:0;border-left:1px solid #b59a65;box-shadow:none}
+#storyDock:not(.conversation) #narration h2 {font:16px/1.25 var(--book-type);margin:0;color:#f0dfb8}
+#narration:has(details:not([open])) {display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+#objectiveDetails {pointer-events:auto}
+#objectiveDetails summary {color:#d7bc84;cursor:pointer;font-size:11px;width:max-content}
+#objectiveDetails[open] {padding-top:5px}
+#objectiveDetails[open] #chapter {display:block;margin-top:6px}
+#objectiveDetails p {margin:3px 0 5px;color:#eee0c4;font:14px/1.42 var(--book-type)}
+#sceneryView {min-width:31px;font-size:15px;line-height:1}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,#fieldNotice:not(.failure)) {visibility:hidden}
+body.scenery-view #storyDock.conversation :is(.dock-tools,.dock-menu,#pointerModes) {display:none}
+body.scenery-view #toolbar button:not(#sceneryView) {display:none}
+body.scenery-view #sceneryView {opacity:.55}
+body.scenery-view #sceneryView:is(:hover,:focus-visible) {opacity:1}
+#fieldNotice {
+ position:fixed;bottom:clamp(65px,11vh,98px);left:50%;z-index:14;transform:translateX(-50%);
+ width:max-content;max-width:min(410px,86vw);padding:8px 13px;
+ background:#292b21f0;border:1px solid #9b8253;color:#f0e1c2;pointer-events:none;
+ font:14px/1.42 var(--book-type);box-shadow:0 4px 22px #18150e65;
+}
+#fieldNotice.failure {padding:10px 14px;border-color:#d4a676;background:#32271ff5}
+#noticeTitle {display:block;color:#ffddaa;font:600 17px/1.3 var(--book-type);margin-bottom:3px}
+body:has(dialog[open]) #fieldNotice {visibility:hidden}
+body.aether-rejected #vitals {border-left-color:#eeaf78;background:#392a1dea}
+body.aether-rejected #manaText {color:#ffd09b}
+body.aether-rejected #weaveActive {border-color:#dfa87c}
+
+#inscription.story-reader,#roadDialogue.illustrated {
+ width:min(970px,calc(100vw - 26px));height:min(470px,calc(100dvh - 30px));
+ max-height:calc(100dvh - 28px);margin:auto;padding:0;overflow:hidden;
+ grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;
+}
+#inscription.story-reader[open],#roadDialogue.illustrated[open] {display:grid}
+#inscription.story-reader::backdrop,#roadDialogue.illustrated::backdrop {background:#171b14bd;backdrop-filter:blur(2px)}
+.reader-plate,#roadDialogue.illustrated #roadPortrait img {display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+#inscription .reader-plate {object-position:63% center}
+#roadDialogue.illustrated #roadPortrait {display:block;min-height:0;border:0}
+.story-reader .reader-page,.illustrated .reader-page {
+ display:flex;flex-direction:column;min-width:0;min-height:0;
+ padding:clamp(15px,3vw,26px);border-left:1px solid #a58b59;
+}
+.reader-copy {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#9a855a #2b2b23}
+.story-reader .reader-copy,.illustrated .reader-copy {flex:1}
+.reader-copy:focus-visible {outline-offset:-2px}
+#inscriptionReading,#roadDialogue.illustrated #roadLine {margin:6px 0 13px;font:clamp(17px,2.1vw,22px)/1.5 var(--book-type);color:#f2e4c5;white-space:pre-line}
+.story-reader .inscription-actions,.illustrated #roadReplies {border-top:1px solid var(--line);margin-top:9px;padding-top:11px}
+#inscription.story-reader #inscriptionWords {margin-bottom:8px;padding-inline:2px}
+
 @media(max-width:650px){
  #saveSpell {grid-template-columns:1fr;gap:19px}
  .reading-page {padding:13px 0 0;border-left:0;border-top:1px solid #9c7a4b78}
@@ -150,4 +210,12 @@ body[data-pointer-mode="cast"] #weaveActive {background:#444733;border-color:#e1
  #view .near-pin {top:47%;max-width:90vw;white-space:normal}
  header h1 {font-size:18px}
  #hotbar button {min-height:26px}
+ body:not(.field-tools-open) #toolbar {top:13px;flex-direction:row}
+ body:not(.field-tools-open) #storyDock:not(.conversation) {grid-template-columns:minmax(0,1fr);gap:4px}
+ body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:1;grid-row:2;justify-content:end}
+ #fieldNotice {bottom:77px}
+ #inscription.story-reader,#roadDialogue.illustrated {height:min(690px,calc(100dvh - 22px));grid-template-columns:1fr;grid-template-rows:minmax(88px,30%) minmax(0,1fr)}
+ .story-reader .reader-page,.illustrated .reader-page {padding:12px 14px;border-left:0;border-top:1px solid #a58b59}
+ #inscriptionWords .aethari-glyph {width:34px;height:34px}
+ #inscriptionWords li {min-height:100px;padding-top:8px}
 }

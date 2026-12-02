@@ -2,17 +2,17 @@
 
 [Magic and grammar](MAGIC.md) · [Spell engine](SPELL-ENGINE.md) · [Presentation](PRESENTATION.md) · [Delivery checklist](../PLAN.md)
 
-At the broken bridge, equip Push, switch to Cast, aim at the beam and click. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
+At the broken bridge, equip Push, aim at the beam and right-click. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
 
-The cursor stays visible. Select is the default. Hover shows the subject under the cursor and clicking pins its reading and selects it as a target. In Cast, an aimed subject takes priority over the pinned target for object workings. Free-aimed projectiles follow the cursor. Explore uses left drag to pan without selecting or casting. The three modes are available as buttons and the backtick key cycles through them. Leaving Explore returns the camera to the traveller. Explicit keyboard cast shortcuts still work outside Explore.
+The cursor stays visible. In the default layout, left-click pins an eligible subject, right-click releases the ready working, and right-drag pans past a short movement threshold. Enter releases the ready working when the world has keyboard focus. For object workings the subject under the cursor takes priority over the pinned target. Free-aimed projectiles follow the cursor. The optional Cast mode lets left-click cast, and Explore lets left-drag pan without acting on the world. The modes are available in the field controls, and backtick cycles through them. Leaving Explore returns the camera to the traveller.
 
-The field shows one ready working and its prepared slot when assigned. **K** opens the prepared slots for fast selection. **V** and double-tap Shift search the whole Grimoire and accept an attuned phrase for immediate use. **G** is the durable library and place to compose, inscribe and assign slots. All three can return the player to Cast with the same ready working. Equipping leaves the reserve intact until an explicit field cast. A successful temporary working appears in the Grimoire's recent workings.
+The field shows one ready working and its prepared slot when assigned. **K** opens the prepared slots for fast selection. **V** and double-tap Shift search the whole Grimoire and accept an attuned phrase for immediate use. **G** is the durable library and place to compose, inscribe and assign slots. Readying a working preserves the player’s selection or casting controls. Equipping leaves the reserve intact until an explicit field cast. A successful temporary working appears in the Grimoire's recent workings. A rejected cast with a low reserve shows the required and available aether and where the player can replenish.
 
 ## Choosing a working
 
 | Surface | Input and result |
 | --- | --- |
-| Hotbar and Prepared | 1–8 select a prepared slot. K opens assigned slots and shows the ready working. Select a row or press its slot key to enter Cast with it. In Cast mode, left-click releases it at the current aim. |
+| Hotbar and Prepared | 1–8 select a prepared slot. K opens assigned slots and shows the ready working. Select a row or press its slot key to return with that working ready. Right-click releases it at the current aim. |
 | Spell wheel | Hold Q, point to a saved spell and release Q to equip. Release in the center or cancel to retain the current spell. Tap Q to swap with the previous active spell. Wheel choices can equip directly without taking a hotbar slot. Customize wheels for combat, defence, exploration, artificing or gathering. Offer optional solo slowdown. Multiplayer time continues. |
 | Quick Weave | Double-tap Shift to search by spell name or word, enter raw Aethari, or extend a saved expression. Tab completes, Enter equips a valid selection or draft, Escape restores world input. Show the translation, target mode, initial cost, upkeep and any word-level error. Equipping spends no aether. |
 | Grimoire | Choose words by meaning with a live translation. An inscription opens directly to its relevant words. Name and inscribe the working, then assign or ready it. Advanced editing provides the raw phrase, numbers and logic. Recent successful improvised expressions can be inspected and permanently saved here. Editing a named recipe preserves slot references. |
@@ -41,9 +41,9 @@ A click in Cast mode casts an ordinary working. A held channel pays upkeep until
 | Action | Proposed default |
 | --- | --- |
 | Move, aim, sprint, dodge | WASD, mouse, hold Shift, Space |
-| Mouse mode, zoom, survey | Backtick or HUD buttons, mouse wheel, left-drag in Explore |
+| Mouse mode, zoom, survey | Backtick or Field controls, mouse wheel, right-drag, Home to recenter |
 | Interact, consumable, journal, map | E, R, J, M |
-| Equip, cast, previous spell, wheel | 1–8, left-click in Cast, tap Q, hold Q |
+| Equip, cast, previous spell, wheel | 1–8, right-click or Enter, tap Q, hold Q |
 | Prepared, Quick Weave, Grimoire | K, V or double-tap Shift, G |
 | Magnitude and live weaving | Alt + scroll, hold Tab |
 | Cancel | Escape dismisses the foremost input mode before opening the menu. Right-drag surveys when no placement gesture is active. |

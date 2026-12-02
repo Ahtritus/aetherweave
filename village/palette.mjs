@@ -207,7 +207,7 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
     const slot=getProgress().slots.indexOf(spell.id);if(editingId)fillSlots(slot<0?'':String(slot));
     $('advancedCompose').open=!aethariPhrase(spell.formula);setDraft(spell.formula);showPage('compose');$('grimoireTabs').querySelector('[data-page="compose"]').focus();
    };actions.append(inspect);
-   const equip=document.createElement('button');equip.textContent='Ready in Cast';equip.onclick=()=>{if(ready({id:spell.id}))dialog.close('ready');};actions.prepend(equip);
+   const equip=document.createElement('button');equip.textContent='Ready';equip.onclick=()=>{if(ready({id:spell.id}))dialog.close('ready');};actions.prepend(equip);
    const state=getProgress(),label=document.createElement('label'),rune=document.createElement('input');
    const slotLabel=document.createElement('label'),slotList=document.createElement('select');
    const assigned=state.slots.flatMap((id,i)=>id===spell.id?[state.castingKeys[i]]:[]);

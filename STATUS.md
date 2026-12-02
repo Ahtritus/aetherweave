@@ -1,8 +1,12 @@
 # Aetherweave · Development handoff
 
-**Updated 2 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.9 complete**, with M03.1–M03.3 at `88384a9` and M03.4–M03.6 at `5c021c6`. M02.4 remains open for an unprompted player.
+**Updated 2 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.9 complete**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6` and M03.7–M03.9 at `476e7fd`. M02.4 remains open for an unprompted player.
 
 ## Next session
+
+**M03.10–M03.12 implemented. Live browser checks remain open.** The in-app browser returned “Local browser access is unavailable for this chat” when opening a local tab and when listing tabs. The local server on port 8128 returned HTTP 200 for the updated HTML, CSS, road module, field code and both WebP plates. `npm.cmd test` passed 96/96. The new fixtures check cost and reserve, zero spend and impact on rejection, aim rejection, actual pointer listeners and the HUD’s scenery toggle. `git diff --check` passed. Code lives in [field](field.js), [pointer](village/pointer.mjs), [field HUD](village/field-hud.mjs), [readers](index.html) and [road](village/road.mjs). [Plate provenance](village/assets/BOOK-I-ART.md).
+
+**Resume with** an in-app browser at 1280 × 720. On fresh Book I seed `26120310`, open Halden and the stone, scroll the text, close and walk, and inscribe Push. Check right-click and right-drag from the default mode. On a separate seed with an attuned stone and low reserve, right-click a movable object, confirm the notice and unchanged reserve, then recharge. Check the compact HUD, F2 and the separate town behavior. Record exact observations and complete the three checkboxes.
 
 For M02.4, observe a first-time participant on a fresh seed. Record whether they follow Halden to the stone, compose with the meaning tiles, recognize the cost and see where to aim the beam. A participant was unavailable during the assisted runs. Independent next work is M04.1, Maeron’s demonstration and magnitude comparison using the existing reading and ready flow.
 

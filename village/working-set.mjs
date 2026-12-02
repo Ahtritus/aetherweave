@@ -31,6 +31,7 @@ export function workingGlyph(formula=''){
 }
 
 export function renderReadied(node,working,keys){
+ node.hidden=!working;
  const text=working?(working.slot===null?'':keys[working.slot]+' · ')+(working.selection.source||working.name):'No working ready';
  const signature=text+'|'+working?.formula;
  if(node.dataset.working===signature)return;

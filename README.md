@@ -13,11 +13,11 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
-- Hover over people and objects to read their names. **Select** is the default mouse mode. Click to pin details and set a target, or click empty ground to clear it.
-- Use the mode buttons or press backtick (`) to cycle **Select**, **Cast**, and **Explore**. In Explore, drag the map view. Press Home or switch modes to return to your character.
-- Use 1–8 to equip a spell. In Cast, aim with the cursor and left-click or press Enter. Shots can miss and hit cover. Object spells can also use a pinned target.
+- Hover over people and objects to read their names. Left-click pins details and sets a target, and clicking empty ground clears it. Right-click or Enter casts the ready working. Right-drag pans the view and Home recenters it.
+- Open **Field controls** for the hotbar, map, and optional mouse modes. Backtick (`) cycles **Select**, **Cast**, and **Explore**. Cast lets you use left-click for magic. Explore lets you left-drag to pan and suspends casting. Press F2 to hide or restore the HUD.
+- Use 1–8 to equip a spell. Shots can miss and hit cover. Object spells can also use a pinned target. A rejected cast shows the cause, and low aether shows the cost, reserve, and a place to recharge.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.
-- Press K for **Prepared**. Click a working or press its slot key to ready it in Cast. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
+- Press K for **Prepared**. Click a working or press its slot key to ready it. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
 - Press Q to enter runes while looking at the world. Type a saved combo and press Enter. The starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Walk through a doorway to enter the overhead room, and through the marked door to return to the street. Approach a person or object and press F when the interaction prompt appears. Use Tab and Enter to choose replies. Esc closes the conversation.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.

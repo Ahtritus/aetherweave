@@ -17,6 +17,7 @@ import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes,roadConversation} from './road-story.mjs';
+import {setupFieldHud} from './field-hud.mjs';
 
 const $=id=>document.getElementById(id);
 const {chapter,seed}=saveSelection(location.search);
@@ -28,6 +29,7 @@ const sound=soundscape($('sound'),$('ageSound'));
 const roadSounds=[{id:'road-river',kind:'water',x:0,z:-5.4},{id:'caravan-birds',kind:'birds',x:-5,z:9}];
 const view=$('view');
 view.setAttribute('aria-label','Forest road and bridge');
+const fieldHud=setupFieldHud({focus:()=>view.focus({preventScroll:true}),recovery:'Draw aether from the standing stone.'});
 const scene=new T.Scene();
 scene.background=new T.Color(0x657b74);scene.fog=new T.FogExp2(0x81917e,.009);
 let renderer;
@@ -70,12 +72,12 @@ let repairElapsed=0,haldenWalk=0,repairCue=0;
 const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
 cameraFocus.set(player.x,0,player.z-2);
 
-function say(message){$('feedback').textContent=message;}
+function say(message){fieldHud.show(message);}
 function refreshStory(){
  const {inscription,pebbleMoved,repaired}=progress.bridge;
  const meeting=!progress.flags.caravanMet&&inscription==='unread';
  $('objectiveTitle').textContent=repaired?'Cross to Alderwick':progress.flags.bridgeHandoff?'The crew takes the timber':meeting?'Meet Halden Mercer':inscription!=='attuned'?'Read the standing stone':pebbleMoved?'Move the loose beam':'Try Push on the pebble';
- $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Aim at the small stone on the road and click in Cast.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
+ $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':progress.flags.bridgeHandoff?'Nessa and Iven are laying the crossing.':meeting?'The caravan master waits beside the wagon.':inscription!=='attuned'?'Follow the road to the carved stone.':pebbleMoved?'Stand uphill of the beam and push it toward the two stakes.':workings.ready?'Aim at the small stone on the road and right-click or press Enter.':'In the Grimoire, choose Force, then Push, then Selected object. Inscribe and ready the working.';
  $('objectiveHint').hidden=false;
 }
 function refreshVitals(){
@@ -103,7 +105,7 @@ function pick(accept=()=>true){
 function targetObject(){
  const eligible=e=>e?.props&&e.g.visible&&!(e===siteView.beam&&beamUnavailable());
  const aimed=mouse.over?pick(eligible)?.entity:null,selected=eligible(mouse.selected)?mouse.selected:null;
- return mouse.mode==='select'?selected||aimed:aimed||selected;
+ return aimed||selected;
 }
 const prepare=(args,target=targetObject()?.id)=>prepareCast(progress,field.objects,target,{...args,aimProjectiles:true});
 const quote=node=>Field.quote(field,node,undefined,{checkAether:false});
@@ -114,12 +116,12 @@ function cast(plan){
  const target=field.objects[plan.body[0].id];
  heading=Math.atan2(target.x-player.x,target.z-player.z);siteView.push(player,target,field.time);
  sound.cue('FORCE');sound.cue('hit');castReady=field.time+.24;
- say(message);refreshVitals();save();renderDirty=true;
+ fieldHud.clear();say(message);refreshVitals();save();renderDirty=true;
 }
 function activate(){
  const use=workings.ready?.selection;
- if(!use){say('Ready a working in Prepared (K) or Quick Weave.');return;}
- try{cast(prepare(use));weave.remember(use);}catch(error){say(error.message);}
+ if(!use){fieldHud.failed(Error('Ready a working in Prepared (K) or Quick Weave.'));return;}
+ try{cast(prepare(use));weave.remember(use);}catch(error){fieldHud.failed(error);}
 }
 function selectSlot(index){
  if(!workings.select(index))return false;
@@ -130,12 +132,13 @@ function refreshBar(){
  const spells=learnedRecipes(progress);
  const ready=workings.ready;bar.replaceChildren();
  for(const [i,id] of progress.slots.entries()){
-  const recipe=spells.find(r=>r.id===id),button=document.createElement('button'),key=document.createElement('kbd'),name=document.createElement('span');
-  key.textContent=progress.castingKeys[i];name.className='spell-name';name.textContent=recipe?.name||'Empty';
-  button.style.setProperty('--spell',recipe?.color||'#adbcaa');button.type='button';
-  button.classList.toggle('locked',!recipe);button.classList.toggle('equipped',i===ready?.slot);button.setAttribute('aria-pressed',String(i===ready?.slot));
+  const recipe=spells.find(r=>r.id===id);if(!recipe)continue;
+  const button=document.createElement('button'),key=document.createElement('kbd'),name=document.createElement('span');
+  key.textContent=progress.castingKeys[i];name.className='spell-name';name.textContent=recipe.name;
+  button.style.setProperty('--spell',recipe.color||'#adbcaa');button.type='button';
+  button.classList.toggle('equipped',i===ready?.slot);button.setAttribute('aria-pressed',String(i===ready?.slot));
   button.setAttribute('aria-label',`Slot ${i+1}: ${name.textContent}`);
-  if(recipe&&aethariPhrase(recipe.formula))button.append(key,workingGlyph(recipe.formula),name);else button.append(key,name);
+  if(aethariPhrase(recipe.formula))button.append(key,workingGlyph(recipe.formula),name);else button.append(key,name);
   button.onclick=()=>{selectSlot(i);if(aiming)view.focus({preventScroll:true});};bar.append(button);
  }
  renderReadied($('weaveActive'),ready,progress.castingKeys);$('weaveKey').textContent=progress.quickWeaveKey;
@@ -148,18 +151,24 @@ function syncInput(){
  $('reticle').hidden=!aiming||modal;$('resume').hidden=aiming||modal;renderDirty=true;
 }
 function recoverFocus(){if(!document.querySelector('dialog[open]'))resume();}
-function readyInCast(selection,slot){
+function readyWorking(selection,slot){
  if(!(slot===undefined?workings.equip(selection):workings.select(slot)))return false;
- mouse.readyCast();refreshBar();return true;
+ mouse.leaveExplore();refreshBar();return true;
 }
-const glossary=setupGrimoire({getObjects:()=>field.objects,getTarget:()=>targetObject()?.id,quote,getReady:()=>workings.ready,ready:readyInCast,
+const glossary=setupGrimoire({getObjects:()=>field.objects,getTarget:()=>targetObject()?.id,quote,getReady:()=>workings.ready,ready:readyWorking,
  getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare,save:(name,source,id)=>saveRecipe(progress,name,source,field.objects,id,targetObject()?.id),
  onOpen:suspend,onClose:recoverFocus,onChange:()=>{save();refreshBar();},getRecents:()=>weave.recents()});
-const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyInCast,onOpen:suspend,onClose:recoverFocus,openLibrary:()=>weave.open(),openGrimoire:glossary});
+const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:suspend,onClose:recoverFocus,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>field.objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare,quote,
- getReady:()=>workings.ready,equip:readyInCast,onOpen:suspend,onClose:recoverFocus,openPrepared:prepared,openGrimoire:glossary});
+ getReady:()=>workings.ready,equip:readyWorking,onOpen:suspend,onClose:recoverFocus,openPrepared:prepared,openGrimoire:glossary});
 
 const readings={unread:'Three signs are cut into the stone. Follow the marks from left to right.',read:'The wear on the cut edges reveals the reading order.',deciphered:'The whole line asks Force to push the selected object away from its caster.',attuned:'The three words are attuned. You can now put them into a working.'};
+const impressions={
+ unread:'The river is loud behind you. Close to the stone, you can hear water ticking from the moss between the cuts.',
+ read:'Your fingers find a second groove inside the first. Someone cut these marks to be followed by touch. Their names surface in order.',
+ deciphered:'You can make out the sense of the line. Your hand is still cold against the stone. Trace the cuts a second time and see if they answer.',
+ attuned:'The strokes hold a steady warmth. In the Grimoire, place Force beside Push, then give the working something to move.'
+};
 function updateInscription(){
  const state=progress.bridge.inscription,list=$('inscriptionWords');list.replaceChildren();
  const visibleNames=state!=='unread',visibleMeaning=state==='deciphered'||state==='attuned';
@@ -169,7 +178,8 @@ function updateInscription(){
   item.dataset.glyphState=state;stage.className='glyph-stage';stage.textContent={unread:'Unread',read:'Read',deciphered:'Deciphered',attuned:'Attuned'}[state];
   item.append(glyphImage(id),label,meaning,stage);list.append(item);
  }
- $('inscriptionReading').textContent=readings[state];$('inscriptionNext').textContent={unread:'Read glyphs',read:'Decipher phrase',deciphered:'Attune words'}[state]||'';
+ $('inscriptionReading').textContent=impressions[state]+'\n\n'+readings[state];$('inscriptionReading').parentElement.scrollTop=0;
+ $('inscriptionNext').textContent={unread:'Read glyphs',read:'Decipher phrase',deciphered:'Attune words'}[state]||'';
  $('inscriptionNext').hidden=state==='attuned';$('inscriptionGrimoire').hidden=state!=='attuned';
  $('inscriptionCharge').hidden=state!=='attuned'||player.props.AETHER>=10;
 }
@@ -196,7 +206,13 @@ $('inscription').addEventListener('close',()=>{if(!$('glossary').open)recoverFoc
 const roadDialogue=$('roadDialogue');
 function talk(actor,topic='greeting'){
  if(!roadDialogue.open){
-  $('roadPortrait').replaceChildren(actor.rig.portrait);$('roadSpeaker').textContent=actor.name;
+  const illustrated=actor.id==='halden'&&!progress.bridge.repaired,portrait=$('roadPortrait');
+  roadDialogue.classList.toggle('illustrated',illustrated);
+  if(illustrated){
+   const plate=new Image(1280,853);plate.src=new URL('./assets/haldens-caravan.webp',import.meta.url).href;
+   plate.alt='Halden speaks with a traveller beside the covered wagon, with the broken crossing behind them.';portrait.replaceChildren(plate);
+  }else portrait.replaceChildren(actor.rig.portrait);
+  $('roadSpeaker').textContent=actor.name;
   showRoadDialog('roadDialogue');
  }
  if(actor.id==='halden'){
@@ -206,7 +222,7 @@ function talk(actor,topic='greeting'){
  }
  const {line,choices}=roadConversation(progress,actor.id,topic),replies=$('roadReplies');
  if(actor.id==='halden'&&progress.bridge.repaired)progress.flags.caravanPaidHeard=true;
- $('roadLine').textContent=line;replies.replaceChildren();
+ $('roadLine').textContent=line;$('roadLine').parentElement.scrollTop=0;replies.replaceChildren();
  for(const [label,next] of choices){
   const button=document.createElement('button');button.type='button';button.textContent=label;
   button.onclick=()=>talk(actor,next);replies.append(button);
@@ -243,12 +259,13 @@ $('readPrologue').textContent='Replay the Age of Embers';
 $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
- $('help').querySelector('p').textContent='Move with WASD. Press F to interact. Hover to read, click in Select to pin, switch to Cast to use magic, or drag in Explore. Backtick switches modes.';
+ $('help').querySelector('p').textContent='Move with WASD and press F to interact. Left-click selects. Right-click or Enter casts. Right-drag pans, and Home returns to the traveller. F2 hides or restores the HUD.';
  showRoadDialog('help');
 };
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
+$('interactionHint').textContent='Right-click cast · Right-drag pan';
 $('resumeAim').onclick=resume;
 $('journal').onclick=()=>{
  const notes=caravanNotes(progress),state=progress.bridge.inscription;
@@ -293,7 +310,7 @@ document.addEventListener('keydown',event=>{
  if(key==='j'){$('journal').click();return;}
  if(!aiming)return;
  if(mouse.key(event))return;
- if(key==='home'){roadPan.set(0,0);renderDirty=true;return;}
+ if(key==='home'){event.preventDefault();roadPan.set(0,0);renderDirty=true;return;}
  if(weave.down(event))return;
  pressed.add(key);
  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(key))event.preventDefault();
@@ -301,7 +318,7 @@ document.addEventListener('keydown',event=>{
  const index=progress.castingKeys.indexOf(eventCastingKey(event));
  if(index>=0&&index<progress.slots.length)selectSlot(index);
  if(index>=progress.slots.length&&mouse.mode!=='explore'&&selectSlot(index-progress.slots.length))activate();
- if(key==='enter'&&event.target===view&&mouse.mode==='cast')activate();
+ if(key==='enter'&&event.target===view&&mouse.mode!=='explore')activate();
 });
 document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());if(aiming)weave.up(event);});
 addEventListener('blur',()=>{pressed.clear();mouse.suspend();weave.reset();});
@@ -337,6 +354,7 @@ function frame(now){
  if(dt){
   const down=(...keys)=>Number(keys.some(key=>pressed.has(key)));
   const input=walkingInput(cameraHeading,{forward:down('w','arrowup')-down('s','arrowdown'),strafe:down('d','arrowright')-down('a','arrowleft')});
+  if(input.moving&&mouse.mode!=='explore')roadPan.set(0,0);
   const step=dt*(pressed.has('shift')?6.2:4.25),x=player.x+input.x*step,z=player.z+input.z*step;
   if(!collision(x,player.z,.29,'self'))player.x=x;
   if(!collision(player.x,z,.29,'self'))player.z=z;
@@ -358,10 +376,10 @@ function frame(now){
  cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,showWork?T.MathUtils.lerp(viewZ,-3.5,.52):viewZ,blend);
  camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
  mouse.update(e=>e.g.visible);
- const target=aiming&&mouse.mode==='cast'?targetObject():null;
+ const target=aiming&&mouse.mode!=='explore'&&mouse.over&&workings.ready?targetObject():null;
  let valid=false;
  if(target&&workings.ready){
-  try{valid=!quote(prepare(workings.ready.selection).body[0]).warning;}catch{}
+  try{Field.quote(field,prepare(workings.ready.selection).body[0]);valid=true;}catch{}
  }
  $('reticle').classList.toggle('on-target',valid);
  siteView.update({time:field.time,player,camera,heading,walking,repaired:progress.bridge.repaired,repair:progress.flags.bridgeHandoff?repairElapsed:null,haldenWalk,attuned:progress.bridge.inscription==='attuned',beamPending:progress.bridge.pebbleMoved,target,valid,reduced:presentation.reducedMotion});
@@ -372,7 +390,6 @@ function frame(now){
 }
 
 if(progress.bridge.repaired)haldenWalk=3.75;
-say(progress.bridge.repaired?'The repaired bridge leads to Alderwick.':progress.flags.bridgeHandoff?'Nessa and Iven have the timber.':progress.bridge.pebbleMoved?'The crew is waiting for the beam.':'The wagon stands still. Down the road, the river is running high.');
 refreshStory();refreshVitals();refreshBar();resize();save();$('loading').hidden=true;resume();
 if(!progress.flags.ageOpeningSeen)ageOpening.open();
 requestAnimationFrame(frame);
