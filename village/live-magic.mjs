@@ -10,9 +10,21 @@ export function compileLive(source,objects,target,{aimProjectiles=true}={}){
  const phrase=aethariPhrase(source);
  if(!phrase)return validateLiveProgram(SpellCompiler.compile(source,objects,target,{aimProjectiles}));
  const definition=SpellCompiler.normalizeAethari(phrase,{aim:Field.aimedObject(objects[target])});
+ const operation=definition.operations[0];
+ const scale=operation.magnitude.multiplier;
+ if(operation.id==='revive-embers'||operation.id==='bolt'){
+  const node=operation.id==='revive-embers'
+   ?{op:'REVIVE',resource:'HEAT',id:target??null,strength:2000*scale,reach:6,definition}
+   :{op:'PROJECT',resource:operation.resource,id:aimProjectiles?null:target,strength:24*scale,duration:.35,reach:12,definition,seek:operation.seek};
+  return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
+ }
+ if(operation.id==='rotate'||operation.id==='grow'){
+  const node={op:operation.id==='rotate'?'ROTATE':'GROW',id:target??null,strength:scale,reach:6,definition};
+  return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
+ }
  if(definition.operations[0].id==='illuminate'){
   const profile=SpellEngine.lightSpec(definition);
-  const node={op:'EMIT',resource:'LIGHT',id:'self',reach:0,...profile,definition};
+  const node={op:'EMIT',resource:'LIGHT',id:'self',reach:0,...profile,...(operation.sustained?{upkeep:.65*scale,initialCost:2*scale+profile.radius*.25}:{}),definition};
   return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
  }
  const node={op:'IMPULSE',id:target??null,definition};

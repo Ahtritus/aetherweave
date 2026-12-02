@@ -89,7 +89,8 @@ export function setupGrimoire({getObjects,getTarget,quote,onOpen,onClose,getProg
    const definition=compiler.aethariWords[word.toLowerCase()];if(!definition||definition.family==='modifier')continue;
    const tile=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('small');
    tile.type='button';tile.dataset.word=definition.id;tile.className='guided-word';title.textContent=definition.translation;caption.textContent=definition.spokenName;
-   tile.append(glyphImage(definition.id),title,caption);tile.onclick=()=>setDraft([formula.value.trim(),definition.spokenName].filter(Boolean).join(' '));tiles.append(tile);
+   if(glyph)tile.append(glyphImage(definition.id));
+   tile.append(title,caption);tile.onclick=()=>setDraft([formula.value.trim(),definition.spokenName].filter(Boolean).join(' '));tiles.append(tile);
   }
   const presets=$('composePresets');presets.replaceChildren();
   for(const [name,source] of [['Cast a light','EMIT LIGHT AT SELF'],['Send a bolt of aether','PROJECT AETHER AT TARGET WITH 12 J FOR 0.2 s WITHIN 20 m'],['Lift yourself','MOVE SELF UP'],['Lift an object','MOVE TARGET UP'],['Hold an object','HOLD TARGET'],['Raise a water wall',waterWallFormula]]){

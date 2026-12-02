@@ -48,11 +48,12 @@
         if(n.op==="LET") add("Remember "+measure(n.expr)+" as "+n.name.toLowerCase()+".");
         if(n.op==="SENSE") add("Read "+measure(n.expr)+".");
         const range=n.reach!==10?" within "+n.reach+" m":"";
+        if(['REVIVE','ROTATE','GROW'].includes(n.op)) add(n.definition.translation+' Reach '+n.reach+' m.');
         if(n.op==="PROJECT") add(n.radial
           ?"Release "+n.strength+" J of "+n.resource.toLowerCase()+" in a "+Math.min(n.reach,projectileSpec(n,0).radius)+" m radius around you."
           :"Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m).");
         if(n.op==="WARD") add("Raise a "+round(wardSpec(n).width)+" m water wall "+(n.id?"at "+name(n.id):"where you aim")+" for "+n.duration+" s using "+n.amount+" L (reach "+n.reach+" m).");
-        if(n.op==="EMIT") add(n.radius?`${n.definition.translation} ${n.strength} lm within a ${round(n.radius)} m radius for ${n.duration} s.`:"Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
+        if(n.op==="EMIT") add(n.radius?`${n.definition.translation} ${n.strength} lm within a ${round(n.radius)} m radius${n.upkeep?` · ${round(n.upkeep)} ae/s until released`:` for ${n.duration} s`}.`:"Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="IMPULSE"){
@@ -180,7 +181,7 @@
   function projectileSpec(n,distance) {
     const profiles={AETHER:{damage:1,push:.4,radius:0,color:0xa1b9ff},FORCE:{damage:.3,push:6,radius:1.6,color:0xd0e8de},WATER:{damage:.65,push:3.5,radius:1.7,color:0x58cbe8},HEAT:{damage:1.15,push:.5,radius:2.8,color:0xff914d}};
     const p=profiles[n.resource];
-    return {...p,resource:n.resource,damage:n.strength*p.damage,push:p.push*n.strength/18,cost:n.strength*.105*(1+distance*.018),duration:n.duration};
+    return {...p,resource:n.resource,power:n.strength,damage:n.strength*p.damage,push:p.push*n.strength/18,cost:n.strength*.105*(1+distance*.018)+(n.seek?1.8:0),duration:n.duration};
   }
   function impact(target,spec,context={}) {
     if(target.props.HEALTH<=0)return 0;

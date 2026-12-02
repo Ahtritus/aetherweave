@@ -6,11 +6,18 @@ import {aethariPhrase,compileLive} from './live-magic.mjs';
 import {defaultCastingKeys,defaultQuickWeaveKey,defaultRunes,restoreCastingKeys,restoreQuickWeaveKey,restoreRunes,slotCount} from './casting-keys.mjs';
 import {restoreDialogue} from './dialogue.mjs';
 import {cisternKeeper,pressurePair,vessels} from './spell-workshop.mjs';
+import {bookTracks} from './book-jobs.mjs';
+import {restoreWheel} from './spell-wheel.mjs';
 
 export const recipes={
  missile:{name:'Magic Missile',formula:'PROJECT AETHER AT TARGET WITH 20 J FOR 0.3 s WITHIN 26 m',hint:'A quick, precise bolt',color:'#a9bdff'},
  push:{name:'Force Push',formula:'PROJECT FORCE AT TARGET WITH 18 J FOR 0.25 s WITHIN 14 m',hint:'Interrupt and scatter nearby foes',color:'#b8e0cc'},
  bridge_push:{name:'Push',formula:'Keth Torr Tov',hint:'Move an aimed loose object · 5 aether · 6 m',color:'#b8e0cc'},
+ rekindle:{name:'Banked Ember',formula:'Vael Velis Tov',hint:'Revive the heat held in a bed of embers',color:'#ffa969'},
+ quench:{name:'Quenching Water',formula:'Nyr Draev Tov',hint:'Cool a hot target and put out fire',color:'#7ad8ed'},
+ cellar_lamp:{name:'Hearth Light',formula:'Luma Orbis Kaer Sae Aev',hint:'A light that follows you until released or exhausted',color:'#ffe3a1'},
+ mill_turn:{name:'Miller’s Turn',formula:'Keth Roth Tov',hint:'Turn a selected wheel on its shaft',color:'#b8e0cc'},
+ garden_growth:{name:'Green Reach',formula:'Veyra Veyth Tov',hint:'Help a plant put out new leaves',color:'#a1d090'},
  ring:{name:'Force Ring',formula:'PROJECT FORCE AT SELF WITH 22 J FOR 0.25 s WITHIN 2 m',hint:'An outward pulse centered on you',color:'#b8e0cc'},
  keeper:{name:'Cistern Keeper',formula:cisternKeeper,hint:'Measure and top up Voss’s cistern on a timer',color:'#90cfc3'},
  pressure:{name:'Pressure Pair',formula:pressurePair,hint:'Push a foe, then follow with a missile',color:'#b8e0cc'},
@@ -134,6 +141,7 @@ export function restoreProgress(raw,seed=7,chapter='frontier'){
    if(['unread','read','deciphered','attuned'].includes(bridge.inscription))n.bridge.inscription=bridge.inscription;
    n.bridge.pebbleMoved=bridge.pebbleMoved===true;n.bridge.repaired=bridge.repaired===true;
    if(n.bridge.repaired&&p.checkpoint==='town')n.checkpoint='town';
+   if(bookTracks.includes(p.bookTracked))n.bookTracked=p.bookTracked;
   }
   if(Array.isArray(p.receipts))n.receipts=[...new Set(p.receipts.filter(id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(id)))].slice(0,256);
   for(const k of ['gold','hp','mana','playTime','eventCount'])if(Number.isFinite(p[k]))n[k]=Math.max(0,Math.min(k==='hp'?100:k==='mana'?50:1e7,p[k]));
@@ -159,6 +167,7 @@ export function restoreProgress(raw,seed=7,chapter='frontier'){
   n.castingKeys=restoreCastingKeys(p.castingKeys);
   n.quickWeaveKey=restoreQuickWeaveKey(p.quickWeaveKey,n.castingKeys);
   n.runes=restoreRunes(p.runes??n.runes,learnedRecipes(n));
+  if(p.wheel)n.wheel=restoreWheel(p.wheel,learnedRecipes(n));
   for(const {id,capacity} of vessels)if(Number.isFinite(p.vessels?.[id]))n.vessels[id]=Math.max(0,Math.min(capacity,p.vessels[id]));
   if(p.bag&&typeof p.bag==='object')for(const k of Object.keys(itemNames))n.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(p.bag[k])||0)));
   if(p.flags&&typeof p.flags==='object')for(const [k,v] of Object.entries(p.flags))if(typeof v==='boolean')n.flags[k]=v;
@@ -318,6 +327,9 @@ export function guildObjective(p){
  return {title:'A road reclaimed',hint:'The Greywood contracts are complete. Explore Alderwick and study with Elowen.',target:'sage',label:'Study with Elowen',area:'Alderwick'};
 }
 export function spawnEnemy(row){return {...row,y:0,vx:0,vy:0,vz:0,movable:true,radius:row.type==='boss'?1.1:.55,hitHeight:row.type==='boss'?3.3:row.type==='spore'?2:1.35,combat:true,faction:'hostile',props:{HEALTH:row.hp,MASS:row.type==='boss'?90:18,TEMPERATURE:25,SPEED:0,BRIGHTNESS:12},home:{x:row.x,z:row.z},ai:'idle',timer:0,attackNo:0,stun:0,burning:0,wet:0};}
+export function engagedEnemy(player,enemy){
+ return player.x>=47&&enemy?.faction==='hostile'&&enemy.props.HEALTH>0&&enemy.ai!=='idle'&&Math.hypot(enemy.x-player.x,enemy.z-player.z)<22;
+}
 function disruptWithLight(field,e,notify){
  if(e.type!=='spore'||e.ai!=='windup'||field.time<(e.flashReady||0))return false;
  for(const light of field.effects){

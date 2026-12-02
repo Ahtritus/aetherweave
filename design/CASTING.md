@@ -17,7 +17,7 @@ The field shows one ready working and its prepared slot when assigned. **K** ope
 | Quick Weave | Double-tap Shift to search by spell name or word, enter raw Aethari, or extend a saved expression. Tab completes, Enter equips a valid selection or draft, Escape restores world input. Show the translation, target mode, initial cost, upkeep and any word-level error. Equipping spends no aether. |
 | Grimoire | Choose words by meaning with a live translation. An inscription opens directly to its relevant words. Name and inscribe the working, then assign or ready it. Advanced editing provides the raw phrase, numbers and logic. Recent successful improvised expressions can be inspected and permanently saved here. Editing a named recipe preserves slot references. |
 
-For **Quick Weave**, entering **Inferno Aegis** selects the learned recipe. Entering **Vael Ghar Thren Kaer Sae** equips a temporary expression. Entering **Fireball + Ghar + Ghar** copies the base expression into a draft and amplifies its essence. **Fireball + Kyren** adds Seek when supported and known. Validate the resulting composition with the normal knowledge and magnitude rules. On rejection, keep the draft and highlight the cause. Equipping a temporary spell preserves the original recipe and prepared slots. Keep the current session's recent successful casts available after combat. Naming one in the Grimoire makes it durable.
+For **Quick Weave**, a saved Aethari bolt named **Fire Bolt** selects normally. Entering **Fire Bolt + Greater + Greater** copies its expression into a draft and amplifies its essence. **Fire Bolt + Seek** adds Kyren when known. Seek keeps the target marked at release, steers at a bounded rate and still hits intervening cover. Validate the resulting composition with the normal knowledge and magnitude rules. On rejection, keep the draft and highlight the cause. Equipping a temporary spell preserves the original recipe and prepared slots. Keep the current session's recent successful casts available after combat. Naming one in the Grimoire makes it durable.
 
 Two optional shortcuts work in the field. **Alt + scroll** steps the equipped working's essence through the five magnitude tiers, showing the new cost before casting. Apply learned tiers only. The override stays with that equipped working until reset to Normal or switched away. The camera does not zoom during the gesture. **Hold Tab** to enter live weaving. Assigned keys add words in order. With F for Vael and 2, 4, 5, 6 for Ghar, Thren, Kaer, Sae, the sequence F–2–4–5–6 builds the fire ring. Release Tab to equip a valid draft. An invalid draft gives feedback and retains the prior selection. Escape cancels. Word shortcuts apply only in weaving mode. Movement remains available on unclaimed keys.
 
@@ -40,11 +40,12 @@ A click in Cast mode casts an ordinary working. A held channel pays upkeep until
 
 | Action | Proposed default |
 | --- | --- |
-| Move, aim, sprint, dodge | WASD, mouse, hold Shift, Space |
+| Move, aim, sprint, dodge | WASD, mouse, hold Shift, C |
 | Mouse mode, zoom, survey | Q switches Select and Cast, backtick cycles all modes, primary drag pans, scroll zooms, Home recenters |
-| Interact, consumable, journal, map | E, R, J, M |
+| Interact, consumable, journal, map | F, R, J, M |
 | Equip and cast | 1–8, primary click in Cast or Enter |
 | Prepared, Quick Weave, Grimoire | K, V or double-tap Shift, G |
+| Spell wheel | Hold Space, then release over a spell. Switch the hold key to Backslash in Edit loadout. |
 | Magnitude and live weaving | Alt + scroll, hold Tab |
 | Cancel | Escape dismisses the foremost input mode before opening the menu. A primary drag surveys when no placement gesture is active. |
 

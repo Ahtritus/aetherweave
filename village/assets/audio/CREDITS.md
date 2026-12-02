@@ -1,6 +1,6 @@
 # Audio credits
 
-The score is from [A Journey's End](https://opengameart.org/node/66339) by **ietsu**, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The original recordings play with in-game fades and volume changes.
+The score is from [A Journey's End](https://opengameart.org/node/66339) by **ietsu**, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Aetherweave uses the original recordings with a quieter town mix, slower fades between peaceful scenes, a faster combat entry and lower music under reading panels.
 
 | Game scene | Track |
 | --- | --- |

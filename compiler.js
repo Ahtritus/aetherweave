@@ -279,7 +279,18 @@
     min: Object.freeze({id:"min",family:"modifier",spokenName:"Min",glyphId:"min",translation:"Lesser",description:"Reduce the magnitude of the preceding essence or grouped form",discovery:"maeron",requiresAttunement:true,multiplier:.5}),
     ghar: Object.freeze({id:"ghar",family:"modifier",spokenName:"Ghar",glyphId:"ghar",translation:"Greater",description:"Increase the magnitude of the preceding essence or grouped form",discovery:"maeron",requiresAttunement:true,multiplier:2}),
     luma: Object.freeze({id:"luma",family:"essence",spokenName:"Luma",glyphId:"luma",translation:"Light",description:"Illumination",discovery:"maeron",requiresAttunement:true,operations:Object.freeze(["illuminate"])}),
-    orbis: Object.freeze({id:"orbis",family:"form",spokenName:"Orbis",glyphId:"orbis",translation:"Sphere",description:"A spherical manifestation",discovery:"maeron",requiresAttunement:true})
+    orbis: Object.freeze({id:"orbis",family:"form",spokenName:"Orbis",glyphId:"orbis",translation:"Sphere",description:"A spherical manifestation",discovery:"maeron",requiresAttunement:true}),
+    vael: Object.freeze({id:'vael',family:'essence',spokenName:'Vael',translation:'Fire',discovery:'edric',requiresAttunement:true}),
+    nyr: Object.freeze({id:'nyr',family:'essence',spokenName:'Nyr',translation:'Water',discovery:'edric',requiresAttunement:true}),
+    draev: Object.freeze({id:'draev',family:'behaviour',spokenName:'Draev',translation:'Launch',discovery:'edric',requiresAttunement:true}),
+    velis: Object.freeze({id:'velis',family:'behaviour',spokenName:'Velis',translation:'Restore',discovery:'edric',requiresAttunement:true}),
+    kaer: Object.freeze({id:'kaer',family:'behaviour',spokenName:'Kaer',translation:'Bind',discovery:'elara',requiresAttunement:true}),
+    sae: Object.freeze({id:'sae',family:'designation',spokenName:'Sae',translation:'Self',discovery:'elara',requiresAttunement:true}),
+    aev: Object.freeze({id:'aev',family:'upkeep',spokenName:'Aev',translation:'Sustain',discovery:'elara',requiresAttunement:true}),
+    roth: Object.freeze({id:'roth',family:'behaviour',spokenName:'Roth',translation:'Rotate',discovery:'anwen',requiresAttunement:true}),
+    veyra: Object.freeze({id:'veyra',family:'essence',spokenName:'Veyra',translation:'Life',discovery:'gardener',requiresAttunement:true}),
+    veyth: Object.freeze({id:'veyth',family:'behaviour',spokenName:'Veyth',translation:'Grow',discovery:'gardener',requiresAttunement:true}),
+    kyren: Object.freeze({id:'kyren',family:'behaviour',spokenName:'Kyren',translation:'Seek',discovery:'maeron',requiresAttunement:true})
   });
 
   // Aim may supply a property-qualified selection for an omitted designation.
@@ -319,6 +330,18 @@
       modifiers.push(word.id);wordIds.push(word.id);cursor++;
     }
     const magnitude=scale(modifiers,'essence');
+    if(essence.id==='vael'||essence.id==='nyr'){
+      const behaviour=read('behaviour','Draev (Launch) or Velis (Restore)');
+      const restore=essence.id==='vael'&&behaviour.id==='velis';
+      if(!restore&&behaviour.id!=='draev')fail('incompatible-word',`Use Draev to launch ${essence.translation.toLowerCase()}.`,cursor-1);
+      const designation=read('designation','Tov (Selected object)');
+      if(designation.id!=='tov')fail('misplaced-word','End the working with Tov (Selected object).',cursor-1);
+      const seek=!restore&&cursor<tokens.length&&currentWord().id==='kyren';
+      if(seek)read('behaviour','Kyren (Seek)');
+      if(cursor<tokens.length)fail('misplaced-word','After the target, only a launched bolt accepts Kyren (Seek).');
+      const resource=essence.id==='vael'?'HEAT':'WATER';
+      return {schemaVersion:1,wordIds,inferredWordIds:[],translation:restore?'Revive dormant embers.':`Launch a short${seek?' seeking':''} bolt of ${essence.translation.toLowerCase()}.`,recipient:{selection:'aim',kind:'object'},operations:[{id:restore?'revive-embers':'bolt',resource,magnitude,seek}],children:[]};
+    }
     if(essence.id==='luma'){
       const group=typeof tokens[cursor]==='string'?tokens[cursor].match(/^\(([^()]+)\)$/)?.[1].trim().toLowerCase().split(/\s+/):null;
       let formMagnitude={scope:'form',multiplier:1};
@@ -327,8 +350,24 @@
         if(form!=='orbis'||!ids.length||ids.some(id=>aethariWords[id]?.family!=='modifier'))fail('invalid-form','Use Orbis, or group its modifier as (Ghar Orbis).');
         formMagnitude=scale(ids,'form');wordIds.push(...ids,form);cursor++;
       }else read('form','Orbis (Sphere)');
-      if(cursor<tokens.length)fail('misplaced-word','Place essence modifiers after Luma and form modifiers inside the sphere group.');
-      return {schemaVersion:1,wordIds,inferredWordIds:[],translation:'Create a sphere of light that follows you.',form:{id:'orbis',magnitude:formMagnitude},anchor:'self',recipient:null,filter:null,operations:[{id:'illuminate',essenceId:'luma',magnitude}],children:[]};
+      let sustained=false;
+      if(cursor<tokens.length){
+        if(currentWord().id!=='kaer')fail('misplaced-word','Use Kaer Sae to bind the sphere to yourself.');
+        read('behaviour','Kaer (Bind)');
+        if(read('designation','Sae (Self)').id!=='sae')fail('incompatible-word','Bind this light to Sae (Self).',cursor-1);
+        if(cursor<tokens.length){read('upkeep','Aev (Sustain)');sustained=true;}
+      }
+      if(cursor<tokens.length)fail('misplaced-word','End the light working after its anchor and upkeep.');
+      return {schemaVersion:1,wordIds,inferredWordIds:[],translation:'Create a sphere of light that follows you.',form:{id:'orbis',magnitude:formMagnitude},anchor:'self',recipient:null,filter:null,operations:[{id:'illuminate',essenceId:'luma',magnitude,sustained}],children:[]};
+    }
+    const next=tokens[cursor]?.toLowerCase?.();
+    if(essence.id==='veyra'||next==='roth'){
+      const growth=essence.id==='veyra';
+      const expected=growth?'veyth':'roth',action=read('behaviour',growth?'Veyth (Grow)':'Roth (Rotate)');
+      if(action.id!==expected)fail('incompatible-word','Choose the matching behaviour for this essence.',cursor-1);
+      if(read('designation','Tov (Selected object)').id!=='tov')fail('misplaced-word','Use Tov (Selected object).',cursor-1);
+      if(cursor<tokens.length)fail('misplaced-word','End the working after the target.');
+      return {schemaVersion:1,wordIds,inferredWordIds:[],translation:growth?'Encourage an eligible plant to grow.':'Set the selected shaft turning.',recipient:{selection:'aim',kind:'object'},operations:[{id:growth?'grow':'rotate',magnitude}],children:[]};
     }
     const behaviour = read("behaviour", "Torr (Push)");
     if (!essence.operations.includes(behaviour.operation)) {

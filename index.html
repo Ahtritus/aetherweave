@@ -48,7 +48,7 @@
   </section>
   <section id="panel" hidden aria-label="Conversation"><button id="close" aria-label="Close conversation">×</button><div class="speaker-line"><small id="kind"></small></div><h2 id="title"></h2><p id="info" role="status"></p><div id="actions" aria-label="Dialogue choices"></div></section>
  </div>
- <div class="dock-menu" id="fieldToolsPanel"><div class="bar"><button id="magic"><kbd>K</kbd> Prepared</button><button id="openWeave"><kbd id="weaveKey">V</kbd> Quick Weave</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section></div>
+ <div class="dock-menu" id="fieldToolsPanel"><div class="bar"><button id="magic"><kbd>K</kbd> Prepared</button><button id="openWheel"><kbd id="wheelKey">Space</kbd> Spell wheel</button><button id="openWeave"><kbd id="weaveKey">V</kbd> Quick Weave</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section></div>
 </footer>
 
 <dialog id="prologue" aria-labelledby="prologueTitle">
@@ -125,7 +125,8 @@
  <div id="magnitudeRig" aria-hidden="true"><span></span></div><p id="magnitudePhrase"></p><p id="magnitudeReading"></p><p id="magnitudeResult" role="status"></p>
  <div class="compose-tools"><button id="magnitudeRun" type="button">Run trial</button><button id="magnitudeCopy" type="button">Open in Grimoire</button></div>
 </dialog>
-<dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button></div><div id="entries"></div><details id="dialogueLog" hidden><summary>Conversations</summary><div></div></details><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
+<dialog id="book" aria-labelledby="journalHeading"><div class="dialogHead"><h2 id="journalHeading">Adventurer’s journal</h2><form method="dialog"><button>Close journal</button></form></div><div class="compose-tools" aria-label="Track a quest"><button id="trackTown">Track the missing seal</button><button id="trackRiver">Track the High River</button><button id="trackGuild">Track the Guild</button><button id="trackSluice" hidden>Track the Lower Sluice</button><label id="bookQuestPicker" hidden>Track <select id="bookQuest"></select></label></div><div id="entries"></div><details id="dialogueLog" hidden><summary>Conversations</summary><div></div></details><details id="chronicle"><summary>Chronicle of the Salt March</summary></details></dialog>
+<dialog id="bookTrade" aria-labelledby="bookTradeTitle"><div class="dialogHead"><h2 id="bookTradeTitle">Ivo’s aether exchange</h2><form method="dialog"><button>Close exchange</button></form></div><p id="bookTradeQuote"></p><div class="compose-tools"><button id="bookTradeConfirm" type="button">Confirm trade</button><form method="dialog"><button>Cancel trade</button></form></div></dialog>
 <dialog id="inscription" class="story-reader" aria-labelledby="inscriptionTitle">
  <img class="reader-plate" src="./village/assets/the-standing-stone.webp" width="1280" height="853" loading="lazy" alt="A traveller reaches for a moss-covered stone above the broken crossing.">
  <section class="reader-page">
@@ -139,11 +140,11 @@
  <div class="reader-copy" tabindex="0" aria-label="Conversation text"><p id="roadLine" aria-live="polite"></p></div><div id="roadReplies" aria-label="Replies"></div></section>
 </dialog>
 <dialog id="ageOpening" aria-labelledby="ageTitle">
- <figure id="agePlate" role="img"></figure>
- <div class="age-caption">
-  <p id="agePosition"></p><h2 id="ageTitle">The Age of Embers</h2><p id="ageCaption" aria-live="polite"></p>
-  <div class="age-actions"><button id="agePrevious">Previous</button><button id="ageNext" autofocus>Next</button><button id="agePause">Pause slides</button><button id="ageSkip">Skip to the road</button><button id="ageSound" aria-label="Toggle opening sound">Sound on</button></div>
+ <div id="ageScroll" tabindex="0" aria-label="Illustrated prologue">
+  <figure id="agePlate" role="img"></figure>
+  <div class="age-caption"><p id="agePosition"></p><h2 id="ageTitle">The Age of Embers</h2><p id="ageCaption" aria-live="polite"></p></div>
  </div>
+ <div class="age-actions"><button id="agePrevious">Previous</button><button id="ageNext" autofocus>Next</button><button id="agePause">Play slides</button><button id="ageSkip">Skip to the road</button><button id="ageSound" aria-label="Toggle opening sound">Sound on</button></div>
 </dialog>
 <dialog id="quickWeave" aria-labelledby="quickWeaveTitle">
  <div class="dialogHead"><h2 id="quickWeaveTitle">Quick Weave</h2><form method="dialog"><button aria-label="Cancel Quick Weave">Cancel</button></form></div>
@@ -151,6 +152,12 @@
  <form id="weaveForm"><label for="weaveQuery">Spell name or phrase</label><input id="weaveQuery" autocomplete="off" maxlength="4000" spellcheck="false">
   <div id="weaveResults" aria-label="Spell library"></div><p id="weaveSuggestion"></p><div id="weavePreview" role="status"></div><button id="weaveEquip">Ready</button></form>
  <div class="magic-links"><button id="weavePrepared" type="button">Prepared workings</button><button id="weaveGrimoire" type="button">Grimoire</button></div>
+</dialog>
+<dialog id="spellWheel" aria-labelledby="wheelTitle">
+ <div class="dialogHead"><h2 id="wheelTitle">Spell wheel</h2><form method="dialog"><button>Cancel</button></form></div>
+ <div class="wheel-tools"><label>Loadout <select id="wheelLoadout"></select></label><button id="wheelEdit" type="button">Edit loadout</button></div>
+ <div id="wheelRing"><button id="wheelCenter" type="button" aria-label="Keep the current spell"><small>Keep</small><span id="wheelCurrent"></span></button></div>
+ <section id="wheelEditor" hidden><div class="wheel-tools"><label>Name <input id="wheelName" maxlength="22"></label><label>Hold key <select id="wheelBinding"></select></label><label><input type="checkbox" id="wheelSlow"> Slow time while choosing</label></div><div id="wheelEntries"></div></section>
 </dialog>
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>

@@ -18,7 +18,7 @@ Asking a story topic files the answer in the journal under its speaker and remov
 
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |
-| Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |
+| Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Player-paced captions, optional timed play, skip and replay. The plate and caption scroll independently of the navigation. Scrolling pauses timed play. Wind and a low resonance carry across the cut. |
 | Forest road | Wagon leads the eye to a broken bridge. A distinct pillar stands off the walking line. Crew, beam and opposite bank fit in one exploration shot. | Ordinary sounds soften near the inscription. Catch light on three carved glyphs in their reading order. |
 | Alderwick daylight | Inn sign, forge chimney, millwheel and shrine bell each have a distinct silhouette and approach. Dress places with evidence of work. | A forge changes from dark iron to coals and hammering. A repaired wheel visibly drives its shaft. |
 | Willow Inn and square at night | Warm windows frame a dark street. Give the bell and river a clear sound direction. | Same camera before, during and after the pause. Suspended droplets and still flames convey the event with audio muted. |
@@ -46,6 +46,8 @@ In the Grimoire, place the word families on the left, the phrase and its transla
 ## Effects and sound
 
 Build manifestations and recipe icons from the traits of the compiled expression. The [procedural rendering contract](SPELL-ENGINE.md) specifies the five visual layers and the material, particle and motion differences between elemental rings.
+
+Bring the prologue score in gently and leave more room for location ambience in town. Fade more slowly between safe scenes, then bring combat music in quickly when a threat engages. Lower the score during close readings and menus.
 
 | Working or cue | Shape, motion and sound |
 | --- | --- |

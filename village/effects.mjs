@@ -92,6 +92,8 @@ function impactVisual(e){
  else if(kind==='WATER'){
   groundRing(g,0xb3eff8,1,.75);
   for(let i=0;i<12;i++)mesh(g,sphere,i%3?0x6ccee8:0xf1ffff,[.075,.12,.075],[0,0,0],.9);
+ }else if(kind==='VAPOUR'){
+  for(let i=0;i<7;i++)mesh(g,sphere,i%2?0xd0ded5:0xe4e4d7,[.17,.12,.17],[0,.1,0],.32);
  }else if(kind==='HEAT'){
   mesh(g,flame,0xffd281,[.2,.2,.2],[0,.7,0],.9);
   for(let i=0;i<8;i++)mesh(g,flame,i%2?0xf18a3a:0x977361,[.2,.2,.2],[0,.6,0],.8);
@@ -200,6 +202,7 @@ export function createSpellEffects(scene){
     else{const a=i*2.399;m.position.set(Math.sin(a)*f*r,Math.max(.03,Math.sin(f*Math.PI)*(1+i%3*.15)),Math.cos(a)*f*r);}
     m.material.opacity=1-f;
    });
+   else if(e.resource==='VAPOUR')g.children.forEach((m,i)=>{const a=i*2.4;m.scale.setScalar(.1+f*.58);m.position.set(Math.sin(a)*f*r,.1+f*(.5+i*.17),Math.cos(a)*f*r);m.material.opacity=(1-f)*.27;});
    else if(e.resource==='HEAT')g.children.forEach((m,i)=>{const a=i*2.4;m.scale.setScalar((.15+Math.sin(f*Math.PI)*.6)*r*(i===0?.6:.32));m.position.set(Math.sin(a)*f*r*.7,.5+f*(i%3)*.6,Math.cos(a)*f*r*.7);m.material.opacity=(1-f)*.85;});
    else{g.scale.setScalar(.5+f*1.7);g.children.forEach(m=>m.material.opacity=1-f);}
   }

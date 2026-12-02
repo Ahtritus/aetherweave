@@ -174,6 +174,22 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 #magnitudeReading {margin:0;color:#e1cfac}
 #magnitudeResult {min-height:2.8em;margin-bottom:0}
 #magnitudeRun {background:#d4b97d;color:#2b281d;font-weight:600}
+#spellWheel {width:min(530px,95vw);padding:14px clamp(8px,3vw,22px);background:#242820;color:#ebdbb3}
+.wheel-tools {display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#wheelRing {position:relative;isolation:isolate;width:min(475px,100%,57dvh + 25px);aspect-ratio:1;margin:5px auto}
+#wheelRing::before,#wheelRing::after {content:'';position:absolute;z-index:-1;inset:8%;border:1px solid #ac9056;border-radius:50%;background:#282e24}
+#wheelRing::after {inset:26%;background:#302b20;box-shadow:0 0 0 5px #514331}
+#wheelCenter,.wheel-entry {position:absolute;transform:translate(-50%,-50%);min-height:42px;text-align:center;line-height:1.1}
+#wheelCenter {inset:50% auto auto 50%;border-radius:50%;width:26%;aspect-ratio:1;background:#4d4030;display:grid;place-content:center;gap:4px}
+#wheelCenter small {color:#e5c98d}
+.wheel-entry {left:var(--x);top:var(--y);width:25%;padding:5px 3px;background:#384135;text-wrap:balance;font-size:clamp(10px,2.3vw,13px);display:grid;place-items:center;gap:3px}
+.wheel-entry svg {width:17px;height:17px}
+.wheel-entry[aria-pressed=true],.wheel-entry:hover:enabled {background:#d8bb79;color:#20251b}
+.wheel-entry:disabled {opacity:.47}
+#wheelEditor {border-top:1px solid #a38a57;padding-top:10px}
+#wheelEntries {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+#wheelEntries label {display:grid;gap:2px;font-size:12px}
+#wheelEntries select {min-width:0;width:100%}
 #magnitudeRig {position:relative;overflow:hidden;height:75px;margin-top:14px;border:1px solid #a78b59;background:#20261e}
 #magnitudeRig[data-kind="push"] {background:repeating-linear-gradient(90deg,#1d231b 0 calc(13% - 1px),#4e4b37 calc(13% - 1px) 13%)}
 #magnitudeRig[data-kind="push"] span {position:absolute;top:50%;left:calc(6% + var(--puck,0%) * .88);width:23px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#b5a07b;box-shadow:0 3px 6px #0e120c}

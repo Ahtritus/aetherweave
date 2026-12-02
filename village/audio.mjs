@@ -1,6 +1,11 @@
 import {createAmbience} from './ambience.mjs';
 
-const musicVolume={prologue:.46,town:.24,greywood:.27,combat:.44};
+const musicMix={prologue:{level:.37,fade:680},town:{level:.15,fade:1600},greywood:{level:.20,fade:2000},combat:{level:.34,fade:420}};
+export function musicStep(volume,scene,track,elapsed,reading=false){
+ const current=musicMix[scene],target=scene===track?current.level*(reading?.45:1):0;
+ const fade=scene===track?current.fade:track==='combat'?560:1350;
+ return volume+(target-volume)*(1-Math.exp(-Math.min(120,Math.max(0,elapsed))/fade));
+}
 const cues={
  step:[.32,'footstep00','footstep01','footstep02','footstep03'],
  dodge:[.5,'cloth3'],hit:[.64,'chop'],joinery:[.35,'chop'],trade:[.43,'handleCoins'],select:[.3,'bookFlip1'],
@@ -11,7 +16,7 @@ const cues={
 const url=name=>new URL('./assets/audio/'+name+'.ogg',import.meta.url);
 
 export function soundscape(...buttons){
- let enabled=true,unlocked=false,track='prologue',duck=1,lastUpdate=performance.now(),context,sfxGain,ambience;
+ let enabled=true,unlocked=false,track='prologue',lastUpdate=performance.now(),context,sfxGain,ambience;
  const music=new Map(),buffers=new Map();
  try{enabled=localStorage.getItem('alderwick.sound')!=='off';}catch{}
  function label(){
@@ -70,8 +75,7 @@ export function soundscape(...buttons){
  return {ambient(sources,listener,indoors=false,active=true){
   ambience?.(sources,listener,indoors,active&&enabled&&!document.hidden);
  },update(next,paused){
-  const now=performance.now(),blend=1-Math.exp(-Math.min(100,now-lastUpdate)/520);lastUpdate=now;
-  duck=paused?.35:1;
+  const now=performance.now(),elapsed=now-lastUpdate;lastUpdate=now;
   if(next!==track){
    track=next;
    if(track==='prologue'&&music.has(track))music.get(track).currentTime=0;
@@ -79,8 +83,7 @@ export function soundscape(...buttons){
   }
   if(!enabled||document.hidden)return;
   for(const [name,audio] of music){
-   const volume=name===track?musicVolume[name]*duck:0;
-   audio.volume+=(volume-audio.volume)*blend;
+   audio.volume=musicStep(audio.volume,name,track,elapsed,paused);
    if(name!==track&&audio.volume<.005&&!audio.paused)audio.pause();
   }
  },roadWind(){

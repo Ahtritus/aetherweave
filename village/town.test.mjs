@@ -8,7 +8,7 @@ import {lowerSluice,millrace} from './high-river.mjs';
 import {sluiceSite} from './sluice.mjs';
 import {openSealInquiry,sealDecision,wardResidents} from './town-story.mjs';
 import {waterfront} from './ward-art.mjs';
-import {bookGate,bookLandmarks,bookResidents,bookWaystone} from './book-town.mjs';
+import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints} from './book-town.mjs';
 import {agePlates,finishAgeOpening} from './age-opening.mjs';
 test('the town has distinct trades, accessible doorways and a clear east gate',()=>{
  const buildings=townLayout(7),scene=new T.Scene(),walls=[];buildTown(scene,buildings,(x,z,w,d)=>walls.push({x,z,w,d}));
@@ -65,6 +65,11 @@ test('each Book I landmark has an open entrance and a daylight walking approach 
   const {x,z}=bookResidents.sage;
   assert.equal(blocked(x,z,walls,margin),false,'Maeron stands outside the building walls');
   assert.ok(seen.has([Math.round(x*2)/2,Math.round(z*2)/2].join(',')),'Maeron is connected to the east gate');
+  const points=bookWorkPoints(buildings.find(b=>b.id==='smith'),buildings.find(b=>b.id==='mill'));
+  for(const [name,point] of Object.entries(points)){
+   assert.equal(blocked(point.x,point.z,walls,.1),false,`${name} stands clear of the walls`);
+   assert.ok(queue.some(([x,z])=>Math.hypot(x-point.x,z-point.z)<2.6&&!lineBlocked({x,z},point,walls)),`${name} can be used from the town paths`);
+  }
  }
 });
 

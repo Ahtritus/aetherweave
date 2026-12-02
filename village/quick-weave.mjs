@@ -1,11 +1,37 @@
 import {chooseQuickWeaveKey,eventCastingKey} from './casting-keys.mjs';
 import {inspectWorking,workingGlyph} from './working-set.mjs';
+import {aethariPhrase} from './live-magic.mjs';
+import {reviseMagnitude} from './magnitude.mjs';
+
+const extensionWords={ghar:'Ghar',greater:'Ghar',min:'Min',lesser:'Min',kyren:'Kyren',seek:'Kyren'};
+
+export function extendRecipe(source,parts){
+ if(!aethariPhrase(source))throw Error('Choose a saved Aethari working to add a word.');
+ const definition=SpellCompiler.normalizeAethari(source),op=definition.operations[0];
+ const words=parts.map(part=>extensionWords[part.trim().toLowerCase()]);
+ if(words.some(word=>!word))throw Error('Add Greater, Lesser or Seek after the spell name.');
+ const seeking=words.filter(word=>word==='Kyren').length;
+ if(seeking&&(op.id!=='bolt'||op.seek||seeking>1))throw Error('Use Seek once on a launched fire or water bolt.');
+ const modifiers=words.filter(word=>word!=='Kyren');
+ const scale=Math.log2(op.magnitude.multiplier),steps=[...(scale===0?[]:[scale>0?'Ghar':'Min']),...modifiers];
+ const index=scale+modifiers.reduce((value,word)=>value+(word==='Ghar'?1:-1),0)+2;
+ if(index<0||index>4||new Set(steps).size>1)throw Error('Use the same magnitude word at most twice.');
+ const draft=modifiers.length?reviseMagnitude(source,index):source;
+ return seeking?draft+' Kyren':draft;
+}
 
 export function weaveCandidate(value,recipes){
  const query=value.trim(),normalized=query.toLowerCase();
  if(!query)return {};
  const exact=recipes.find(recipe=>recipe.name.toLowerCase()===normalized);
  if(exact)return {selection:{id:exact.id},name:exact.name};
+ if(/\s\+\s|\+\s*(?:ghar|greater|min|lesser|kyren|seek)\b/i.test(query)){
+  const [name,...parts]=query.split('+');
+  const base=recipes.find(recipe=>recipe.name.toLowerCase()===name.trim().toLowerCase());
+  if(!base)return {error:'Before +, enter an exact saved spell name.'};
+  try{return {selection:{source:extendRecipe(base.formula,parts)},name:`${base.name} draft`};}
+  catch(error){return {error:error.message};}
+ }
  const match=recipes.find(recipe=>recipe.name.toLowerCase().startsWith(normalized));
  if(match)return {selection:{id:match.id},name:match.name,suggestion:match.name};
  return {selection:{source:query},name:'Improvised working'};
@@ -47,7 +73,7 @@ export function setupQuickWeave({getProgress,getRecipes,getObjects,getReady,prep
   $('weaveSuggestion').textContent=candidate.suggestion?'Tab completes '+candidate.suggestion+'.':'';
   $('weaveEquip').disabled=!candidate.selection;
   $('weaveGrimoire').textContent=candidate.selection?.source?'Open draft in Grimoire':'Grimoire';
-  if(!candidate.selection){preview.textContent='';return null;}
+  if(!candidate.selection){preview.textContent=candidate.error||'';if(candidate.error)query.setAttribute('aria-invalid','true');return null;}
   try{
    const objects=getObjects(),{translation,cost,warnings}=inspectWorking(prepare(candidate.selection),objects,quote);
    preview.textContent=[translation,cost,...warnings].join('\n');

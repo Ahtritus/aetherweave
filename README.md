@@ -18,6 +18,8 @@ Open the [Aetherweave launcher](http://127.0.0.1:8128/). Choose Book I or the Tu
 - Use 1–8 to equip a spell. Shots can miss and hit cover. Object spells can also use a pinned target. A rejected cast shows the cause, and low aether shows the cost, reserve, and a place to recharge.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.
 - Press K for **Prepared**. Click a working or press its slot key to ready it. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
+- Hold **Space** for the **Spell wheel**, point to a working and release. Release over the center or press Escape to keep the current working. You can also click **Spell wheel** in Field controls and select with a click, 1–8, or the arrow keys and Enter. **Edit loadout** lets you assign prepared-slot references or saved spells, change the hold key and optionally slow time while choosing.
+- In Quick Weave, type a saved Aethari spell name followed by **+ Greater + Greater** or **+ Seek** where supported. Maeron teaches Seek after you study at the forge. Hold **Alt** and scroll in the field to preview the next magnitude and equip it temporarily. Ordinary scroll zooms.
 - Press Shift+Q to enter runes in town. Type a saved combo and press Enter. The Turning Fair starter combos are RR for Magic Missile, FF for Force Push, and LL for Lantern. Set your own combo next to a recipe in G.
 - Walk through a doorway to enter the overhead room, and through the marked door to return to the street. Approach a person or object and press F when the interaction prompt appears. Use Tab and Enter to choose replies. Choose **Continue** or press Escape to leave. Read finished story replies again in **Journal → Conversations**.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
@@ -33,6 +35,12 @@ The gold objective marker guides you through the gates on the way to a destinati
 Watch or skip the captioned Age of Embers opening. Meet Halden by the wagon to hear about his cargo, the crossing and the standing stone. Follow the road to the stone, decipher its glyphs and attune them to light them. Open the Grimoire, choose **Force**, **Push**, then **Selected object**. Name and inscribe your working. Practise on the pebble, then push the loose timber toward the two stakes. The stone restores your road reserve if you run dry. Nessa and Iven build the crossing and Halden points you to the Willow Inn. Read the town waystone or use the map to find the inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
 Meet Maeron Vale near the east gate to learn Min and Ghar. Open his practice bench, choose **Clay puck** or **Sphere of light**, and press **Run trial**. The bench provides its own aether. **Open in Grimoire** brings the chosen phrase into Compose. You can also edit a prepared Push from your recipes, change its **Magnitude**, and save it back to the same slot. For a sphere of light, **Apply to** chooses brightness or radius.
+
+The Age of Embers plate and caption scroll together while the navigation stays visible. Choose **Play slides** for timed advance, or choose **Next** at your own pace.
+
+Help Edric by writing a Fire, Launch and Selected object working or by readying his inherited **Banked Ember**. Aim at the forge coals. His practice kindling can also be lit and quenched. Elara teaches **Hearth Light** and takes you down to her cellar. Carry the spell to the marked cask and press **Backspace** to release it when you are done. The same light reveals the wayfarer’s tablet outside the shrine. Anwen teaches **Miller’s Turn** for the axle. You can also open the headgate to put water on the wheel. Bram demonstrates plant growth near the mill.
+
+Track each local job or the night bell separately in the journal. After a job, rest at the Willow Inn to learn about the bell. Ivo trades aether cells after you confirm the quote. If you run out of crowns, you can rest by the hearth and draw aether from the well after dawn.
 
 ## The Turning Fair
 

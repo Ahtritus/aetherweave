@@ -13,9 +13,17 @@ export const bookResidents={
  sage:{name:'Maeron Vale',role:'Retired scholar',x:35.8,z:-.9,story:'A word can change the force of a working without changing what it does. Come see how far the same puck travels.'},
  innkeeper:{name:'Elara Wren',inside:true,zOffset:2.4,story:'Halden sends everyone to the Willow. It is kind of him, and terrible for my linen.'},
  odo:{name:'Edric Voss',story:'The forge is cold. Look under the ash and you will see the bed of old coals.'},
+ bram:{name:'Bram',role:'Gardener',x:23,z:11.8,story:'Frost took the first row. Let me show you something the beans still remember.'},
  miller:{name:'Anwen',building:'mill',x:undefined,z:undefined,story:'The stream still runs. The wheel has stood since morning.'},
  chaplain:{name:'Sister Ilyen',role:'Shrine keeper',story:'The bell keeps our hours. Listen when you cross the square.'}
 };
+
+export function bookWorkPoints(smith,mill){
+ const forgeFront=smith.z+smith.d/2+1.35,millSide=mill.x+mill.w/2;
+ return {coals:{x:smith.x-2.65,z:forgeFront},kindling:{x:smith.x+2.65,z:forgeFront},
+  axle:{x:millSide+.36,z:mill.z},headgate:{x:millSide+1.22,z:mill.z+2.75},
+  beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11}};
+}
 
 function wood(g,color,...dimensions){
  const m=box(g,color,...dimensions);m.material=paintedMaterial(color,'wood');return m;
@@ -54,7 +62,7 @@ export function dressBookLandmark(g,building){
   for(let i=0;i<4;i++)stone(g,0x64675a,x,4.84+i*.5,z,1.85,.045,1.9);
   for(let i=0;i<7;i++)wood(g,0x554333,-w*.32+(i%3)*.26,.12+Math.floor(i/3)*.14,front+.47,.29,.24,.74);
  }else if(id==='mill'){
-  const side=w/2+.3,wheel=new T.Group();wheel.position.set(side,1.9,0);wheel.rotation.y=Math.PI/2;g.add(wheel);
+  const side=w/2+.3,wheel=new T.Group();wheel.name='book-waterwheel';wheel.position.set(side,1.9,0);wheel.rotation.y=Math.PI/2;g.add(wheel);
   for(const z of [-.34,.34]){
    const rim=new T.Mesh(new T.TorusGeometry(1.54,.115,8,30),paintedMaterial(0x72523a,'wood'));
    rim.position.z=z;wheel.add(rim);

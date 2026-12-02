@@ -12,29 +12,31 @@ export function finishAgeOpening(progress,replay){
 }
 
 export function setupAgeOpening({progress,sound,save,onOpen,onClose,road=true}){
- const $=id=>document.getElementById(id),dialog=$('ageOpening'),next=$('ageNext'),pause=$('agePause');
- let page=0,timer,paused=false,replay=false;
+ const $=id=>document.getElementById(id),dialog=$('ageOpening'),next=$('ageNext'),pause=$('agePause'),scroll=$('ageScroll');
+ let page=0,timer,paused=true,replay=false;
  const stopTimer=()=>clearTimeout(timer);
  function schedule(){stopTimer();if(!paused&&dialog.open)timer=setTimeout(advance,agePlates[page].duration);}
- function render(){
+ function render(resetScroll=true){
   const plate=agePlates[page];
   $('agePlate').style.backgroundPosition=plate.position;$('agePlate').setAttribute('aria-label',plate.image);
   $('ageTitle').textContent=plate.title;$('agePosition').textContent=`${page+1} of ${agePlates.length}`;$('ageCaption').textContent=plate.caption;
   $('agePrevious').disabled=page===0;next.textContent=page===agePlates.length-1?(road&&!replay?'Enter the forest road':'Finish replay'):'Next';
-  pause.textContent=paused?'Play slides':'Pause slides';schedule();
+  if(resetScroll)scroll.scrollTop=0;
+  pause.textContent=paused?'Play slides':'Pause slides';pause.setAttribute('aria-pressed',String(!paused));schedule();
  }
  function advance(){
   if(page===agePlates.length-1)dialog.close('finished');
   else{page++;render();}
  }
  function open({again=false}={}){
-  replay=again;page=0;paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  replay=again;page=0;paused=true;
   $('ageSkip').textContent=again?'Close replay':'Skip to the road';
   onOpen();dialog.showModal();sound.update('prologue',false);render();next.focus();
  }
  next.onclick=advance;
  $('agePrevious').onclick=()=>{if(page>0){page--;render();}};
- pause.onclick=()=>{paused=!paused;render();};
+ pause.onclick=()=>{paused=!paused;render(false);};
+ scroll.addEventListener('scroll',()=>{if(!paused&&scroll.scrollTop>0){paused=true;render(false);}},{passive:true});
  $('ageSkip').onclick=()=>dialog.close('skipped');
  dialog.addEventListener('close',()=>{
   stopTimer();

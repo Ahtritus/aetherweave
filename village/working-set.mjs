@@ -2,23 +2,26 @@ import {eventCastingKey} from './casting-keys.mjs';
 import {glyphImage} from './glyphs.mjs';
 
 export function createWorkingSet(progress,getRecipes){
- let slot=0,loose=null;
+ let slot=0,loose=null,adjustment=null;
  function resolve(selection,index=null){
   if(selection?.source)return {selection,slot:index,formula:selection.source,name:'Improvised working'};
   const recipe=getRecipes().find(entry=>entry.id===selection?.id);
   return recipe&&{selection,slot:index,formula:recipe.formula,name:recipe.name};
  }
+ const base=()=>loose?resolve(loose):resolve({id:progress.slots[slot]},slot);
  return {
-  get ready(){return loose?resolve(loose):resolve({id:progress.slots[slot]},slot);},
+  get ready(){const working=base();return working&&adjustment?{...working,selection:{source:adjustment},formula:adjustment,adjusted:true}:working;},
+  adjust(source){const working=base();if(working)adjustment=source===working.formula?null:source;},
   prepared(){return progress.slots.flatMap((id,i)=>{const working=id&&resolve({id},i);return working?[working]:[];});},
   select(index){
    if(!resolve({id:progress.slots[index]}))return false;
-   slot=index;loose=null;return true;
+   slot=index;loose=adjustment=null;return true;
   },
   equip(selection){
    if(!resolve(selection))return false;
    const index=selection.id?progress.slots.indexOf(selection.id):-1;
    if(index>=0){slot=index;loose=null;}else loose=selection;
+   adjustment=null;
    return true;
   }
  };

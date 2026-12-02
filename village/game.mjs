@@ -9,7 +9,7 @@ import * as T from '../node_modules/three/build/three.module.js';
 import {box,round,tube,terrain,meadowGrass,instanceScenery} from './art.mjs';
 import {blocked,lineBlocked,random} from './world.mjs';
 import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
-import {recipes,itemNames,enemies,newProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies} from './adventure.mjs';
+import {recipes,itemNames,enemies,newProgress,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies,engagedEnemy} from './adventure.mjs';
 import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createSpellEffects} from './effects.mjs';
@@ -22,17 +22,19 @@ import {eventCastingKey,slotCount} from './casting-keys.mjs';
 import {setupQuickWeave} from './quick-weave.mjs';
 import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.mjs';
 import {openAdventure,saveSelection} from './saves.mjs';
-import {bookGate,bookLandmarks,bookResidents,bookWaystone} from './book-town.mjs';
+import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
 import {chimneySmoke} from './chimney-smoke.mjs';
 import {paintMapBase} from './map-art.mjs';
-import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
+import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 import {recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
-import {setupMagnitudeLesson} from './magnitude.mjs';
+import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
+import {bookObjective,bookTrackLabels,bookTracks,checkCellar,checkForge,checkMill,combustible,hearNightBell,townJobRewards,wheelShaft} from './book-jobs.mjs';
+import {setupSpellWheel} from './spell-wheel.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
@@ -52,14 +54,18 @@ const presentation=createPresentation(renderer);
 const skyFill=new T.HemisphereLight(0xc4d9ee,0x746949,1);
 const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
+const cellarSite={id:'book_cellar',name:'Willow Inn cellar',x:0,z:-115,w:8,d:7};
+let inCellar=false;
 const barrier=(x,z,w,d,id)=>boxes.push({x,z,w,d,id});
-const obstacle=(x,z,r=.32,id)=>Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
+const obstacle=(x,z,r=.32,id)=>inCellar?!insideFootprint(cellarSite,{x,z},-r):Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
 const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});forest(scene,progress.seed,barrier,enemies);
 const smoke=chimneySmoke(scene,shells.filter(({b})=>['inn','tavern','bakery','smith'].includes(b.id)).map(({b,chimney})=>({...chimney,active:()=>b.id!=='smith'||!bookOne||!!progress.flags.bookForgeLit})));
 const millSite=buildings.find(b=>b.id==='mill')??{x:2,z:3};
 const smithSite=buildings.find(b=>b.id==='smith');
+const innSite=buildings.find(b=>b.id==='inn');
+const workPoints=bookOne?bookWorkPoints(smithSite,millSite):null;
 const townSounds=[{id:'mill-water',kind:'water',x:millSite.x+2,z:millSite.z},{id:'mill-axle',kind:'mill',x:millSite.x,z:millSite.z},
  {id:'quay-water',kind:'water',x:-59,z:0},{id:'bird-grove',kind:'birds',x:11,z:10},
  {id:'yard-dog',kind:'dog',x:35,z:21},{id:'forge-hammer',kind:'work',x:smithSite.x,z:smithSite.z},
@@ -107,6 +113,21 @@ function purchase(cost,action){if(progress.gold<cost)return 'You need '+cost+' c
 function heal(amount){if(player.props.HEALTH>=100)return false;player.props.HEALTH=Math.min(100,player.props.HEALTH+amount);return 'Recovered '+amount+' vitality.';}
 function buyTonic(){return purchase(market(progress).tonic,()=>{progress.bag.tonic=(progress.bag.tonic||0)+1;return 'Bought a healing tonic. Press R to drink it.';});}
 function useTonic(){if(!(progress.bag.tonic>0))return say('No tonics left. Ada and Fen sell them in town.');if(player.props.HEALTH>=100)return say('Your vitality is already full.');progress.bag.tonic--;player.props.HEALTH=Math.min(100,player.props.HEALTH+45);updateAfterAction('Drank a tonic · restored 45 vitality.');}
+function restAtWillow(paid){
+ const before=progress.playTime,text=restAtInn(progress,player,paid);
+ return progress.playTime!==before&&hearNightBell(progress)?text+' In the night you heard three strikes. A breath later the same three sounded again.':text;
+}
+function offerBookTrade(sell){
+ const quote=market(progress),dialog=$('bookTrade');
+ closeConversation();
+ $('bookTradeQuote').textContent=(sell?'Sell a charged cell for 1 crown.':`Buy a sealed cell for ${quote.price} crowns. ${quote.lots} in stock.`)+` Each cell holds 10 aether. You have ${progress.gold} crowns and ${player.props.AETHER.toFixed(1)} aether.`;
+ $('bookTradeConfirm').onclick=()=>{
+  if(!dialog.open)return;
+  const before=progress.gold,result=tradeCharge(progress,player,sell);dialog.close();updateAfterAction(result);if(before!==progress.gold)sound.cue('trade');
+ };
+ openDialog('bookTrade');
+ return sell?'Ivo takes an empty cell from the rack.':'Ivo shows you the sealed cells.';
+}
 function freightReport(){
  const b=bakery(progress);
  return 'Eastfield: '+b.grain+' sacks ready. Kit: '+b.cargo+' aboard. Bakehouse: '+b.flour+' batches to bake, '+b.loaves+' loaves on the shelf.';
@@ -190,13 +211,15 @@ const npcActions={
  lord:()=>[['Report on the Greywood',()=>{if(!progress.flags.warden)return 'Lord Ashcombe: Speak with Sera at the guild. Open the road, and this town will remember your name.';if(progress.flags.lordReward)return 'Lord Ashcombe: Alderwick owes you a debt. May the road ahead be kinder.';progress.flags.lordReward=true;progress.gold+=15;return 'Lord Ashcombe awards you fifteen crowns for reclaiming the road.';}]]
 };
 function residentActions(row){
+ if(bookOne&&row.id==='ivo')return [['Buy a sealed cell',()=>offerBookTrade(false)],['Fill a cell for Ivo',()=>offerBookTrade(true)]];
  if(bookOne&&bookResidents[row.id]){
   if(row.id==='sage')return [
    ...(!progress.flags.maeronMagnitude?[['Learn Min and Ghar',()=>{
     know(progress,'MIN','GHAR','LUMA','ORBIS');progress.flags.maeronMagnitude=true;
     return 'Maeron sets a clay puck on the slate. “Min eases the push. Ghar gives it weight. Say either twice and the difference grows. You can do the same to Luma, our word for light. Put Ghar with Orbis and the light reaches farther while the near glass stays just as bright.”';
    },'magnitude']]:[]),
-   ...(progress.flags.maeronMagnitude?[['Open the practice bench',()=>{closeConversation();refreshMagnitudeLesson();openDialog('magnitudeLesson');return 'Compare your workings on Maeron’s bench.';}]]:[])
+   ...(progress.flags.maeronMagnitude?[['Open the practice bench',()=>{closeConversation();refreshMagnitudeLesson();openDialog('magnitudeLesson');return 'Compare your workings on Maeron’s bench.';}]]:[]),
+   ...(progress.flags.maeronMagnitude&&progress.flags.bookForgeLesson&&!progress.words.includes('KYREN')?[['Learn Kyren (Seek)',()=>{know(progress,'KYREN');return 'Maeron: Add Kyren to a launched bolt and it will bend toward the first target you mark. Try a saved fire bolt followed by + Seek in Quick Weave.';},'seek']]:[])
   ];
   if(row.id==='innkeeper')return [
    ...(!progress.flags.willowVisited?[['Tell Elara you travelled with Halden',()=>{
@@ -204,11 +227,52 @@ function residentActions(row){
     return 'Put your pack under the eaves. If Halden sent you, he can hear about the mud later. You’ve time to see the mill, Edric’s forge, or Sister Ilyen at the shrine before supper.';
    },'halden-arrival']]:[]),
    ...(progress.flags.caravanCargo?[['Ask about the mirror',()=> 'I sold the old one to a dyer named Ruth. She wrapped it at this table. The next morning there it was, in Halden’s wagon, with a strip of Ruth’s wrapping still on the handle. I’ve asked him to bring another.','mirror']]:[]),
-   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[])
+   ...(progress.flags.caravanBell?[['Tell Elara what Halden heard',()=> 'Three, then three again? I thought it was the wind carrying sound over the roofs. I keep a room by the back stairs if you want to listen tonight. Till then, ask Sister Ilyen how many times she rang it.','repeated-bell']]:[]),
+   ...(!progress.flags.bookCellarLesson?[['Ask about the dark cellar',()=>{
+    progress.flags.bookCellarLesson=true;know(progress,'LUMA','ORBIS','KAER','SAE','AEV');learn(progress,'cellar_lamp');
+    return 'Elara: My tapers won’t take in the damp. Hearth Light binds a light to you. Use it to find the marked cask at the far end. Backspace releases it. It will also help you read the old tablet outside the shrine.';
+   },'cellar']]:[]),
+   ...(progress.flags.bookCellarLesson?[
+    ['Go down to the cellar',()=>{enterCellar();return 'Find the chalk mark on the last cask.';}],
+    ...(progress.flags.bookCellarLit?[['Report on the marked cask',()=> 'Elara: That’s the one with the good cider. I can restock the kitchen by morning.','cellar-lit']]:[])
+   ]:[]),
+   ['Rent a room until dawn · 5 crowns',()=>restAtWillow(true)],
+   ['Rest by the hearth until dawn',()=>restAtWillow(false)]
   ];
-  if(row.id==='odo')return [['Look at the coals',()=> 'The firebox holds a bed of ash and cold iron. Edric has set dry kindling on the stone beside it.','cold-coals']];
-  if(row.id==='miller')return [['Inspect the millwheel',()=> 'The paddles are damp, but the axle is still. Sacks of grain wait beside the door.','idle-millwheel']];
-  if(row.id==='chaplain')return [['Ask about the bell',()=> 'Sister Ilyen: One bell for dawn. Three for evening. Many prayers in between.','bell-hours']];
+  if(row.id==='odo')return [
+   ...(!progress.flags.bookForgeLesson?[['Ask about the cold forge',()=>{
+    progress.flags.bookForgeLesson=true;know(progress,'VAEL','DRAEV','TOV','NYR');learn(progress,'rekindle');learn(progress,'quench');
+    return 'Edric: Put a fire bolt into the bed and the dry kindling will catch. Or try Banked Ember. My grandfather’s working revives yesterday’s heat. There’s a spare frame for trying fire and water.';
+   },'cold-coals']]:[]),
+   ...(progress.flags.bookForgeLesson?[
+    ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Fire, Launch and Selected object.';}],
+    ['Ready Banked Ember',()=>{closeConversation();readyWorking({id:'rekindle'});return 'Banked Ember readied. Aim at the forge coals.';}],
+    ...(progress.flags.bookForgeLit?[['Ask how the forge is running',()=> 'Edric: The coals have held. Your payment should see you through the next few nights.','forge-lit']]:[])
+   ]:[])
+  ];
+  if(row.id==='miller')return [
+   ...(!progress.flags.bookMillLesson?[['Ask what stopped the wheel',()=>{
+    progress.flags.bookMillLesson=true;learn(progress,'mill_turn');know(progress,'KETH','ROTH','TOV');
+    return 'Anwen: The wheel can still turn. Lift the headgate to let the water reach it, or ready Miller’s Turn and aim at the axle. Once it starts I can hold the gate open myself.';
+   },'idle-millwheel']]:[]),
+   ...(progress.flags.bookMillLesson?[['Ready Miller’s Turn',()=>{closeConversation();readyWorking({id:'mill_turn'});return 'Miller’s Turn readied. Select the mill axle.';}]]:[]),
+   ...(progress.flags.bookMillRepaired?[['Ask about the flour',()=> 'Anwen: The teeth caught on the first turn. We can grind those sacks now.','working-mill']]:[])
+  ];
+  if(row.id==='bram')return [
+   ...(!progress.flags.bookGardenLesson?[['Watch Bram tend the beans',()=>{
+    progress.flags.bookGardenLesson=true;learn(progress,'garden_growth');
+    garden.props.GROWTH=Math.max(garden.props.GROWTH,.5);
+    return 'Bram says a short working. Two new leaves unfold. “Life answers warmth and water. Green Reach just gives it a little time back.”';
+   },'life']]:[]),
+   ...(progress.flags.bookGardenLesson?[['Ready Green Reach',()=>{closeConversation();readyWorking({id:'garden_growth'});return 'Green Reach readied. Aim at Bram’s beans.';}]]:[])
+  ];
+  if(row.id==='chaplain')return [
+   ['Ask about the bell',()=> 'Sister Ilyen: One bell for dawn. Three for evening. Many prayers in between.','bell-hours'],
+   ...(progress.flags.bookNightHeard?[['Tell Ilyen the three strikes repeated',()=>{
+    progress.flags.bookNightWitness=true;
+    return 'Ilyen: I pulled the evening rope once. If it rang again, that second bell was elsewhere. The millrace carries sound under the street.';
+   },'night-witness']]:[])
+  ];
  }
  if(row.id==='reeve')return [['Ask about the missing seal',()=>{
   if(progress.flags.sealPublic||progress.flags.sealEscrow)return hearingNotice();
@@ -257,6 +321,84 @@ for(let i=0;i<5;i++){const x=-5+i*2.5,z=25+i%2*3,g=group(x,z),rig=actorSprite(g,
   return [['Ask about the cart',()=>fangs?'Heard the harness bells this morning. First load through the ford since the wolves came.':cartMended?'Alden got that wheel on. Ada has her medicine.':underwrite?'Saw the outriders leave. Ada’s keeping the old price for us.':story,'cart-'+phase]];
  }},g);e.baseZ=z;e.rig=rig;e.walker=true;npcVisuals.push(e);}
 function prop(id,x,z,draw,description,actions,{solid=true,w=.8,d=.8}={}){const o=objects[id]||{id,name:id,y:0,vx:0,vy:0,vz:0,props:{MASS:1,TEMPERATURE:18}};objects[id]=o;Object.assign(o,{id,x,z,description,kind:'Town object',actions});const g=group(x,z);draw(g);register(o,g);visuals.set(id,g);if(solid)barrier(x,z,w,d,id);return o;}
+function forgeBed(id,name,point,preset){
+ let bed,glow,light;
+ bed=prop(id,point.x,point.z,g=>{
+  box(g,0x545751,0,.19,0,1.35,.42,1.12);
+  for(let i=0;i<7;i++)round(g,0x383731,(i%3-1)*.28,.45+(i%2)*.05,(Math.floor(i/3)-1)*.25,.27,.16,.26);
+  glow=round(g,0xff9c48,0,.48,0,.85,.15,.68);
+  glow.material=new T.MeshStandardMaterial({color:0x8a2a12,emissive:0xff612e,emissiveIntensity:.72});
+  light=new T.PointLight(0xff9444,2,4.5,2);light.position.y=.72;g.add(light);
+ },'A shallow stone bed holds kindling and char.',()=>[['Check the fire bed',()=>`${Math.round(bed.props.TEMPERATURE)} °C · ${bed.props.BURNING?'burning':bed.props.MOISTURE>.25?'wet':'cold'}.`]],{solid:false});
+ Object.assign(bed,combustible(preset),{name});
+ const draw=()=>{glow.visible=light.visible=bed.props.BURNING;};draw();
+ return {bed,draw};
+}
+const forge=bookOne?forgeBed('forge_coals','Forge coals',workPoints.coals,{embers:true,working:progress.flags.bookForgeLit}):null;
+const kindling=bookOne?forgeBed('forge_kindling','Practice kindling',workPoints.kindling,{embers:true}):null;
+const cellarShell=bookOne?makeCellar():null;
+function makeCellar(){
+ const b=cellarSite,g=new T.Group(),shell=new T.Group(),roomFrame=new T.Group();
+ g.position.set(b.x,0,b.z);
+ box(roomFrame,0x706453,0,-.11,0,b.w,.22,b.d);
+ for(const side of [-1,1]){
+  box(roomFrame,0x74695d,side*b.w/2,.85,0,.25,1.7,b.d);
+  box(roomFrame,0x665d55,0,.65,side*b.d/2,b.w,1.3,.25);
+  for(const z of [-2.4,-1.15,.1,1.35]){
+   tube(roomFrame,0x795438,side*2.84,.45,z,.41,.9);
+   for(const y of [.25,.65])tube(roomFrame,0x3e3a32,side*2.84,y,z,.43,.068);
+  }
+ }
+ return {b,g,shell,roomFrame};
+}
+function enterCellar(){
+ closeConversation();readyWorking({id:'cellar_lamp'});
+ inCellar=true;Object.assign(player,{x:cellarSite.x,z:cellarSite.z+2.62,y:0,vx:0,vy:0,vz:0});
+}
+function leaveCellar(){
+ closeConversation();inCellar=false;Object.assign(player,{x:innSite.x,z:innSite.z+2.75,y:0,vx:0,vy:0,vz:0});
+ return 'Back in the Willow Inn.';
+}
+const ciderCask=bookOne?prop('cellar_cask',cellarSite.x,cellarSite.z-2.3,g=>{
+ tube(g,0x976744,0,.52,0,.55,1.04);
+ for(const y of [.2,.85])tube(g,0x3d3830,0,y,0,.57,.075);
+ box(g,0xd4cb9b,0,.63,.544,.19,.12,.03);
+},'An old cask with a chalk mark.',()=>[['Read the chalk mark',()=>progress.flags.bookCellarLit?'The chalk mark reads “Winter Press”.':'Hold Hearth Light near the far cask to read the mark.']],{solid:false}):null;
+if(ciderCask)ciderCask.name='Marked cider cask';
+const cellarSteps=bookOne?prop('cellar_steps',cellarSite.x,cellarSite.z+2.9,g=>{
+ for(let i=0;i<4;i++)box(g,0x766350,0,.09+i*.06,-.52+i*.17,1.4,.14,.24);
+},'The stairs back to the inn.',()=>[['Return to the inn',leaveCellar]],{solid:false}):null;
+if(cellarSteps)cellarSteps.name='Cellar stairs';
+const tablet=bookOne?prop('wayfarers_tablet',workPoints.tablet.x,workPoints.tablet.z,g=>{
+ box(g,0xb0a88d,0,.55,0,.7,1.1,.27);box(g,0x68655c,0,.74,.15,.5,.48,.045);
+},'Old letters run across the dark stone.',()=>[['Read the tablet',()=>{
+ if(!progress.flags.bookTabletRead&&tablet.props.BRIGHTNESS<14)return 'Bring a light close. The weathered inscription needs a little more than daylight.';
+ progress.flags.bookTabletRead=true;return '“At the third bell, go down to the water and remember the face you first saw there.”';
+}]],{solid:false}):null;
+if(tablet)tablet.name='Wayfarer’s tablet';
+const millAxle=bookOne?prop('book_mill_axle',workPoints.axle.x,workPoints.axle.z,g=>{
+ tube(g,0x73624a,0,.72,.48,.19,1.44);round(g,0x615440,0,1.53,.35,.39,.37,.31);
+},'The axle of Alderwick Mill.',()=>[['Inspect axle',()=>`${millAxle.shaft.speed.toFixed(2)} rad/s · ${progress.flags.bookMillRepaired?'milling':'idle'}.`]],{solid:false}):null;
+if(millAxle)Object.assign(millAxle,{name:'Mill axle',shaft:wheelShaft(progress.flags.bookMillRepaired)});
+const headgate=bookOne?prop('book_mill_headgate',workPoints.headgate.x,workPoints.headgate.z,g=>{
+ box(g,0x5c6c57,0,.1,0,1.55,.18,2.3);box(g,0x74634d,0,.67,0,1.11,1.18,.2);
+ tube(g,0x585346,0,1.31,0,.066,.51);
+},'The headgate diverts running water onto the wheel.',()=>[['Open the headgate',()=>{
+ if(millAxle.shaft.flow>0)return 'The headgate is open and the wheel has water.';
+ millAxle.shaft.flow=.86;return 'Water runs through the gate and onto the paddles.';
+}]],{solid:false}):null;
+if(headgate)headgate.name='Mill headgate';
+const bookWheel=bookOne?shells.find(({b})=>b.id==='mill')?.g.getObjectByName('book-waterwheel'):null;
+const garden=bookOne?prop('book_beans',workPoints.beans.x,workPoints.beans.z,g=>{
+ box(g,0x71543a,0,.21,0,1.35,.42,.9);
+ for(const x of [-.42,0,.42])tube(g,0x655139,x,.67,0,.035,1.3);
+},'Bram’s frost-bitten bean plants.',()=>[['Check the beans',()=>garden.props.GROWTH>.48?'New leaves have opened.':'A few green shoots are still alive.']],{solid:false}):null;
+let beanLeaves;
+if(garden){
+ garden.plant=true;garden.name='Bram’s beans';garden.props.GROWTH=progress.flags.bookGardenLesson?.5:.12;
+ beanLeaves=new T.Group();beanLeaves.position.y=.4;garden.g.add(beanLeaves);
+ for(let i=0;i<8;i++)round(beanLeaves,0x699453,(i%3-1)*.43,.08+i*.08,Math.sin(i*2)*.19,.26,.12,.20);
+}
 const labTanks=vessels.map(({id,name,x,z,amount,capacity,color})=>{
  let water;
  const cistern=id==='voss_cistern';
@@ -513,6 +655,9 @@ const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject(
 const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
  getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openPrepared:prepared,openGrimoire:glossary});
+const wheel=setupSpellWheel({getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,onChange:save});
+const adjustMagnitude=magnitudeScroll({getWorking:()=>workings.ready,prepare:prepareFrontier,reading:plan=>inspectWorking(plan,objects,quoteFrontier).cost,
+ apply:source=>{workings.adjust(source);refreshHUD();},notify:message=>{fieldHud.clear();say(message);}});
 const refreshMagnitudeLesson=setupMagnitudeLesson({prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),openGrimoire:glossary});
 $('magnitudeLesson').addEventListener('close',returnFromMagic);
 setupWorkshop({
@@ -606,7 +751,7 @@ function projectileAim(){
  const {dx,dz}=hit?{dx:hit.point.x-player.x,dz:hit.point.z-player.z}:aimOnGround();
  const dy=hit?hit.point.y-player.y-eyeHeight:0;
  const distance=Math.hypot(dx,dy,dz);
- return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
+ return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance,target:hit?.entity.id}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
 }
 function followPlayer(dt){
  if(interiors.current){
@@ -710,6 +855,7 @@ function resize(){
 }
 canvas.addEventListener('wheel',event=>{
  event.preventDefault();
+ if(aiming&&adjustMagnitude(event))return;
  if(interiors.current)return;
  zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
  camera.far=150+zoomHeight*5;
@@ -749,11 +895,7 @@ function lessonStage(){
  return progress.tutorialRecipe&&progress.custom.some(recipe=>recipe.id===progress.tutorialRecipe)?'light':'write';
 }
 function currentObjective(){
- if(bookOne){
-  if(!progress.flags.willowVisited)return {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
-  if(!progress.flags.maeronMagnitude)return {title:'Study with Maeron',label:'Maeron Vale',target:'sage',hint:'Find Maeron near the east gate. His practice bench compares how Min and Ghar change a working.'};
-  return {title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. You can return to Maeron’s practice bench at any time.'};
- }
+ if(bookOne)return bookObjective(progress);
  switch(lessonStage()){
   case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Use 1–8 to equip a spell. Press Q for Cast, then click the dummy.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
@@ -807,7 +949,9 @@ function journal(){
  renderDialogueLog($('dialogueLog'),progress.dialogue);
  if(bookOne){
   const stone=progress.bridge.inscription==='attuned'?['Standing stone\nKeth Torr Tov · Push the selected object away.']:[];
-  $('entries').textContent=[...caravanNotes(progress),...stone,currentObjective().hint].join('\n\n');
+  const jobs=bookTracks.slice(1).map(bookTracked=>bookObjective({...progress,bookTracked}));
+  $('bookQuest').value=progress.bookTracked||'arrival';
+  $('entries').textContent=[...caravanNotes(progress),...stone,...jobs.map(job=>`${job.title}\n${job.hint}`)].join('\n\n');
   openDialog('book');return;
  }
  const river=tideObjective(progress),contract=guildObjective(progress),sluice=sluiceObjective(progress),inquiry=townObjective(progress);
@@ -845,6 +989,14 @@ $('trackRiver').onclick=()=>trackQuest('river');
 $('trackGuild').onclick=()=>trackQuest('guild');
 $('trackSluice').onclick=()=>trackQuest('sluice');
 $('trackTown').onclick=()=>trackQuest('town');
+if(bookOne){
+ $('bookQuestPicker').hidden=false;
+ const select=$('bookQuest');
+ for(const track of bookTracks)select.add(new Option(bookTrackLabels[track],track));
+ select.onchange=()=>{progress.bookTracked=select.value;waypoint=null;routes.value='';save();refreshHUD();};
+ for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet']])routes.add(new Option(name,id));
+}
+$('bookTrade').addEventListener('close',returnFromMagic);
 const chapters={river:'The High River',guild:'Adventurers’ Guild',sluice:'The Lower Sluice',town:'The Turning Fair'};
 const trackLabels={river:'Track High River',guild:'Track Guild',sluice:'Track Lower Sluice',town:'Track the missing seal'};
 function nextQuest(){
@@ -930,13 +1082,15 @@ document.addEventListener('keydown',event=>{
  if(key==='m')$('mapButton').click();
  if(key==='escape')releaseAim();
  if(!aiming)return;
+ if(wheel.down(event))return;
  if(mouse.key(event))return;
  if(weave.down(event))return;
  if(key==='home'){event.preventDefault();returnToTraveller();return;}
  if(key==='q'&&event.shiftKey){event.preventDefault();pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
   event.preventDefault();
-  if(pending||timedWorking){pending=null;timedWorking=null;say('Released the active workings.');}
+  const released=Field.release(field);
+  if(pending||timedWorking||released){pending=null;timedWorking=null;say('Released the active workings.');refreshHUD();}
   return;
  }
  if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(key))event.preventDefault();
@@ -957,7 +1111,7 @@ document.addEventListener('keydown',event=>{
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;fieldHud.clear();save();refreshHUD();}
  }
 });
-document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
+document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());wheel.up(e);if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();wheel.cancel();releaseAim();});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
 let hudSlots='',interiorName='',hitMarkerUntil=0;
 function refreshHUD(){
  $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('mana').toggleAttribute('data-low',player.props.AETHER<12);$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
@@ -981,10 +1135,11 @@ function refreshHUD(){
   });
  }
  $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':aiming?'Q switch click · Drag to pan':'M map · G grimoire · J journal';
- $('workingStatus').hidden=!pending&&!timedWorking;
- if(pending||timedWorking){
+ const boundLight=field.effects.find(e=>e.upkeep);
+ $('workingStatus').hidden=!pending&&!timedWorking&&!boundLight;
+ if(pending||timedWorking||boundLight){
   const timed=timedWorking?'Timed · '+Math.max(0,timedWorking.readyAt-field.time).toFixed(1)+' s':'';
-  $('workingStatus').textContent=[pending?'Chain in progress':'',timed,'Backspace release'].filter(Boolean).join(' · ');
+  $('workingStatus').textContent=[pending?'Chain in progress':'',timed,boundLight?`Bound light · ${boundLight.upkeep.toFixed(2)} ae/s`:'','Backspace release'].filter(Boolean).join(' · ');
  }
  $('openWorkshop').hidden=!progress.flags.vossTrained;
  const stage=lessonStage(),lessonButton=$('lessonAction');
@@ -994,7 +1149,7 @@ function refreshHUD(){
  $('lessonActions').hidden=!stage;
  lessonButton.hidden=stage!=='write'&&stage!=='light';
  lessonButton.textContent=stage==='write'?'T · Open spell lesson':'T · Cast lesson spell';
- const foe=hovered?.faction==='hostile'&&hovered.props.HEALTH>0?hovered:null;$('target').hidden=!foe;if(foe){$('targetName').textContent=foe.name+' · '+Math.ceil(foe.props.HEALTH)+' / '+foe.hp;$('targetHealth').max=foe.hp;$('targetHealth').value=foe.props.HEALTH;}
+ const foe=engagedEnemy(player,hovered)?hovered:null;$('target').hidden=!foe;if(foe){$('targetName').textContent=foe.name+' · '+Math.ceil(foe.props.HEALTH)+' / '+foe.hp;$('targetHealth').max=foe.hp;$('targetHealth').value=foe.props.HEALTH;}
  const ev=progress.event,defense=field.sluiceDefense;$('event').hidden=!ev&&!defense;
  if(defense){$('eventTitle').textContent='Windlass · '+defense.caught+' / 3 bolts caught';$('eventHint').textContent='Watch the vents and hold the water wall over the bronze seam.';}
  else if(ev){$('eventTitle').textContent=ev.type==='fire'?'Trouble at the market':'Caravan on the east road';$('eventHint').textContent=ev.type==='fire'?'Aim Water Blast at the fire by the square and fire.':'Two wolves have stopped a merchant cart just outside the gate. Clear the road for a reward.';}
@@ -1007,6 +1162,7 @@ function handleSluiceBolt(shot,outcome){
  return true;
 }
 field.onImpact=(victim,damage,shot,interrupted)=>{sound.cue('hit');if(handleSluiceBolt(shot,victim===windlass?'windlass':'struck player'))return;if(shot.owner==='self')hitMarkerUntil=field.time+.24;if(victim.id==='dummy'){victim.props.HEALTH=10000;if(!shot.radial)recordPracticeHit();say('Practice hit · '+damage.toFixed(0)+' impact. The same working will strike a beast.');}else if(victim.id==='self')say('A spore bolt hits for '+damage.toFixed(0)+'. Press C to dodge or R to heal.');else if(victim.combat){victim.flashUntil=field.time+.15;if(victim.props.HEALTH>0)say(victim.name+' · '+damage.toFixed(0)+' impact'+(interrupted?' · attack interrupted':''));}};
+field.onRelease=say;
 field.onShotEnd=(shot,outcome)=>{
  if(outcome==='ward')sound.cue('WATER');
  if(handleSluiceBolt(shot,outcome))return;
@@ -1040,7 +1196,8 @@ function movementInput(){
  return walkingInput(interiors.current?Math.PI:cameraHeading,{forward,strafe});
 }
 function frame(now){
- requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden,dt=paused?0:T.MathUtils.clamp((now-prev)/1000,0,.04);prev=now;anim+=dt;
+ requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
+ const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
  if(dt){
   const input=movementInput(),n=input.moving;
@@ -1062,6 +1219,16 @@ function frame(now){
   if(n&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
   player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
+  if(forge){
+   forge.draw();kindling.draw();
+   if(checkForge(progress,forge.bed)){
+    sound.cue('discovery');updateAfterAction(`Edric’s coals are ready for the first iron. Earned ${townJobRewards.forge} crowns.`);
+   }
+   if(inCellar&&checkCellar(progress,ciderCask,field.effects))updateAfterAction(`You find Elara’s marked cask. Earned ${townJobRewards.cellar} crowns.`);
+   if(checkMill(progress,millAxle))updateAfterAction(`The mill catches and runs. Earned ${townJobRewards.mill} crowns.`);
+   if(bookWheel)bookWheel.rotation.z=-millAxle.shaft.angle;
+   beanLeaves.scale.y=.35+garden.props.GROWTH;
+  }
   const sluiceUpdate=stepSluiceDefense(field);if(sluiceUpdate)say(sluiceUpdate);
   animateRiver(anim);
   animateCanal(anim);
@@ -1083,14 +1250,14 @@ function frame(now){
   const hpBefore=player.props.HEALTH;stepEnemies(field,progress,dt,{blocked:obstacle,notify:say});if(player.props.HEALTH<hpBefore)sound.cue('hit');stepEvent();if(checkMedicineDeadline(progress))updateAfterAction('The infirmary bell rings. The medicine missed its run. Tomas hires a night nurse; beds now cost eight crowns. You can still clear the road.');
   if(pending&&field.time>=pending.readyAt)pending=stepWorking(pending);
   if(timedWorking&&field.time>=timedWorking.readyAt)timedWorking=stepWorking(timedWorking);
-  if(player.props.HEALTH<=0){player.x=4;player.z=21;player.y=0;player.props.HEALTH=75;player.invulnerable=3;player.vx=player.vy=player.vz=0;field.shots=[];field.wards=[];cancelSluiceDefense(field);pending=timedWorking=null;say('The watch brings you back to the guild. Your discoveries and collected spoils are safe.');save();}
+  if(player.props.HEALTH<=0){inCellar=false;player.x=4;player.z=21;player.y=0;player.props.HEALTH=75;player.invulnerable=3;player.vx=player.vy=player.vz=0;field.shots=[];field.wards=[];Field.release(field);cancelSluiceDefense(field);pending=timedWorking=null;say('The watch brings you back to the guild. Your discoveries and collected spoils are safe.');save();}
  }
  for(const [id,g] of visuals){const o=objects[id];g.position.set(o.x,o.y||0,o.z);if(o.movable){const b=boxes.find(b=>b.id===id);if(b){b.x=o.x;b.z=o.z;}}}
  for(const {tank,water,capacity} of labTanks){
   const height=.85*tank.props.VOLUME/capacity;
   water.scale.y=Math.max(.012,height);water.position.y=.36+height/2;
  }
- const inside=enteredBuilding(shells,player,interiors.current);
+ const inside=inCellar?cellarShell:enteredBuilding(shells,player,interiors.current===cellarShell?null:interiors.current);
  if(inside!==interiors.current){
   surveyOffset.set(0,0,0);camera=inside?roomCamera:outdoorCamera;
   cameraAnchor.set(player.x,player.y*.7,player.z);document.body.classList.toggle('inside-room',!!inside);
@@ -1139,14 +1306,14 @@ function frame(now){
    hovered=targetObject();
    try{
     const [node]=prepareCast(progress,objects,hovered?.id,{...workings.ready?.selection,aimProjectiles:true}).body;
-    Field.quote(field,node);pushReady=true;
+    Field.quote(field,node,node.op==='PROJECT'?projectileAim():undefined);pushReady=true;
    }catch{}
   }else hovered=paused||!mouse.over?null:pick(e=>e.faction==='hostile'||e===dummy||e.movable)?.entity;
   $('reticle').classList.toggle('on-target',pushArmed?pushReady:hovered?.faction==='hostile'||hovered===dummy);
   nextPick=now+75;
  }
  $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
- if(inside){questPin.hidden=true;positionPin(exitPin,inside.b.x,.05,inside.b.z+inside.b.d/2+.34,true);}
+ if(inside){questPin.hidden=true;exitPin.textContent=inCellar?'Stairs to the inn':'Door to the street';positionPin(exitPin,inside.b.x,.05,inside.b.z+inside.b.d/2+(inCellar?-.45:.34),true);}
  else{exitPin.hidden=true;updateQuestPin();}
  const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e)&&(!e.talkable||availableTopics(e).length));
  const preferred=mouse.mode==='select'?mouse.selected:hovered;
@@ -1167,10 +1334,7 @@ function frame(now){
  skyFill.intensity=.11+1.05*skyLight;
  sun.intensity=.045+2.9*daylight;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
  sun.color.setHSL(.075+.04*daylight,.62,.67+.23*daylight);
- const inDanger=player.x>47&&Array.from(enemyVisuals.keys()).some(id=>{
-  const enemy=objects[id];
-  return enemy.props.HEALTH>0&&enemy.ai!=='idle'&&distance(enemy)<22;
- });
+ const inDanger=Array.from(enemyVisuals.keys()).some(id=>engagedEnemy(player,objects[id]));
  if(inDanger||field.sluiceDefense)combatMusicUntil=field.time+3;
  const prologue=$('prologue').open||$('ageOpening').open;
  sound.update(prologue?'prologue':player.x<47?'town':field.time<combatMusicUntil?'combat':'greywood',paused&&!prologue);
@@ -1181,7 +1345,7 @@ function frame(now){
  smoke(anim,cameraAnchor,presentation.reducedMotion);
  if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
- if(!paused||!wasPaused||needsRender)presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,cameraHeading);
+ if(!paused||!wasPaused||needsRender||wheel.slowdown)presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,cameraHeading);
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;

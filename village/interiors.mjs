@@ -16,7 +16,8 @@ export function setupInteriors(street){
  light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.023;
  Object.assign(light.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:32});
  light.shadow.camera.updateProjectionMatrix();
- scene.add(light,light.target,new T.HemisphereLight(0xe4d9c5,0x635246,1.45));
+ const fill=new T.HemisphereLight(0xe4d9c5,0x635246,1.45);
+ scene.add(light,light.target,fill);
  const rooms=new WeakMap(),actors=new Set();
  let current=null,room=null;
  function makeRoom(building){
@@ -33,6 +34,9 @@ export function setupInteriors(street){
    room=building?(rooms.get(building)||makeRoom(building)):null;
    if(room){
     scene.add(room);
+    const cellar=building.b?.id==='book_cellar';
+    light.intensity=cellar?.075:1.55;
+    fill.intensity=cellar?.1:1.45;
     light.target.position.copy(room.position);
     light.position.copy(room.position).add(new T.Vector3(-7,12,5));
    }

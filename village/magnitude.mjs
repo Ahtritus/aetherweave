@@ -11,11 +11,39 @@ export function reviseMagnitude(source,index,scope='essence'){
  try{
   const definition=SpellCompiler.normalizeAethari(source),operation=definition.operations[0];
   if(operation.id==='impulse')return scope==='essence'?pushPhrase(index):source;
+  if(!definition.form){
+   const names=definition.wordIds.filter(id=>SpellCompiler.aethariWords[id].family!=='modifier').map(id=>SpellCompiler.aethariWords[id].spokenName);
+   return [names[0],words,...names.slice(1)].filter(Boolean).join(' ');
+  }
   const unchanged=magnitude=>magnitudeTiers[Math.log2(magnitude.multiplier)+2].words;
   const essence=scope==='essence'?words:unchanged(operation.magnitude);
   const form=scope==='form'?words:unchanged(definition.form.magnitude);
-  return ['Luma',essence,form?`(${form} Orbis)`:'Orbis'].filter(Boolean).join(' ');
+  const binding=definition.wordIds.includes('kaer')?(operation.sustained?'Kaer Sae Aev':'Kaer Sae'):'';
+  return ['Luma',essence,form?`(${form} Orbis)`:'Orbis',binding].filter(Boolean).join(' ');
  }catch{return source;}
+}
+
+export function magnitudeScroll({getWorking,prepare,reading,apply,notify}){
+ let travel=0,last=0,source=null;
+ return event=>{
+  if(!event.altKey)return false;
+  const working=getWorking();
+  if(!working)return true;
+  const now=event.timeStamp;
+  if(now-last>280||working.formula!==source)travel=0;
+  source=working.formula;last=now;
+  travel+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?100:1);
+  if(Math.abs(travel)<36)return true;
+  const direction=Math.sign(travel);travel=0;
+  try{
+   if(!Object.hasOwn(SpellCompiler.aethariWords,source.trim().split(/\s+/)[0].toLowerCase()))throw Error('Ready an Aethari working to change its magnitude.');
+   const definition=SpellCompiler.normalizeAethari(source),tier=Math.log2(definition.operations[0].magnitude.multiplier)+2;
+   const index=Math.max(0,Math.min(4,tier+direction)),next=reviseMagnitude(source,index);
+   const plan=prepare({source:next}),cost=reading(plan);
+   apply(next);notify(`${magnitudeTiers[index].name} · ${cost}`);
+  }catch(error){notify(error.message);}
+  return true;
+ };
 }
 
 const lightTrials=[['Ordinary','Luma Orbis'],['Greater Light','Luma Ghar Orbis'],['Greater Sphere','Luma (Ghar Orbis)']];

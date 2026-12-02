@@ -57,6 +57,8 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 
 **Depends on M02.1–M02.3.** M03 art can advance alongside functional work.
 
+Implementation through M04.8 and the paired M03.14 and M05.11 follow-ups are ready for a live Book I run. Keep the boxes open until the player-facing evidence in [STATUS.md](STATUS.md) is recorded.
+
 - [ ] M04.1 Give Maeron a demonstration and teach Min and Ghar. Preview, cast and compare five magnitude tiers on the same target. Attach Greater to essence and to form on a bench fixture and verify that size and intensity change independently. Save an edit and preserve its prepared slot.
 - [ ] M04.2 Make Edric's forge accept two routes, kindling fresh fire or reviving existing embers with an inherited working. The coal temperature completes the job. A repeat visit after reload shows the hot forge and one payment.
 - [ ] M04.3 Complete Elara's cellar with a portable light. Bind it to Self, sustain it while walking and release it. Verify anchor loss or empty aether ends upkeep. Give the player another reason to equip it outside the cellar.

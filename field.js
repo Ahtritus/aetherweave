@@ -19,6 +19,23 @@
     return state;
   }
   function thermal(o){return (o.dryMass || o.props.MASS || 20)*850+(o.props.VOLUME || 0)*4184;}
+  function thermalContact(s,o,resource,energy){
+    const material=o.materialState;
+    if(!material)return false;
+    const props=o.props;
+    if(resource==='HEAT'){
+      props.TEMPERATURE+=energy/material.capacity;
+      props.MOISTURE=Math.max(0,props.MOISTURE-energy/5000);
+      if(props.MOISTURE<.25&&props.TEMPERATURE>=material.ignition){props.BURNING=true;props.EMBERS=true;}
+    }else if(resource==='WATER'){
+      const steaming=props.TEMPERATURE>95;
+      props.TEMPERATURE=Math.max(18,props.TEMPERATURE-energy/material.capacity);
+      props.MOISTURE=Math.min(1,props.MOISTURE+.7);
+      props.BURNING=false;
+      if(steaming)addImpact(s,{x:o.x,y:o.y+.4,z:o.z,dy:0,dx:0,dz:0,resource:'VAPOUR',color:0xd2e3da},true);
+    }
+    return true;
+  }
   function inReach(s,id,reach){
     const o=s.objects[id];
     if(!o||distance(o,s.objects.self)>reach)throw Error("Walk closer. Casting reach is "+reach+" m.");
@@ -42,7 +59,7 @@
     return ward;
   }
   function aimedObject(o){
-    if(!o || o.id==='self' || o.combat || o.talkable)return null;
+    if(!o || o.id==='self' || o.props?.HEALTH===0 || o.talkable || o.combat&&(o.type!=='wolf'||o.faction!=='hostile'))return null;
     const properties=[];
     if(o.movable===true)properties.push('movable');
     if(Number.isFinite(o.props?.MASS) && o.props.MASS>0)properties.push('mass');
@@ -77,6 +94,16 @@
       }
       return {...target,cost,impulse:spec.impulse};
     }
+    if(['REVIVE','ROTATE','GROW'].includes(n.op)){
+      const a=s.objects[n.id],revive=n.op==='REVIVE';
+      const cost=revive?3+n.strength/1400:2+n.strength*2.5;
+      const eligible=revive?a?.materialState&&a.props.EMBERS:n.op==='ROTATE'?a?.shaft:a?.plant;
+      const warning=!eligible?({REVIVE:'Select a bed that still holds embers.',ROTATE:'Select a shaft that can turn.',GROW:'Select a living plant.'})[n.op]:
+        distance(self,a)>n.reach?'Walk within '+n.reach+' m of the target.':s.lineBlocked?.(self,a)?'Find a clear line to the target.':null;
+      if(checkAether&&warning)throw Error(warning);
+      if(checkAether&&self.props.AETHER<cost)throw insufficientAether(s,cost,'Not enough aether.');
+      return {cost,a,warning};
+    }
     if(n.op==='WARD'){
       const cost=SpellEngine.wardSpec(n).cost;
       if(checkAether){
@@ -91,9 +118,16 @@
       const spec=SpellEngine.projectileSpec(n,0);
       if(checkAether&&self.props.AETHER<spec.cost)throw insufficientAether(s,spec.cost,'Insufficient charge.');
       if(n.radial)return {cost:spec.cost,spec};
+      const target=s.objects[aim.target];
+      const seekTarget=n.seek&&target&&target.props.HEALTH!==0&&distance(target,self)<=n.reach&&!s.lineBlocked?.(self,target)?target.id:null;
+      if(n.seek&&!seekTarget){
+        const warning='Point at a clear target within '+n.reach+' m to use Seek.';
+        if(checkAether)throw Error(warning);
+        return {cost:spec.cost,warning};
+      }
       const {dx,dy,dz}=aim, length=Math.hypot(dx,dy,dz);
       if(!Number.isFinite(length)||length<.001)throw Error("Point your spell where you want it to go.");
-      return {cost:spec.cost,spec,vector:{dx:dx/length,dy:dy/length,dz:dz/length}};
+      return {cost:spec.cost,spec,seekTarget,vector:{dx:dx/length,dy:dy/length,dz:dz/length}};
     }
     const a=n.op==="TRANSFER"?obj(n.from):obj(n.id || n.expr?.id);
     const b=n.op==="TRANSFER"?obj(n.into):null;
@@ -123,21 +157,38 @@
       cost=amount*price;
     }else if(n.op==="SENSE")cost=0.1*loss;
     else {
-      cost=n.op==='EMIT'?(n.strength*n.duration*.009+(n.radius||0)*.5)*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
+      cost=n.op==='EMIT'?(n.initialCost??(n.strength*n.duration*.009+(n.radius||0)*.5))*loss:SpellEngine.forceCost(n.strength,n.duration,loss);
       if(n.anchor && distance(a,obj(n.anchor))<0.001)throw Error("Choose a target away from the caster.");
     }
     if(checkAether&&ae+1e-9<cost)throw insufficientAether(s,cost,'Insufficient charge. Visit the exchange or gather ambient aether.');
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){
-    const {a,b,cost,amount,spec:aimedSpec,vector,ward,impulse}=quote(s,n,aim);
+    if(n.upkeep&&release(s,n.id))return 'Released the bound light.';
+    const {a,b,cost,amount,spec:aimedSpec,vector,ward,impulse,seekTarget}=quote(s,n,aim);
     if(n.op==='IMPULSE'){
       const change=impulse/a.props.MASS;
       a.vx+=vector.dx*change;
       a.vz+=vector.dz*change;
+      if(a.type==='wolf'&&a.ai==='windup'){
+        a.ai='recover';a.timer=.4;a.stun=.4;
+      }
       s.objects.self.props.AETHER-=cost;
       addImpact(s,{x:a.x,y:a.y,z:a.z,dy:0,...vector,resource:'FORCE',color:0xb8e0cc},true);
       return 'Pushed '+a.name+' · −'+cost.toFixed(1)+' ae';
+    }
+    if(n.op==='REVIVE'){
+      thermalContact(s,a,'HEAT',n.strength);
+      s.objects.self.props.AETHER-=cost;
+      addImpact(s,{x:a.x,y:a.y+.35,z:a.z,dy:0,dx:0,dz:0,resource:'HEAT',color:0xff914d},true);
+      return 'Warmed '+a.name+' · −'+cost.toFixed(1)+' ae';
+    }
+    if(n.op==='ROTATE'||n.op==='GROW'){
+      if(n.op==='ROTATE')a.shaft.driveUntil=s.time+8;
+      else a.props.GROWTH=Math.min(1,a.props.GROWTH+.55*n.strength);
+      if(n.op==='ROTATE')a.shaft.drivePower=n.strength;
+      s.objects.self.props.AETHER-=cost;
+      return (n.op==='ROTATE'?'Set turning ':'Tended ')+a.name+' · −'+cost.toFixed(1)+' ae';
     }
     if(n.op==='WARD'){
       s.water-=n.amount;
@@ -158,17 +209,17 @@
         }
       }else if(vector){
         const speed=clamp(n.reach/(n.duration+.3),14,52);
-        s.shots.push({...aimedSpec,...vector,x:self.x,z:self.z,y:(self.y||0)+(s.castHeight??1.25),speed,travel:0,range:n.reach,owner:'self'});
+        s.shots.push({...aimedSpec,...vector,x:self.x,z:self.z,y:(self.y||0)+(s.castHeight??1.25),speed,travel:0,range:n.reach,owner:'self',seekTarget});
       }else{
         const d=distance(self,a),spec=SpellEngine.projectileSpec(n,d);
         const length=Math.hypot(a.x-self.x,a.z-self.z)||1;
-        s.shots.push({...spec,x:self.x,z:self.z,y:1,dx:(a.x-self.x)/length,dz:(a.z-self.z)/length,speed:Math.max(8,d/n.duration),travel:0,range:n.reach+1,owner:'self',target:a.id});
+        s.shots.push({...spec,x:self.x,z:self.z,y:1,dx:(a.x-self.x)/length,dz:(a.z-self.z)/length,speed:Math.max(8,d/n.duration),travel:0,range:n.reach+1,owner:'self',target:a.id,seekTarget:n.seek?a.id:null});
       }
       self.props.AETHER=Math.max(0,self.props.AETHER-cost);
       return 'Cast '+n.resource.toLowerCase()+' · −'+cost.toFixed(1)+' ae';
     }
-    const effect={op:n.op,id:a.id,into:b?.id,resource:n.resource,dir:n.dir,strength:n.strength,radius:n.radius,
-      end:s.time+(n.duration || 1.2),start:s.time};
+    const effect={op:n.op,id:a.id,into:b?.id,resource:n.resource,dir:n.dir,strength:n.strength,radius:n.radius,upkeep:n.upkeep,
+      end:n.upkeep?Infinity:s.time+(n.duration || 1.2),start:s.time};
     let message="";
     if(n.op==="TRANSFER"){
       if(n.resource==="WATER"){
@@ -186,10 +237,15 @@
         effect.vector=[(ref.x-a.x)*sign/d,(ref.z-a.z)*sign/d,(ref.y-a.y)*sign/d];
       }
       effect.origin=[a.x,a.z,a.y];
-      message=({EMIT:"Light anchored to ",MOVE:"Applied force to ",HOLD:"Holding "})[n.op]+a.name+" for "+n.duration+" s.";
+      message=({EMIT:"Light anchored to ",MOVE:"Applied force to ",HOLD:"Holding "})[n.op]+a.name+(n.upkeep?'. Backspace releases it.':" for "+n.duration+" s.");
     }
     s.objects.self.props.AETHER=Math.max(0,s.objects.self.props.AETHER-cost);
     s.effects.push(effect);return message+"  −"+cost.toFixed(2)+" ae";
+  }
+  function release(s,anchor){
+    const count=s.effects.length;
+    s.effects=s.effects.filter(e=>!e.upkeep||anchor!==undefined&&e.id!==anchor);
+    return count!==s.effects.length;
   }
   function tick(s,dt,dx=0,dz=0){
     if(dt<=0)return;
@@ -226,11 +282,29 @@
       o.y=Math.max(0,o.y+o.vy*dt);if(!o.y)o.vy=Math.max(0,o.vy);
       o.props.SPEED=Math.hypot(o.vx,o.vz,o.vy);
     }
-    s.time+=dt;s.effects=s.effects.filter(e=>e.end>s.time);
+    s.time+=dt;s.effects=s.effects.filter(e=>{
+      if(e.end<=s.time)return false;
+      if(!e.upkeep)return true;
+      const lost=!s.objects[e.id]||s.objects[e.id].props.HEALTH===0;
+      const due=e.upkeep*dt,exhausted=self.props.AETHER<=due;
+      if(!lost)self.props.AETHER=Math.max(0,self.props.AETHER-due);
+      if(lost||exhausted)s.onRelease?.(lost?'The anchor was lost.':'The bound light faded as your aether ran out.');
+      return !lost&&!exhausted;
+    });
     tickShots(s,dt);
     s.wards=s.wards.filter(ward=>ward.end>s.time);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
+      if(o.shaft){
+        const shaft=o.shaft,drive=Math.max(shaft.flow??0,shaft.driveUntil>s.time?shaft.drivePower:0);
+        shaft.speed+=(drive-shaft.speed)*Math.min(1,dt*1.8);
+        shaft.angle=(shaft.angle+shaft.speed*dt)%(2*Math.PI);
+      }
+      if(o.materialState){
+        const p=o.props,material=o.materialState;
+        p.TEMPERATURE=Math.max(18,p.TEMPERATURE+(p.BURNING?Math.min(16,(material.working-p.TEMPERATURE)*.16):-(p.TEMPERATURE-18)*.025)*dt);
+        p.MOISTURE=Math.max(0,p.MOISTURE-dt*(p.TEMPERATURE>90?.06:.007));
+      }
       for(const e of s.effects){
         if(e.op!=='EMIT')continue;
         const source=s.objects[e.id];
@@ -259,6 +333,13 @@
     s.impacts=s.impacts.filter(e=>e.until>s.time);
     for(const shot of s.shots){
       if(shot.done)continue;
+      const target=s.objects[shot.seekTarget];
+      if(target&&target.props.HEALTH!==0){
+        const dx=target.x-shot.x,dy=target.y+(target.hitHeight||1.3)*.55-shot.y,dz=target.z-shot.z;
+        const d=Math.hypot(dx,dy,dz)||1,t=Math.min(1,dt*9);
+        const x=shot.dx+(dx/d-shot.dx)*t,y=(shot.dy??0)+(dy/d-(shot.dy??0))*t,z=shot.dz+(dz/d-shot.dz)*t;
+        const n=Math.hypot(x,y,z)||1;shot.dx=x/n;shot.dy=y/n;shot.dz=z/n;
+      }
       const steps=Math.max(1,Math.ceil(shot.speed*dt/.22)),step=shot.speed*dt/steps;
       for(let i=0;i<steps&&!shot.done;i++){
         const start={x:shot.x,y:shot.y,z:shot.z};
@@ -303,12 +384,15 @@
   }
   function applyImpact(s,victim,shot,dx,dz){
     const winding=victim.ai==='windup';
+    if((shot.resource==='HEAT'||shot.resource==='WATER')&&thermalContact(s,victim,shot.resource,(shot.power??0)*(shot.resource==='HEAT'?90:130))){
+      s.onImpact?.(victim,0,shot,false);return;
+    }
     const damage=SpellEngine.impact(victim,shot,{dx,dz});
     s.onImpact?.(victim,damage,shot,winding&&victim.ai==='recover');
   }
   function addImpact(s,shot,hit){
     s.impacts.push({x:shot.x,y:shot.dy===undefined?0:Math.max(0,shot.y),z:shot.z,color:shot.color,resource:shot.resource,dx:shot.dx,dz:shot.dz,
-      radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,FORCE:.5}[shot.resource]||.35)});
+      radius:hit?(shot.radius||.7):.55,start:s.time,until:s.time+({HEAT:.7,WATER:.55,VAPOUR:1.4,FORCE:.5}[shot.resource]||.35)});
   }
-  globalThis.Field={create,quote,cast,read,tick,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement,aimedObject};
+  globalThis.Field={create,quote,cast,read,tick,release,tickShots,trade,tradePrice,distance,lightAt,town,wardPlacement,aimedObject};
 })();

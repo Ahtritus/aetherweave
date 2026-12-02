@@ -32,6 +32,8 @@ Kaer can occupy a behaviour slot and consumes its following designation as the a
 
 Maeron's Book I bench teaches Min, Ghar, Luma and Orbis. All five Push strengths reach 6 m, with respective cost of 2, 3, 5, 9 and 17 aether. The ordinary impulse is 12 N·s. The portable sphere of light lasts eight seconds and starts at 90 lm with a 2.4 m radius. The bench resets its target and reserve for each cast and offers the working to the Grimoire.
 
+Edric supplies Fire, Water and Launch and lends Banked Ember as an inherited working. Either heat route needs a combustible target. The forge pays when the coals ignite at 240 °C. Quenching hot kindling releases vapour and leaves Steam attunement for the later research experiment. Elara teaches a sustained Light bound to Self. Ordinary Hearth Light opens for 2.6 aether and maintains illumination for 0.65 aether per second. The player can release it or cast the same bound light again to dismiss it. Anwen's inherited Miller's Turn supplies temporary rotation. Anwen can maintain the motion with water after the shaft catches.
+
 ## Reference expressions
 
 | Inscription | Observable result | Distinguishing check |
@@ -42,6 +44,9 @@ Maeron's Book I bench teaches Min, Ghar, Luma and Orbis. All five Push strengths
 | Luma Ghar Orbis | Twice the light output for eight seconds at the ordinary radius. | The near glass brightens, with the far glass still outside the radius. |
 | Luma (Ghar Orbis) | Twice the radius for eight seconds at ordinary light output. | The far glass lights up and the near glass reads the same as ordinary. |
 | Luma Orbis Kaer Sae Aev | A light follows the caster while fed. | Releasing it ends upkeep. |
+| Vael Draev Tov | Launch a short bolt of fire. | Dry kindling ignites when the bolt heats it across its ignition threshold. |
+| Vael Velis Tov | Restore the heat in dormant embers. | Edric's inherited working checks for residual embers before charging. |
+| Keth Roth Tov | Turn an eligible shaft. | The millwheel starts turning where its axle was stationary. |
 | Vael Ghar Thren Kaer Sae | A strong revolving fire ring follows the caster. | Expires after its ordinary duration. |
 | Vaelun Ghar Cyr Thren Kaer Sae Aev Vash | Hostile-selective sustained shadow flame. | Requires attunement to the compound, sustain and filter. |
 | Nyris Vard Seth Locus | Fixed ice wall at an aimed point. | Caster can move away and both sides encounter its surface. |

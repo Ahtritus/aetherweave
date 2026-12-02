@@ -7,6 +7,8 @@ import {createPresentation} from './presentation.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {aethariPhrase} from './live-magic.mjs';
 import {setupGrimoire} from './palette.mjs';
+import {setupSpellWheel} from './spell-wheel.mjs';
+import {magnitudeScroll} from './magnitude.mjs';
 import {eventCastingKey} from './casting-keys.mjs';
 import {setupQuickWeave} from './quick-weave.mjs';
 import {glyphImage} from './glyphs.mjs';
@@ -15,7 +17,7 @@ import {blocked,lineBlocked} from './world.mjs';
 import {soundscape} from './audio.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
-import {createWorkingSet,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
+import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes,hasRoadConversation,roadConversation} from './road-story.mjs';
 import {recordTopic,renderDialogueLog} from './dialogue.mjs';
 import {setupFieldHud} from './field-hud.mjs';
@@ -162,6 +164,9 @@ const glossary=setupGrimoire({getObjects:()=>field.objects,getTarget:()=>targetO
 const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:suspend,onClose:recoverFocus,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>field.objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare,quote,
  getReady:()=>workings.ready,equip:readyWorking,onOpen:suspend,onClose:recoverFocus,openPrepared:prepared,openGrimoire:glossary});
+const wheel=setupSpellWheel({getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,equip:readyWorking,onOpen:suspend,onClose:recoverFocus,onChange:save});
+const adjustMagnitude=magnitudeScroll({getWorking:()=>workings.ready,prepare,reading:plan=>inspectWorking(plan,field.objects,quote).cost,
+ apply:source=>{workings.adjust(source);refreshBar();},notify:message=>{fieldHud.clear();say(message);}});
 
 const readings={unread:'Three signs are cut into the stone. Follow the marks from left to right.',read:'The wear on the cut edges reveals the reading order.',deciphered:'The whole line asks Force to push the selected object away from its caster.',attuned:'The three words are attuned. You can now put them into a working.'};
 const impressions={
@@ -296,7 +301,8 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('di
   roadPan.y=T.MathUtils.clamp(roadPan.y-right.z*dx*metres+forward.z*vertical,-17,17);
  }});
 canvas.addEventListener('wheel',event=>{
- event.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),5.5,13);resize();
+ event.preventDefault();if(aiming&&adjustMagnitude(event))return;
+ zoom=T.MathUtils.clamp(zoom*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),5.5,13);resize();
 },{passive:false});
 function resize(){
  const halfWidth=zoom*innerWidth/innerHeight;
@@ -313,6 +319,7 @@ document.addEventListener('keydown',event=>{
  if(key==='k'){prepared();return;}
  if(key==='j'){$('journal').click();return;}
  if(!aiming)return;
+ if(wheel.down(event))return;
  if(mouse.key(event))return;
  if(key==='home'){event.preventDefault();roadPan.set(0,0);renderDirty=true;return;}
  if(weave.down(event))return;
@@ -324,8 +331,8 @@ document.addEventListener('keydown',event=>{
  if(index>=progress.slots.length&&mouse.mode!=='explore'&&selectSlot(index-progress.slots.length))activate();
  if(key==='enter'&&event.target===view&&mouse.mode!=='explore')activate();
 });
-document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());if(aiming)weave.up(event);});
-addEventListener('blur',()=>{pressed.clear();mouse.suspend();weave.reset();});
+document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());wheel.up(event);if(aiming)weave.up(event);});
+addEventListener('blur',()=>{pressed.clear();mouse.suspend();wheel.cancel();weave.reset();});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
 
@@ -352,7 +359,7 @@ function advanceRepair(dt){
 }
 function frame(now){
  requestAnimationFrame(frame);
- const dt=aiming&&document.hasFocus()&&!document.hidden?Math.min(.04,(now-lastFrame)/1000):0;
+ const dt=document.hasFocus()&&!document.hidden?Math.min(.04,(now-lastFrame)/1000)*(wheel.slowdown ? .18 : aiming?1:0):0;
  lastFrame=now;
  let walking=false;
  if(dt){

@@ -47,8 +47,9 @@ Entities expose only the properties that apply. A loose beam exposes material, m
 | --- | --- | --- |
 | Force on beam | Movable, mass, transform | Displacement depends on impulse and mass. Fixed stone rejects a targeted Push. |
 | Spherical light | Source transform, radius, brightness at each recipient | Essence magnitude scales emitted lumens. Form magnitude sets the affected radius. At a fixed distance within the radius, light output determines the recipient's illumination. |
-| Fire on dry wood | Heat input, combustible, moisture | Crossing the ignition threshold sets burning once. Fire delivered by ring or projectile follows the same rule. |
+| Fire on dry wood | Heat input, combustible, moisture | Crossing the ignition threshold sets burning. An authored fire bolt and the inherited Banked Ember feed the same heat operation. Banked Ember requires residual embers. |
 | Water on burning object | Water input, burning, temperature | Cool and extinguish when the threshold is met. A short-lived vapour effect can result. |
+| Force on shaft | Angular speed, angular position, flow and temporary drive | Water flow and a rotation spell advance the same shaft. The mill job observes its speed. |
 | Heat on ice | Thermal state, melt threshold | The ice weakens or melts and its blocking boundary updates. |
 | Lightning on wet conductor | Conductivity, moisture and reachable neighbours | A bounded arc reaches eligible neighbours. Cap propagation and count each recipient once per discharge. |
 
