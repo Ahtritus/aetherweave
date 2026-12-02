@@ -78,6 +78,15 @@ export function soundscape(...buttons){
    audio.volume+=(volume-audio.volume)*blend;
    if(name!==track&&audio.volume<.005&&!audio.paused)audio.pause();
   }
+ },roadWind(){
+  if(!enabled||context?.state!=='running')return;
+  const length=Math.floor(context.sampleRate*1.8),buffer=context.createBuffer(1,length,context.sampleRate),samples=buffer.getChannelData(0);
+  let gust=0;
+  for(let i=0;i<length;i++){gust=.94*gust+.06*(Math.random()*2-1);samples[i]=gust*Math.sin(Math.PI*i/length)**1.6;}
+  const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
+  source.buffer=buffer;filter.type='lowpass';filter.frequency.value=440;gain.gain.value=.38;
+  source.connect(filter);filter.connect(gain);gain.connect(sfxGain);source.start();
+  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
  },cue(kind){
   if(!enabled||context?.state!=='running')return;
   const [volume,...names]=cues[kind]||cues.utility;

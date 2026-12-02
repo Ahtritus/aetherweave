@@ -28,7 +28,7 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 ## Book I · The Whisper Beneath
 
-From Halden’s wagon, follow the road to the standing stone. Inspect, decipher and attune its three glyphs. Compose `Keth Torr Tov` in the Grimoire, give it a name, and prepare it in any slot. Aim at the pebble to practise, then push the loose beam toward the two stakes. The standing stone restores your road reserve if you run dry. Cross the repaired bridge and enter Alderwick at the gate.
+Watch or skip the captioned Age of Embers opening. You can replay it from Help. From Halden’s wagon, follow the road to the standing stone. Inspect, decipher and attune its three glyphs. Compose `Keth Torr Tov` in the Grimoire, give it a name, and prepare it in any slot. Aim at the pebble to practise, then push the loose beam toward the two stakes. The standing stone restores your road reserve if you run dry. Cross the repaired bridge and enter Alderwick at the gate. Read the waystone or use the map to find Willow Inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
 ## The Turning Fair
 

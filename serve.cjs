@@ -1,6 +1,6 @@
 // Local static asset server. All simulation and session state live in the browser.
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path");
-const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".ogg":"audio/ogg",".png":"image/png"};
+const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".ogg":"audio/ogg",".png":"image/png",".webp":"image/webp"};
 const port=Number(process.env.PORT || 8128);
 http.createServer((req,res)=>{
  let name;

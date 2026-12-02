@@ -92,6 +92,13 @@
  <p id="inscriptionReading" aria-live="polite"></p><ol id="inscriptionWords" aria-label="Glyphs in reading order"></ol>
  <div class="inscription-actions"><button id="inscriptionNext"></button><button id="inscriptionGrimoire" hidden>Open Grimoire</button><button id="inscriptionCharge" hidden>Draw aether</button></div>
 </dialog>
+<dialog id="ageOpening" aria-labelledby="ageTitle">
+ <figure id="agePlate" role="img"></figure>
+ <div class="age-caption">
+  <p id="agePosition"></p><h2 id="ageTitle">The Age of Embers</h2><p id="ageCaption" aria-live="polite"></p>
+  <div class="age-actions"><button id="agePrevious">Previous</button><button id="ageNext" autofocus>Next</button><button id="agePause">Pause slides</button><button id="ageSkip">Skip to the road</button><button id="ageSound" aria-label="Toggle opening sound">Sound on</button></div>
+ </div>
+</dialog>
 <dialog id="quickWeave" aria-labelledby="quickWeaveTitle">
  <div class="dialogHead"><h2 id="quickWeaveTitle">Quick Weave</h2><form method="dialog"><button aria-label="Cancel Quick Weave">Cancel</button></form></div>
  <form id="weaveForm"><label for="weaveQuery">Spell name or phrase</label><input id="weaveQuery" autocomplete="off" maxlength="4000" spellcheck="false">

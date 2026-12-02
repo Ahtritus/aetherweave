@@ -22,7 +22,7 @@ export function paintGlyphs(context,ids){
   context.save();context.translate(9+i*29,9);
   const path=new Path2D(glyphs[id]);
   context.strokeStyle='#101b1b';context.stroke(path);
-  context.translate(.45,-.46);context.strokeStyle='#9aa389';context.stroke(path);
+  context.translate(.45,-.46);context.strokeStyle='#c6c5a3';context.stroke(path);
   context.restore();
  });
 }

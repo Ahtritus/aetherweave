@@ -38,9 +38,9 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 
 **Depends on the M02 playable route.**
 
-- [ ] M03.1 Produce one finished visual slice from wagon to pillar. Review silhouettes, mobile objects, target cue and legibility of each original glyph at 1280×720. Capture the approved framing and record asset provenance.
-- [ ] M03.2 Add the illustrated Age of Embers opening, captions, sound control, skip, replay and transition into the road. Verify identical character state when watched and skipped.
-- [ ] M03.3 Dress the Willow Inn, forge, mill and shrine using the presentation spec. Walk from the town gate to each by its silhouette or signage. Verify navigation and occlusion at two zoom levels in daylight.
+- [x] M03.1 Produce one finished visual slice from wagon to pillar. Review silhouettes, mobile objects, target cue and legibility of each original glyph at 1280×720. Capture the approved framing and record asset provenance.
+- [x] M03.2 Add the illustrated Age of Embers opening, captions, sound control, skip, replay and transition into the road. Verify identical character state when watched and skipped.
+- [x] M03.3 Dress the Willow Inn, forge, mill and shrine using the presentation spec. Walk from the town gate to each by its silhouette or signage. Verify navigation and occlusion at two zoom levels in daylight.
 
 ## M04 · Use and edit spells in town
 

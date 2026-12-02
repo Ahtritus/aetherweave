@@ -13,6 +13,7 @@ import {glyphImage} from './glyphs.mjs';
 import {walkingInput} from './camera.mjs';
 import {blocked,lineBlocked} from './world.mjs';
 import {soundscape} from './audio.mjs';
+import {setupAgeOpening} from './age-opening.mjs';
 
 const $=id=>document.getElementById(id);
 const {chapter,seed}=saveSelection(location.search);
@@ -20,11 +21,11 @@ let session,saveError,leaving=false;
 try{session=openAdventure(localStorage,chapter,seed);}catch(error){saveError=error;}
 const progress=session?.progress??newProgress(seed,chapter);
 document.body.classList.add('bridge-road');
-const sound=soundscape($('sound'));
+const sound=soundscape($('sound'),$('ageSound'));
 const view=$('view');
 view.setAttribute('aria-label','Forest road and bridge');
 const scene=new T.Scene();
-scene.background=new T.Color(0x698d82);scene.fog=new T.FogExp2(0x759084,.026);
+scene.background=new T.Color(0x657b74);scene.fog=new T.FogExp2(0x81917e,.009);
 let renderer;
 try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
 catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
@@ -56,7 +57,7 @@ notice.type='button';notice.className='near-pin';notice.hidden=true;view.append(
 const camera=new T.OrthographicCamera(-15,15,8,-8,.1,100);
 const viewOffset=new T.Vector3(11,22,17),cameraHeading=Math.atan2(-viewOffset.x,-viewOffset.z);
 const cameraFocus=new T.Vector3(),pointer=new T.Vector2(),pinPoint=new T.Vector3(),ray=new T.Raycaster(),pressed=new Set();
-let zoom=8.2,aiming=true,renderDirty=true,lastFrame=performance.now(),heading=Math.PI,nearby=null,selected=0,castReady=0,equipped=null;
+let zoom=9.8,aiming=true,renderDirty=true,lastFrame=performance.now(),heading=Math.PI,nearby=null,selected=0,castReady=0,equipped=null;
 cameraFocus.set(player.x,0,player.z-2);
 
 function say(message){$('feedback').textContent=message;}
@@ -190,13 +191,16 @@ function refreshInteraction(){
 }
 notice.onclick=()=>nearby?.run();
 function showRoadDialog(id){suspend();$(id).showModal();syncInput();}
-for(const id of ['book','help'])$(id).addEventListener('close',recoverFocus);
+for(const id of ['book','help'])$(id).addEventListener('close',()=>{if(!$('ageOpening').open)recoverFocus();});
+const ageOpening=setupAgeOpening({progress,sound,save,onOpen:suspend,onClose:recoverFocus});
+$('readPrologue').textContent='Replay the Age of Embers';
+$('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
  $('help').querySelector('p').textContent='Move with WASD or the arrow keys. Hold Shift to sprint. Press F to interact or use the on-screen prompt.';
  showRoadDialog('help');
 };
-for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','readPrologue','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
+for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
 $('storyDock').querySelector('.controls').textContent='WASD move · Shift sprint · F interact';
@@ -273,11 +277,13 @@ function frame(now){
   const result=observeBridge(progress,field.objects);
   if(result){say(result);refreshStory();refreshVitals();save();sound.cue('discovery');}
  }
+ const showingOpening=$('ageOpening').open;
+ sound.update(showingOpening?'prologue':'greywood',!showingOpening&&(!aiming||Math.hypot(player.x-site.pillar[0],player.z-site.pillar[1])<2.25));
  if(!dt&&!renderDirty)return;
  refreshInteraction();
  const blend=presentation.reducedMotion?1:dt?1-Math.exp(-9*dt):0;
  cameraFocus.x=T.MathUtils.lerp(cameraFocus.x,player.x*.7,blend);
- cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,player.z-2.2,blend);
+ cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,player.z-4.1,blend);
  camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
  const target=aiming?targetObject():null;
  let valid=false;
@@ -289,10 +295,10 @@ function frame(now){
  pin(handoffPin,...[site.handoff[0],.05,site.handoff[1]],progress.bridge.pebbleMoved&&!progress.bridge.repaired);
  pin(gatePin,site.gate[0],3.07,site.gate[1],true);
  spellEffects.update(field);presentation.render(scene,camera,0,{x:0,z:0},heading);
- sound.update('greywood',!aiming||Math.hypot(player.x-site.pillar[0],player.z-site.pillar[1])<2.25);
  renderDirty=false;
 }
 
 say(progress.bridge.repaired?'The repaired bridge leads to Alderwick.':progress.bridge.pebbleMoved?'You have practised Push. The crew is waiting for the beam.':'Halden’s caravan has stopped at the river.');
 refreshStory();refreshVitals();refreshBar();resize();save();$('loading').hidden=true;resume();
+if(!progress.flags.ageOpeningSeen)ageOpening.open();
 requestAnimationFrame(frame);

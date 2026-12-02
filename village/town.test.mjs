@@ -8,6 +8,8 @@ import {lowerSluice,millrace} from './high-river.mjs';
 import {sluiceSite} from './sluice.mjs';
 import {openSealInquiry,sealDecision,wardResidents} from './town-story.mjs';
 import {waterfront} from './ward-art.mjs';
+import {bookGate,bookLandmarks,bookWaystone} from './book-town.mjs';
+import {agePlates,finishAgeOpening} from './age-opening.mjs';
 test('the town has distinct trades, accessible doorways and a clear east gate',()=>{
  const buildings=townLayout(7),scene=new T.Scene(),walls=[];buildTown(scene,buildings,(x,z,w,d)=>walls.push({x,z,w,d}));
  assert.ok(buildings.length>=13);for(const id of ['guild','smith','apothecary','goldsmith','tavern','inn','manor','farm'])assert.ok(buildings.some(b=>b.id===id));
@@ -37,6 +39,42 @@ test('every town landmark, the fair, and the quay can be reached on foot',()=>{
   assert.ok(seen.has('-62,0'),'a pier should be walkable');
   assert.ok(!seen.has('-58,5'),'the canal should stop players between piers');
  }
+});
+
+test('each Book I landmark has an open entrance and a daylight walking approach from the east gate',()=>{
+ for(const seed of [7,26120221,26120232]){
+  const buildings=townLayout(seed,{book:true}),scene=new T.Scene(),walls=[];
+  const barrier=(x,z,w,d)=>walls.push({x,z,w,d});
+  buildTown(scene,buildings,barrier,{book:true});bookWaystone(scene,barrier);
+  const queue=[[bookGate.x,bookGate.z]],seen=new Set([queue[0].join(',')]);
+  const margin=.32;
+  assert.equal(blocked(bookGate.x,bookGate.z,walls,margin),false);
+  for(let i=0;i<queue.length;i++){
+   const [x,z]=queue[i];
+   for(const [dx,dz] of [[.5,0],[-.5,0],[0,.5],[0,-.5]]){
+    const a=x+dx,b=z+dz,key=[a,b].join(',');
+    if(a<2||a>46||b<-24||b>25||seen.has(key)||blocked(a,b,walls,margin))continue;
+    seen.add(key);queue.push([a,b]);
+   }
+  }
+  for(const b of buildings.filter(place=>bookLandmarks[place.id])){
+   const approach=[Math.round(b.x*2)/2,Math.round((b.z+b.d/2+1.6)*2)/2];
+   assert.equal(blocked(b.x,b.z+b.d/2,walls,margin),false,b.name+' has an open doorway');
+   assert.ok(seen.has(approach.join(',')),b.name+' is connected to the east gate');
+  }
+ }
+});
+
+test('the opening has four captions and finishing or skipping records only the same opening flag',()=>{
+ assert.equal(agePlates.length,4);
+ assert.equal(new Set(agePlates.map(plate=>plate.position)).size,4);
+ assert.ok(agePlates.every(plate=>plate.caption.length>40&&plate.image&&plate.duration>=8000));
+ const watched=newProgress(7,'book-one'),skipped=newProgress(7,'book-one');
+ assert.equal(finishAgeOpening(watched,false),true);
+ assert.equal(finishAgeOpening(skipped,false),true);
+ assert.equal(finishAgeOpening(skipped,true),false);
+ assert.deepEqual(watched,skipped);
+ assert.deepEqual({...watched,flags:{}},newProgress(7,'book-one'));
 });
 test('the seal hearing requires its evidence and saves either ruling without repeat rewards',()=>{
  const p=newProgress();p.trackedQuest='town';

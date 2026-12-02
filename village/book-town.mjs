@@ -1,0 +1,92 @@
+import * as T from '../node_modules/three/build/three.module.js';
+import {box,paintedMaterial,round,tube} from './art.mjs';
+import {streetSign} from './ward-art.mjs';
+
+export const bookGate={x:43,z:0};
+export const bookLandmarks=Object.freeze({
+ inn:{name:'Willow Inn',x:33,z:10},
+ smith:{name:'Edric’s Forge',x:14.7,z:-12},
+ mill:{name:'Alderwick Mill',x:23.8,z:5.1},
+ temple:{name:'Shrine of the Last Light',x:30.4,z:-16.5}
+});
+export const bookResidents={
+ innkeeper:{name:'Elara Wren',story:'Halden sends everyone to the Willow. It is kind of him, and terrible for my linen.'},
+ odo:{name:'Edric Voss',story:'The forge is cold. Look under the ash and you will see the bed of old coals.'},
+ miller:{name:'Anwen',building:'mill',x:undefined,z:undefined,story:'The stream still runs. The wheel has stood since morning.'},
+ chaplain:{name:'Sister Ilyen',role:'Shrine keeper',story:'The bell keeps our hours. Listen when you cross the square.'}
+};
+
+function wood(g,color,...dimensions){
+ const m=box(g,color,...dimensions);m.material=paintedMaterial(color,'wood');return m;
+}
+function stone(g,color,...dimensions){
+ const m=box(g,color,...dimensions);m.material=paintedMaterial(color,'stone');return m;
+}
+function graphic(parent,y,z,draw,color=0xead5a2){
+ if(typeof document==='undefined')return;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=48;
+ const context=canvas.getContext('2d');context.strokeStyle='#f5e4ba';context.lineWidth=2.8;context.lineCap='round';context.lineJoin='round';
+ const path=new Path2D(draw);context.stroke(path);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const plate=new T.Mesh(new T.PlaneGeometry(.74,.74),new T.MeshBasicMaterial({map,color,transparent:true,depthWrite:false}));
+ plate.position.set(0,y,z);parent.add(plate);
+}
+
+export function dressBookLandmark(g,building){
+ const {id,w,d}=building,front=d/2;
+ if(id==='inn'){
+  const side=w*.29,sign=new T.Group();sign.position.x=side;g.add(sign);
+  wood(sign,0x694936,0,3.05,front+.49,.15,.13,1.27);
+  for(const x of [-.38,.38])tube(sign,0x483b31,x,2.81,front+.96,.025,.45);
+  wood(sign,0xb9a173,0,2.25,front+.96,1.22,.93,.11);
+  wood(sign,0x355451,0,2.25,front+1.01,1.05,.77,.08);
+  graphic(sign,2.25,front+1.07,'M25 38c-3-8-1-17 6-25 M18 37h14 M10 27c4-9 12-15 22-16 M10 21c5-9 14-11 21-10 M15 30c3-6 8-9 14-10 M23 31c5-5 10-8 15-10 M31 13c6 3 9 7 11 13');
+  for(const x of [-2.9,2.65]){
+   wood(g,0x696d4d,x,.28,front+.37,1.29,.46,.53);
+   for(let i=0;i<5;i++)round(g,i%2?0xd2ba85:0x7d9a5b,x+(i-2)*.21,.58,front+.35,.19,.28,.23);
+  }
+ }else if(id==='smith'){
+  const x=-w*.32,z=-d*.24;
+  stone(g,0x525b56,x,5.05,z,1.8,5.0,1.85);
+  stone(g,0x888170,x,7.59,z,2.02,.26,2.07);
+  stone(g,0x292f2e,x,7.73,z,1.24,.062,1.33);
+  for(let i=0;i<4;i++)stone(g,0x64675a,x,4.84+i*.5,z,1.85,.045,1.9);
+  for(let i=0;i<7;i++)wood(g,0x554333,-w*.32+(i%3)*.26,.12+Math.floor(i/3)*.14,front+.47,.29,.24,.74);
+ }else if(id==='mill'){
+  const side=w/2+.3,wheel=new T.Group();wheel.position.set(side,1.9,0);wheel.rotation.y=Math.PI/2;g.add(wheel);
+  for(const z of [-.34,.34]){
+   const rim=new T.Mesh(new T.TorusGeometry(1.54,.115,8,30),paintedMaterial(0x72523a,'wood'));
+   rim.position.z=z;wheel.add(rim);
+   for(let i=0;i<8;i++){const spoke=wood(wheel,0xa58255,0,0,z,.105,3.05,.11);spoke.rotation.z=Math.PI*i/8;}
+  }
+  for(let i=0;i<14;i++){
+   const angle=i*2*Math.PI/14,blade=wood(wheel,0x95744b,Math.sin(angle)*1.56,Math.cos(angle)*1.56,0,.43,.12,.91);
+   blade.rotation.z=-angle;
+  }
+  tube(wheel,0x46483e,0,0,0,.29,1.62).rotation.x=Math.PI/2;
+  for(const z of [-1.4,1.4])stone(g,0x8b9180,side,.13,z,.95,.29,.47);
+  wood(g,0x614a33,side,.18,0,.63,.16,3.24);
+  for(let i=0;i<3;i++)round(g,0xb09862,-w*.3,.21+i*.13,front+.4-i*.13,.27,.22,.4);
+ }else if(id==='temple'){
+  for(const side of [-1,1])stone(g,0xaa9d7a,side*1.46,2.33,front+.28,.52,4.66,.77);
+  stone(g,0x9a8e6d,0,4.51,front+.22,3.54,.31,.68);
+  wood(g,0x694e3a,0,3.98,front+.35,2.73,.19,.23);
+  const bell=new T.Mesh(new T.LatheGeometry([new T.Vector2(.47,0),new T.Vector2(.49,.08),new T.Vector2(.34,.21),new T.Vector2(.24,.59),new T.Vector2(.16,.7),new T.Vector2(.04,.73)],22),paintedMaterial(0xc5a262,'brush'));
+  bell.position.set(0,3.14,front+.35);g.add(bell);
+  round(g,0x7f704c,0,3.105,front+.35,.054,.13,.054);
+  for(const x of [-1.7,1.7]){
+   tube(g,0x776f5a,x,.26,front+.46,.23,.51);tube(g,0x9c7751,x,.55,front+.46,.025,.21);
+  }
+ }
+}
+
+export function bookWaystone(scene,barrier){
+ const sign=new T.Group();sign.position.set(39,0,2.5);sign.rotation.y=.64;scene.add(sign);
+ wood(sign,0x674b32,0,1.36,0,.17,2.72,.19);
+ for(const [i,label] of ['Willow Inn','Alderwick Mill','Edric’s Forge','Last Light Shrine'].entries()){
+  const y=2.35-i*.51;
+  streetSign(sign,label,0,y,.08);
+ }
+ barrier(39,2.5,.4,.4,'book_waystone');
+ return {x:39,z:2.5};
+}

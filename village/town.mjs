@@ -3,6 +3,7 @@ import {box,round,tube,house,table,person,woods,riverbank,paintedMaterial} from 
 import {random} from './world.mjs';
 import {townPlaces,wardResidents} from './town-story.mjs';
 import {jailCell,wardLandmark,streetSign} from './ward-art.mjs';
+import {bookLandmarks,dressBookLandmark} from './book-town.mjs';
 
 export const establishments=[
  ['tavern','The Crooked Hart','Tavern',-15,13,10,8],
@@ -20,8 +21,14 @@ export const establishments=[
  ['farm','Eastfield Farm','Farmstead',31,-29,10,8],
  ...townPlaces
 ];
-export function townLayout(seed){
- const r=random(seed);return establishments.map(([id,name,role,x,z,w,d])=>({id,name,role,x:x+(r()-.5)*.5,z:z+(r()-.5)*.5,w,d,roof:r()}));
+export function townLayout(seed,{book=false}={}){
+ const r=random(seed),list=book?[...establishments,['mill','Alderwick Mill','Grain mill',23.8,5.1,5.3,5.3]]:establishments;
+ return list.map(([id,name,role,x,z,w,d])=>{
+  const landmark=book&&bookLandmarks[id];
+  if(landmark)({name,x,z}=landmark);
+  if(book&&id==='goldsmith'){x=-30;z=-6;}
+  return {id,name,role,x:x+(r()-.5)*.5,z:z+(r()-.5)*.5,w,d,roof:r()};
+ });
 }
 export const residents=[
  {id:'sage',name:'Elowen',role:'Wandering magician',x:-3,z:5,color:0x556c90,style:'mage',story:'Magic has a grammar, traveller. But you needn’t learn every word before your first adventure.'},
@@ -47,7 +54,7 @@ export const residents=[
  ...wardResidents
 ];
 
-export function buildTown(scene,buildings,addBarrier){
+export function buildTown(scene,buildings,addBarrier,{book=false}={}){
  const shells=[];
  // Old slate treads follow the two footpaths through the common.
  const paving=new T.Group();scene.add(paving);
@@ -67,6 +74,7 @@ export function buildTown(scene,buildings,addBarrier){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
   const cut=house(g,b);shells.push({b,g,...cut});
   wardLandmark(cut.shell,b);
+  if(book&&bookLandmarks[b.id])dressBookLandmark(cut.shell,b);
   if(b.id==='jail'){
    jailCell(g);
    addBarrier(b.x+2.6,b.z+.12,3.25,.14,'ferryman');
@@ -102,7 +110,8 @@ export function buildTown(scene,buildings,addBarrier){
   box(g,0xb9ab8c,0,.04,b.d/2+1,2.2,.06,2.5);
   const furniture=new T.Group();furniture.position.set(-2,0,-1.5);g.add(furniture);table(furniture);addBarrier(b.x-2,b.z-1.5,2.5,.85);
   if(b.id==='smith'){
-   box(g,0x696b66,2,.6,-1,2,1.2,2);box(g,0xeb733e,2,1.23,-1,1.5,.09,1.5);g.add(new T.PointLight(0xff8844,10,8));
+   box(g,0x696b66,2,.6,-1,2,1.2,2);box(g,book?0x333636:0xeb733e,2,1.23,-1,1.5,.09,1.5);
+   if(!book)g.add(new T.PointLight(0xff8844,10,8));
    box(g,0x545d60,-1,1.1,2,1,.2,.35);box(g,0x545d60,-1,.85,2,.35,.5,.35);
    for(let i=0;i<3;i++){const blade=box(g,0xb3c4c3,-3+i*.6,1.8,-b.d/2+.3,.09,1.4,.08);blade.rotation.z=.2;box(g,0x785b3f,-3+i*.6,1.2,-b.d/2+.3,.4,.08,.1);}
   }else if(b.id==='guild'){

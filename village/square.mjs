@@ -51,8 +51,9 @@ function marketLantern(scene,x,z){
  for(const height of [y-.57,y-.11])box(scene,iron,x+.49,height,z,.39,.09,.39);
  for(const dx of [-.14,.14])for(const dz of [-.14,.14])box(scene,iron,x+.49+dx,y-.34,z+dz,.035,.46,.035);
 }
-export function dressSquare(scene,barrier,seed){
- for(const [i,[x,z]] of [[-6,-9],[8,-12],[-21,5],[23,4]].entries()){orchard(scene,x,z,seed+i);barrier(x,z,.7,.7);}
+export function dressSquare(scene,barrier,seed,{keepMillSiteClear=false}={}){
+ const orchardSites=[[-6,-9],[8,-12],[-21,5],[23,4]];
+ for(const [i,[x,z]] of (keepMillSiteClear?orchardSites.slice(0,-1):orchardSites).entries()){orchard(scene,x,z,seed+i);barrier(x,z,.7,.7);}
  for(const [x,z] of [[-5.3,-5.1],[5.7,-5.1],[-8.3,8.5],[10.5,5.3]])marketLantern(scene,x,z);
  const cart=new T.Group();cart.position.set(6.9,0,.2);cart.rotation.y=-.55;scene.add(cart);barrier(6.9,.2,2.3,2.1,'medicine_cart');
  const bed=new T.Group();cart.add(bed);

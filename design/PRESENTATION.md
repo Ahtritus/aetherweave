@@ -16,6 +16,8 @@ The Age of Embers is inhabited and prosperous. Its darkness comes from the disap
 | Willow Inn and square at night | Warm windows frame a dark street. Give the bell and river a clear sound direction. | Same camera before, during and after the pause. Suspended droplets and still flames convey the event with audio muted. |
 | Veilgate | Stonework cuts across later foundations. Repeated glyph bands point to the reference, anchor and damaged command. | Separate the ancient reference and present town by shape, placement and material. Mark the changed inscription after intervention. |
 
+At the Book I east gate, the entry sign names the four town landmarks. Willow Inn and the mill are on the south side of the road. Edric’s forge and the Shrine of the Last Light are on the north side. At the default road zoom, the composition places the wagon beside the traveller, the inscribed face of the standing stone up-road, and the timber and river farther along the same diagonal. The inn has a willow-branch sign, the forge a broad stone chimney, the mill a side-mounted timber wheel, and the shrine a belfry and a lower bronze bell above its door. [Asset provenance](../village/assets/BOOK-I-ART.md)
+
 ## Screen contracts
 
 | Screen | Information and actions | Observable acceptance |

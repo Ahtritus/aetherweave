@@ -29,13 +29,20 @@ function wheel(wagon,x,z){
 export function buildBridgeScene(scene,seed){
  const rng=random(seed^0xa61e23), pickables=[],boxes=[],actors=[];
  const range=site.bankNear-site.bankFar, middle=(site.bankFar+site.bankNear)/2;
- surface(scene,0,-.04,(26+site.bankNear)/2,48,26-site.bankNear,0x59734c,'grass');
- surface(scene,0,-.045,-19,48,2*(19+site.bankFar),0x4e704d,'grass');
- const water=surface(scene,0,-.46,middle,48,range+.2,0x578983,'brush');
+ surface(scene,0,-.04,(40+site.bankNear)/2,72,40-site.bankNear,0x59734c,'grass');
+ surface(scene,0,-.045,(site.bankFar-37)/2,72,site.bankFar+37,0x4e704d,'grass');
+ const water=surface(scene,0,-.46,middle,72,range+.2,0x578983,'brush');
  water.material=new T.MeshStandardMaterial({color:0x407875,roughness:.39,metalness:.14});
- surface(scene,0,.002,(16+site.bankNear)/2,4.6,16-site.bankNear,0x8d7855,'grass');
- surface(scene,0,.002,(site.bankFar-19)/2,4.6,site.bankFar+19,0x9e895f,'grass');
- for(const side of [-1,1])surface(scene,side*1.05,.012,6.2,.19,19.3,0x75684c,'grass');
+ const nearLength=23.5-site.bankNear,farLength=site.bankFar+28;
+ surface(scene,0,.002,(23.5+site.bankNear)/2,4.6,nearLength,0x8f7c5f,'brush');
+ surface(scene,0,.002,(site.bankFar-28)/2,4.6,farLength,0xa48d68,'brush');
+ for(const side of [-1,1]){
+  surface(scene,side*1.03,.012,(23.5+site.bankNear)/2,.225,nearLength,0x786b54,'brush');
+  for(let edge=0;edge<28;edge++){
+   const x=side*(2.2+rng()*.25),z=site.bankNear+.38+edge*.78;
+   round(scene,0x888365,x,.022,z,.11+rng()*.22,.035,.12+rng()*.33);
+  }
+ }
  const ripples=Array.from({length:28},(_,i)=>{
   const m=box(scene,i%4?0x8eb3a4:0xacc5b6,-22+rng()*45,-.433,middle+(rng()-.5)*range,1.1+rng()*2,.018,.024);
   return {m,x:m.position.x,speed:.25+rng()*.32};
@@ -94,7 +101,7 @@ export function buildBridgeScene(scene,seed){
   paintGlyphs(canvas.getContext('2d'),bridgeWords);
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
   const plate=new T.Mesh(new T.PlaneGeometry(1.07,.45),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,opacity:.94}));
-  plate.position.set(.035,1.49,.327);g.add(plate);
+  plate.position.set(.035,1.52,.345);g.add(plate);
  },0,[1.26,.82]);
  const pebble=subject('pebble','Practice pebble',site.pebble,g=>{
   const m=new T.Mesh(new T.DodecahedronGeometry(.32),paintedMaterial(0xbcaa79,'stone'));m.scale.set(1,.68,.94);m.position.y=.20;m.castShadow=true;g.add(m);
