@@ -76,7 +76,24 @@ dialog{padding:22px 24px;border:1px solid #c3c9b36b;border-radius:4px;background
 @media(prefers-reduced-motion:reduce){dialog::backdrop{backdrop-filter:none}}
 
 #composeWords{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;max-height:155px;overflow:auto}#composeWords button{font-size:11px;padding:4px 7px;background:#304a3f}#composeWords kbd{color:#ead5a4;border:0;margin-right:3px}.compose-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}.compose-tools button{font-size:12px}.compose-tools small{font-size:11px}#composePreview{white-space:pre-wrap;font:13px/1.6 Georgia,serif;color:#d8d1b2;border-left:2px solid #b6a67b;padding:8px 12px;max-height:130px;overflow:auto}#composePreview:empty{display:none}
-#view canvas{cursor:none}
+#view canvas{cursor:default;touch-action:none}
+body[data-pointer-mode="cast"] #view canvas{cursor:crosshair}
+body[data-pointer-mode="explore"] #view canvas{cursor:grab}
+body.panning #view canvas{cursor:grabbing}
+body:not([data-pointer-mode="cast"]) #reticle{display:none}
+#reticle:not(.hit):not(.on-target){opacity:0}
+#pointerModes{position:absolute;right:0;bottom:0;display:flex;gap:2px;pointer-events:auto}
+#storyDock .dock-menu{padding-right:194px}
+#pointerModes button{font:600 12px Georgia,serif;padding:6px 11px;color:#ddd1b5;border-color:#947f57;background:#213127ed}
+#pointerModes button[aria-pressed="true"]{background:#dbca9b;color:#27271d;border-color:#f3ddab}
+.pointer-reading{position:fixed;z-index:12;max-width:min(255px,48vw);padding:6px 10px;border:1px solid #9e8861;background:#1c2821f2;color:#f1e2bc;pointer-events:none}
+.pointer-reading strong,.pointer-reading small{display:block}
+.pointer-reading strong{font:16px Georgia,serif}.pointer-reading small{color:#dbccaf;font-size:11px}
+#selectedReading{left:22px;top:153px;border-left:2px solid #d6bb7d}
+#selectedReading p{margin:5px 0 1px;font:13px/1.42 Georgia,serif;color:#efdfb8}#selectedReading p:empty{display:none}
+.room-exit{position:absolute;transform:translate(-50%,24px);pointer-events:none;color:#e1c794;font:13px Georgia,serif;padding:4px 10px;background:#2d281d;border:1px solid #7f6a45}
+.inside-room #track,.inside-room #interactionHint{visibility:hidden}
+@media(max-width:750px){#pointerModes{position:relative;justify-content:end;margin-bottom:3px}#storyDock .dock-menu{padding-right:0}}
 #view .pixel-view{image-rendering:pixelated}
 .lift-label{position:absolute;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;border:1px solid #83cfb8;background:#192d36ec;color:#b5ffe7;padding:2px 6px;font:600 11px/1.4 monospace;border-radius:0}
 .lift-label{color:#d1ffff;background:#213d51da;transform:translate(8px,-100%)}

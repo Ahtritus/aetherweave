@@ -88,7 +88,7 @@ export function buildBridgeScene(scene,seed){
  function subject(id,name,position,draw,mass,footprint){
   const g=group(scene,position),[x,z]=position;
   draw(g);
-  const entity={id,name,x,y:0,z,vx:0,vy:0,vz:0,movable:mass>0,props:{MASS:mass||80},g};
+  const entity={id,name,kind:mass>0?'Loose object':'Fixed stone',x,y:0,z,vx:0,vy:0,vz:0,movable:mass>0,props:{MASS:mass||80},g};
   g.userData.entity=entity;pickables.push(g);
   if(footprint)boxes.push({id,x,z,w:footprint[0],d:footprint[1]});
   return entity;
@@ -140,8 +140,8 @@ export function buildBridgeScene(scene,seed){
  for(const x of [-.84,.84])round(gate,0xffcb6e,x,2.39,.33,.075,.13,.08);
 
  function person(id,name,point,style,color){
-  const g=group(scene,point),actor={id,name,x:point[0],z:point[1],g,rotation:Math.PI*.3};
-  actors.push({...actor,rig:actorSprite(g,{id,style,color})});return actor;
+  const g=group(scene,point),actor={id,name,kind:id==='halden'?'Caravan master':'Traveller',x:point[0],z:point[1],g,rotation:Math.PI*.3};
+  g.userData.entity=actor;pickables.push(g);actors.push({...actor,rig:actorSprite(g,{id,style,color})});return actor;
  }
  const halden=person('halden','Halden Mercer',site.halden,'guard',0x827052);
  const crew=[person('crew-a','Caravan crew',[-2.35,-2.15],'person',0xb07849),person('crew-b','Caravan crew',[2.7,-1.55],'person',0x9f7765)];

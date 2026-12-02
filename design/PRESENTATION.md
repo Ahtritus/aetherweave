@@ -8,6 +8,8 @@ A stylized, illustrated dark-fantasy world in 3D, viewed from an elevated three-
 
 The Age of Embers is inhabited and prosperous. Its darkness comes from the disappearance of familiar sights and sounds. Ordinary mornings use warm timber, dull iron, linen, wet moss and smoke. The First Tongue introduces engraved contours and a brief pale response to proximity. Keep continuous full-strength magical glow for effects that are actually sustained.
 
+Draw people as solid figures with matte cloth, leather, hair and skin in local colors. Use normal lighting and ground contact to read depth. Reserve luminous outlines for supernatural effects. Entering a building switches to its own overhead room view with a close framing, visible doorway and furnished perimeter. Crossing back over the threshold restores the exterior framing. Render the map as a drawn landscape with irregular banks, paths and legible landmarks. Smoke marks a burning hearth. Local ambience follows the river, working yards, birds and occasional dogs, with quieter outdoor sound inside rooms.
+
 | Scene | Composition and landmarks | Change the player can perceive |
 | --- | --- | --- |
 | Prologue | Illustrated plates for creation, Radiance, Sundering and recovery. Work toward the road's morning light. | Captions, skip and replay. Wind and a low resonance carry across the cut. |
@@ -22,7 +24,7 @@ At the Book I east gate, the entry sign names the four town landmarks. Willow In
 
 | Screen | Information and actions | Observable acceptance |
 | --- | --- | --- |
-| Exploration HUD | Vitality, aether, eight selectable prepared slots, active spell, ongoing workings and upkeep, one contextual interact prompt, optional tracked lead. Reveal names on focus. | Walk from wagon to pillar using landmarks. Selection is legible while moving. An interact prompt clears on leaving reach. |
+| Exploration HUD | Vitality, aether, eight selectable prepared slots, active spell, ongoing workings and upkeep, one contextual interact prompt, optional tracked lead. Hover shows a short reading and Select pins the full details. | Walk from wagon to pillar using landmarks. The hover reading clears when the pointer leaves while pinned details remain available. An interact prompt clears on leaving reach. |
 | Aiming and combat | Reticle, eligible target highlight, projected area outline, distinct blocked and out-of-reach indicators. Ground marker identifies the subject under elevated aim. | Switching between person, beam and ground changes the preview correctly. Failed casts state why. |
 | Dialogue | Speaker name and portrait, readable dialogue, keyboard-selectable replies and exit. Name trade goods and prices before payment. | Cancel and resume a conversation. A click that advances a line cannot buy an item underneath. |
 | Inscription | Original glyph, Aethari spelling, meaning if deciphered, source and state. Unknown tiles preserve glyph order. | At the bridge, inspect, decipher and attune using pointer or keyboard. Log still identifies the stone after travelling away. |

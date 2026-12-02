@@ -1,4 +1,6 @@
-const musicVolume={prologue:.46,town:.27,greywood:.31,combat:.44};
+import {createAmbience} from './ambience.mjs';
+
+const musicVolume={prologue:.46,town:.24,greywood:.27,combat:.44};
 const cues={
  step:[.32,'footstep00','footstep01','footstep02','footstep03'],
  dodge:[.5,'cloth3'],hit:[.64,'chop'],trade:[.43,'handleCoins'],select:[.3,'bookFlip1'],
@@ -9,7 +11,7 @@ const cues={
 const url=name=>new URL('./assets/audio/'+name+'.ogg',import.meta.url);
 
 export function soundscape(...buttons){
- let enabled=true,unlocked=false,track='prologue',duck=1,lastUpdate=performance.now(),context,sfxGain;
+ let enabled=true,unlocked=false,track='prologue',duck=1,lastUpdate=performance.now(),context,sfxGain,ambience;
  const music=new Map(),buffers=new Map();
  try{enabled=localStorage.getItem('alderwick.sound')!=='off';}catch{}
  function label(){
@@ -40,6 +42,7 @@ export function soundscape(...buttons){
     return res.arrayBuffer();
    }).then(bytes=>context.decodeAudioData(bytes)).then(buffer=>buffers.set(name,buffer)).catch(console.warn);
   }
+  ambience??=createAmbience(context,sfxGain);
   sfxGain.gain.value=1;
   if(context.state==='suspended')context.resume().catch(()=>{});
  }
@@ -64,7 +67,9 @@ export function soundscape(...buttons){
   label();
  };
  label();
- return {update(next,paused){
+ return {ambient(sources,listener,indoors=false,active=true){
+  ambience?.(sources,listener,indoors,active&&enabled&&!document.hidden);
+ },update(next,paused){
   const now=performance.now(),blend=1-Math.exp(-Math.min(100,now-lastUpdate)/520);lastUpdate=now;
   duck=paused?.35:1;
   if(next!==track){

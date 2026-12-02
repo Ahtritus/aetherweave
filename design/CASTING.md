@@ -2,13 +2,15 @@
 
 [Magic and grammar](MAGIC.md) · [Spell engine](SPELL-ENGINE.md) · [Presentation](PRESENTATION.md) · [Delivery checklist](../PLAN.md)
 
-At the broken bridge, select Push, aim at the beam and click. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. The added skill is deciding what to weave under pressure. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
+At the broken bridge, equip Push, switch to Cast, aim at the beam and click. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
+
+The cursor stays visible. Select is the default. Hover shows the subject under the cursor and clicking pins its reading and selects it as a target. In Cast, an aimed subject takes priority over the pinned target for object workings. Free-aimed projectiles follow the cursor. Explore uses left drag to pan without selecting or casting. The three modes are available as buttons and the backtick key cycles through them. Leaving Explore returns the camera to the traveller. Explicit keyboard cast shortcuts still work outside Explore.
 
 ## Choosing a working
 
 | Surface | Input and result |
 | --- | --- |
-| Hotbar | 1–8 select a prepared slot. The HUD marks the active spell. Left-click uses it at the current aim. Release and click again to recast when ready. Show occupied slots prominently and make all eight reachable. |
+| Hotbar | 1–8 select a prepared slot. The HUD marks the active spell. In Cast mode, left-click uses it at the current aim. Show occupied slots prominently and make all eight reachable. |
 | Spell wheel | Hold Q, point to a saved spell and release Q to equip. Release in the center or cancel to retain the current spell. Tap Q to swap with the previous active spell. Wheel choices can equip directly without taking a hotbar slot. Customize wheels for combat, defence, exploration, artificing or gathering. Offer optional solo slowdown. Multiplayer time continues. |
 | Quick Weave | Double-tap Shift to search by spell name or word, enter raw Aethari, or extend a saved expression. Tab completes, Enter equips a valid selection or draft, Escape restores world input. Show the translation, target mode, initial cost, upkeep and any word-level error. Equipping spends no aether. |
 | Grimoire | Research, compose with tiles and logic, test, name, inscribe and arrange loadouts. Recent successful improvised expressions can be inspected and permanently saved here. Editing a named recipe preserves slot references. |
@@ -30,16 +32,16 @@ Derive targeting from the compiled expression's subject, anchor, geometry and re
 | Object | Aim at an eligible object and click for a one-shot operation such as Keth Torr Tov. A continuous manipulation acquires the object, follows the manipulation input and releases it when the gesture ends. |
 | Multiple points | Place each endpoint in order and preview the resulting shape. Commit on the final valid point. Escape or right-click discards pending placement without spending. |
 
-A click casts an ordinary working. A held channel pays upkeep until release, interruption or exhaustion. A chargeable working previews its rising strength and cost, then commits on release. A bound persistent working can outlive a selection change. Show each active working, its cost and a stop action in the HUD. Selecting an active toggle and clicking again stops that instance. Several workings share one reserve and the engine's active-effect budget. Keep the order of upkeep charges deterministic at exhaustion. The short-duration basic fire ring still expires on schedule. Add Aev to sustain it through a longer fight.
+A click in Cast mode casts an ordinary working. A held channel pays upkeep until release, interruption or exhaustion. A chargeable working previews its rising strength and cost, then commits on release. A bound persistent working can outlive a selection change. Show each active working, its cost and a stop action in the HUD. Selecting an active toggle and clicking again stops that instance. Several workings share one reserve and the engine's active-effect budget. Keep the order of upkeep charges deterministic at exhaustion. The short-duration basic fire ring still expires on schedule. Add Aev to sustain it through a longer fight.
 
 ## Controls and input focus
 
 | Action | Proposed default |
 | --- | --- |
 | Move, aim, sprint, dodge | WASD, mouse, hold Shift, Space |
-| Zoom, rotate | Mouse wheel, right-drag |
+| Mouse mode, zoom, survey | Backtick or HUD buttons, mouse wheel, left-drag in Explore |
 | Interact, consumable, journal, map | E, R, J, M |
-| Select, cast, previous spell, wheel | 1–8, left-click, tap Q, hold Q |
+| Equip, cast, previous spell, wheel | 1–8, left-click in Cast, tap Q, hold Q |
 | Quick Weave, magnitude, live weaving, Grimoire | Double-tap Shift, Alt + scroll, hold Tab, G |
 | Cancel | Escape dismisses the foremost input mode before opening the menu. Right-click cancels active targeting, otherwise right-drag rotates. |
 

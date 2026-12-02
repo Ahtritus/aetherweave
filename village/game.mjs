@@ -24,6 +24,10 @@ import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.
 import {openAdventure,saveSelection} from './saves.mjs';
 import {bookGate,bookLandmarks,bookResidents,bookWaystone} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
+import {setupPointer} from './pointer.mjs';
+import {enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
+import {chimneySmoke} from './chimney-smoke.mjs';
+import {paintMapBase} from './map-art.mjs';
 const $=id=>document.getElementById(id),selection=saveSelection(location.search),seed=selection.seed,chapter=selection.chapter||'frontier';
 const bookOne=chapter==='book-one';
 const sound=soundscape($('sound'),$('prologueSound'),$('ageSound'));
@@ -47,6 +51,13 @@ const obstacle=(x,z,r=.32,id)=>Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r|
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
 const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});forest(scene,progress.seed,barrier,enemies);
+const smoke=chimneySmoke(scene,shells.filter(({b})=>['inn','tavern','bakery','smith'].includes(b.id)).map(({b,chimney})=>({...chimney,active:()=>b.id!=='smith'||!bookOne||!!progress.flags.bookForgeLit})));
+const millSite=buildings.find(b=>b.id==='mill')??{x:2,z:3};
+const smithSite=buildings.find(b=>b.id==='smith');
+const townSounds=[{id:'mill-water',kind:'water',x:millSite.x+2,z:millSite.z},{id:'mill-axle',kind:'mill',x:millSite.x,z:millSite.z},
+ {id:'quay-water',kind:'water',x:-59,z:0},{id:'bird-grove',kind:'birds',x:11,z:10},
+ {id:'yard-dog',kind:'dog',x:35,z:21},{id:'forge-hammer',kind:'work',x:smithSite.x,z:smithSite.z},
+ {id:'wheelwright',kind:'work',x:8,z:4}];
 const arrivingSign=bookOne?bookWaystone(scene,barrier):null;
 const animateCanal=waterfront(scene,barrier);
 instanceScenery(scene);
@@ -62,6 +73,7 @@ scene.traverse(mesh=>{
 });
 const region=createRegion(scene,seed);
 const labels=document.createElement('div');labels.id='signs';$('view').append(labels);
+const exitPin=document.createElement('span');exitPin.className='room-exit';exitPin.textContent='Door to the street';exitPin.hidden=true;$('view').append(exitPin);
 function label(text,kind='building-sign'){const e=document.createElement('button');e.className=kind;e.textContent=text;labels.append(e);return e;}
 const questPin=label('Your destination','quest-pin'),nearPin=document.createElement('div');
 nearPin.className='near-pin';nearPin.hidden=true;$('view').append(nearPin);
@@ -360,7 +372,7 @@ function updateRiverScenery(){
  animateMillrace(anim,returned);roots.visible=basinWater.visible=returned;
  for(const lamp of roadLamps)lamp.visible=returned;
 }
-const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=> 'Aim at the dummy’s chest. Equip Magic Missile with 1, then left-click to cast.']],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
+const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=> 'Equip Magic Missile with 1, switch to Cast, then click the dummy’s chest.']],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
 for(let i=0;i<7;i++){const x=-34+i*1.2,z=-17,g=group(x,z);box(g,0x6d5f48,0,.1,0,.95,.2,1.4);for(let k=0;k<5;k++)round(g,0x75945e,(k%2-.5)*.4,.3,(k-2)*.2,.18,.25,.15);const id='herb_'+i;register({id,name:'Meadow herbs',kind:'Garden',x,z,description:'Bram needs three bundles.',actions:()=>[['Gather herbs',()=>{if(progress.flags[id])return 'This patch has already been gathered.';progress.flags[id]=true;progress.bag.herbs=(progress.bag.herbs||0)+1;return 'Gathered meadow herbs.';}]]},g);}
 register({id:'east_gate',name:'East gate',kind:'Town gate',x:45,z:0,description:'The Greywood road.',actions:()=>[['Read the waystone',()=> 'Wolves near the gate. Sporewisps deeper in the trees. The old watchtower farther east.']]});
 if(arrivingSign)register({id:'book_waystone',name:'Alderwick waystone',kind:'Town sign',...arrivingSign,actions:()=>[['Read the town sign',()=> 'Follow the road into town. The Willow Inn and mill stand to the south. Edric’s forge and the shrine stand to the north. Open the map to track each door.']]});
@@ -391,7 +403,10 @@ function finishEvent(text,reward=0){
 }
 function stepEvent(){if(progress.event){if(progress.event.type==='fire'&&eventFire&&!eventFire.burning)finishEvent('The market fire is out. The merchants thank you · 8 crowns.',8);else if(progress.event.type==='caravan'&&[0,1].every(i=>progress.defeated.includes(progress.event.id+'_'+i)))finishEvent('The caravan can move again. The merchants pay 10 crowns.',10);else if(progress.playTime>progress.event.until)finishEvent('The town watch has secured the road. Another day on the frontier.');}else if(progress.flags.fangs&&progress.playTime>=nextEvent){progress.eventCount++;progress.event={id:'road_event_'+progress.eventCount,type:progress.learned.includes('water')&&rng()>.45?'fire':'caravan',until:progress.playTime+100};createEvent();say(progress.event.type==='fire'?'A cry from the square: a market cloth is burning!':'A merchant’s cart is stranded just beyond the east gate. Wolves on the road!');save();}}
 function targetObject(){
- const target=pick(e=>objects[e.id]===e&&e.props.HEALTH!==0)?.entity;
+ const eligible=e=>e&&objects[e.id]===e&&e.props.HEALTH!==0;
+ const selected=eligible(mouse.selected)?mouse.selected:null;
+ const aimed=mouse.over?pick(eligible)?.entity:null;
+ const target=(mouse.mode==='select'?selected||aimed:aimed||selected);
  return target&&!field.lineBlocked(player,target)?target:null;
 }
 function prepareFrontier(args){return prepareCast(progress,objects,targetObject()?.id,{...args,aimProjectiles:true});}
@@ -501,35 +516,25 @@ function interact(e=nearby){
  if(action)updateAfterAction(action[1]());
 }
 $('close').onclick=()=>{setConversation(null);$('resumeAim').focus({preventScroll:true});};
-const camera=new T.OrthographicCamera(-22,22,13,-13,.1,130);
+const outdoorCamera=new T.OrthographicCamera(-22,22,13,-13,.1,130);
+const roomCamera=new T.OrthographicCamera(-15,15,8,-8,.1,60);
+const interiors=setupInteriors(scene);
+let camera=outdoorCamera;
 const cameraOffset=new T.Vector3(12,29,19),cameraHeading=Math.atan2(-cameraOffset.x,-cameraOffset.z);
 const surveyOffset=new T.Vector3();
-let surveyPointer=null;
 let zoomHeight=innerWidth<720?7.6:9.0;
 const cameraAnchor=new T.Vector3(player.x,player.y,player.z),cameraTarget=new T.Vector3();
-const cameraCorridor=new T.Ray(new T.Vector3(),cameraOffset.clone().normalize());
-for(const building of shells){
- const {b}=building;
- building.roofBounds=new T.Box3(new T.Vector3(b.x-b.w/2-.2,0,b.z-b.d/2-.2),new T.Vector3(b.x+b.w/2+.2,b.id==='manor'?9:7.4,b.z+b.d/2+.2));
-}
 const canvas=renderer.domElement,ray=new T.Raycaster(),cursor=new T.Vector2();
 const ground=new T.Plane(new T.Vector3(0,1,0),0),groundPoint=new T.Vector3();
 const traveller=group(player.x,player.z),travellerRig=actorSprite(traveller,{id:'self',color:0x356d79});
 let aiming=false,cursorReady=false;
-renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-const highlighted=[];
-function glow(e){
- for(const [mesh,original] of highlighted){mesh.material.dispose();mesh.material=original;}highlighted.length=0;
- e?.g?.traverse(mesh=>{if(!mesh.material?.clone)return;const original=mesh.material,lit=original.clone();
- if(lit.emissive)lit.emissive.setHex(0x34775c);else if(lit.isSpriteMaterial)lit.color.setRGB(1.35,1.7,1.4);
- mesh.material=lit;highlighted.push([mesh,original]);});
-}
-let hovered=null,nextPick=0,glowing=null;
+let hovered=null,nextPick=0;
 function pick(accept){
  ray.setFromCamera(cursor,camera);
- const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent&&accept(g.userData.entity)),true)[0];if(!hit)return null;
+ const stage=interiors.current?interiors.scene:scene;
+ const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent===stage&&accept(g.userData.entity)),true)[0];if(!hit)return null;
  const previousFar=ray.far;ray.far=hit.distance-.02;
- const blocked=staticBlockers.some(({mesh,bounds})=>{
+ const blocked=!interiors.current&&staticBlockers.some(({mesh,bounds})=>{
   if(!ray.ray.intersectsBox(bounds))return false;
   for(let parent=mesh;parent;parent=parent.parent)if(!parent.visible)return false;
   return ray.intersectObject(mesh,false).length>0;
@@ -551,6 +556,15 @@ function projectileAim(){
  return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
 }
 function followPlayer(dt){
+ if(interiors.current){
+  const {b}=interiors.current,aspect=innerWidth/innerHeight;
+  const halfHeight=Math.max((b.d+2.65)/1.8,(b.w+2.4)/(2*aspect));
+  Object.assign(roomCamera,{top:halfHeight,bottom:-halfHeight,right:halfHeight*aspect,left:-halfHeight*aspect});
+  roomCamera.updateProjectionMatrix();
+  const x=b.x+surveyOffset.x,z=b.z+.78+surveyOffset.z;
+  roomCamera.position.set(x,22,z+6.2);roomCamera.lookAt(x,0,z);roomCamera.updateMatrixWorld();
+  return;
+ }
  cameraTarget.set(player.x,player.y*.7,player.z).add(surveyOffset);
  if(surveyOffset.lengthSq()>0||cameraAnchor.distanceToSquared(cameraTarget)>144||presentation.reducedMotion)cameraAnchor.copy(cameraTarget);
  else cameraAnchor.lerp(cameraTarget,1-Math.exp(-dt*9));
@@ -584,7 +598,7 @@ function drawWardGuide(paused){
  }
  const node=pending?.next?.node||wardPreviewNode;
  let placement;
- if(!paused&&node?.op==='WARD'){
+ if(!paused&&mouse.mode==='cast'&&node?.op==='WARD'){
   try{placement=Field.wardPlacement(field,node,aimOnGround());}catch{}
  }
  spellEffects.guideWard(placement);
@@ -594,7 +608,7 @@ function syncAimUI(){
  $('reticle').hidden=!aiming;
 }
 function releaseAim(){
- aiming=false;pressed.clear();
+ aiming=false;pressed.clear();mouse.suspend();mouse.update(()=>true);
  weave.reset();
  setRuneInput(null);
  syncAimUI();
@@ -613,43 +627,39 @@ function pointCursor(event){
  $('reticle').style.top=event.clientY+'px';
  nextPick=0;
 }
-canvas.addEventListener('pointerdown',event=>{
- if(event.button===2&&aiming){surveyPointer=event.pointerId;canvas.setPointerCapture(event.pointerId);return;}
- if(event.button!==0)return;
- if(surveyOffset.lengthSq()){returnToTraveller();return;}
- if(!aiming){startAim();return;}
- if(runeInput!==null)return;
- pointCursor(event);
- castActive();
-});
 function returnToTraveller(){
  surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
 }
-canvas.addEventListener('lostpointercapture',()=>{surveyPointer=null;});
-canvas.addEventListener('pointerup',event=>{
- if(event.pointerId===surveyPointer&&canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
-});
-canvas.addEventListener('pointermove',event=>{
- if(event.pointerId===surveyPointer){
-  const metres=2*zoomHeight/innerHeight;
+const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversation&&!document.querySelector('dialog[open]'),point:pointCursor,
+ pick:()=>pick(e=>e.props?.HEALTH!==0),cast:()=>{if(surveyOffset.lengthSq())returnToTraveller();else castActive();},
+ recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
+ pan(dx,dy){
+  const metres=2*camera.top/innerHeight;
+  if(interiors.current){
+   const {w,d}=interiors.current.b;
+   surveyOffset.x=T.MathUtils.clamp(surveyOffset.x-dx*metres,-w/4,w/4);
+   surveyOffset.z=T.MathUtils.clamp(surveyOffset.z-dy*metres,-d/4,d/4);
+   followPlayer(0);needsRender=true;return;
+  }
   const forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});
-  const vertical=event.movementY*metres*cameraOffset.length()/cameraOffset.y;
-  surveyOffset.x=T.MathUtils.clamp(surveyOffset.x-right.x*event.movementX*metres+forward.x*vertical,-worldHalf-player.x,worldHalf-player.x);
-  surveyOffset.z=T.MathUtils.clamp(surveyOffset.z-right.z*event.movementX*metres+forward.z*vertical,-worldHalf-player.z,worldHalf-player.z);
+  const vertical=dy*metres*cameraOffset.length()/cameraOffset.y;
+  surveyOffset.x=T.MathUtils.clamp(surveyOffset.x-right.x*dx*metres+forward.x*vertical,-worldHalf-player.x,worldHalf-player.x);
+  surveyOffset.z=T.MathUtils.clamp(surveyOffset.z-right.z*dx*metres+forward.z*vertical,-worldHalf-player.z,worldHalf-player.z);
   followPlayer(0);needsRender=true;
- }else if(aiming)pointCursor(event);
-});
+ }});
 function resize(){
  needsRender=true;
  presentation.resize(innerWidth,innerHeight);
  const halfHeight=zoomHeight;
- camera.top=halfHeight;camera.bottom=-halfHeight;
- camera.right=halfHeight*innerWidth/innerHeight;camera.left=-camera.right;
- camera.updateProjectionMatrix();
+ outdoorCamera.top=halfHeight;outdoorCamera.bottom=-halfHeight;
+ outdoorCamera.right=halfHeight*innerWidth/innerHeight;outdoorCamera.left=-outdoorCamera.right;
+ outdoorCamera.updateProjectionMatrix();
+ if(interiors.current)followPlayer(0);
  cursorReady=false;
 }
 canvas.addEventListener('wheel',event=>{
  event.preventDefault();
+ if(interiors.current)return;
  zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
  camera.far=150+zoomHeight*5;
  camera.top=zoomHeight;camera.bottom=-zoomHeight;camera.right=zoomHeight*innerWidth/innerHeight;camera.left=-camera.right;camera.updateProjectionMatrix();
@@ -691,7 +701,7 @@ function currentObjective(){
  if(bookOne)return progress.flags.willowVisited?{title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. The map shows all four landmarks.'}:
   {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
  switch(lessonStage()){
-  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Point at the dummy and click to cast Magic Missile. Use 1–8 to equip a spell.'};
+  case 'practice':return {title:'Practice your aim',label:'Practice dummy',target:'dummy',hint:'Walk with WASD. Use 1–8 to equip a spell, then switch to Cast and click the dummy.'};
   case 'dodge':return {title:'Make room to move',label:'Practice dummy',target:'dummy',hint:'Hold a direction and press C to dodge. In a fight, wait for the warning ring and move out before the strike.'};
   case 'write':return {title:'Write your first spell',label:'Millrace eye',target:'mill_eye',hint:'A spell is a set of instructions. Choose how bright your light will be and how long it will last.'};
   case 'light':return {title:'Bring light to the millrace',label:'Millrace eye',target:'mill_eye',hint:'Follow the gold marker to the brass eye. Stand close to the glass and cast your lesson spell. See what the mill does with the light.'};
@@ -804,19 +814,17 @@ function drawRadar(){
 function getDestination(){if(waypoint){const b=places.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,...(b.approach||{x:b.x,z:b.z+b.d/2+1})}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||registry.find(e=>e.id==='sera');}
 function drawMap(){
  const c=$('mapCanvas'),ctx=c.getContext('2d'),sx=x=>30+(x+75)*3.4,sz=z=>185+z*3.25;
- ctx.fillStyle='#263e39';ctx.fillRect(0,0,c.width,c.height);
- ctx.fillStyle='#357a82';ctx.fillRect(0,0,sx(-55.5),c.height);
- ctx.fillStyle='#496050';ctx.fillRect(sx(-45),sz(-45),90*3.4,90*3.25);
- ctx.strokeStyle='#b0a88a';ctx.lineWidth=2;ctx.strokeRect(sx(-45),sz(-45),90*3.4,90*3.25);
- ctx.strokeStyle='#ae9c77';ctx.lineWidth=6;ctx.beginPath();
- ctx.moveTo(sx(-54),sz(0));ctx.lineTo(sx(128),sz(0));ctx.moveTo(sx(0),sz(-44));ctx.lineTo(sx(0),sz(58));ctx.stroke();
+ paintMapBase(ctx,c.width,c.height,sx,sz,progress.seed);
  ctx.font='11px Georgia';ctx.textAlign='center';
  for(const b of places){
-  ctx.fillStyle='#8e927c';ctx.fillRect(sx(b.x-b.w/2),sz(b.z-b.d/2),b.w*3.4,b.d*3.25);
+  const x=sx(b.x-b.w/2),y=sz(b.z-b.d/2),w=b.w*3.4,h=b.d*3.25;
+  ctx.fillStyle=bookOne&&bookLandmarks[b.id]?'#99634c':'#786d58';ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle='#584a3a';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+  ctx.strokeStyle='#dfc6966b';ctx.beginPath();ctx.moveTo(x+1,y+h*.46);ctx.lineTo(x+w-1,y+h*.46);ctx.stroke();
   const name=(bookOne&&({inn:'Willow',smith:'Forge',mill:'Mill',temple:'Shrine'})[b.id])||({guild:'Guild',exchange:'Exchange',manor:'Ashcombe',smith:'Smithy',herbalist:'Garden',tower:'Lye Glass',merchant_manor:'Vane',hall:'Hall',docks:'Quay',fair:'Fair',farm:'Farm',apothecary:'Apoth.'})[b.id]||b.role;
   ctx.fillStyle='#f0e1bd';ctx.fillText(name,sx(b.x),sz(b.z)+3);
  }
- ctx.fillStyle='#e7dab5';ctx.font='16px Georgia';ctx.fillText('Greywood',sx(85),sz(-36));
+ ctx.fillStyle='#413828';ctx.font='italic 17px Georgia';ctx.fillText('Greywood',sx(85),sz(-36));
  ctx.font='12px Georgia';ctx.fillText('East gate',sx(45),sz(7));ctx.fillText('Old watchtower',sx(112),sz(-15));ctx.fillText('N',sx(-48),24);
  if(progress.flags.sluiceStarted){
   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(sluiceSite.trail[0].x),sz(0));
@@ -829,7 +837,7 @@ function drawMap(){
  }
  const dest=getDestination();
  if(dest){ctx.strokeStyle='#efd08d';ctx.beginPath();ctx.arc(sx(dest.x),sz(dest.z),8,0,Math.PI*2);ctx.stroke();}
- ctx.fillStyle='#c2ecf5';ctx.beginPath();ctx.arc(sx(player.x),sz(player.z),5,0,Math.PI*2);ctx.fill();ctx.fillText('You',sx(player.x),sz(player.z)+18);
+ ctx.fillStyle='#28494a';ctx.beginPath();ctx.arc(sx(player.x),sz(player.z),5,0,Math.PI*2);ctx.fill();ctx.fillText('You',sx(player.x),sz(player.z)+18);
 }
 $('mapButton').onclick=()=>{drawMap();openDialog('map');};
 $('track').onclick=()=>{waypoint=null;routes.value='';$('mapButton').click();};
@@ -865,6 +873,7 @@ document.addEventListener('keydown',event=>{
  if(key==='m')$('mapButton').click();
  if(key==='escape')releaseAim();
  if(!aiming)return;
+ if(mouse.key(event))return;
  if(weave.down(event))return;
  if(surveyOffset.lengthSq()){if(key==='home'||key===' ')returnToTraveller();event.preventDefault();return;}
  if(key==='q'){pressed.clear();setRuneInput('');return;}
@@ -880,8 +889,8 @@ document.addEventListener('keydown',event=>{
  if(key==='t')$('lessonAction').click();
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
  if(binding>=0&&binding<slotCount)equipSlot(binding);
- if(binding>=slotCount)castRecipe(progress.slots[binding-slotCount]);
- if(key==='enter'&&event.target===$('view'))castActive();
+ if(binding>=slotCount&&mouse.mode!=='explore')castRecipe(progress.slots[binding-slotCount]);
+ if(key==='enter'&&event.target===$('view')&&mouse.mode==='cast')castActive();
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
   const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
@@ -912,7 +921,7 @@ function refreshHUD(){
    b.classList.toggle('locked',!spell);b.classList.toggle('equipped',active&&!!spell);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell?.color||'#a4aaa0');b.title=name.textContent+(spell?' · Cast '+progress.castingKeys[i+slotCount]:' · Not yet learned');b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=surveyOffset.lengthSq()?'Survey · Click to return to traveller':conversation?'Esc · Leave conversation':aiming?'Left click cast · Q rune combos · Esc pause':'M map · G grimoire · J journal';
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':aiming?'` · Switch mouse mode · Esc pause':'M map · G grimoire · J journal';
  $('workingStatus').hidden=!pending&&!timedWorking;
  if(pending||timedWorking){
   const timed=timedWorking?'Timed · '+Math.max(0,timedWorking.readyAt-field.time).toFixed(1)+' s':'';
@@ -947,7 +956,8 @@ field.onShotEnd=(shot,outcome)=>{
  else if(outcome==='evaded')say('Dodged the spore bolt.');
  else if(outcome==='ward')say('Water Wall stopped the spore bolt.');
 };
-const spellEffects=createSpellEffects(scene);
+const effectsLayer=new T.Group();scene.add(effectsLayer);
+const spellEffects=createSpellEffects(effectsLayer);
 meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves);
 const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
@@ -969,7 +979,7 @@ function movementInput(){
  const down=(a,b)=>Number(pressed.has(a)||pressed.has(b));
  const forward=down('w','arrowup')-down('s','arrowdown');
  const strafe=down('d','arrowright')-down('a','arrowleft');
- return walkingInput(cameraHeading,{forward,strafe});
+ return walkingInput(interiors.current?Math.PI:cameraHeading,{forward,strafe});
 }
 function frame(now){
  requestAnimationFrame(frame);const paused=surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden,dt=paused?0:T.MathUtils.clamp((now-prev)/1000,0,.04);prev=now;anim+=dt;
@@ -1021,6 +1031,13 @@ function frame(now){
   const height=.85*tank.props.VOLUME/capacity;
   water.scale.y=Math.max(.012,height);water.position.y=.36+height/2;
  }
+ const inside=enteredBuilding(shells,player,interiors.current);
+ if(inside!==interiors.current){
+  surveyOffset.set(0,0,0);camera=inside?roomCamera:outdoorCamera;
+  cameraAnchor.set(player.x,player.y*.7,player.z);document.body.classList.toggle('inside-room',!!inside);
+  mouse.clearTarget();needsRender=true;nextPick=0;
+ }
+ interiors.sync(inside,inside?[traveller,effectsLayer,halo,...registry.filter(e=>e.g&&insideFootprint(inside.b,e)).map(e=>e.g)]:[]);
  followPlayer(dt);
  const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
  const skyLight=T.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.20)*1.42,0,1);
@@ -1052,21 +1069,12 @@ function frame(now){
  e.rig.update(camera,e.g.rotation.y,walking,anim,skyLight);}
  for(const [id,v] of enemyVisuals){const e=objects[id],alive=e.props.HEALTH>0;v.g.visible=alive;v.g.position.set(e.x,e.y+(e.type==='spore'?.1+Math.sin(anim*3+e.home.x)*.15:Math.sin(anim*10)*.025),e.z);v.g.rotation.y=e.facing||0;v.g.scale.setScalar(e.flashUntil>field.time?1.08:1);if(alive)v.animate(e,anim+e.home.x);const winding=alive&&e.ai==='windup';if(winding&&!v.ring.visible&&distance(e)<22)sound.cue(e.type);v.ring.visible=winding;if(winding){const radius=e.type==='boss'?4.6:e.type==='spore'?.8:2.8;v.ring.position.set(e.attackX,.09,e.attackZ);v.ring.scale.setScalar(radius);v.ring.material.opacity=.25+.55*(1-e.timer/e.windupLength);}}
  updateLoot();animateAnimals(anim);
- const inside=shells.find(({b})=>Math.abs(player.x-b.x)<b.w/2+.3&&Math.abs(player.z-b.z)<b.d/2+.3);
- cameraCorridor.origin.set(player.x,player.y+.55,player.z);
- for(const building of shells){
-  const cut=building===inside||cameraCorridor.intersectsBox(building.roofBounds);
-  building.shell.visible=!cut;
-  building.cutaway.visible=cut;
-  if(cut){
-   for(const {side,nx,nz} of building.roomWalls)side.visible=nx*cameraOffset.x+nz*cameraOffset.z<0;
-  }
- }
  for(const o of Object.values(objects))if(o.y>.12&&o.movable&&o.props.HEALTH!==0)showLift(o);
  for(const [id,fx] of lifts)if(!(objects[id]?.y>.12)||objects[id].props.HEALTH===0){fx.shadow.visible=fx.ripple.visible=false;fx.tag.hidden=true;}
  interiorName=inside?.b.name||'';
  if(now>=nextPick){
-  const pushArmed=!paused&&aethariPhrase(activeFormula()||'');
+  mouse.update(e=>e.g?.visible&&e.g.parent===(inside?interiors.scene:scene)&&e.props?.HEALTH!==0);
+  const pushArmed=!paused&&mouse.mode==='cast'&&aethariPhrase(activeFormula()||'');
   let pushReady=false;
   if(pushArmed){
    hovered=targetObject();
@@ -1079,10 +1087,11 @@ function frame(now){
   nextPick=now+75;
  }
  $('reticle').classList.toggle('hit',field.time<hitMarkerUntil);
- updateQuestPin();
- const candidates=paused?[]:registry.filter(e=>!e.combat&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e));
- nearby=(candidates.includes(hovered)?hovered:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
- if(nearby!==glowing){glowing=nearby;glow(nearby);}
+ if(inside){questPin.hidden=true;positionPin(exitPin,inside.b.x,.05,inside.b.z+inside.b.d/2+.34,true);}
+ else{exitPin.hidden=true;updateQuestPin();}
+ const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e));
+ const preferred=mouse.mode==='select'?mouse.selected:hovered;
+ nearby=(candidates.includes(preferred)?preferred:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
  nearPin.hidden=!nearby;
  if(nearby){
   interactLabel.textContent=promptFor(nearby);
@@ -1106,9 +1115,14 @@ function frame(now){
  if(inDanger||field.sluiceDefense)combatMusicUntil=field.time+3;
  const prologue=$('prologue').open||$('ageOpening').open;
  sound.update(prologue?'prologue':player.x<47?'town':field.time<combatMusicUntil?'combat':'greywood',paused&&!prologue);
+ townSounds[1].active=!!(bookOne?progress.flags.bookMillRepaired:progress.flags.millAwake);
+ townSounds[5].active=!bookOne||!!progress.flags.bookForgeLit;
+ townSounds[6].active=hour>=7&&hour<19;
+ sound.ambient(townSounds,player,!!inside,!prologue&&hour>=6&&hour<22);
+ smoke(anim,cameraAnchor,presentation.reducedMotion);
  if(feedbackUntil&&now>feedbackUntil)feedbackUntil=0;if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(now>saveAt&&!paused){save();saveAt=now+3000;}
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
- if(!paused||!wasPaused||needsRender)presentation.render(scene,camera,rush,dodgeVector,cameraHeading);
+ if(!paused||!wasPaused||needsRender)presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,cameraHeading);
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;

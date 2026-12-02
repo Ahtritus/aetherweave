@@ -68,19 +68,19 @@ function banner(g,x,y,z,color){
 }
 export function house(g,b){
  const {w,d}=b,h=b.id==='manor'?4.7:3.75,rise=b.id==='guild'?3.9:3.3;
- const shell=new T.Group(),cutaway=new T.Group();g.add(shell,cutaway);cutaway.visible=false;
+ const shell=new T.Group(),roomFrame=new T.Group();g.add(shell);
  textured(box(g,stone,0,.03,0,w,.08,d),stone,'stone');
  for(let i=0;i<8;i++)textured(box(g,0xbd9a66,(i+.5)*w/8-w/2,.077,0,w/8-.018,.018,d-.12),0xbd9a66,'wood');
  const half=(w-1.65)/2;
  for(const side of [-1,1]){
-  textured(box(cutaway,stone,side*w/2,.22,0,.3,.44,d),stone,'stone');textured(box(cutaway,stone,side*(half/2+.825),.22,d/2,half,.44,.3),stone,'stone');
+  textured(box(roomFrame,stone,side*w/2,.22,0,.3,.44,d),stone,'stone');textured(box(roomFrame,stone,side*(half/2+.825),.22,d/2,half,.44,.3),stone,'stone');
   textured(box(shell,plaster,side*w/2,h/2,0,.28,h,d),plaster,'brush');
   for(const z of [-d/2,0,d/2])beam(shell,[side*w/2,.2,z],[side*(w/2+.05),h,z],.14);
   beam(shell,[side*w/2,h-.12,-d/2],[side*w/2,h-.12,d/2],.16);
   textured(box(shell,plaster,side*(half/2+.825),h/2,d/2,half,h,.24),plaster,'brush');
   window(shell,side*(w/2+ .16),1.25,0,side*Math.PI/2);
  }
- textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'brush');textured(box(cutaway,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
+ textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'brush');textured(box(roomFrame,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
  for(const side of [-1,1]){window(shell,side*w*.27,1.15,-d/2-.16,Math.PI);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
  textured(box(shell,plaster,0,h-.55,d/2,1.8,1.1,.25),plaster,'brush');
  // A genuine arched opening, with a matching walkable doorway.
@@ -116,26 +116,11 @@ export function house(g,b){
  // The round attic window and hanging crest break up the long front wall.
  const attic=new T.Mesh(new T.TorusGeometry(.38,.075,6,24),paintedMaterial(oak,'wood'));attic.position.set(0,h+1.12,d/2+.15);shell.add(attic);const glass=new T.Mesh(new T.CircleGeometry(.32,24),new T.MeshStandardMaterial({color:0xe3bd63,emissive:0xa56a23,emissiveIntensity:.65}));glass.position.set(0,h+1.12,d/2+.17);shell.add(glass);
  banner(shell,w/2-.65,h-.2,d/2+.31,roofColor);
- textured(box(shell,stone,-w*.29,h+1.2,-d*.22,.8,3.1,.85),stone,'stone');box(shell,0x826d53,-w*.29,h+2.8,-d*.22,1.02,.2,1.04);
- // Keep the far sides of the room standing when the camera opens the roof.
- const roomWalls=[];
- for(const [nx,nz] of [[-1,0],[1,0],[0,-1],[0,1]]){
-  const side=new T.Group();cutaway.add(side);roomWalls.push({side,nx,nz});
-  const spans=nz===1?[[-(half/2+.825),half],[half/2+.825,half]]:[[0,nx?d:w]];
-  for(const [mid,length] of spans){
-   const x=nx*w/2+(nx?0:mid),z=nz*d/2+(nx?mid:0);
-   box(side,plaster,x,h/2,z,nx?.26:length,h,nx?length:.26);
-   box(side,oak,x,.77,z,nx?.32:length,.14,nx?length:.32);
-   box(side,oak,x,h-.12,z,nx?.32:length,.2,nx?length:.32);
-   for(const end of [-1,1])box(side,oak,x+(nx?0:end*(length/2-.12)),h/2,z+(nx?end*(length/2-.12):0),.32,h,.32);
-  }
-  if(nz===-1){
-   window(side,w*.24,1,-d/2+.19);
-   const shelf=box(side,oak,-w*.23,1.46,-d/2+.27,1.9,.13,.44);
-   for(let i=0;i<4;i++)tube(side,[0xc69a63,0x829e94,0x927785,0xbba05e][i],shelf.position.x-.66+i*.43,1.72,-d/2+.27,.12,.4);
-  }
- }
- return {shell,cutaway,roomWalls};
+ const flue=box(shell,0x826d53,-w*.29,h+2.8,-d*.22,1.02,.2,1.04);
+ textured(box(shell,stone,-w*.29,h+1.2,-d*.22,.8,3.1,.85),stone,'stone');
+ const shelf=box(roomFrame,oak,-w*.23,.96,-d/2+.28,1.9,.13,.44);
+ for(let i=0;i<4;i++)tube(roomFrame,[0xc69a63,0x829e94,0x927785,0xbba05e][i],shelf.position.x-.66+i*.43,1.2,-d/2+.28,.11,.31);
+ return {shell,roomFrame,chimney:{x:b.x+flue.position.x,y:flue.position.y+.1,z:b.z+flue.position.z}};
 }
 export function table(g){textured(box(g,oak,0,.91,0,2.5,.16,.85),oak,'wood');for(const x of [-1,1])for(const z of [-.3,.3])beam(g,[x,0,z],[x*.95,.85,z],.09);}
 export function person(g,shade){
@@ -284,7 +269,7 @@ export function woods(scene,rows){
 }
 
 // Identical static pieces can share a draw call. Keep each wall group separate
-// so roof and wall cutaways still work independently.
+// so houses and room geometry can still be drawn independently.
 export function instanceScenery(root){
  for(const child of [...root.children])if(child.isGroup)instanceScenery(child);
  const batches=new Map();

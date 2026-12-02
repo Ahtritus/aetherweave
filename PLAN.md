@@ -41,6 +41,9 @@ Use the engine contract's registration and compile stages for M01.1 and its inst
 - [x] M03.1 Produce one finished visual slice from wagon to pillar. Review silhouettes, mobile objects, target cue and legibility of each original glyph at 1280×720. Capture the approved framing and record asset provenance.
 - [x] M03.2 Add the illustrated Age of Embers opening, captions, sound control, skip, replay and transition into the road. Verify identical character state when watched and skipped.
 - [x] M03.3 Dress the Willow Inn, forge, mill and shrine using the presentation spec. Walk from the town gate to each by its silhouette or signage. Verify navigation and occlusion at two zoom levels in daylight.
+- [x] M03.4 Add free-cursor Select, Cast and Explore modes to the road and town. Hover reads the visible subject, Select pins it without spending aether, Cast releases magic, and Explore drags the view without acting on the world. Compare hover-only and pinned details in the browser. Verify keyboard switching, click-versus-drag, and focus recovery.
+- [x] M03.5 Give buildings a dedicated overhead interior view on entry. Walk across a doorway in both directions and verify framing, collision, an interior interaction and return to the exterior camera.
+- [x] M03.6 Refine player and NPC art, map and ambient world presentation. Review natural-looking people at playing scale, a legible illustrated map, chimney smoke, and localized water, wildlife and work sounds with mute. Record art and sound provenance.
 
 ## M04 · Use and edit spells in town
 

@@ -72,16 +72,16 @@ export function buildTown(scene,buildings,addBarrier,{book=false}={}){
  stones.receiveShadow=true;paving.add(stones);
  for(const b of buildings){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
-  const cut=house(g,b);shells.push({b,g,...cut});
-  wardLandmark(cut.shell,b);
-  if(book&&bookLandmarks[b.id])dressBookLandmark(cut.shell,b);
+  const houseViews=house(g,b);shells.push({b,g,...houseViews});
+  wardLandmark(houseViews.shell,b);
+  if(book&&bookLandmarks[b.id])dressBookLandmark(houseViews.shell,b);
   if(b.id==='jail'){
    jailCell(g);
    addBarrier(b.x+2.6,b.z+.12,3.25,.14,'ferryman');
    addBarrier(b.x+.98,b.z-1.7,.14,3.6,'ferryman');
   }
-  streetSign(cut.shell,b.name,0,3.35,b.d/2+.3);
-  const roof=cut.shell,crest=b.id==='manor'?8:7;
+  const roof=houseViews.shell,crest=b.id==='manor'?8:7;
+  streetSign(roof,b.name,0,3.35,b.d/2+.3);
   if(['guild','manor','exchange'].includes(b.id)){
    const x=b.id==='manor'?0:-b.w*.23,z=-b.d*.22;
    box(roof,0xb8a783,x,crest-.65,z,1.65,2,1.65);
@@ -122,11 +122,14 @@ export function buildTown(scene,buildings,addBarrier,{book=false}={}){
    const mat=box(g,0x873f48,.45,.115,.4,2.35,.035,3.6);
    for(const end of [-1,1])box(g,0xd0a364,mat.position.x,.14,.4+end*1.57,2.2,.02,.11);
    box(g,0x735b50,-b.w/2+.54,.66,-1.7,.85,1.32,1.7);
+   addBarrier(b.x-b.w/2+.54,b.z-1.7,.85,1.7);
    box(g,0x40343b,-b.w/2+1,.45,-1.7,.12,.74,1.12);
    for(let i=0;i<3;i++)round(g,[0xe38445,0xffbb5e,0xf0994b][i],-b.w/2+1.08,.32,-2+i*.28,.16,.24+i%2*.12,.19);
    const hearth=new T.PointLight(0xff993f,7,6);hearth.position.set(-b.w/2+1.25,1,-1.7);g.add(hearth);
    for(const x of [-2,2])for(const z of [-2,1]){
+    if(x===-2&&z===-2)continue;
     tube(g,0x866446,x,.65,z,.5,1.3);tube(g,0x4d4840,x,.2,z,.52,.09);tube(g,0x4d4840,x,1.1,z,.52,.09);
+    addBarrier(b.x+x,b.z+z,.9,.9);
    }
    for(let i=0;i<4;i++)tube(furniture,0xbbc6b1,-.8+i*.5,1.15,0,.08,.22);
   }else if(['apothecary','herbalist'].includes(b.id)){

@@ -17,6 +17,8 @@
 </section>
 <main id="view" tabindex="0" aria-label="Angled view of Alderwick and the Greywood"></main>
 <div id="reticle" hidden aria-hidden="true"><span></span></div>
+<div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
+<div id="selectedReading" class="pointer-reading" hidden aria-label="Selected target" role="status"><strong></strong><small></small><p></p></div>
 <section id="runeOverlay" hidden aria-label="Quick rune casting">
  <kbd>Q</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
 </section>
@@ -31,9 +33,10 @@
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
 <section id="resume" hidden aria-label="Game paused">
  <button id="resumeAim" type="button">Resume</button>
- <p id="captureHelp">WASD move · Point and click to cast · Esc pause</p>
+ <p id="captureHelp">WASD move · Choose Cast to use magic · Esc pause</p>
 </section>
 <footer id="storyDock">
+ <nav id="pointerModes" aria-label="Mouse mode" data-mode="select" title="Backtick (`) switches mouse mode"><button type="button" data-mode="select" aria-pressed="true">Select</button><button type="button" data-mode="cast" aria-pressed="false">Cast</button><button type="button" data-mode="explore" aria-pressed="false">Explore</button></nav>
  <div class="dock-tools"><span id="interactionHint">M map · G grimoire · J journal</span><div id="hotbar" aria-label="Prepared spells"></div></div>
  <div id="textWindow">
   <div id="portrait" aria-hidden="true" data-style="narrator"><span class="portrait-emblem">✦</span><span class="portrait-cloak"></span><span class="portrait-neck"></span><span class="portrait-face"></span><span class="portrait-hair"></span><span class="portrait-hat"></span></div>
@@ -45,7 +48,7 @@
   </section>
   <section id="panel" hidden aria-label="Conversation"><button id="close" aria-label="Close conversation">×</button><div class="speaker-line"><small id="kind"></small></div><h2 id="title"></h2><p id="info" role="status"></p><div id="actions" aria-label="Dialogue choices"></div></section>
  </div>
- <div class="dock-menu"><div class="bar"><button id="magic"><kbd>K</kbd> Cast</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="openWeave">Quick Weave</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="weaveActive" hidden aria-live="polite"></span><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section><span class="controls">C dodge · R tonic · F interact</span></div>
+ <div class="dock-menu"><div class="bar"><button id="magic"><kbd>K</kbd> Palette</button><button id="words"><kbd>G</kbd> Grimoire</button><button id="openWeave">Quick Weave</button><button id="journal"><kbd>J</kbd> Journal</button></div><span id="weaveActive" hidden aria-live="polite"></span><span id="workingStatus" hidden></span><section id="event" hidden aria-label="Town event"><strong id="eventTitle"></strong><span id="eventHint" hidden></span></section></div>
 </footer>
 
 <dialog id="prologue" aria-labelledby="prologueTitle">
@@ -107,7 +110,8 @@
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">A road of your own</h2><form method="dialog"><button>Close help</button></form></div><p>You carry Lantern, Magic Missile and Force Push. Ask at Charter Hall about the missing seal, or follow the High River to the millrace.</p><dl>
 <dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Scroll to zoom. Right-drag to survey the region, then click to return to your traveller.</dd>
-<dt>Aim and cast</dt><dd>Point the cursor into the world. Equip with 1–8. Left-click or press Enter to cast. Shift+1–8 casts a slot directly. Remap the keys in G.</dd>
+<dt>Mouse modes</dt><dd>Hover to read a subject. Select pins it with a click. In Cast, click or press Enter to use the equipped spell. In Explore, drag the view. Backtick switches modes.</dd>
+<dt>Aim and cast</dt><dd>Equip with 1–8. Shift+1–8 casts a slot directly outside Explore. Remap those keys in G.</dd>
 <dt>Quick Weave</dt><dd>Double-tap Shift or press V to search a spell or type an attuned phrase. Tab completes a name. Enter equips and Escape cancels.</dd>
 <dt>Rune combos</dt><dd>Press Q, type a combo, then press Enter. RR casts Magic Missile, FF casts Force Push, and LL casts Lantern. Backspace releases an active working when you are outside rune entry.</dd>
 <dt>Utility spells</dt><dd>Point the reticle at a person or object to use TARGET. Aim at the ground to place Water Wall.</dd>

@@ -14,6 +14,7 @@ import {walkingInput} from './camera.mjs';
 import {blocked,lineBlocked} from './world.mjs';
 import {soundscape} from './audio.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
+import {setupPointer} from './pointer.mjs';
 
 const $=id=>document.getElementById(id);
 const {chapter,seed}=saveSelection(location.search);
@@ -22,6 +23,7 @@ try{session=openAdventure(localStorage,chapter,seed);}catch(error){saveError=err
 const progress=session?.progress??newProgress(seed,chapter);
 document.body.classList.add('bridge-road');
 const sound=soundscape($('sound'),$('ageSound'));
+const roadSounds=[{id:'road-river',kind:'water',x:0,z:-5.4},{id:'caravan-birds',kind:'birds',x:-5,z:9}];
 const view=$('view');
 view.setAttribute('aria-label','Forest road and bridge');
 const scene=new T.Scene();
@@ -57,6 +59,7 @@ notice.type='button';notice.className='near-pin';notice.hidden=true;view.append(
 const camera=new T.OrthographicCamera(-15,15,8,-8,.1,100);
 const viewOffset=new T.Vector3(11,22,17),cameraHeading=Math.atan2(-viewOffset.x,-viewOffset.z);
 const cameraFocus=new T.Vector3(),pointer=new T.Vector2(),pinPoint=new T.Vector3(),ray=new T.Raycaster(),pressed=new Set();
+const roadPan=new T.Vector2();
 let zoom=9.8,aiming=true,renderDirty=true,lastFrame=performance.now(),heading=Math.PI,nearby=null,selected=0,castReady=0,equipped=null;
 cameraFocus.set(player.x,0,player.z-2);
 
@@ -64,7 +67,7 @@ function say(message){$('feedback').textContent=message;}
 function refreshStory(){
  const {inscription,pebbleMoved,repaired}=progress.bridge;
  $('objectiveTitle').textContent=repaired?'Cross to Alderwick':inscription!=='attuned'?'Read the standing stone':pebbleMoved?'Push the loose beam':'Try Push on the pebble';
- $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':inscription!=='attuned'?'Halden waits by the wagon. The carved stone stands at the edge of the road.':pebbleMoved?'Stand on the uphill side of the beam and push it toward the marked handoff.':'Open the Grimoire (G). Compose, name and prepare Keth Torr Tov, then aim at the pebble.';
+ $('objectiveHint').textContent=repaired?'Follow the repaired crossing to the town gate.':inscription!=='attuned'?'Halden waits by the wagon. The carved stone stands at the edge of the road.':pebbleMoved?'Stand on the uphill side of the beam and push it toward the marked handoff.':'Prepare Keth Torr Tov in the Grimoire (G). Choose Cast and click the pebble.';
  $('objectiveHint').hidden=false;
 }
 function refreshVitals(){
@@ -81,13 +84,18 @@ function save(){
  }catch(error){$('saveStatus').textContent=error.message||'Storage unavailable.';$('saveStatus').classList.add('save-error');return false;}
 }
 
-function targetObject(){
+function pick(accept=()=>true){
  ray.setFromCamera(pointer,camera);
- const hit=ray.intersectObjects(siteView.pickables.filter(g=>g.visible),true)[0];
+ const hit=ray.intersectObjects(siteView.pickables.filter(g=>g.visible&&accept(g.userData.entity)),true)[0];
  if(!hit)return null;
  let target=hit.object;
  while(target&&!target.userData.entity)target=target.parent;
- return target?.userData.entity??null;
+ return target?{entity:target.userData.entity}:null;
+}
+function targetObject(){
+ const eligible=e=>e?.props&&e.g.visible;
+ const aimed=mouse.over?pick(eligible)?.entity:null,selected=eligible(mouse.selected)?mouse.selected:null;
+ return mouse.mode==='select'?selected||aimed:aimed||selected;
 }
 const prepare=args=>prepareCast(progress,field.objects,targetObject()?.id,{...args,aimProjectiles:true});
 const quote=node=>Field.quote(field,node,undefined,{checkAether:false});
@@ -122,7 +130,7 @@ function refreshBar(){
  $('weaveActive').hidden=!equipped;$('weaveActive').textContent=equipped?.selection.source||equipped?.name||'';
 }
 function resume(){aiming=true;view.focus({preventScroll:true});syncInput();}
-function suspend(){aiming=false;pressed.clear();weave.reset();syncInput();}
+function suspend(){aiming=false;pressed.clear();mouse.suspend();mouse.update(()=>true);weave.reset();syncInput();}
 function syncInput(){
  const modal=!!document.querySelector('dialog[open]');
  $('reticle').hidden=!aiming||modal;$('resume').hidden=aiming||modal;renderDirty=true;
@@ -197,13 +205,12 @@ $('readPrologue').textContent='Replay the Age of Embers';
 $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
- $('help').querySelector('p').textContent='Move with WASD or the arrow keys. Hold Shift to sprint. Press F to interact or use the on-screen prompt.';
+ $('help').querySelector('p').textContent='Move with WASD. Press F to interact. Hover to read, click in Select to pin, switch to Cast to use magic, or drag in Explore. Backtick switches modes.';
  showRoadDialog('help');
 };
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
-$('storyDock').querySelector('.controls').textContent='WASD move · Shift sprint · F interact';
 $('resumeAim').onclick=resume;
 $('journal').onclick=()=>{
  $('entries').textContent=progress.bridge.inscription==='unread'?'Halden’s caravan is stopped at the broken crossing.':`Forest road · Standing stone\n${readings[progress.bridge.inscription]}${progress.bridge.inscription==='attuned'?'\nKeth Torr Tov · Push the selected object away.':''}`;
@@ -219,11 +226,14 @@ function point(event){
  pointer.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
  $('reticle').style.left=event.clientX+'px';$('reticle').style.top=event.clientY+'px';renderDirty=true;
 }
-canvas.addEventListener('pointermove',event=>{if(aiming)point(event);});
-canvas.addEventListener('pointerdown',event=>{
- if(event.button!==0||!aiming)return;
- point(event);activate();
-});
+const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('dialog[open]'),point,pick,cast:activate,
+ focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;},recenter:()=>roadPan.set(0,0),
+ pan(dx,dy){
+  const metres=2*zoom/innerHeight,forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});
+  const vertical=dy*metres*viewOffset.length()/viewOffset.y;
+  roadPan.x=T.MathUtils.clamp(roadPan.x-right.x*dx*metres+forward.x*vertical,-12,12);
+  roadPan.y=T.MathUtils.clamp(roadPan.y-right.z*dx*metres+forward.z*vertical,-17,17);
+ }});
 canvas.addEventListener('wheel',event=>{
  event.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),5.5,13);resize();
 },{passive:false});
@@ -242,17 +252,19 @@ document.addEventListener('keydown',event=>{
  if(key==='k'){palette.open();return;}
  if(key==='j'){$('journal').click();return;}
  if(!aiming)return;
+ if(mouse.key(event))return;
+ if(key==='home'){roadPan.set(0,0);renderDirty=true;return;}
  if(weave.down(event))return;
  pressed.add(key);
  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(key))event.preventDefault();
  if(key==='f'&&nearby){nearby.run();return;}
  const index=progress.castingKeys.indexOf(eventCastingKey(event));
  if(index>=0&&index<progress.slots.length)selectSlot(index);
- if(index>=progress.slots.length){selectSlot(index-progress.slots.length);activate();}
- if(key==='enter'&&event.target===view)activate();
+ if(index>=progress.slots.length&&mouse.mode!=='explore'){selectSlot(index-progress.slots.length);activate();}
+ if(key==='enter'&&event.target===view&&mouse.mode==='cast')activate();
 });
 document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());if(aiming)weave.up(event);});
-addEventListener('blur',()=>{pressed.clear();weave.reset();});
+addEventListener('blur',()=>{pressed.clear();mouse.suspend();weave.reset();});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();save();}});
 
@@ -279,13 +291,15 @@ function frame(now){
  }
  const showingOpening=$('ageOpening').open;
  sound.update(showingOpening?'prologue':'greywood',!showingOpening&&(!aiming||Math.hypot(player.x-site.pillar[0],player.z-site.pillar[1])<2.25));
+ sound.ambient(roadSounds,player,false,!showingOpening);
  if(!dt&&!renderDirty)return;
  refreshInteraction();
- const blend=presentation.reducedMotion?1:dt?1-Math.exp(-9*dt):0;
- cameraFocus.x=T.MathUtils.lerp(cameraFocus.x,player.x*.7,blend);
- cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,player.z-4.1,blend);
+ const blend=presentation.reducedMotion||mouse.mode==='explore'?1:dt?1-Math.exp(-9*dt):0;
+ cameraFocus.x=T.MathUtils.lerp(cameraFocus.x,player.x*.7+roadPan.x,blend);
+ cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,player.z-4.1+roadPan.y,blend);
  camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
- const target=aiming?targetObject():null;
+ mouse.update(e=>e.g.visible);
+ const target=aiming&&mouse.mode==='cast'?targetObject():null;
  let valid=false;
  if(target&&(equipped||progress.slots[selected])){
   try{valid=!quote(prepare(equipped?.selection||{id:progress.slots[selected]}).body[0]).warning;}catch{}
