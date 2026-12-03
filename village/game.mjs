@@ -1040,7 +1040,7 @@ function returnToTraveller(resetView=false){
 const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversation&&!document.querySelector('dialog[open]'),point:pointCursor,
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
- followView:useFollowView,look:(dx,dy)=>{follow.orbit(dx,dy);follow.update(player,0,presentation.reducedMotion);},
+ followView:useFollowView,look:follow.orbit,
  wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();releaseAim();$('resumeAim').focus();},
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;

@@ -322,7 +322,7 @@ function point(event){
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('dialog[open]'),point,pick,cast:activate,
  focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;describePointer();},recenter:()=>roadPan.set(0,0),
- followView:inFollowView(),look:(dx,dy)=>{follow.orbit(dx,dy);follow.update(player,0,presentation.reducedMotion);},signal:lifetime.signal,
+ followView:inFollowView(),look:follow.orbit,signal:lifetime.signal,
  wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();suspend();$('resumeAim').focus();},
  pan(dx,dy){
   const metres=2*zoom/innerHeight,forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});

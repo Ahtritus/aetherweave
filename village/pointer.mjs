@@ -105,7 +105,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  canvas.addEventListener('pointermove',event=>{
   if(!enabled())return;
   if(followView){
-   if(steering)steeringPoint={x:event.clientX,y:event.clientY};
+   if(steering)steeringPoint={x:event.clientX,y:event.clientY,remaining:.14};
    return;
   }
   track(event);
@@ -163,9 +163,11 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   stepLook(dt){
    if(!steering||!steeringPoint||!dt||!enabled())return;
    const dx=edgeInput(steeringPoint.x,innerWidth),dy=edgeInput(steeringPoint.y,innerHeight);
-   if(dx||dy){
+   const activeTime=Math.min(dt,steeringPoint.remaining);
+   steeringPoint.remaining-=activeTime;
+   if(activeTime>0&&(dx||dy)){
     if(!steeringUsed){steeringUsed=true;syncCapture();}
-    look(dx*870*dt,dy*620*dt);redraw();
+    look(dx*870*activeTime,dy*620*activeTime);redraw();
    }
   },
   setFollowView(active){

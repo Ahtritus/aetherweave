@@ -100,10 +100,11 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  send('pointermove',0,920,440);mouse.stepLook(.04);
  assert.ok(turns.at(-1)[0]>0&&turns.at(-1)[1]===0);
  assert.deepEqual(points.at(-1),[500,400]);
+ mouse.stepLook(.2);const settled=turns.length;mouse.stepLook(.2);assert.equal(turns.length,settled);
  send('pointerdown',0,920,440);send('pointerup',0,920,440);
  assert.equal(casts.length,3);
  canvas.dispatchEvent(new Event('pointerleave'));mouse.stepLook(.04);
- assert.equal(turns.length,3);
+ assert.equal(turns.length,settled);
  mouse.setFollowView(false);assert.equal(mouse.mode,'select');
 });
 

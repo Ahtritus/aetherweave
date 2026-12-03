@@ -18,8 +18,10 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
  const ray=new T.Ray(),boxHit=new T.Vector3();
  const eye=new T.Vector3(),sample=new T.Vector3(),toEye=new T.Vector3();
  let heading,pitch,distance,clearance,lift,side;
+ let targetHeading,targetPitch,slackX,slackY;
  function recenter(){
   heading=initialHeading;pitch=aimed?.48:initialPitch;distance=aimed?6.2:initialDistance;clearance=distance;lift=side=0;
+  targetHeading=heading;targetPitch=pitch;slackX=slackY=0;
  }
  function bodyClear(distance){
   eye.copy(pivot).addScaledVector(arm,distance);
@@ -93,11 +95,25 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
   camera,get heading(){return heading;},recenter,
   resize(width,height){camera.aspect=width/height;camera.updateProjectionMatrix();},
   orbit(dx,dy){
-   heading=T.MathUtils.euclideanModulo(heading-dx*(aimed?.002:.006),2*Math.PI);
-   pitch=aimed?T.MathUtils.clamp(pitch+dy*.00165,.14,1.12):T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
+   if(aimed){
+    // A small floating dead zone absorbs jitter but accumulates slow, deliberate motion.
+    const x=slackX+dx,y=slackY+dy;
+    const retained=3/Math.max(3,Math.hypot(x,y));
+    slackX=x*retained;slackY=y*retained;
+    targetHeading-=(x-slackX)*.00095;
+    targetPitch=T.MathUtils.clamp(targetPitch+(y-slackY)*.00078,.14,1.12);
+    return;
+   }
+   heading=T.MathUtils.euclideanModulo(heading-dx*.006,2*Math.PI);
+   pitch=T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
   },
   zoom(delta){distance=T.MathUtils.clamp(distance*Math.exp(delta*.0018),8.5,15.5);},
   update(player,dt,reducedMotion,corridor){
+   if(aimed){
+    const response=reducedMotion?1:-Math.expm1(-13*dt);
+    heading=T.MathUtils.lerp(heading,targetHeading,response);
+    pitch=T.MathUtils.lerp(pitch,targetPitch,response);
+   }
    forward.set(Math.sin(heading),0,Math.cos(heading));
    pivot.set(player.x,player.y+1.25,player.z);
    sightlines?.prepare(pivot.x,pivot.z,distance+.8);

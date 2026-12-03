@@ -29,6 +29,23 @@ test('the view ray places a ward where it crosses the ground',()=>{
  assert.ok(Math.abs(groundAim(0,.1,eyeHeight).dz-64*Math.cos(.1))<1e-9);
 });
 
+test('soft chase absorbs jitter and settles consistently across frame rates',()=>{
+ const player={x:0,y:0,z:0};
+ for(const hz of [30,60,144]){
+  const view=createFollowCamera([],{aimed:true});
+  view.orbit(2,0);view.orbit(-2,0);view.update(player,1/hz,false);
+  assert.equal(view.heading,Math.PI);
+  view.orbit(203,0);
+  const target=Math.PI-.19;
+  view.update(player,1/hz,false);
+  assert.ok(view.heading<Math.PI&&view.heading>target);
+  for(let frame=1;frame<hz;frame++)view.update(player,1/hz,false);
+  assert.ok(Math.abs(view.heading-target)<.000001);
+  view.recenter();view.update(player,1/hz,false);
+  assert.equal(view.heading,Math.PI);
+ }
+});
+
 test('the aimed follow camera puts the full traveller below and beside the reticle',()=>{
  const view=createFollowCamera([],{aimed:true}),{camera}=view;
  const [x,z]=bridgeSite.start,player={x,y:0,z};
