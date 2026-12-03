@@ -71,15 +71,46 @@ function arc(g,color,r,y,opacity=1){
  const curve=new T.CatmullRomCurve3(points);return mesh(g,new T.TubeGeometry(curve,24,.027,4,false),color,[1,1,1],[0,0,0],opacity);
 }
 function groundRing(g,color,r,opacity=.7){const m=mesh(g,ring,color,[r,r,r],[0,.05,0],opacity);m.rotation.x=-Math.PI/2;return m;}
+const ringFragment=`
+ uniform float innerRadius;
+ uniform float outerRadius;
+ uniform float phase;
+ uniform float strength;
+ uniform bool bound;
+ varying vec2 surface;
+ void main(){
+  float angle=atan(surface.y,surface.x);
+  float across=(length(surface)*.5-innerRadius)/(outerRadius-innerRadius);
+  float crest=.53+.12*sin(angle*7.+phase);
+  float stroke=1.-smoothstep(.03,.24,abs(across-crest));
+  float brush=.48+.52*smoothstep(-.25,.75,sin(angle*13.-phase*2.));
+  float edge=smoothstep(0.,.14,across)*(1.-smoothstep(.82,1.,across));
+  float knot=bound?(1.-smoothstep(.43,.65,abs(across-.5)))*pow(.5+.5*cos(angle*4.),22.):0.;
+  vec3 ink=mix(vec3(.92,.19,.055),vec3(1.,.81,.32),max(stroke*.7,knot));
+  gl_FragColor=vec4(ink,(edge*.13+stroke*brush*.62+knot*.5)*strength);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }
+`;
 function fireRing(effect){
- const g=new T.Group(),band=mesh(g,new T.RingGeometry(effect.innerRadius,effect.outerRadius,64),0xf6934d,[1,1,1],[0,.056,0],.19);
- band.rotation.x=-Math.PI/2;
+ const g=new T.Group();
+ const uniforms={innerRadius:{value:effect.innerRadius},outerRadius:{value:effect.outerRadius},
+  phase:{value:0},strength:{value:0},bound:{value:!!effect.bound}};
+ const ink=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms,
+  vertexShader:waveVertex,fragmentShader:ringFragment});
+ const band=new T.Mesh(new T.RingGeometry(effect.innerRadius,effect.outerRadius,64),ink);
+ band.name='Fire ring boundary';band.position.y=.056;band.rotation.x=-Math.PI/2;g.add(band);
  const count=28,hot=new T.InstancedMesh(flame,material(0xffb669,.83),count),ember=new T.InstancedMesh(crystal,material(0xffe3a3,.76),count);
  hot.frustumCulled=ember.frustumCulled=false;g.add(hot,ember);
  const pose=new T.Object3D();
- g.userData.animate=(time,reduce)=>{
-  const age=time-effect.start,phase=reduce?0:age*1.78,fade=Math.min(1,age*7,(effect.end-time)*4);
-  band.material.opacity=.23*fade;hot.material.opacity=.88*fade;ember.material.opacity=.74*fade;
+ let paintedPhase;
+ g.userData.animate=(time,reduce,release=1)=>{
+  const age=time-effect.start,phase=reduce?0:age*1.78;
+  const fade=T.MathUtils.clamp(Math.min(1,age*7,(effect.end-time)*4),0,1)*release;
+  uniforms.phase.value=phase;uniforms.strength.value=fade;
+  hot.material.opacity=.88*fade;ember.material.opacity=.74*fade;
+  if(phase===paintedPhase)return;
+  paintedPhase=phase;
   for(let i=0;i<count;i++){
    const angle=i/count*Math.PI*2+phase,roll=Math.sin(angle*9+phase*2+i),radius=effect.radius+.17*roll;
    const x=Math.sin(angle)*radius,z=Math.cos(angle)*radius,length=.25+.30*(.5+.5*roll);
@@ -274,7 +305,7 @@ export function createSpellEffects(scene){
     const g=get(e,()=>{const visual=fireRing(e);visual.userData.castScene=currentScene;return visual;});
     const ringScene=e.bound?currentScene:g.userData.castScene;
     if(g.parent!==ringScene)ringScene.add(g);
-    g.position.set(e.x,e.y||0,e.z);g.userData.animate(field.time,reducedMotion());
+    g.position.set(e.x,e.y||0,e.z);g.userData.animate(field.time,reduced);
     continue;
    }
    const g=get(e,()=>{
@@ -306,6 +337,11 @@ export function createSpellEffects(scene){
   for(const [key,g] of entries)if(!active.has(key)){
    const {trail,head}=g.userData;
    if(trail&&trail.update(null,field.time,reduced)){head.visible=false;continue;}
+   if(key.op==='RING'&&!reduced&&field.time<key.end){
+    g.userData.releasedAt??=field.time;
+    const remaining=1-(field.time-g.userData.releasedAt)/.24;
+    if(remaining>0){g.userData.animate(g.userData.releasedAt,false,remaining);continue;}
+   }
    g.removeFromParent();release(g);entries.delete(key);
   }
  }

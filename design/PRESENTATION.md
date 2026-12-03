@@ -75,7 +75,7 @@ Bring the prologue score in gently and leave more room for location ambience in 
 | Working or cue | Shape, motion and sound |
 | --- | --- |
 | Force Push | Short pressure arc travels toward the beam. Dust at contact and an audible knock confirm motion. |
-| Orbit and Bind | Broken flame arcs show a readable direction of travel. A fine anchor glyph appears when the caster moves. The ground inside the ring stays visible. |
+| Orbit and Bind | Broken flame arcs show a readable direction of travel. Four marks on the rim identify a bound ring. The center stays clear. Releasing a sustained ring ends contact immediately and leaves a quarter-second visual fade in normal motion. |
 | Ice, Steam and Magma | Angular translucent slabs, rising wisps and slow bright seams remain distinct in grayscale. Show the material's gameplay boundary even at low effects settings. |
 | Hostile windup | A pose change and ground shape precede the hit. Put the warning above clutter and pair it with a short sound. |
 | Rethael | Repeat the three bell strikes with identical spacing. Suspend rain and ambient loops together. Resume the same motion. Caption the rhythm and the whispered word. |

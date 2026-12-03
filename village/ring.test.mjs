@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import '../compiler.js';
 import '../engine.js';
 import '../field.js';
+import * as T from 'three';
 import {know,newProgress,prepareCast,restoreProgress,saveRecipe} from './adventure.mjs';
+import {createSpellEffects} from './effects.mjs';
+import {bindMotionSettings} from './motion-settings.mjs';
 import {inspectWorking} from './working-set.mjs';
 
 function fixture(){
@@ -70,4 +73,52 @@ test('the bound ring moves the perimeter, charges alongside light, toggles indep
  const notices=[];field.onRelease=msg=>notices.push(msg);
  self.props.AETHER=.01;Field.tick(field,.3);
  assert.equal(field.effects.length,0);assert.ok(notices.some(msg=>msg.includes('ring faded')));
+});
+
+test('authored rings draw their own boundary, stay in the correct scene and settle after release',t=>{
+ const {field,self,cast}=fixture(),outdoors=new T.Scene(),room=new T.Scene();
+ const effects=createSpellEffects(outdoors);
+ t.after(()=>effects.dispose());
+ const stationary=cast('Vael Thren');
+ effects.update(field,outdoors);
+ const fixed=outdoors.getObjectByName('Fire ring boundary');
+ assert.equal(fixed.geometry.parameters.innerRadius,stationary.innerRadius);
+ assert.equal(fixed.geometry.parameters.outerRadius,stationary.outerRadius);
+ assert.equal(fixed.material.uniforms.bound.value,false);
+ self.x=2;
+ const expression='Vael Thren Kaer Sae Aev';
+ cast(expression);Field.tick(field,.2);effects.update(field,room);
+ const bound=room.getObjectByName('Fire ring boundary');
+ assert.equal(bound.material.uniforms.bound.value,true);
+ assert.equal(bound.parent.position.x,2);
+ assert.equal(fixed.parent.position.x,0);
+ self.x=3;Field.tick(field,.1);effects.update(field,room);
+ assert.equal(bound.parent.position.x,3);
+
+ cast(expression);effects.update(field,room);
+ assert.equal(field.effects.some(e=>e.op==='RING'&&e.bound),false);
+ assert.ok(room.getObjectByName('Fire ring boundary'));
+ const initial=bound.material.uniforms.strength.value;
+ Field.tick(field,.1);effects.update(field,room);
+ assert.ok(bound.material.uniforms.strength.value<initial);
+ Field.tick(field,.2);effects.update(field,room);
+ assert.equal(room.getObjectByName('Fire ring boundary'),undefined);
+ for(let i=0;i<stationary.duration*10;i++)Field.tick(field,.1);
+ effects.update(field,outdoors);
+ assert.equal(outdoors.getObjectByName('Fire ring boundary'),undefined);
+
+ const preference={value:''};
+ globalThis.window={matchMedia:()=>new EventTarget()};
+ globalThis.document={getElementById:()=>preference,documentElement:{dataset:{}}};
+ t.after(()=>{delete globalThis.window;delete globalThis.document;});
+ bindMotionSettings();preference.value='reduced';preference.onchange();
+ cast(expression);Field.tick(field,.25);effects.update(field,outdoors);
+ const still=outdoors.getObjectByName('Fire ring boundary');
+ assert.equal(still.material.uniforms.phase.value,0);
+ assert.equal(still.material.uniforms.strength.value,1);
+ const flames=still.parent.children.find(mesh=>mesh.isInstancedMesh),buffers=flames.instanceMatrix.version;
+ Field.tick(field,.1);effects.update(field,outdoors);
+ assert.equal(flames.instanceMatrix.version,buffers);
+ cast(expression);effects.update(field,outdoors);
+ assert.equal(outdoors.getObjectByName('Fire ring boundary'),undefined);
 });
