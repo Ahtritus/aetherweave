@@ -56,14 +56,42 @@ const oak=0x715342,stone=0xbab09e,plaster=0xe3cfb4;
 function textured(mesh,color,kind){mesh.material=paintedMaterial(color,kind);return mesh;}
 function beam(g,a,b,r=.1,color=oak){const from=new T.Vector3(...a),to=new T.Vector3(...b),v=to.clone().sub(from);const m=new T.Mesh(cyl,paintedMaterial(color,'wood'));m.scale.set(r,v.length(),r);m.position.copy(from.add(to).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());m.castShadow=true;g.add(m);return m;}
 function archShape(width,height){const s=new T.Shape(),r=width/2,y=height-r;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,y);s.absarc(0,y,r,0,Math.PI,false);s.closePath();return s;}
-function window(g,x,y,z,rot=0,shallow=false){
- const group=new T.Group();group.position.set(x,y,z);group.rotation.y=rot;group.scale.z=shallow ? .44 : 1;g.add(group);
+const windowParts=new Map();
+function windowTemplate(shallow){
+ if(windowParts.has(shallow))return windowParts.get(shallow);
+ const group=new T.Group();
  const frame=new T.Mesh(new T.ExtrudeGeometry(archShape(1.1,1.55),{depth:.14,bevelEnabled:true,bevelSize:.04,bevelThickness:.03,bevelSegments:1,steps:1,curveSegments:10}),paintedMaterial(oak,'wood'));group.add(frame);
  const pane=new T.Mesh(new T.ShapeGeometry(archShape(.84,1.32)),new T.MeshStandardMaterial({color:0xd8ab57,emissive:0xcf8b32,emissiveIntensity:.77,roughness:.7}));pane.position.set(0,.08,.18);group.add(pane);
  box(group,0x876039,0,.65,.23,.065,1.18,.065);box(group,0x876039,0,.63,.23,.8,.06,.06);
  for(const side of [-1,1]){const shutter=textured(box(group,0x476c71,side*.73,.55,.08,.32,1.15,.12),0x476c71,'wood');shutter.rotation.y=side*.22;}
  textured(box(group,0x765132,0,-.03,.28,1.45,.15,.47),0x765132,'wood');
- if(!shallow)for(let i=0;i<4;i++)round(group,[0x6e9055,0x7a9d52,0xa595bc,0xe6c47a][i],-.5+i*.33,.1,.33,.17,.16,.16);
+ if(!shallow)for(const [i,colour] of [0x6e9055,0x7a9d52,0xa595bc,0xe6c47a].entries()){
+  piece(group,windowPlant,colour,-.5+i*.33,.1,.33,.17,.16,.16);
+ }
+ const parts=group.children.map(mesh=>{
+  mesh.updateMatrix();
+  const geometry=mesh.geometry.clone().applyMatrix4(mesh.matrix);
+  if(shallow)geometry.scale(1,1,.44);
+  return {geometry,material:mesh.material,castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow};
+ });
+ windowParts.set(shallow,parts);return parts;
+}
+const windowPlant=new T.SphereGeometry(1,10,7);
+function placeWindows(shell,windows){
+ const transform=new T.Object3D();
+ for(const shallow of [false,true]){
+  const placements=windows.filter(window=>window.shallow===shallow);
+  if(!placements.length)continue;
+  for(const part of windowTemplate(shallow)){
+   const mesh=new T.InstancedMesh(part.geometry,part.material,placements.length);
+   mesh.castShadow=part.castShadow;mesh.receiveShadow=part.receiveShadow;
+   placements.forEach(({x,y,z,angle},index)=>{
+    transform.position.set(x,y,z);transform.rotation.y=angle;transform.updateMatrix();
+    mesh.setMatrixAt(index,transform.matrix);
+   });
+   mesh.name='Façade window';mesh.computeBoundingSphere();shell.add(mesh);
+  }
+ }
 }
 function banner(g,x,y,z,color){
  const shape=new T.Shape();shape.moveTo(-.43,0);shape.lineTo(.43,0);shape.lineTo(.37,-1.2);shape.lineTo(0,-1.55);shape.lineTo(-.37,-1.2);shape.closePath();
@@ -74,6 +102,8 @@ function banner(g,x,y,z,color){
 export function house(g,b,{book=false,shallow={}}={}){
  const {w,d}=b,h=b.id==='manor'?4.7:3.75,rise=b.id==='guild'?3.9:3.3;
  const shell=new T.Group(),roomFrame=new T.Group();g.add(shell);
+ const windows=[];
+ const placeWindow=(x,y,z,angle,shallow)=>windows.push({x,y,z,angle,shallow:!!shallow});
  textured(box(g,stone,0,.03,0,w,.08,d),stone,'stone');
  const flagstone=book&&['smith','temple','hall','court','jail'].includes(b.id);
  if(flagstone){
@@ -94,10 +124,10 @@ export function house(g,b,{book=false,shallow={}}={}){
   for(const z of [-d/2,0,d/2])beam(shell,[side*w/2,.2,z],[side*(w/2+.05),h,z],.14);
   beam(shell,[side*w/2,h-.12,-d/2],[side*w/2,h-.12,d/2],.16);
   textured(box(shell,plaster,side*(half/2+.825),h/2,d/2,half,h,.24),plaster,'plaster');
-  window(shell,side*(w/2+ .16),1.25,0,side*Math.PI/2,side<0?shallow.west:shallow.east);
+  placeWindow(side*(w/2+.16),1.25,0,side*Math.PI/2,side<0?shallow.west:shallow.east);
  }
  textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'plaster');textured(box(roomFrame,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
- for(const side of [-1,1]){window(shell,side*w*.27,1.15,-d/2-.16,Math.PI,shallow.back);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
+ for(const side of [-1,1]){placeWindow(side*w*.27,1.15,-d/2-.16,Math.PI,shallow.back);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
  textured(box(shell,plaster,0,h-.55,d/2,1.8,1.1,.25),plaster,'plaster');
  // A genuine arched opening, with a matching walkable doorway.
  for(const side of [-1,1])for(let i=0;i<4;i++)textured(box(shell,stone,side*.98,.24+i*.45,d/2+.09,.3,.43,.34),stone,'stone');
@@ -106,11 +136,12 @@ export function house(g,b,{book=false,shallow={}}={}){
   const voussoir=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.3,bevelEnabled:false,curveSegments:2}),paintedMaterial(i%2?stone:0xc9ba97,'stone'));voussoir.position.z=d/2-.06;shell.add(voussoir);
  }
  for(const side of [-1,1]){
-  const x=side*(half/2+.825);window(shell,x,1.15,d/2+.16,0,shallow.front);
+  const x=side*(half/2+.825);placeWindow(x,1.15,d/2+.16,0,shallow.front);
   beam(shell,[side*.94,.12,d/2+.15],[side*(w/2-.13),h-.2,d/2+.15],.095);
   beam(shell,[side*(w/2-.1),.15,d/2+.15],[side*(w/2-.1),h,d/2+.15],.15);
   for(let i=0;i<Math.ceil(w/2);i++)textured(box(shell,i%2?0xb9ac8b:0xc8b995,side*(1.26+i*.77),.26,d/2+.18,.73,.43,.36),stone,'stone');
  }
+ placeWindows(shell,windows);
  beam(shell,[-w/2,h,d/2+.15],[w/2,h,d/2+.15],.19);
  const roofColor=b.id==='guild'?0x3f6794:b.id==='manor'?0x536895:b.id==='apothecary'?0x52716d:b.roof>.79?0x61747a:b.roof>.46?0xb57450:0xa46246;
  const run=w/2+.7,front=d/2+.7,roofY=t=>h+rise*Math.pow(1-t,1.32)+Math.pow(t,8)*(.12+.26*b.roof);

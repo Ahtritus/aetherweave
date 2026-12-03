@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {groundStones,leafMarksPerTree,meadowGrass,woods} from './art.mjs';
+import {groundStones,house,leafMarksPerTree,meadowGrass,woods} from './art.mjs';
 import {daylightAt,exteriorLight,frameDetail,frameReadings,shadowCadence} from './presentation.mjs';
 import {bindMotionSettings,reducedMotion,usesReducedMotion} from './motion-settings.mjs';
 import {villageClock,waitAtInnUntilNight} from './adventure.mjs';
@@ -60,6 +60,24 @@ test('ground stones share a bounded number of batches and retain seed-stable sha
   assert.deepEqual(mesh.instanceColor.array,copy.children[i].instanceColor.array);
  }
  assert.notDeepEqual(scene.children[0].geometry.boundingBox,scene.children[1].geometry.boundingBox);
+});
+
+test('window trim is instanced per house and shallow lane sills keep their narrower footprint',()=>{
+ const parent=new T.Group();
+ const {shell}=house(parent,{id:'inn',x:0,z:0,w:8,d:6,roof:.6},{book:true,shallow:{west:true}});
+ const windows=shell.children.filter(mesh=>mesh.name==='Façade window');
+ assert.ok(windows.every(mesh=>mesh.isInstancedMesh));
+ assert.equal(windows.length,18);
+ assert.equal(windows.reduce((n,mesh)=>n+mesh.count,0),62);
+ parent.updateMatrixWorld(true);
+ const ray=new T.Raycaster(new T.Vector3(-6,1.23,0),new T.Vector3(1,0,0),0,3);
+ const shallow=ray.intersectObjects(windows,false)[0];
+ ray.set(new T.Vector3(6,1.23,0),new T.Vector3(-1,0,0));
+ const full=ray.intersectObjects(windows,false)[0];
+ assert.ok(shallow&&full);
+ assert.ok(shallow.distance-full.distance>.2);
+ ray.set(new T.Vector3(0,1.23,6),new T.Vector3(0,0,-1));
+ assert.equal(ray.intersectObjects(windows,false).length,0,'trim does not fill the doorway');
 });
 
 test('regional scenery can cull off-screen lots without changing building positions or collision',()=>{
