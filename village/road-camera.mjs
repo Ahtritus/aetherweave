@@ -1,4 +1,30 @@
 import * as T from '../node_modules/three/build/three.module.js';
+import {lookVector} from './camera.mjs';
+
+export function createFirstPersonCamera(initialHeading=Math.PI){
+ const camera=new T.PerspectiveCamera(65,1,.07,150),focus=new T.Vector3();
+ let heading,elevation;
+ function recenter(){heading=initialHeading;elevation=T.MathUtils.degToRad(-15);}
+ recenter();
+ return {
+  camera,get heading(){return heading;},recenter,
+  resize(width,height){
+   camera.aspect=width/height;
+   camera.fov=Math.min(75,T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(95/2))/camera.aspect)));
+   camera.updateProjectionMatrix();
+  },
+  look(dx,dy){
+   heading=T.MathUtils.euclideanModulo(heading-dx*.0028,2*Math.PI);
+   elevation=T.MathUtils.clamp(elevation-dy*.0022,T.MathUtils.degToRad(-72),T.MathUtils.degToRad(35));
+  },
+  update(player){
+   const {dx,dy,dz}=lookVector(heading,elevation);
+   camera.position.set(player.x,player.y+2.5,player.z);
+   focus.set(camera.position.x+dx,camera.position.y+dy,camera.position.z+dz);
+   camera.lookAt(focus);camera.updateMatrixWorld();
+  }
+ };
+}
 
 const initialPitch=Math.PI*0.21;
 const initialDistance=11.2;

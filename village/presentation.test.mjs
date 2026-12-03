@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {groundStones,leafMarksPerTree,meadowGrass,woods} from './art.mjs';
-import {daylightAt,frameDetail,frameReadings} from './presentation.mjs';
+import {daylightAt,exteriorLight,frameDetail,frameReadings,shadowCadence} from './presentation.mjs';
 import {bindMotionSettings,reducedMotion,usesReducedMotion} from './motion-settings.mjs';
 import {villageClock,waitAtInnUntilNight} from './adventure.mjs';
+import {createSpellEffects} from './effects.mjs';
+import {spellTrail} from './spell-trail.mjs';
 import {foliageBand,updateWind,windFor} from './vegetation.mjs';
 import {random} from './world.mjs';
+import {createRegion} from './region.mjs';
 
 test('foliage shares a reduced-motion clock and culls distant detail without rebuilding geometry',()=>{
  const scene=new T.Scene(),camera=new T.Vector3(0,2,0);
@@ -14,6 +17,8 @@ test('foliage shares a reduced-motion clock and culls distant detail without reb
  assert.equal(canopyBounds.length,2);
  const leafCount=leafMarksPerTree*2;
  const leafTips=scene.children.find(mesh=>mesh.count===leafCount);
+ const crowns=scene.children.filter(mesh=>mesh.count===3);
+ const nearbyIndices=crowns.map(mesh=>mesh.geometry.index.count);
  assert.ok(leafTips);
  const shader={uniforms:{},vertexShader:'#include <begin_vertex>'};
  leafTips.material.onBeforeCompile(shader);
@@ -26,6 +31,10 @@ test('foliage shares a reduced-motion clock and culls distant detail without reb
  leafTips.getMatrixAt(0,first);leafTips.getMatrixAt(1,second);
  assert.ok(second.elements[12]-first.elements[12]>2,'the first two rendered marks represent different trees');
  camera.x=80;updateDetail(camera,.58);assert.equal(leafTips.visible,false);
+ assert.equal(crowns.length,2);
+ for(const [i,mesh] of crowns.entries())assert.ok(mesh.geometry.index.count<nearbyIndices[i]);
+ camera.x=0;updateDetail(camera,1);
+ assert.deepEqual(crowns.map(mesh=>mesh.geometry.index.count),nearbyIndices);
  assert.equal(foliageBand(22,2,1),2);assert.equal(foliageBand(22,1,1),1);
 
  const grassScene=new T.Scene(),waves=[new T.Vector4(0,0,3,1)];
@@ -53,6 +62,33 @@ test('ground stones share a bounded number of batches and retain seed-stable sha
  assert.notDeepEqual(scene.children[0].geometry.boundingBox,scene.children[1].geometry.boundingBox);
 });
 
+test('regional scenery can cull off-screen lots without changing building positions or collision',()=>{
+ const scene=new T.Scene(),region=createRegion(scene,7);
+ const camera=new T.PerspectiveCamera(55,16/9,.1,120);
+ camera.position.set(46,2.5,0);camera.lookAt(0,2.5,0);camera.updateMatrixWorld();
+ const view=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+ const frustum=new T.Frustum().setFromProjectionMatrix(view);
+ const meshBatches=scene.children.filter(mesh=>mesh.isInstancedMesh);
+ region.update(46,0,16);
+ const drawn=meshBatches.filter(mesh=>mesh.visible&&frustum.intersectsObject(mesh));
+ assert.ok(drawn.length<meshBatches.filter(mesh=>mesh.visible).length);
+ const count=meshBatches.reduce((n,mesh)=>n+mesh.count,0);
+ const allTriangleCount=meshBatches.reduce((n,mesh)=>n+mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3,0);
+ const visibleTriangles=drawn.reduce((n,mesh)=>n+mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3,0);
+ assert.ok(visibleTriangles<allTriangleCount*.55);
+ assert.ok(meshBatches.every(mesh=>mesh.count<=mesh.instanceMatrix.count));
+ const building=region.cameraBounds.find(bounds=>bounds.min.x>170&&bounds.min.x<220&&Math.abs(bounds.min.z)<50);
+ assert.ok(building);
+ const center=building.getCenter(new T.Vector3());
+ assert.equal(region.blocked(center.x,center.z),true);
+ region.update(46,0,200);
+ assert.equal(meshBatches.some(mesh=>mesh.visible),false);
+ assert.equal(region.blocked(center.x,center.z),true);
+ region.update(46,0,16);
+ assert.ok(region.cameraBounds.some(bounds=>bounds.equals(building)));
+ assert.equal(meshBatches.reduce((n,mesh)=>n+mesh.count,0),count);
+});
+
 test('the frame budget ignores a pause, degrades gradually and recovers after sustained headroom',()=>{
  const budget=frameDetail();let now=0;
  budget.sample(now);budget.sample(now+=700);
@@ -76,6 +112,21 @@ test('frame profiling excludes paused gaps and retains foreground stalls in the 
  assert.equal(readings.read(),null);
 });
 
+test('shadow updates spread across slow frames and still refresh when the scene switches',()=>{
+ const refresh=shadowCadence(),road={},inn={};
+ assert.equal(refresh(road,0,.58),true);
+ assert.equal(refresh(road,33,.58),false);
+ assert.equal(refresh(road,66,.58),false);
+ assert.equal(refresh(road,99,.58),true);
+ assert.equal(refresh(inn,104,.58),true);
+ assert.equal(refresh(inn,204,.58),false);
+ assert.equal(refresh(inn,304,.58),false);
+ assert.equal(refresh(inn,404,.58),true);
+ assert.equal(refresh(inn,undefined,.58),true);
+ assert.equal(refresh(inn,600,.58),true);
+ assert.equal(refresh(inn,616,1),true);
+});
+
 test('nightfall is reachable from the inn and does not mark the bell as heard',()=>{
  const progress={playTime:0,flags:{}};
  assert.match(waitAtInnUntilNight(progress),/20:30/);
@@ -85,6 +136,14 @@ test('nightfall is reachable from the inn and does not mark the bell as heard',(
  assert.deepEqual(daylightAt(12),{daylight:1,skyLight:1});
  assert.match(waitAtInnUntilNight(progress),/already dark/);
  assert.equal(progress.playTime,375);
+});
+
+test('night lighting retains a cool ground-reading fill and daytime intensity',()=>{
+ const midnight=exteriorLight(0,0),midday=exteriorLight(1,1),twilight=exteriorLight(0,.5);
+ assert.ok(midnight.fill>.5&&midnight.direct>.1);
+ assert.ok(twilight.fill>midnight.fill&&twilight.fill<midday.fill);
+ assert.ok(midnight.hue>twilight.hue&&twilight.hue>midday.hue);
+ assert.ok(Math.abs(midday.fill-1.41)<.001&&Math.abs(midday.direct-2.715)<.001);
 });
 
 test('motion can follow the system or be set explicitly for comparison',()=>{
@@ -119,4 +178,32 @@ test('a sustained foreground stall reduces detail and remains visible in frame t
  assert.equal(budget.detail,.9);
  readings.sample(2240);
  assert.equal(readings.read().p95,1000);
+});
+
+test('a projectile ribbon records bends in its path and fades behind the hit',()=>{
+ const layer=new T.Group(),effects=createSpellEffects(layer);
+ const shot={resource:'AETHER',owner:'self',x:0,y:1,z:0,dx:0,dy:0,dz:1,speed:10,travel:0};
+ const field={time:0,shots:[shot],impacts:[],wards:[],effects:[]};
+ effects.update(field);
+ const working=layer.children.find(group=>group.userData.trail);
+ assert.ok(working);
+ shot.x=1;shot.z=2;field.time=.06;effects.update(field);
+ shot.x=3;shot.z=2;field.time=.12;effects.update(field);
+ const ribbon=working.userData.trail.mesh.geometry;
+ assert.deepEqual(Array.from(ribbon.attributes.position.array.slice(0,18)),[0,1,0,0,1,0,1,1,2,1,1,2,3,1,2,3,1,2]);
+ assert.equal(ribbon.drawRange.count,12);
+ field.shots=[];field.time=.14;effects.update(field);
+ assert.equal(working.userData.head.visible,false);assert.equal(working.parent,layer);
+ field.time=.5;effects.update(field);assert.equal(working.parent,null);
+ effects.dispose();
+});
+
+test('the ribbon stays bounded and discards old movement when reduced motion is enabled',()=>{
+ const trail=spellTrail({color:0xfffaec,width:.2,duration:2,opacity:.8});
+ for(let i=0;i<120;i++)trail.update({x:i*.1,y:1,z:i*.05},i/120,false);
+ assert.equal(trail.mesh.geometry.drawRange.count,138);
+ trail.update({x:14,y:1,z:6},1.1,true);
+ assert.equal(trail.mesh.visible,false);assert.equal(trail.mesh.geometry.drawRange.count,0);
+ trail.update({x:16,y:1,z:6},1.2,false);
+ assert.equal(trail.mesh.geometry.drawRange.count,0);
 });

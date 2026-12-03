@@ -16,6 +16,7 @@ const fragment = `
  uniform float depthSpan;
  uniform vec2 cameraPlanes;
  uniform bool perspective;
+ uniform bool fineContact;
  float sceneDepth(vec2 uv){
   float depth=texture2D(depthMap,uv).r;
   if(!perspective)return depth*depthSpan;
@@ -57,8 +58,8 @@ const fragment = `
    color += vec3(0.07, 0.13, 0.15) * (edge * edge * rush);
   }
   float depth=sceneDepth(sampleUv);
-  float contact=contactShade(sampleUv,texel*vec2(3.,2.),depth)
-               +contactShade(sampleUv,texel*vec2(-2.,3.),depth);
+  float contact=contactShade(sampleUv,texel*vec2(3.,2.),depth);
+  if(fineContact)contact+=contactShade(sampleUv,texel*vec2(-2.,3.),depth);
   color*=1.-contact*vec3(.12,.101,.08);
   float luminance = dot(color, vec3(.2126, .7152, .0722));
   // Tint reflected light gently while preserving the hue of each material.
@@ -73,9 +74,34 @@ const fragment = `
 
 const detailTiers=[.58,.76,.9,1];
 
+export function shadowCadence(){
+ let currentScene,lastFrame,frames;
+ return (scene,now,detail)=>{
+  const interval=detail<.76?66:detail<.9?46:16;
+  const stride=detail<.76?3:detail<.9?2:1;
+  if(scene===currentScene&&Number.isFinite(now)&&lastFrame!==-Infinity){
+   frames++;
+   if(frames<stride||now-lastFrame<interval)return false;
+  }
+  currentScene=scene;lastFrame=Number.isFinite(now)?now:-Infinity;
+  frames=0;
+  return true;
+ };
+}
+
 export function daylightAt(hour){
  const sunHeight=Math.sin((hour-6)*Math.PI/12);
  return {daylight:T.MathUtils.clamp(sunHeight*1.6,0,1),skyLight:T.MathUtils.clamp((sunHeight+.20)*1.42,0,1)};
+}
+
+export function exteriorLight(daylight,skyLight){
+ return {
+  fill:.56+.60*skyLight+.25*daylight,
+  direct:.22+2.495*daylight,
+  hue:T.MathUtils.lerp(.61,.075+.04*daylight,skyLight),
+  saturation:.34+.28*skyLight,
+  lightness:.68+.22*daylight,
+ };
 }
 
 export function frameDetail(){
@@ -127,6 +153,7 @@ export function createPresentation(renderer) {
  const uniforms = {
   depthMap: {value:target.depthTexture},depthSpan:{value:1},texel:{value:new T.Vector2()},
   cameraPlanes: {value:new T.Vector2()},perspective:{value:false},
+  fineContact: {value:true},
   world: { value: target.texture },
   cameraRemainder: { value: new T.Vector2() },
   rushDirection: { value: new T.Vector2() },
@@ -140,7 +167,7 @@ export function createPresentation(renderer) {
  const right = new T.Vector3(), up = new T.Vector3(), correction = new T.Vector3();
  const budget=frameDetail();let width=1,height=1;
  renderer.shadowMap.autoUpdate=false;
- let shadowScene,shadowTime=-Infinity;
+ const refreshShadow=shadowCadence();
  const profiler=new URLSearchParams(location.search).has('profile');
  const readings=profiler?frameReadings():null;
  let readout,readAt=0,profileMotion;
@@ -171,13 +198,11 @@ export function createPresentation(renderer) {
     if(profileMotion!==reduced){readings.reset();readout.textContent='';readAt=0;profileMotion=reduced;}
     readings.sample(now);renderer.info.reset();
    }
-   const shadowInterval=budget.detail<.9?32:15;
-   if(scene!==shadowScene||now===undefined||now-shadowTime>=shadowInterval){
-    renderer.shadowMap.needsUpdate=true;shadowScene=scene;shadowTime=now??-Infinity;
-   }
+   if(refreshShadow(scene,now,budget.detail))renderer.shadowMap.needsUpdate=true;
    uniforms.depthSpan.value=camera.far-camera.near;
    uniforms.cameraPlanes.value.set(camera.near,camera.far);
    uniforms.perspective.value=!!camera.isPerspectiveCamera;
+   uniforms.fineContact.value=budget.detail>=.76;
    uniforms.rush.value = reduced ? 0 : rush;
    uniforms.rushDirection.value.set(
     -Math.cos(heading) * direction.x + Math.sin(heading) * direction.z,

@@ -283,8 +283,11 @@ export const leafMarksPerTree=156;
 export function woods(scene,rows){
  const leaves=paintedMaterial(0xffffff,'foliage').clone();leaves.flatShading=false;
  movingLeaves(leaves,windFor(scene),false);
- const needles=weatheredSurface(new T.LatheGeometry([[0,-.45],[.61,-.48],[1,-.34],[.79,-.17],[.62,.02],[.38,.27],[.14,.51],[0,.61]].map(([x,y])=>new T.Vector2(x,y)),14),2.1,.19);
+ const pineOutline=[[0,-.45],[.61,-.48],[1,-.34],[.79,-.17],[.62,.02],[.38,.27],[.14,.51],[0,.61]].map(([x,y])=>new T.Vector2(x,y));
+ const needles=weatheredSurface(new T.LatheGeometry(pineOutline,14),2.1,.19);
  const bark=new T.CylinderGeometry(.47,1,1,12),broadleaf=weatheredSurface(new T.SphereGeometry(1,15,11),.6,.24),m=new T.Object3D(),color=new T.Color();
+ const distantNeedles=weatheredSurface(new T.LatheGeometry(pineOutline,7),2.1,.19);
+ const distantBroadleaf=weatheredSurface(new T.SphereGeometry(1,8,6),.6,.24);
  const canopyBounds=[],partBounds=new T.Box3(),details=[];
  broadleaf.computeBoundingBox();needles.computeBoundingBox();
  const set=(mesh,i,x,y,z,w,h,d,rotation=0)=>{m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.set(0,rotation,0);m.updateMatrix();mesh.setMatrixAt(i,m.matrix);};
@@ -349,14 +352,18 @@ export function woods(scene,rows){
    canopyBounds.push(canopy);
   });
   dabs.computeBoundingSphere();dabs.boundingSphere.radius+=.7;
-  details.push({dabs,trees:grove.length,dabCount,band:2});
+  // Keep the culling volume stable when a grove switches crown meshes.
+  crown?.computeBoundingSphere();pine?.computeBoundingSphere();
+  details.push({dabs,crown,pine,trees:grove.length,dabCount,band:2});
  }
  return {canopyBounds,updateDetail(camera,detail){
   for(const patch of details){
-   const {dabs,trees,dabCount}=patch,{center,radius}=dabs.boundingSphere;
+   const {dabs,crown,pine,trees,dabCount}=patch,{center,radius}=dabs.boundingSphere;
    patch.band=foliageBand(center.distanceTo(camera)-radius*.55,patch.band,detail);
    dabs.visible=patch.band>0;
    dabs.count=trees*(patch.band===2?dabCount:Math.ceil(dabCount*.28));
+   if(crown)crown.geometry=patch.band>0?broadleaf:distantBroadleaf;
+   if(pine)pine.geometry=patch.band>0?needles:distantNeedles;
   }
  }};
 }

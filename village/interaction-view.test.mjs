@@ -32,19 +32,25 @@ test('the cast notice separates low reserve from targeting errors',()=>{
 
 test('the field input listeners separate pan, selection, cast and interrupted gestures',t=>{
  const canvas=new EventTarget(),attrs=new Map(),captures=new Set(),pan=[],casts=[];
- const buttons=[...pointerModes,'look'].map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
+ const buttons=pointerModes.map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
  const label={textContent:''},reading={hidden:true,querySelector:()=>label};
  const modeToggle={textContent:'',setAttribute(name,value){attrs.set(name,value);}};
  const elements={pointerModes:{dataset:{},querySelectorAll:()=>buttons},pointerModeToggle:modeToggle,pointerReading:reading,selectedReading:{...reading}};
  canvas.setPointerCapture=id=>captures.add(id);
  canvas.hasPointerCapture=id=>captures.has(id);
  canvas.releasePointerCapture=id=>captures.delete(id);
- globalThis.document={getElementById:id=>elements[id],body:{dataset:{},classList:{add(){},remove(){}}}};
- t.after(()=>delete globalThis.document);
+ const doc=new EventTarget();
+ Object.assign(doc,{getElementById:id=>elements[id],body:{dataset:{},classList:{add(){},remove(){}}}});
+ globalThis.document=doc;globalThis.innerWidth=1000;globalThis.innerHeight=800;
+ t.after(()=>{delete globalThis.document;delete globalThis.innerWidth;delete globalThis.innerHeight;});
  const subject={name:'Loose beam',kind:'Object'};
  let enabled=true;
- const turns=[];
- const mouse=setupPointer({canvas,enabled:()=>enabled,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),look:(...delta)=>turns.push(delta),recenter(){},redraw(){},focus(){}});
+ const turns=[],points=[],wheelMoves=[];
+ let unlocks=0;
+ const lock=element=>{doc.pointerLockElement=element;doc.dispatchEvent(new Event('pointerlockchange'));};
+ canvas.requestPointerLock=()=>lock(canvas);doc.exitPointerLock=()=>lock(null);
+ const mouse=setupPointer({canvas,enabled:()=>enabled,point:({clientX,clientY})=>points.push([clientX,clientY]),pick:()=>({entity:subject}),cast:()=>casts.push('cast'),
+  pan:(...delta)=>pan.push(delta),look:(...delta)=>turns.push(delta),wheelMove:(...delta)=>wheelMoves.push(delta),onUnlock:()=>unlocks++,recenter(){},redraw(){},focus(){}});
  const send=(type,button,x,y=0)=>canvas.dispatchEvent(Object.assign(new Event(type),{pointerId:1,button,clientX:x,clientY:y}));
  const toggle=(options={})=>mouse.key({key:'q',code:'KeyQ',preventDefault(){},...options});
  assert.equal(modeToggle.textContent,'Q · Select');
@@ -69,16 +75,23 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  buttons[2].onclick();send('pointerdown',0,10);send('pointerup',0,10);
  assert.equal(casts.length,1);
  mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
- mouse.setFollowView(true);assert.equal(modeToggle.textContent,'Q · Look');
+ mouse.setFirstPerson(true);assert.equal(modeToggle.hidden,true);
  send('pointermove',0,30,8);send('pointermove',0,35,11);
- assert.deepEqual(turns,[[5,3]]);
+ assert.deepEqual(turns,[]);assert.deepEqual(points.at(-1),[500,400]);
  send('pointerdown',0,35,11);send('pointerup',0,35,11);assert.equal(casts.length,1);
- toggle();assert.equal(mouse.mode,'cast');
- send('pointerdown',0,10);send('pointermove',0,23);send('pointerup',0,23);
- assert.deepEqual(turns,[[5,3]]);assert.equal(casts.length,1);
- send('pointerdown',0,15);send('pointerup',0,15);assert.equal(casts.length,2);
- toggle();assert.equal(mouse.mode,'select');toggle();assert.equal(mouse.mode,'look');
- mouse.setFollowView(false);assert.equal(mouse.mode,'select');
+ assert.equal(mouse.locked,true);
+ const move=(dx,dy)=>doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:dx,movementY:dy}));
+ move(5,3);assert.deepEqual(turns,[[5,3]]);
+ send('pointerdown',0,15);assert.equal(casts.length,2);
+ assert.ok(mouse.key({key:'Alt',preventDefault(){}}));
+ move(12,-16);assert.deepEqual(turns,[[5,3]]);assert.deepEqual(points.at(-1),[512,384]);
+ mouse.up({key:'Alt'});assert.deepEqual(points.at(-1),[500,400]);
+ mouse.suspend(true);enabled=false;
+ move(32,4);assert.deepEqual(wheelMoves,[[32,4]]);assert.equal(mouse.locked,true);
+ send('pointerdown',0,15);assert.equal(casts.length,2);
+ enabled=true;mouse.resume();move(2,3);assert.deepEqual(turns,[[5,3],[2,3]]);
+ lock(null);assert.equal(unlocks,1);
+ mouse.setFirstPerson(false);assert.equal(mouse.mode,'select');
 });
 
 test('door guidance routes around the footprint and ends at its real entrance',()=>{

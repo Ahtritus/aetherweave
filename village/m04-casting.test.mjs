@@ -93,7 +93,7 @@ function fakeDialog(t,dialogId,ids){
    remove(){this.parent.children=this.parent.children.filter(item=>item!==this);},
    querySelectorAll(selector){return this.children.filter(item=>'.'+item.className===selector);},
    focus(){globalThis.document.activeElement=this;this.onfocus?.();},matches(selector){return selector.split(',').includes(this.tag);},
-   click(){if(!this.disabled)this.onclick?.();},showModal(){this.open=true;},
+   click(){if(!this.disabled)this.onclick?.();},show(){this.open=true;},showModal(){this.show();},
    close(){this.open=false;this.dispatchEvent(new Event('close'));}});
   return node;
  }
@@ -109,6 +109,9 @@ test('the wheel handlers cancel at center and equip through pointer release, cli
  const nodes=fakeDialog(t,'spellWheel','wheelRing wheelCenter wheelLoadout wheelEditor wheelName wheelSlow wheelBinding wheelKey wheelCurrent wheelEntries openWheel wheelEdit');
  const p=newProgress(),recipes=()=>learnedRecipes(p),workings=createWorkingSet(p,recipes),field=Field.create();
  const wheel=setupSpellWheel({getProgress:()=>p,getRecipes:recipes,getReady:()=>workings.ready,equip:(s,slot)=>slot===undefined?workings.equip(s):workings.select(slot),onOpen(){},onClose(){},onChange(){}});
+ assert.equal(restoreWheel(null,recipes()).binding,'ShiftQ');
+ p.wheel=restoreWheel({binding:'Space'},recipes());
+ assert.equal(restoreProgress(p).wheel.binding,'Space');
  const space={code:'Space',preventDefault(){}},entries=()=>nodes.wheelRing.querySelectorAll('.wheel-entry');
  const initial=workings.ready.selection.id,charge=field.objects.self.props.AETHER;
  assert.ok(wheel.down(space));entries()[1].onpointerenter();nodes.wheelCenter.onpointerenter();wheel.up(space);
@@ -118,6 +121,26 @@ test('the wheel handlers cancel at center and equip through pointer release, cli
  entries()[0].click();assert.equal(workings.ready.selection.id,'missile');
  nodes.openWheel.click();nodes.spellWheel.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key:'2'}));
  assert.equal(workings.ready.selection.id,'push');assert.equal(field.objects.self.props.AETHER,charge);
+});
+
+test('the held Shift chord cycles distinct working choices and equips on Shift release',t=>{
+ const nodes=fakeDialog(t,'spellWheel','wheelRing wheelCenter wheelLoadout wheelEditor wheelName wheelSlow wheelBinding wheelKey wheelCurrent wheelEntries openWheel wheelEdit');
+ const p=newProgress(),recipes=()=>learnedRecipes(p),workings=createWorkingSet(p,recipes);
+ let captured;
+ const wheel=setupSpellWheel({getProgress:()=>p,getRecipes:recipes,getReady:()=>workings.ready,equip:(s,slot)=>workings.select(slot),
+  isCaptured:()=>true,onOpen(value){captured=value;},onClose(){},onChange(){}});
+ const press=(type,key,props={})=>Object.assign(new Event(type,{cancelable:true}),{key,preventDefault(){},...props});
+ const q=press('keydown','Q',{code:'KeyQ',shiftKey:true}),shift=press('keyup','Shift',{code:'ShiftLeft'});
+ const highlighted=()=>nodes.wheelRing.querySelectorAll('.wheel-entry').find(button=>button.dataset.highlighted==='true')?.dataset.index;
+ assert.ok(wheel.down(q));assert.equal(captured,true);assert.equal(highlighted(),1);
+ assert.equal(wheel.up(q),false);assert.equal(workings.ready.selection.id,'missile');
+ nodes.spellWheel.dispatchEvent(press('keydown','Q',{code:'KeyQ',shiftKey:true,repeat:true}));
+ assert.equal(highlighted(),1);
+ nodes.spellWheel.dispatchEvent(press('keydown','Q',{code:'KeyQ',shiftKey:true}));
+ assert.equal(highlighted(),0);
+ wheel.move(30,-30);assert.equal(highlighted(),1);
+ wheel.up(shift);assert.equal(workings.ready.selection.id,'push');
+ assert.ok(wheel.down(q));wheel.cancel();assert.equal(wheel.up(shift),false);assert.equal(workings.ready.selection.id,'push');
 });
 
 test('the storyboard reader starts manually, pauses on scroll and resets scroll for the next plate',t=>{

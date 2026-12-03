@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {eyeHeight,groundAim,lookVector,walkingInput} from './camera.mjs';
-import {createFollowCamera} from './road-camera.mjs';
+import {createFirstPersonCamera,createFollowCamera} from './road-camera.mjs';
 import {bridgeSite} from './bridge.mjs';
 import {house,instanceScenery} from './art.mjs';
 import {cameraMeshBounds,createCameraSightlines,streetCorridor} from './camera-geometry.mjs';
@@ -26,6 +26,23 @@ test('the first-person view ray places a ward where it crosses the ground',()=>{
  const ground=groundAim(Math.PI/2,-Math.PI/4,eyeHeight);
  assert.ok(Math.abs(ground.dx-eyeHeight)<1e-9&&Math.abs(ground.dz)<1e-9);
  assert.ok(Math.abs(groundAim(0,.1,eyeHeight).dz-64*Math.cos(.1))<1e-9);
+});
+
+test('the elevated first-person camera keeps a stable eye, horizon and field of view',()=>{
+ const view=createFirstPersonCamera(),{camera}=view,ray=new T.Raycaster();
+ view.resize(1280,720);
+ view.update({x:2,y:0,z:8});
+ ray.setFromCamera(new T.Vector2(),camera);
+ assert.deepEqual(camera.position.toArray(),[2,2.5,8]);
+ assert.ok(Math.abs(ray.ray.direction.y+Math.sin(Math.PI/12))<1e-9);
+ assert.ok(Math.abs(2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)*180/Math.PI-95)<1e-8);
+ view.look(200,10000);
+ view.update({x:3,y:.1,z:7});
+ ray.setFromCamera(new T.Vector2(),camera);
+ assert.ok(Math.abs(ray.ray.direction.y+Math.sin(72*Math.PI/180))<1e-9);
+ assert.deepEqual(camera.position.toArray(),[3,2.6,7]);
+ assert.ok(Math.abs(camera.matrixWorld.elements[1])<1e-9);
+ view.recenter();assert.equal(view.heading,Math.PI);
 });
 
 test('the river follow view frames the traveller and first cast, and its aim follows the perspective projection',()=>{

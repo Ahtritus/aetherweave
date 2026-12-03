@@ -3,7 +3,7 @@
 Play the [Aetherweave public release](https://ahtritus.github.io/aetherweave/) on a computer with a keyboard and mouse or trackpad. The short single-player story opens at the prologue. Keep the tab open for the entire run. Refreshing or closing the page ends the run.
 
 For ongoing development start with the [session guide](AGENTS.md), [current handoff](STATUS.md), [master plan](PLAN.md) and [game bible](GAME-BIBLE.md).
-A Three.js fantasy adventure with an angled outdoor camera, overhead building interiors, hand-drawn character sprites, a charter town, and composable magic.
+A Three.js fantasy adventure with elevated first-person exploration, overhead building interiors, a charter town, and composable magic.
 
 ## Run
 ~~~sh
@@ -15,14 +15,14 @@ Open [Aetherweave locally](http://127.0.0.1:8128/). `npm run build` creates the 
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
-- Hover over people and objects to read their names. Press **Q** to switch your click between **Select** and **Cast**. Click a subject to pin it in Select, or click to cast the ready spell in Cast. Enter casts directly. Drag with the same button to pan, and press Home to recenter.
-- Open **Field controls** for the hotbar, map, and the optional **Explore** mode. Backtick (`) cycles all three modes. Explore suspends casting. Press F2 to hide or restore the HUD.
+- In first person, click the scene to capture the mouse, move it to look, and click or press Enter to cast. Hold **Alt/Option** to move the reticle without turning. Home recenters and Esc releases the mouse and pauses.
+- In overhead rooms and the optional angled view, hover to read, press **Q** to switch between **Select** and **Cast**, or drag to pan. Select can pin a subject. Backtick (`) also reaches **Explore**, which pans while casting is suspended. **Field controls** opens the hotbar and game tools. F2 toggles the HUD.
 - Use 1–8 to equip a spell. Shots can miss and hit cover. Object spells can also use a pinned target. A rejected cast shows the cause, and low aether shows the cost, reserve, and a place to recharge.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.
 - Press K for **Prepared**. Click a working or press its slot key to ready it. Double-tap Shift or press V for **Quick Weave** to search the whole library or type an attuned phrase. Tab completes a name, Enter readies the working, and Escape cancels. Holding Shift still sprints. Change the Quick Weave shortcut in the Grimoire.
-- Hold **Space** for the **Spell wheel**, point to a working and release. Release over the center or press Escape to keep the current working. You can also click **Spell wheel** in Field controls and select with a click, 1–8, or the arrow keys and Enter. **Edit loadout** lets you assign prepared-slot references or saved spells, change the hold key and optionally slow time while choosing.
-- In Quick Weave, type a saved Aethari spell name followed by **+ Greater + Greater** or **+ Seek** where supported. Maeron teaches Seek after you study at the forge. Hold **Alt** and scroll in the field to preview the next magnitude and equip it temporarily. Ordinary scroll zooms.
-- Press Shift+Q to enter runes in town. Type a saved combo and press Enter. Set your own combo next to a recipe in G.
+- Hold **Shift**, tap **Q** to open the **Spell wheel** and cycle through filled positions, then release **Shift** to equip. You can also point toward a spell while the wheel is open. Esc or returning to the center keeps the current spell. Open the wheel from **Field controls** to edit loadouts, choose Space or Backslash as the hold key, or enable solo slowdown. Existing Space and Backslash bindings carry forward.
+- In Quick Weave, type a saved Aethari spell name followed by **+ Greater + Greater** or **+ Seek** where supported. Maeron teaches Seek after you study at the forge. Hold **Alt/Option** and scroll in the field to preview the next magnitude and equip it temporarily.
+- Press **Shift+backtick** to enter runes in town. Type a saved combo and press Enter. Set your own combo next to a recipe in G.
 - Walk through a doorway to enter the overhead room, and through the marked door to return to the street. Approach a person or object and press F when the interaction prompt appears. Use Tab and Enter to choose replies. Choose **Continue** or press Escape to leave. Read finished story replies again in **Journal → Conversations**.
 - Point the reticle at a person or object to cast a utility spell that uses TARGET. Lift shows a ground shadow, a rising ring and the height in metres.
 - Use Sound to toggle the score, effects and local ambience. The music changes between the prologue, town, forest and combat. Nearby water, animals and workshops have their own sounds. Audio starts after the first interaction. See [audio credits](village/assets/audio/CREDITS.md).
@@ -34,9 +34,9 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 ## Book I · The Whisper Beneath
 
-Book I starts in the elevated follow view. Move the mouse to turn and tilt. **W** walks forward, **S** steps backward, and **A/D** sidestep while you keep facing the same way. **Q** cycles **Look**, **Cast** and **Select**. A primary click captures the mouse in Look or uses the cursor in Cast and Select. Scroll adjusts distance and **Home** recentres. Use **Angled view** on the toolbar to switch views. **C** also switches views on the forest road and dodges in town.
+Book I starts in elevated first person. **W** walks forward, **S** steps backward, and **A/D** sidestep as you look. Use **Angled view** on the toolbar to switch to the older view. **C** also switches views on the forest road and dodges in town.
 
-Follow the path marker around the inn to the door marker and walk through the arch. The view switches to overhead inside and returns to your chosen camera when you step back out.
+Follow the path marker around the inn to the door marker and walk through the arch. The view switches to overhead inside and returns to your chosen camera when you step back out. Click the scene again to capture the mouse whenever you return to first person.
 
 Watch or skip the captioned Age of Embers opening. Meet Halden by the wagon to hear about his cargo, the crossing and the standing stone. Follow the road to the stone, decipher its glyphs and attune them to light them. Choose **Create your first spell**, then select the highlighted tiles in order (**Force**, **Push**, **Selected object**) or type `Keth Torr Tov` under **Write the words instead**. **Create and ready spell** equips Push and switches to Cast mode. Click the small stone to practise for 5 aether, then push the loose timber toward the two stakes. The stone restores your road reserve if you run dry. Nessa and Iven build the crossing and Halden points you to the Willow Inn. Read the town waystone or use the map to find the inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
@@ -133,7 +133,7 @@ Open **Field controls → Help → Motion** to follow the system preference or s
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.
 - village/adventure.mjs: character knowledge, recipes, contracts, rewards, loot, persistence, and enemy behavior.
 - village/sluice.mjs: the lower-sluice quest, root volley, and channel decision.
-- village/game.mjs: scene, angled camera, cursor aiming, HUD, interactions, events and live simulation.
+- village/game.mjs: town and room views, aiming, HUD, interactions, events and live simulation.
 - village/camera.mjs: camera-relative movement, reticle direction, and ground placement.
 - village/town-story.mjs, village/ward-art.mjs: the charter town, seal hearing, waterfront and fair.
 - village/effects.mjs: distinct projectile, impact and utility-spell visuals and effect cleanup.

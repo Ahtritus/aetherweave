@@ -3,6 +3,9 @@ import {paintedMaterial} from './art.mjs';
 
 export const tileSize=10, townHalf=2500, worldHalf=3500;
 const block=5*tileSize;
+const plotsPerBatch=3,batchesPerAxis=3;
+const plotsPerAxis=plotsPerBatch*batchesPerAxis;
+const viewRadius=(plotsPerAxis-1)/2;
 const roofGeometry=new T.ExtrudeGeometry(new T.Shape([
  new T.Vector2(-.57,0),new T.Vector2(.57,0),new T.Vector2(0,1)
 ]),{depth:1.12,bevelEnabled:false});
@@ -66,41 +69,49 @@ export function createRegion(scene,seed){
  });
  const land=new T.Mesh(new T.PlaneGeometry(worldHalf*2,worldHalf*2),surface);
  land.rotation.x=-Math.PI/2;land.position.y=-.035;scene.add(land);
- const cube=new T.BoxGeometry(),foliage=new T.IcosahedronGeometry(1,3);
+ const cube=new T.BoxGeometry(),foliage=new T.IcosahedronGeometry(1,2);
  const parts=[
-  [cube,paintedMaterial(0xd5bb93,'plaster')],[roofGeometry,paintedMaterial(0x875448,'roof')],
-  [cube,paintedMaterial(0x684d37,'wood')],[cube,paintedMaterial(0xe8c184)],
-  [foliage,paintedMaterial(0x74905c,'foliage')]
+  [cube,paintedMaterial(0xd5bb93,'plaster'),4],[roofGeometry,paintedMaterial(0x875448,'roof'),4],
+  [cube,paintedMaterial(0x684d37,'wood'),13],[cube,paintedMaterial(0xe8c184),8],
+  [foliage,paintedMaterial(0x74905c,'foliage'),5]
  ];
- const batches=parts.map(([geo,mat])=>{
-  const mesh=new T.InstancedMesh(geo,mat,2400);mesh.count=0;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);return mesh;
- });
+ // Keep each batch's bounds local so the colour and shadow cameras can cull it.
+ const batches=Array.from({length:batchesPerAxis**2},()=>parts.map(([geometry,material,perPlot])=>{
+  const mesh=new T.InstancedMesh(geometry,material,perPlot*plotsPerBatch**2);
+  mesh.count=0;mesh.visible=false;mesh.receiveShadow=mesh.castShadow=true;
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  scene.add(mesh);return mesh;
+ }));
  const pose=new T.Object3D();let last='',cameraBounds=[];
- function piece(type,x,y,z,w,h,d){
-  const batch=batches[type];pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.updateMatrix();batch.setMatrixAt(batch.count++,pose.matrix);
+ function piece(batch,x,y,z,w,h,d){
+  pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.updateMatrix();batch.setMatrixAt(batch.count++,pose.matrix);
  }
  function update(x,z,span,daylight=1){
   surface.uniforms.daylight.value=daylight;
   const i=Math.round(x/block),j=Math.round(z/block),detail=span<185;
   const key=[i,j,detail].join('/');if(key===last)return;last=key;
-  for(const b of batches)b.count=0;
+  for(const chunk of batches)for(const batch of chunk)batch.count=0;
   cameraBounds=[];
-  if(detail)for(let a=i-4;a<=i+4;a++)for(let b=j-4;b<=j+4;b++){
-   const s=lot(a,b);if(core(s.x,s.z)||Math.max(Math.abs(s.x),Math.abs(s.z))>=worldHalf)continue;
+  if(detail)for(let a=0;a<plotsPerAxis;a++)for(let b=0;b<plotsPerAxis;b++){
+   const s=lot(i+a-viewRadius,j+b-viewRadius);if(core(s.x,s.z)||Math.max(Math.abs(s.x),Math.abs(s.z))>=worldHalf)continue;
+   const [walls,roofs,wood,windows,trees]=batches[Math.floor(a/plotsPerBatch)*batchesPerAxis+Math.floor(b/plotsPerBatch)];
    if(urban(s.x,s.z))for(const dx of [-10,10])for(const dz of [-10,10]){
     const px=s.x+dx,pz=s.z+dz,height=3.3+(s.h%3)*1.18;
-    piece(0,px,height/2,pz,8,height,10);piece(1,px,height,pz,8,2.5,10);
+    piece(walls,px,height/2,pz,8,height,10);piece(roofs,px,height,pz,8,2.5,10);
     cameraBounds.push(new T.Box3(new T.Vector3(px-4,0,pz-5),new T.Vector3(px+4,height+2.5,pz+5)));
-    piece(2,px+2,height+1.65,pz-2,.7,2.8,.8);
-    piece(2,px,.95,pz+5.02,1.14,1.9,.12);
-    for(const side of [-1,1])piece(3,px+side*2.3,2,pz+5.04,.88,1.15,.12);
+    piece(wood,px+2,height+1.65,pz-2,.7,2.8,.8);
+    piece(wood,px,.95,pz+5.02,1.14,1.9,.12);
+    for(const side of [-1,1])piece(windows,px+side*2.3,2,pz+5.04,.88,1.15,.12);
    }
    for(let k=0;k<5;k++){
     const tx=s.x+Math.sin(s.h+k*6.7)*3,tz=s.z+Math.cos(s.h+k*3.1)*18;
-    piece(2,tx,1.7,tz,.36,3.4,.36);piece(4,tx,4,tz,1.7,2.3,1.6);
+    piece(wood,tx,1.7,tz,.36,3.4,.36);piece(trees,tx,4,tz,1.7,2.3,1.6);
    }
   }
-  for(const b of batches){b.visible=b.count>0;b.instanceMatrix.needsUpdate=true;b.computeBoundingSphere();}
+  for(const chunk of batches)for(const batch of chunk){
+   batch.visible=batch.count>0;
+   if(batch.visible){batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();}
+  }
  }
  return {update,blocked,get cameraBounds(){return cameraBounds;}};
 }

@@ -13,11 +13,11 @@ import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createWalkKeys,createWalkMotor} from './walking.mjs';
 import {updateWind} from './vegetation.mjs';
-import {createFollowCamera} from './road-camera.mjs';
+import {createFirstPersonCamera,createFollowCamera} from './road-camera.mjs';
 import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible,streetCorridor} from './camera-geometry.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {createRegion,worldHalf} from './region.mjs';
-import {createPresentation,daylightAt} from './presentation.mjs';
+import {createPresentation,daylightAt,exteriorLight} from './presentation.mjs';
 import {outlyingPlaces,openSealInquiry,sealDecision,townChronicle,townObjective,wardStories} from './town-story.mjs';
 import {streetAnimal,waterfront} from './ward-art.mjs';
 import {advanceProgram,aethariPhrase,startProgram} from './live-magic.mjs';
@@ -746,6 +746,7 @@ function prepareFrontier(args,target=targetObject()?.id){return prepareCast(prog
 function releaseSpell(node){
  const aim=node.op==='PROJECT'?projectileAim():node.op==='WARD'?aimOnGround():undefined;
  const message=Field.cast(field,node,aim);
+ if(node.op==='GROW'||node.op==='ROTATE')spellEffects.burst(objects[node.id],node.op,field.time,.68,node.op==='GROW'?1.35:1.15);
  sound.cue(node.op==='IMPULSE'?'FORCE':node.resource||node.op);
  if(node.op==='IMPULSE')hitMarkerUntil=field.time+.24;
  if(aim&&Math.hypot(aim.dx,aim.dz)>.05)heading=Math.atan2(aim.dx,aim.dz);
@@ -826,7 +827,8 @@ const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject(
 const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
  getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openPrepared:prepared,openGrimoire:glossary});
-const wheel=setupSpellWheel({getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,onChange:save});
+const wheel=setupSpellWheel({getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,equip:readyWorking,
+ onOpen:releaseAim,onClose:returnFromMagic,onChange:save,isCaptured:()=>mouse.locked});
 const adjustMagnitude=magnitudeScroll({getWorking:()=>workings.ready,prepare:prepareFrontier,reading:plan=>inspectWorking(plan,objects,quoteFrontier).cost,
  apply:source=>{workings.adjust(source);refreshHUD();},notify:message=>{fieldHud.clear();say(message);}});
 const refreshMagnitudeLesson=setupMagnitudeLesson({prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),openGrimoire:glossary});
@@ -894,23 +896,22 @@ const roomCamera=new T.OrthographicCamera(-15,15,8,-8,.1,60);
 const interiors=setupInteriors(scene);
 let camera=outdoorCamera;
 const cameraOffset=new T.Vector3(12,29,19),cameraHeading=Math.atan2(-cameraOffset.x,-cameraOffset.z);
-const exteriorFollow=createFollowCamera([],{initialHeading:-Math.PI/2,sightlines:exteriorSightlines,street:true});
+const firstPerson=createFirstPersonCamera(-Math.PI/2);
 const angledStreet=createFollowCamera([],{initialHeading:cameraHeading,sightlines:exteriorSightlines,street:true});
 let corridorAxis=null;
-let useFollow=run.followView??bookOne;
-const following=()=>camera===exteriorFollow.camera;
-const viewHeading=()=>following()?exteriorFollow.heading:cameraHeading;
+let useFirstPerson=run.firstPerson??bookOne;
+const inFirstPerson=()=>camera===firstPerson.camera;
+const viewHeading=()=>inFirstPerson()?firstPerson.heading:cameraHeading;
 const cameraButton=document.createElement('button');cameraButton.type='button';$('sceneryView').before(cameraButton);
 function describeCamera(){
- cameraButton.textContent=useFollow?'Angled view':'Follow view';
- cameraButton.title='Switch to the '+(useFollow?'angled':'follow')+' camera';
- cameraButton.setAttribute('aria-pressed',String(useFollow));
+ cameraButton.textContent=useFirstPerson?'Angled view':'First-person view';
+ cameraButton.title='Switch to the '+(useFirstPerson?'angled':'first-person')+' camera';
 }
 describeCamera();
 cameraButton.onclick=()=>{
- if(!aiming||interiors.current)return;
- useFollow=!useFollow;run.followView=useFollow;describeCamera();
- mouse.suspend();mouse.clearTarget();returnToTraveller();$('view').focus({preventScroll:true});
+ if(interiors.current)return;
+ useFirstPerson=!useFirstPerson;run.firstPerson=useFirstPerson;describeCamera();
+ mouse.clearTarget();returnToTraveller();startAim();$('view').focus({preventScroll:true});
 };
 const surveyOffset=new T.Vector3();
 let zoomHeight=innerWidth<720?7.6:9.0;
@@ -935,24 +936,32 @@ function pick(accept){
 function aimOnGround(){
  ray.setFromCamera(cursor,camera);
  ground.constant=-player.y;
- ray.ray.intersectPlane(ground,groundPoint);
+ const distance=ray.ray.distanceToPlane(ground);
+ ray.ray.at(inFirstPerson()?Math.min(64,distance??64):(distance??64),groundPoint);
  return {dx:groundPoint.x-player.x,dz:groundPoint.z-player.z};
 }
 function projectileAim(){
  const hit=pick(e=>e.projectileTarget||e.faction==='hostile'&&e.props.HEALTH>0);
- const {dx,dz}=hit?{dx:hit.point.x-player.x,dz:hit.point.z-player.z}:aimOnGround();
- const dy=hit?hit.point.y-player.y-eyeHeight:0;
+ let point=hit?.point,dx,dy=0,dz;
+ if(!point&&inFirstPerson()){
+  ground.constant=-player.y;
+  ray.ray.at(Math.min(64,ray.ray.distanceToPlane(ground)??64),groundPoint);
+  point=groundPoint;
+ }
+ if(point){dx=point.x-player.x;dy=point.y-player.y-eyeHeight;dz=point.z-player.z;}
+ else ({dx,dz}=aimOnGround());
  const distance=Math.hypot(dx,dy,dz);
  return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance,target:hit?.entity.id}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
 }
 function followPlayer(dt){
  cameraButton.hidden=!!interiors.current;
- corridorAxis=interiors.current||surveyOffset.lengthSq()>0?null:streetCorridor(buildings,player,corridorAxis);
- const nextCamera=interiors.current?roomCamera:useFollow?exteriorFollow.camera:corridorAxis?angledStreet.camera:outdoorCamera;
+ corridorAxis=interiors.current||useFirstPerson||surveyOffset.lengthSq()>0?null:streetCorridor(buildings,player,corridorAxis);
+ const nextCamera=interiors.current?roomCamera:useFirstPerson?firstPerson.camera:corridorAxis?angledStreet.camera:outdoorCamera;
  if(nextCamera!==camera){
   camera=nextCamera;
-  $('view').setAttribute('aria-label',interiors.current?'Room view of Alderwick':following()?'Follow view of Alderwick and the Greywood':'Angled view of Alderwick and the Greywood');
-  mouse.setFollowView(following());
+  $('view').setAttribute('aria-label',interiors.current?'Room view of Alderwick':inFirstPerson()?'First-person view of Alderwick and the Greywood':'Angled view of Alderwick and the Greywood');
+  if(!inFirstPerson())cursorReady=false;
+  mouse.setFirstPerson(inFirstPerson());syncAimUI();
  }
  if(interiors.current){
   const {b}=interiors.current,aspect=innerWidth/innerHeight;
@@ -966,10 +975,9 @@ function followPlayer(dt){
  cameraTarget.set(player.x,player.y*.7,player.z).add(surveyOffset);
  if(surveyOffset.lengthSq()>0||cameraAnchor.distanceToSquared(cameraTarget)>144||presentation.reducedMotion)cameraAnchor.copy(cameraTarget);
  else cameraAnchor.lerp(cameraTarget,1-Math.exp(-dt*9));
- if(following()||camera===angledStreet.camera){
-  const rig=following()?exteriorFollow:angledStreet;
-  rig.update(player,dt,presentation.reducedMotion,corridorAxis);
- }else{
+ if(inFirstPerson()){firstPerson.update(player);return;}
+ if(camera===angledStreet.camera)angledStreet.update(player,dt,presentation.reducedMotion,corridorAxis);
+ else{
   const setback=Math.max(1,zoomHeight/18);
   camera.position.copy(cameraAnchor).addScaledVector(cameraOffset,setback);
   camera.lookAt(cameraAnchor);
@@ -1006,18 +1014,18 @@ function drawWardGuide(paused){
 }
 function syncAimUI(){
  $('resume').hidden=aiming||!!conversation||!!document.querySelector('dialog[open]');
- $('captureHelp').textContent=following()?'WASD move · Mouse looks · Q cycles Look, Cast and Select · Esc pause':'WASD move · Q switches Select and Cast · Esc pause';
- $('reticle').hidden=!aiming;
+ $('captureHelp').textContent=inFirstPerson()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
+ $('reticle').hidden=!aiming||!!conversation||!!document.querySelector('dialog[open]');
 }
-function releaseAim(){
- aiming=false;pressed.clear();walkMotor.reset();mouse.suspend();mouse.update(()=>true);
+function releaseAim(keepLock=false){
+ aiming=false;pressed.clear();walkMotor.reset();mouse.suspend(keepLock);mouse.update(()=>true);
  weave.reset();
  setRuneInput(null);
  syncAimUI();
 }
 function startAim(){
  if(aiming||conversation||document.querySelector('dialog[open]'))return;
- aiming=true;
+ aiming=true;mouse.resume();
  $('view').focus({preventScroll:true});
  syncAimUI();
 }
@@ -1030,13 +1038,14 @@ function pointCursor(event){
  nextPick=0;
 }
 function returnToTraveller(resetView=false){
- if(resetView&&following())exteriorFollow.recenter();
+ if(resetView&&inFirstPerson())firstPerson.recenter();
  surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversation&&!document.querySelector('dialog[open]'),point:pointCursor,
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
- followView:useFollow,look:(dx,dy)=>exteriorFollow.orbit(dx,dy),
+ firstPerson:useFirstPerson,look:(dx,dy)=>{firstPerson.look(dx,dy);firstPerson.update(player);},
+ wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();releaseAim();$('resumeAim').focus();},
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;
   if(interiors.current){
@@ -1054,7 +1063,7 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversa
 function resize(){
  needsRender=true;
  presentation.resize(innerWidth,innerHeight);
- exteriorFollow.resize(innerWidth,innerHeight);
+ firstPerson.resize(innerWidth,innerHeight);mouse.resize();
  angledStreet.resize(innerWidth,innerHeight);
  const halfHeight=zoomHeight;
  outdoorCamera.top=halfHeight;outdoorCamera.bottom=-halfHeight;
@@ -1067,7 +1076,7 @@ canvas.addEventListener('wheel',event=>{
  event.preventDefault();
  if(aiming&&adjustMagnitude(event))return;
  if(interiors.current)return;
- if(following()){exteriorFollow.zoom(T.MathUtils.clamp(event.deltaY,-200,200));followPlayer(0);needsRender=true;return;}
+ if(inFirstPerson())return;
  zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
  camera.far=150+zoomHeight*5;
  camera.top=zoomHeight;camera.bottom=-zoomHeight;camera.right=zoomHeight*innerWidth/innerHeight;camera.left=-camera.right;camera.updateProjectionMatrix();
@@ -1082,7 +1091,7 @@ if(bookOne){
  const ageOpening=setupAgeOpening({progress,sound,save,road:false,onOpen:releaseAim,onClose:startAim});
  $('readPrologue').textContent='Replay the Age of Embers';
  $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
- $('help').querySelector('p').textContent='Follow the town signs or open the map to find the Willow Inn, forge, mill, and shrine. In the outdoor follow view, move the mouse to look and use Q to cycle Look, Cast and Select.';
+ $('help').querySelector('p').textContent='Follow the town signs or open the map to find the Willow Inn, forge, mill, and shrine. Press Esc to release the mouse and use the toolbar.';
 }
 $('enterTown').onclick=()=>{$('prologue').close();startAim();};
 $('prologue').addEventListener('close',()=>{
@@ -1297,7 +1306,9 @@ function updateQuestPin(){
  questPin.textContent=(questPin.classList.contains('offscreen')?'› ':'')+name+' · '+Math.round(distance(marker))+' m';
 }
 document.addEventListener('keydown',event=>{
- if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey||event.altKey)return;
+ if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey)return;
+ if(event.key==='Alt'&&mouse.key(event))return;
+ if(event.altKey)return;
  const key=event.key.toLowerCase();
  if(conversation){
   if(!event.repeat&&(key==='escape'||key==='f'))closeConversation();
@@ -1312,10 +1323,10 @@ document.addEventListener('keydown',event=>{
  if(key==='escape')releaseAim();
  if(!aiming)return;
  if(wheel.down(event))return;
+ if(event.code==='Backquote'&&event.shiftKey){event.preventDefault();pressed.clear();mouse.suspend(mouse.locked);mouse.resume();setRuneInput('');return;}
  if(mouse.key(event))return;
  if(weave.down(event))return;
  if(key==='home'){event.preventDefault();returnToTraveller(true);return;}
- if(key==='q'&&event.shiftKey){event.preventDefault();pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
   event.preventDefault();
   const released=Field.release(field);
@@ -1330,7 +1341,7 @@ document.addEventListener('keydown',event=>{
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
  if(binding>=0&&binding<slotCount)equipSlot(binding);
  if(binding>=slotCount&&mouse.mode!=='explore'&&equipSlot(binding-slotCount))castActive();
- if(key==='enter'&&event.target===$('view')&&mouse.mode!=='explore'&&mouse.mode!=='look')castActive();
+ if(key==='enter'&&event.target===$('view')&&mouse.mode!=='explore')castActive();
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
   const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
@@ -1340,7 +1351,10 @@ document.addEventListener('keydown',event=>{
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;fieldHud.clear();save();refreshHUD();}
  }
 });
-document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());wheel.up(e);if(aiming)weave.up(e);});window.addEventListener('blur',()=>{pressed.clear();wheel.cancel();releaseAim();});if(run.write)window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();if(run.write)save();}});
+document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());mouse.up(e);if(!wheel.up(e)&&aiming)weave.up(e);});
+window.addEventListener('blur',()=>{wheel.cancel();releaseAim();});
+if(run.write)window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wheel.cancel();releaseAim();if(run.write)save();}});
 let hudSlots='',interiorName='',hitMarkerUntil=0;
 function refreshHUD(){
  $('health').value=player.props.HEALTH;$('healthText').textContent=Math.ceil(player.props.HEALTH)+' / 100';$('mana').value=player.props.AETHER;$('mana').toggleAttribute('data-low',player.props.AETHER<12);$('manaText').textContent=player.props.AETHER.toFixed(1)+' / 50';$('wealth').textContent=progress.gold+' crowns';$('tonics').textContent=(progress.bag.tonic||0)+' tonics · R';
@@ -1364,7 +1378,7 @@ function refreshHUD(){
    b.classList.toggle('equipped',active);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell.color||'#a4aaa0');b.title=name.textContent+' · Cast '+progress.castingKeys[i+slotCount];b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':mouse.mode==='look'?(mouse.locked?'Mouse looks · Q cast':'Move mouse to look · Click to capture · Q cast'):following()?'Q switch mouse mode':'Q switch click · Drag to pan';
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':inFirstPerson()?'Click cast · Alt precision · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
  const sustained=field.effects.filter(e=>e.upkeep),upkeep=sustained.reduce((cost,e)=>cost+e.upkeep,0);
  $('workingStatus').hidden=!pending&&!timedWorking&&!upkeep;
  if(pending||timedWorking||upkeep){
@@ -1453,7 +1467,7 @@ function frame(now){
  requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
  const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
- if(following())heading=exteriorFollow.heading;
+ if(inFirstPerson())heading=firstPerson.heading;
  if(dt){
   const input=movementInput(dt),n=input.moving;
   if(n&&surveyOffset.lengthSq())returnToTraveller();
@@ -1462,11 +1476,11 @@ function frame(now){
   if(dodging){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
   const canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
   const lastX=player.x,lastZ=player.z;
-  const backpedalling=following()&&input.forward<0&&!dodging;
+  const backpedalling=inFirstPerson()&&input.forward<0&&!dodging;
   const moved=walkMotor.step(player,{x:dx,z:dz},dodging?18:speed*(backpedalling?.84:1),dt,canMove,dodging);
   if(dodging&&dodgeTime===0)walkMotor.reset();
   travellerWalking=moved>.001;
-  if(travellerWalking&&!following())heading=Math.atan2(player.x-lastX,player.z-lastZ);
+  if(travellerWalking&&!inFirstPerson())heading=Math.atan2(player.x-lastX,player.z-lastZ);
   if(dodging){
    dodgeDistance+=moved;
    dodgeTo.set(player.x,player.y,player.z);
@@ -1529,7 +1543,7 @@ function frame(now){
  const inside=inCellar?cellarShell:enteredBuilding(shells,player,interiors.current===cellarShell?null:interiors.current);
  if(inside!==interiors.current){
   surveyOffset.set(0,0,0);
-  walkMotor.reset();
+  pressed.clear();walkMotor.reset();
   cameraAnchor.set(player.x,player.y*.7,player.z);document.body.classList.toggle('inside-room',!!inside);
   mouse.clearTarget();needsRender=true;nextPick=0;
  }
@@ -1539,6 +1553,7 @@ function frame(now){
  region.update(cameraAnchor.x,cameraAnchor.z,zoomHeight*2,skyLight);
  scene.fog.density=.009/Math.max(1,zoomHeight/18);
  traveller.position.set(player.x,player.y,player.z);
+ traveller.visible=!inFirstPerson();
  travellerRig.update(camera,heading,travellerWalking,anim);
  for(const e of npcVisuals){let walking=false;
   if(e.id==='carrier'&&dt&&e.y<.05){
@@ -1591,8 +1606,9 @@ function frame(now){
  }else cellarPin.hidden=true;
  const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e)&&(!e.talkable||availableTopics(e).length));
  const preferred=mouse.mode==='select'&&candidates.includes(mouse.selected)?mouse.selected:null;
+ const aimed=inFirstPerson()&&candidates.length?pick(e=>candidates.includes(e))?.entity:null;
  const report=bookOne&&candidates.find(e=>e.id==='odo'&&townJobReport(progress,'forge')||e.id==='innkeeper'&&townJobReport(progress,'cellar'));
- nearby=preferred||report||(candidates.includes(hovered)?hovered:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
+ nearby=preferred||report||aimed||(candidates.includes(hovered)?hovered:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
  nearPin.hidden=!nearby;
  if(nearby){
   interactLabel.textContent=promptFor(nearby);
@@ -1606,9 +1622,10 @@ function frame(now){
  spellEffects.dodgeStreak(dodgeFrom,dodgeTo,presentation.reducedMotion?0:Math.max(0,1-dodgeAge/.46));
  drawWardGuide(paused);spellEffects.update(field,inside?interiors.scene:scene);animateSluice(anim,sluiceWarning(field),progress.sluiceOutcome);
  scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
- skyFill.intensity=.11+1.05*skyLight+.25*daylight;
- sun.intensity=.045+2.67*daylight;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
- sun.color.setHSL(.075+.04*daylight,.62,.67+.23*daylight);
+ const lighting=exteriorLight(daylight,skyLight);
+ skyFill.intensity=lighting.fill;
+ sun.intensity=lighting.direct;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
+ sun.color.setHSL(lighting.hue,lighting.saturation,lighting.lightness);
  const inDanger=Array.from(enemyVisuals.keys()).some(id=>engagedEnemy(player,objects[id]));
  if(inDanger||field.sluiceDefense)combatMusicUntil=field.time+3;
  const prologue=$('prologue').open||$('ageOpening').open;
@@ -1622,7 +1639,7 @@ function frame(now){
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
  if(!paused||!wasPaused||needsRender||wheel.slowdown){
   if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
-  presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,viewHeading(),paused?undefined:now);
+  presentation.render(inside?interiors.scene:scene,camera,inside||inFirstPerson()?0:rush,dodgeVector,viewHeading(),paused?undefined:now);
  }
  wasPaused=paused;needsRender=false;
 }

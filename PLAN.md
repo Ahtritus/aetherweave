@@ -73,7 +73,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 
 **Depends on working Grimoire, field effects and town services.**
 
-- [ ] M05.1 Run the Steam experiment at the forge from clue through vane movement. Show an informative failed attempt, retry and attune Vanyr. Save a new steam expression and use it away from the lab.
+- [x] M05.1 Run the Steam experiment at the forge from clue through vane movement. Show an informative failed attempt, retry and attune Vanyr. Save a new steam expression and use it away from the lab.
 - [ ] M05.2 Ship the Ice and Magma experiments and full lab interface. Verify parent order independence, unknown parent feedback, idempotent unlocks and a distinct field application per compound.
 - [ ] M05.3 Implement Ring, Revolve and Bind together. Compare stationary and caster-following fire, clear center, crossing the perimeter, ordinary expiry and sustained upkeep. Preview initial and continuing cost. Record a control and motion check in both camera modes supported by the build.
 - [ ] M05.4 Deliver a forest encounter with a lunging creature, a ranged windup, cover and safe recovery. Reach the far exit through at least two routes including one authored spell. Check a miss, interrupt, dodge, defeat and retry.
@@ -107,10 +107,12 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 - [x] M07.10 Give the authored Push a visible weave from caster to target, a directional break on contact and a settling beat. Capture the sequence in the live bridge scene.
 - [x] M07.11 Compare an elevated perspective follow camera with the existing angled view on the playable river crossing. Turn and tilt with the mouse, verify camera-relative movement and authored Push, and check clearance around the wagon and standing stone.
 - [x] M07.9 Compile reproducible surface brush profiles for the playable world. Check the bridge, town, interior and a player-authored Push at play scale against the approved river study.
-- [ ] M07.8 Keep the traveller and doorway approach legible when nearby roofs obscure the lane. Reproduce the Willow Inn side path and the approach between the exchange and shrine, then verify the player can find and cross each doorway at the default camera angle.
-- [ ] M07.12 Use ground-oriented camera framing in the narrow shrine lane and introduce a procedural volume-based traveller with continuous movement and a walk cycle. Verify facing, sidesteps, backpedalling, stopping and the shrine interactions.
-- [ ] M07.13 Let the pebble reveal lead directly to the beam task. Introduce Alderwick and the inn after the beam is placed and the crossing is ready.
+- [ ] M07.8 Keep doorway approaches legible beneath nearby eaves in first person. Reproduce the Willow Inn side path and the approach between the exchange and shrine, then verify the player can find and cross each doorway.
+- [ ] M07.12 Verify first-person framing and the shrine interactions in the narrow lane. Check facing, sidesteps, backpedalling and stopping. Verify the procedural traveller's walk cycle in the overhead room view.
+- [x] M07.13 Let the pebble reveal lead directly to the beam task. Introduce Alderwick and the inn after the beam is placed and the crossing is ready.
 - [ ] M07.14 Unify the playable world with procedural, surface-anchored paint, wind in nearby vegetation, soft lighting and a bounded browser detail budget. Check the bridge, town, inn, woodland, night and an authored spell under normal and reduced motion.
+- [ ] M07.15 Match the requested spell-animation direction once the three reference clips can be reviewed. Check cast, travel, impact, sustain and release for the playable spell families, including indoors and with reduced motion.
+- [x] M07.16 Make elevated first-person the Book I outdoor view. Verify pointer capture, centered aim, stable precision targeting, camera-relative movement, room entry and return, and an authored Push through the normal launch. Check keyboard and pointer wheel selection, cancellation without spending aether, and legacy hold bindings. Retain the angled view as a compatibility option.
 
 - [ ] M07.1 Play a new character from prologue to aftermath and one migrated character through the entry choices. Record browser, seed, observed actions and any assistance. Test all endings across runs, including a peaceful specialist route and an authored combat route.
 - [ ] M07.2 Review town day/night, road, forest and Veilgate at the agreed screen sizes. Exercise keyboard focus, UI scaling, remaps, captions, reduced flash and low effects. Record screenshots, representative frame timings and cold-load conditions using the presentation spec.

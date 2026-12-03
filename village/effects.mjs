@@ -3,11 +3,13 @@ import * as T from '../node_modules/three/build/three.module.js';
 import {pressureWeave} from './pressure-weave.mjs';
 import {impactBrush} from './impact-brush.mjs';
 import {reducedMotion} from './motion-settings.mjs';
+import {spellTrail} from './spell-trail.mjs';
 
 const white=0xf1f7ff;
 const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1),plane=new T.PlaneGeometry(1,1);
-const spellColors={AETHER:0xb6a0ff,FORCE:0x32d4ae,WATER:0x7ce8fd,HEAT:0xffaf63,STEAM:0xd4e5da,VAPOUR:0xd2e3da,EMIT:0xffdf94,DODGE:0x8bddd4,AIR:0xd4ede1,EARTH:0xc49a72,ICE:0x9edcf3,MAGMA:0xff823c};
+const spellColors={AETHER:0xb6a0ff,FORCE:0x32d4ae,WATER:0x7ce8fd,HEAT:0xffaf63,STEAM:0xd4e5da,VAPOUR:0xd2e3da,EMIT:0xffdf94,DODGE:0x8bddd4,AIR:0xd4ede1,EARTH:0xc49a72,ICE:0x9edcf3,MAGMA:0xff823c,GROW:0x9ec968,ROTATE:0xecc98e,SPORE:0x9bb97a};
 const mineralSpells={EARTH:[0x765748,0xc49a72],ICE:[0x88b4cf,0xd8fbf4],MAGMA:[0x683e35,0xffad55]};
+const projectileTrails={AETHER:[.15,.19,.82],FORCE:[.28,.12,.51],WATER:[.23,.15,.64],HEAT:[.20,.19,.78],AIR:[.34,.17,.39],EARTH:[.10,.13,.56],ICE:[.125,.20,.74],STEAM:[.30,.26,.36],MAGMA:[.17,.23,.74],SPORE:[.19,.17,.49]};
 const waveVertex=`
  varying vec2 surface;
  void main(){
@@ -90,18 +92,22 @@ function fireRing(effect){
 }
 function release(g){if(g.userData.ink){g.remove(g.userData.ink.group);g.userData.ink.dispose();}g.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
 function shotVisual(s){
- const g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;g.userData.kind=kind;
+ const root=new T.Group(),g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;
+ root.userData.kind=kind;root.add(g);
+ const [width,duration,opacity]=projectileTrails[kind]||projectileTrails.AETHER;
+ const trail=spellTrail({color:spellColors[kind]||white,width,duration,opacity});root.add(trail.mesh);
+ root.userData.head=g;root.userData.trail=trail;
  if(kind==='AETHER'){
   const tip=mesh(g,crystal,white,[1.1,1.7,1.1],[0,0,.13]);tip.rotation.x=Math.PI/2;
-  for(let i=0;i<9;i++)mesh(g,sphere,i%2?0xb599ff:0x87c9ff,[.085-i*.007,.07-i*.005,.17],[Math.sin(i*1.4)*.07,Math.cos(i*1.4)*.07,-.18-i*.19],.95-i*.085);
+  for(let i=0;i<3;i++)mesh(g,sphere,i%2?0xb599ff:0x87c9ff,[.085-i*.007,.07-i*.005,.17],[Math.sin(i*1.4)*.07,Math.cos(i*1.4)*.07,-.18-i*.19],.95-i*.085);
  }else if(kind==='FORCE'){
   for(let i=0;i<3;i++){arc(g,0xc4f6dd,.7+i*.28,0,.85-i*.2);arc(g,0x88d8bb,.7+i*.28,-.55,.4-i*.08);}
   for(let i=0;i<5;i++)mesh(g,sphere,0xe0ffed,[.025,.025,.6],[(i-2)*.28,(i%2-.5)*.35,-.35],.65);
  }else if(kind==='WATER'){
-  for(let i=0;i<14;i++)mesh(g,sphere,i%4===0?0xd7faff:0x51bedc,[.09+(i%3)*.03,.08,.22],[(Math.sin(i*2.4))*.32,Math.cos(i*2.4)*.2,-i*.12],.85);
+  for(let i=0;i<6;i++)mesh(g,sphere,i%4===0?0xd7faff:0x51bedc,[.09+(i%3)*.03,.08,.22],[(Math.sin(i*2.4))*.32,Math.cos(i*2.4)*.2,-i*.12],.85);
   arc(g,0xa0f0ff,.65,-.1,.9);
  }else if(kind==='STEAM'){
-  for(let i=0;i<9;i++)mesh(g,sphere,i%2?0xbed2c6:0xf0ead5,[.11+i*.014,.11+i*.014,.22],[(Math.sin(i*2.4))*.15,Math.cos(i*2.4)*.13,-i*.15],.65-i*.046);
+  for(let i=0;i<5;i++)mesh(g,sphere,i%2?0xbed2c6:0xf0ead5,[.11+i*.014,.11+i*.014,.22],[(Math.sin(i*2.4))*.15,Math.cos(i*2.4)*.13,-i*.15],.65-i*.046);
  }else if(kind==='AIR'){
   for(let i=0;i<3;i++)arc(g,spellColors.AIR,.33+i*.18,(i-1)*.13,.72-i*.14);
  }else if(Object.hasOwn(mineralSpells,kind)){
@@ -117,7 +123,7 @@ function shotVisual(s){
  }else{
   for(let i=0;i<6;i++)mesh(g,sphere,i%2?0xd2ee9b:0x87b86d,[.13,.13,.15],[Math.sin(i*2)*.13,Math.cos(i*2)*.13,-i*.15],.8-i*.07);
  }
- return g;
+ return root;
 }
 function impactVisual(e){
  const g=new T.Group(),kind=e.resource||'AETHER';g.userData.kind=kind;
@@ -204,7 +210,7 @@ export function createSpellEffects(scene){
   }
  }
  function update(field,currentScene=scene){
-  const active=new Set();
+  const active=new Set(),reduced=reducedMotion();
   for(const ward of field.wards){
    active.add(ward);
    const g=get(ward,()=>{
@@ -217,15 +223,16 @@ export function createSpellEffects(scene){
    const remaining=Math.min(1,(ward.end-field.time)/.55);
    g.children.forEach((layer,i)=>{
     layer.material.opacity=remaining*(i===0?.51:.72);
-    if(i)layer.position.y=.17+((field.time*(1.3+i%3*.2)+i*.29)%(ward.height-.34));
+    if(i)layer.position.y=.17+(((reduced?0:field.time)*(1.3+i%3*.2)+i*.29)%(ward.height-.34));
    });
   }
   for(const s of field.shots){
-   active.add(s);const g=get(s,()=>shotVisual(s));g.position.set(s.x,s.y??1.1,s.z);
+   active.add(s);const visual=get(s,()=>shotVisual(s)),{head:g,trail}=visual.userData;g.position.set(s.x,s.y??1.1,s.z);
+   trail.update(s,field.time,reduced);
    g.quaternion.setFromUnitVectors(forward,direction.set(s.dx,s.dy||0,s.dz).normalize());
    const age=s.travel/s.speed;
    if(s.resource==='FORCE')g.scale.setScalar(.75+Math.min(1,age*3)*.5);
-   if(s.resource==='HEAT')g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
+   if(s.resource==='HEAT'&&!reduced)g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
   }
   for(const e of field.impacts){
    active.add(e);
@@ -296,7 +303,11 @@ export function createSpellEffects(scene){
    groundWaves[waveIndex++%groundWaves.length].set(pulse.x,pulse.z,crest,1-age);
   }
   for(let i=waveIndex;i<groundWaves.length;i++)groundWaves[i].w=0;
-  for(const [key,g] of entries)if(!active.has(key)){g.removeFromParent();release(g);entries.delete(key);}
+  for(const [key,g] of entries)if(!active.has(key)){
+   const {trail,head}=g.userData;
+   if(trail&&trail.update(null,field.time,reduced)){head.visible=false;continue;}
+   g.removeFromParent();release(g);entries.delete(key);
+  }
  }
  return {burst,dodgeStreak,groundWaves,guideWard,update,dispose(){scene.remove(guide,streak);release(guide);release(streak);for(const g of entries.values()){g.removeFromParent();release(g);}entries.clear();pulses.clear();}};
 }
