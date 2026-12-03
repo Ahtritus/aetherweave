@@ -818,17 +818,21 @@ function readyWorking(selection,slot){
  if(!(slot===undefined?workings.equip(selection):workings.select(slot)))return false;
  mouse.leaveExplore();refreshHUD();return true;
 }
-function returnFromMagic(){if(!document.querySelector('dialog[open]'))startAim();}
-const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:quoteFrontier,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,prepare:prepareFrontier,save:saveFrontier,ready:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,onChange:()=>{save();refreshHUD();},getRecents:()=>weave.recents()});
-const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openLibrary:()=>weave.open(),openGrimoire:glossary});
+function returnFromPanel(){
+ if(document.hidden||!document.hasFocus())return;
+ startAim();
+ mouse.restore();
+}
+const glossary=setupGrimoire({getObjects:()=>objects,getTarget:()=>targetObject()?.id,quote:quoteFrontier,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,prepare:prepareFrontier,save:saveFrontier,ready:readyWorking,onOpen:releaseAim,onClose:returnFromPanel,onChange:()=>{save();refreshHUD();},getRecents:()=>weave.recents()});
+const prepared=setupPrepared({getProgress:()=>progress,getReady:()=>workings.ready,getPrepared:workings.prepared,ready:readyWorking,onOpen:releaseAim,onClose:returnFromPanel,openLibrary:()=>weave.open(),openGrimoire:glossary});
 const weave=setupQuickWeave({getObjects:()=>objects,getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),prepare:prepareFrontier,quote:quoteFrontier,
- getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromMagic,openPrepared:prepared,openGrimoire:glossary});
+ getReady:()=>workings.ready,equip:readyWorking,onOpen:releaseAim,onClose:returnFromPanel,openPrepared:prepared,openGrimoire:glossary});
 const wheel=setupSpellWheel({getProgress:()=>progress,getRecipes:()=>learnedRecipes(progress),getReady:()=>workings.ready,equip:readyWorking,
- onOpen:releaseAim,onClose:returnFromMagic,onChange:save,isCaptured:()=>mouse.locked});
+ onOpen:releaseAim,onClose:returnFromPanel,onChange:save,isCaptured:()=>mouse.locked});
 const adjustMagnitude=magnitudeScroll({getWorking:()=>workings.ready,prepare:prepareFrontier,reading:plan=>inspectWorking(plan,objects,quoteFrontier).cost,
  apply:source=>{workings.adjust(source);refreshHUD();},notify:message=>{fieldHud.clear();say(message);}});
 const refreshMagnitudeLesson=setupMagnitudeLesson({prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),openGrimoire:glossary});
-$('magnitudeLesson').addEventListener('close',returnFromMagic);
+$('magnitudeLesson').addEventListener('close',returnFromPanel);
 setupWorkshop({
  prepare:(source,world,target)=>prepareCast(progress,world,target,{source,aimProjectiles:true}),save:saveFrontier,
  onSaved:()=>{save();refreshHUD();}
@@ -862,7 +866,7 @@ function showPanel(){
   leave.onclick=closeConversation;actions.append(leave);
  }
 }
-function closeConversation(){setConversation(null);startAim();}
+function closeConversation(){setConversation(null);queueMicrotask(returnFromPanel);}
 function inReach(e){
  return e?.actions && e.g?.visible!==false && Math.abs((e.y||0)-player.y)<2 && distance(e)<=3.2 && !field.lineBlocked(player,e);
 }
@@ -1010,7 +1014,6 @@ function drawWardGuide(paused){
 }
 function syncAimUI(){
  $('resume').hidden=aiming||!!conversation||!!document.querySelector('dialog[open]');
- $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Resume captures the mouse':'WASD move · Q switches Select and Cast · Esc pause';
  $('reticle').hidden=!aiming||!!conversation||!!document.querySelector('dialog[open]');
 }
 function releaseAim(keepLook=false){
@@ -1024,6 +1027,9 @@ function startAim(){
  aiming=true;mouse.resume();
  $('view').focus({preventScroll:true});
  syncAimUI();
+}
+function pause(){
+ releaseAim();$('resumeAim').focus({preventScroll:true});
 }
 $('resumeAim').onclick=()=>{startAim();mouse.capture();};
 function pointCursor(event){
@@ -1041,7 +1047,7 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversa
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
  followView:useFollowView,look:follow.orbit,
- wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();releaseAim();$('resumeAim').focus();},
+ wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();pause();},
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;
   if(interiors.current){
@@ -1086,15 +1092,19 @@ function openFairPrologue(){
  openDialog('prologue');
 }
 $('helpButton').onclick=()=>openDialog('help');
-for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{syncAimUI();if(!$('resume').hidden)$('resumeAim').focus({preventScroll:true});});
+for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',()=>{
+ if(['help','prologue','workshop','spellLesson','book'].includes(dialog.id))returnFromPanel();
+ syncAimUI();
+ if(!$('resume').hidden)$('resumeAim').focus({preventScroll:true});
+});
 $('readPrologue').onclick=()=>{$('help').close();openFairPrologue();};
 if(bookOne){
- const ageOpening=setupAgeOpening({progress,sound,save,road:false,onOpen:releaseAim,onClose:startAim});
+ const ageOpening=setupAgeOpening({progress,sound,save,road:false,onOpen:releaseAim,onClose:returnFromPanel});
  $('readPrologue').textContent='Replay the Age of Embers';
  $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
  $('help').querySelector('p').textContent='Follow the town signs or open the map to find the Willow Inn, forge, mill, and shrine. Press Esc to release the mouse and use the toolbar.';
 }
-$('enterTown').onclick=()=>{$('prologue').close();startAim();};
+$('enterTown').onclick=()=>$('prologue').close();
 $('prologue').addEventListener('close',()=>{
  if(!progress.flags.prologueSeen){
   progress.flags.prologueSeen=true;
@@ -1102,7 +1112,7 @@ $('prologue').addEventListener('close',()=>{
   save();
  }
 });
-$('storyComplete').addEventListener('close',returnFromMagic);
+$('storyComplete').addEventListener('close',returnFromPanel);
 function lessonStage(){
  if(bookOne)return null;
  const flags=progress.flags;
@@ -1229,7 +1239,7 @@ if(bookOne){
  for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet'],['Forge boiler','forge_boiler'],['Shrine lantern','shrine_lens'],
   ...Object.values(research).flatMap(trial=>[[trial.name,trial.station],[trial.applicationName,trial.application]])])routes.add(new Option(name,id));
 }
-$('bookTrade').addEventListener('close',returnFromMagic);
+$('bookTrade').addEventListener('close',returnFromPanel);
 const chapters={river:'The High River',guild:'Adventurers’ Guild',sluice:'The Lower Sluice',town:'The Turning Fair'};
 const trackLabels={river:'Track High River',guild:'Track Guild',sluice:'Track Lower Sluice',town:'Track the missing seal'};
 function nextQuest(){
@@ -1284,7 +1294,7 @@ function drawMap(){
 }
 let resumeAfterMap=false;
 $('mapButton').onclick=()=>{resumeAfterMap=aiming;drawMap();openDialog('map');};
-$('map').addEventListener('close',()=>{if(resumeAfterMap)startAim();resumeAfterMap=false;});
+$('map').addEventListener('close',()=>{if(resumeAfterMap)returnFromPanel();resumeAfterMap=false;});
 $('track').onclick=()=>{waypoint=null;routes.value='';$('mapButton').click();};
 questPin.onclick=()=>$('mapButton').click();
 function routeMarker(dest){
@@ -1311,16 +1321,21 @@ document.addEventListener('keydown',event=>{
  if(event.altKey)return;
  const key=event.key.toLowerCase();
  if(conversation){
-  if(!event.repeat&&(key==='escape'||key==='f'))closeConversation();
+  if(!event.repeat&&(key==='escape'||key==='f')){event.preventDefault();closeConversation();}
   return;
  }
  if(aiming&&runeInput!==null){if(!event.repeat)runeKeydown(event);return;}
- if(event.repeat)return;
+ if(event.repeat||event.defaultPrevented)return;
+ if(key==='escape'){event.preventDefault();if(aiming)pause();else returnFromPanel();return;}
+ if(key==='f1'){event.preventDefault();$('helpButton').click();return;}
+ if(key==='tab'&&aiming&&mouse.locked){
+  event.preventDefault();pause();
+  $(document.body.classList.contains('scenery-view')?'sceneryView':'fieldTools').focus({preventScroll:true});return;
+ }
  if(key==='k'){prepared();return;}
  if(key==='g'){glossary();return;}
  if(key==='j')journal();
  if(key==='m')$('mapButton').click();
- if(key==='escape')releaseAim();
  if(!aiming)return;
  if(wheel.down(event))return;
  if(event.code==='Backquote'&&event.shiftKey){event.preventDefault();pressed.clear();mouse.suspend(true);mouse.resume();setRuneInput('');return;}
@@ -1333,7 +1348,7 @@ document.addEventListener('keydown',event=>{
   if(pending||timedWorking||released){pending=null;timedWorking=null;say('Released the active workings.');refreshHUD();}
   return;
  }
- if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(key))event.preventDefault();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))event.preventDefault();
  pressed.add(key);
  if(key==='f')interact();
  if(key==='r')useTonic();

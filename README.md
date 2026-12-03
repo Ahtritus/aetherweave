@@ -15,7 +15,7 @@ Open [Aetherweave locally](http://127.0.0.1:8128/). `npm run build` creates the 
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
-- In the follow view, click the scene to start looking. Sweep the mouse to ease the camera around the traveller, then click or press Enter to cast at the center reticle. Mouse capture supports continuous turns across any number of sweeps. Home recenters. Esc or switching away pauses the game and releases the mouse. Select Resume to capture it again.
+- In the follow view, click the scene to start looking. Sweep the mouse to ease the camera around the traveller, then click or press Enter to cast at the center reticle. Mouse capture supports continuous turns across any number of sweeps. Home recenters. Esc pauses or resumes. Enter also works from the pause screen and restores mouse look when needed. Closing a dialogue or spell panel returns aim when the browser allows it. Tab reaches field controls, Shift+Tab moves back, and Enter selects. F1 opens Help.
 - In overhead rooms and the optional angled view, hover to read, press **Q** to switch between **Select** and **Cast**, or drag to pan. Select can pin a subject. Backtick (`) also reaches **Explore**, which pans while casting is suspended. **Field controls** opens the hotbar and game tools. F2 toggles the HUD.
 - Use 1–8 to equip a spell. Shots can miss and hit cover. Object spells can also use a pinned target. A rejected cast shows the cause, and low aether shows the cost, reserve, and a place to recharge.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.

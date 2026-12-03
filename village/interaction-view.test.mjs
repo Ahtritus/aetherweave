@@ -103,6 +103,14 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  canvas.requestPointerLock=()=>lock(canvas);
  mouse.capture();assert.equal(mouse.locked,true);assert.equal(casts.length,2);
  send('pointerdown',0,15);assert.equal(casts.length,3);
+ mouse.suspend();doc.hasFocus=()=>true;
+ canvas.requestPointerLock=()=>{throw Error('Needs a fresh gesture');};
+ mouse.restore();assert.equal(unlocks,3);assert.equal(mouse.locked,false);
+ canvas.requestPointerLock=()=>lock(canvas);
+ canvas.parentElement={};
+ assert.equal(mouse.key({key:'Enter',target:canvas.parentElement,preventDefault(){}}),true);
+ assert.equal(mouse.locked,true);assert.equal(casts.length,3);
+ mouse.suspend();mouse.restore();assert.equal(mouse.locked,true);
  mouse.setFollowView(false);assert.equal(mouse.mode,'select');
 });
 

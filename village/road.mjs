@@ -179,7 +179,13 @@ function syncInput(){
  const modal=!!document.querySelector('dialog[open]');
  $('reticle').hidden=!aiming||modal;$('resume').hidden=aiming||modal;cameraButton.disabled=modal;renderDirty=true;
 }
-function recoverFocus(){if(!document.querySelector('dialog[open]'))resume();}
+function recoverFocus(){
+ if(document.hidden||!document.hasFocus()||document.querySelector('dialog[open]'))return;
+ resume();mouse.restore();
+}
+function pause(){
+ suspend();$('resumeAim').focus({preventScroll:true});
+}
 function readyWorking(selection,slot){
  if(!(slot===undefined?workings.equip(selection):workings.select(slot)))return false;
  if(!progress.bridge.pebbleMoved&&aethariPhrase(workings.ready.formula)?.toLowerCase()==='keth torr tov')mouse.setCastMode();
@@ -302,7 +308,7 @@ $('readPrologue').textContent='Replay the Age of Embers';
 $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
- $('help').querySelector('p').textContent='Click the scene to look with the mouse. Click again or press Enter to cast at the center. WASD moves, C dodges, and F interacts. Home recenters and Esc returns the cursor. Hold Shift and tap Q to cycle spells, then release Shift to equip.';
+ $('help').querySelector('p').textContent='Click the scene to look with the mouse. Click again or press Enter to cast at the center. WASD moves, C dodges, and F interacts. Home recenters. Esc pauses or resumes, and Enter restores mouse look if needed. Hold Shift and tap Q to cycle spells, then release Shift to equip.';
  showRoadDialog('help');
 };
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
@@ -323,7 +329,7 @@ function point(event){
 const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('dialog[open]'),point,pick,cast:activate,
  focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;describePointer();},recenter:()=>roadPan.set(0,0),
  followView:inFollowView(),look:follow.orbit,signal:lifetime.signal,
- wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();suspend();$('resumeAim').focus();},
+ wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();pause();},
  pan(dx,dy){
   const metres=2*zoom/innerHeight,forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});
   const vertical=dy*metres*viewOffset.length()/viewOffset.y;
@@ -332,7 +338,6 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('di
  }});
 function describePointer(){
  $('interactionHint').textContent=inFollowView()?'Click cast · C dodge · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
- $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Resume captures the mouse':'WASD move · Q switches Select and Cast · Esc pause';
 }
 describePointer();
 cameraButton.onclick=()=>{
@@ -357,8 +362,13 @@ document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.ctrlKey||event.metaKey)return;
  if(event.altKey)return;
  const key=event.key.toLowerCase();
- if(key==='escape'){suspend();$('resumeAim').focus();return;}
- if(event.repeat)return;
+ if(event.repeat||event.defaultPrevented)return;
+ if(key==='escape'){event.preventDefault();if(aiming)pause();else recoverFocus();return;}
+ if(key==='f1'){event.preventDefault();$('helpButton').click();return;}
+ if(key==='tab'&&aiming&&mouse.locked){
+  event.preventDefault();pause();
+  $(document.body.classList.contains('scenery-view')?'sceneryView':'fieldTools').focus({preventScroll:true});return;
+ }
  if(key==='g'){glossary();return;}
  if(key==='k'){prepared();return;}
  if(key==='j'){$('journal').click();return;}

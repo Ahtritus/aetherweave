@@ -19,8 +19,8 @@
 <section id="target" hidden aria-label="Enemy under your reticle"><span id="targetName"></span><progress id="targetHealth" max="100" value="100" aria-label="Enemy health"></progress></section>
 <section id="resume" hidden aria-label="Game paused">
  <button id="resumeAim" type="button">Resume</button>
- <p id="captureError" hidden>Mouse capture was blocked. Select Resume to retry, or open the game in its own browser tab.</p>
- <p id="captureHelp">WASD move · Q switches Select and Cast · Esc pause</p>
+ <p id="captureError" hidden>Mouse capture was blocked. Press Enter on Resume to retry, or open the game in its own browser tab.</p>
+ <p id="captureHelp">Esc or Enter to resume · Tab to reach controls</p>
 </section>
 <span id="fieldAnnounce" class="sr-only" role="status" aria-atomic="true"></span>
 <footer id="storyDock">
@@ -32,7 +32,7 @@
   <section id="narration" aria-label="Instructions">
    <div id="fieldPrompts">
     <button type="button" id="fieldInteract" hidden><kbd>F</kbd> <span></span></button>
-    <span id="mouseCaptureHint" hidden>Click the scene to look and aim</span>
+    <span id="mouseCaptureHint" hidden>Press Enter or click the scene to capture the mouse</span>
     <div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
    </div>
    <h2 id="objectiveTitle">The river overhead</h2>
@@ -164,7 +164,7 @@
 <dt>Release a working</dt><dd>Backspace releases a sustained working such as Hearth Light.</dd>
 <dt>Dodge and heal</dt><dd>C to dodge. R drinks a tonic.</dd>
 <dt>Talk, gather, loot</dt><dd>Press F when an interaction appears. Use Tab and Enter for replies.</dd>
-<dt>Pause and resume</dt><dd>Esc pauses the game. Select Resume to return.</dd>
+<dt>Pause and menus</dt><dd>Esc pauses or resumes. Enter resumes or restores mouse look. Tab and Shift+Tab move between controls, and Enter selects. F1 opens Help.</dd>
 <dt>Tools</dt><dd>M map, G grimoire, K prepared workings, J journal. F2 hides or restores the HUD.</dd>
 <dt>Replenish aether</dt><dd>Draw from the well once per dawn, buy cells from Ivo, or rest at the Willow Inn.</dd></dl>
 <label class="motion-setting" for="motionMode">Motion <select id="motionMode"><option value="system">Follow system</option><option value="reduced">Reduced</option><option value="normal">Normal</option></select></label>

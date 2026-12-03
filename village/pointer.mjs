@@ -11,7 +11,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  const buttons=[...controls.querySelectorAll('button')];
  const captureHint=document.getElementById('mouseCaptureHint');
  let mode='select',selected=null,gesture=null,location=null;
- let retainingLock=false,hadLock=false,requesting=null;
+ let retainingLock=false,hadLock=false,hasCaptured=false,requesting=null;
  const nextMode=()=>mode==='cast'?'select':'cast';
  const locked=()=>document.pointerLockElement===canvas;
  const captureError=document.getElementById('captureError');
@@ -27,15 +27,17 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  }
  function failedLock(){
   if(!requesting)return;
+  const {quiet}=requesting;
   requesting=null;
+  if(quiet)return;
   onUnlock();
   if(captureError)captureError.hidden=false;
   syncCapture();redraw();
  }
- function capture(){
+ function capture(quiet=false){
   if(!followView||!enabled()||locked()||requesting)return;
   if(captureError)captureError.hidden=true;
-  const attempt={};
+  const attempt={quiet};
   requesting=attempt;
   try{
    if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(()=>{if(requesting===attempt)failedLock();});
@@ -136,7 +138,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
    const expected=requesting||hadLock;
    requesting=null;
    if(!expected||!followView||!enabled()&&!retainingLock)releasePointer();
-   else hadLock=true;
+   else hasCaptured=hadLock=true;
   }else if(hadLock){
    hadLock=false;retainingLock=false;onUnlock();
   }
@@ -149,6 +151,9 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   get mode(){return followView?'cast':mode;},get selected(){return selected;},get over(){return followView?locked():!!location;},
   get locked(){return locked();},
   capture,
+  restore(){
+   if(hasCaptured&&!document.hidden&&document.hasFocus?.())capture(true);
+  },
   setFollowView(active){
    if(followView===active)return;
    suspend();if(captureError)captureError.hidden=true;followView=active;syncMode();
@@ -158,7 +163,15 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   leaveExplore(){if(!followView&&mode==='explore')change('select');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){
-   if(event.repeat||!enabled()||followView)return false;
+   if(event.repeat||!enabled())return false;
+   if(followView){
+    if(locked()||event.target!==canvas.parentElement||event.altKey||event.ctrlKey||event.metaKey)return false;
+    if(event.key==='Enter'){
+     event.preventDefault();capture();return true;
+    }
+    if(hasCaptured&&/^[wasd]$/i.test(event.key))capture(true);
+    return false;
+   }
    if(!event.shiftKey&&!event.altKey&&event.key?.toLowerCase()==='q'){event.preventDefault();switchClick();return true;}
    if(event.code!=='Backquote')return false;
    event.preventDefault();
