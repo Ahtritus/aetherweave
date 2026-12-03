@@ -4,7 +4,7 @@
 
 At the broken bridge, equip Push, bring the beam under the reticle and click or press Enter. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
 
-In first person, click the scene to capture the mouse. Relative movement turns the view while the reticle stays centered. Hold Alt/Option to move the reticle within the view while the camera stays fixed. Releasing it recenters the reticle. Enter releases the ready working when the world has keyboard focus. Escape releases capture. In the optional angled view and overhead rooms, Q switches the primary click between Select and Cast. An aimed object takes priority over a pinned target in those views.
+In the follow view, click the scene to capture the mouse. Relative movement turns the view while the reticle stays centered. Hold Alt/Option to move the reticle within the view while the camera stays fixed. Releasing it recenters the reticle. Enter releases the ready working when the world has keyboard focus. Escape releases capture. In the optional angled view and overhead rooms, Q switches the primary click between Select and Cast. An aimed object takes priority over a pinned target in those views.
 
 The field shows one ready working and its prepared slot when assigned. **K** opens the prepared slots for fast selection. **V** and double-tap Shift search the whole Grimoire and accept an attuned phrase for immediate use. **G** is the durable library and place to compose, inscribe and assign slots. Readying a working preserves the player’s selection or casting controls. Equipping leaves the reserve intact until an explicit field cast. A successful temporary working appears in the Grimoire's recent workings. A rejected cast with a low reserve shows the required and available aether and where the player can replenish.
 
@@ -41,10 +41,10 @@ A click in Cast mode casts an ordinary working. A held channel pays upkeep until
 | Action | Proposed default |
 | --- | --- |
 | Move, aim, sprint, dodge | WASD, mouse, hold Shift, C |
-| First-person look and precision | Relative mouse movement, hold Alt/Option to move the aim with the view fixed, Home to recenter |
+| Third-person look and precision | Relative mouse movement, hold Alt/Option to move the aim with the view fixed, Home to recenter |
 | Angled mouse mode, zoom and survey | Q switches Select and Cast, backtick cycles all modes, primary drag pans, scroll zooms, Home recenters |
 | Interact, consumable, journal, map | F, R, J, M |
-| Equip and cast | 1–8, primary click in first person or Cast, Enter |
+| Equip and cast | 1–8, primary click in the follow view or Cast, Enter |
 | Prepared, Quick Weave, Grimoire | K, V or double-tap Shift, G |
 | Spell wheel | Hold Shift, tap Q to cycle, release Shift to equip. Point at a spell if desired. |
 | Rune combos in town | Shift+backtick |

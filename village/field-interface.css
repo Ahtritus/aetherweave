@@ -190,7 +190,7 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 .wheel-entry[data-highlighted=true] {background:#eed394;color:#20251b;outline:2px solid #fff0bd;outline-offset:3px}
 #spellWheel[data-captured=true][open] {position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100% - 20px);z-index:30;box-shadow:0 0 0 100vmax #141812a6,0 22px 72px #15160ed9}
 #wheelHint {margin:6px 0;color:var(--muted);font-size:12px}
-body[data-view="first-person"] #reticle:not(.hit):not(.on-target) {opacity:.72}
+body[data-view="follow"] #reticle:not(.hit):not(.on-target) {opacity:.72}
 #mouseCaptureHint {position:fixed;top:calc(50% + 18px);left:50%;transform:translateX(-50%);margin:0;padding:4px 8px;white-space:nowrap;background:#25281bdf;color:#f0e3c8;font-size:12px;pointer-events:none}
 body:has(#reticle[hidden]) #mouseCaptureHint,body.scenery-view #mouseCaptureHint {display:none}
 .wheel-entry:disabled {opacity:.47}

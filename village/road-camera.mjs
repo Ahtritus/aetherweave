@@ -1,30 +1,4 @@
 import * as T from '../node_modules/three/build/three.module.js';
-import {lookVector} from './camera.mjs';
-
-export function createFirstPersonCamera(initialHeading=Math.PI){
- const camera=new T.PerspectiveCamera(65,1,.07,150),focus=new T.Vector3();
- let heading,elevation;
- function recenter(){heading=initialHeading;elevation=T.MathUtils.degToRad(-15);}
- recenter();
- return {
-  camera,get heading(){return heading;},recenter,
-  resize(width,height){
-   camera.aspect=width/height;
-   camera.fov=Math.min(75,T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(95/2))/camera.aspect)));
-   camera.updateProjectionMatrix();
-  },
-  look(dx,dy){
-   heading=T.MathUtils.euclideanModulo(heading-dx*.0028,2*Math.PI);
-   elevation=T.MathUtils.clamp(elevation-dy*.0022,T.MathUtils.degToRad(-72),T.MathUtils.degToRad(35));
-  },
-  update(player){
-   const {dx,dy,dz}=lookVector(heading,elevation);
-   camera.position.set(player.x,player.y+2.5,player.z);
-   focus.set(camera.position.x+dx,camera.position.y+dy,camera.position.z+dz);
-   camera.lookAt(focus);camera.updateMatrixWorld();
-  }
- };
-}
 
 const initialPitch=Math.PI*0.21;
 const initialDistance=11.2;
@@ -38,14 +12,14 @@ const streetDistance=4.2;
 const corridorPitch=.24,corridorDistance=5.1;
 const angleDifference=(to,from)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 
-export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlines,street=false}={}){
- const camera=new T.PerspectiveCamera(49,1,.12,100);
+export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlines,street=false,aimed=false}={}){
+ const camera=new T.PerspectiveCamera(aimed?57:49,1,.12,aimed?150:100);
  const pivot=new T.Vector3(),forward=new T.Vector3(),arm=new T.Vector3(),focus=new T.Vector3();
  const ray=new T.Ray(),boxHit=new T.Vector3();
  const eye=new T.Vector3(),sample=new T.Vector3(),toEye=new T.Vector3();
  let heading,pitch,distance,clearance,lift,side;
  function recenter(){
-  heading=initialHeading;pitch=initialPitch;distance=initialDistance;clearance=distance;lift=side=0;
+  heading=initialHeading;pitch=aimed?.48:initialPitch;distance=aimed?6.2:initialDistance;clearance=distance;lift=side=0;
  }
  function bodyClear(distance){
   eye.copy(pivot).addScaledVector(arm,distance);
@@ -86,7 +60,7 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    const score=Math.min(distance,streetDistance)-Math.abs(offset)*.68-Math.abs(angle-pitch)*1.9;
    if(score>best.score)best={angle,offset,distance,score};
   };
-  const flatter=Math.max(.32,pitch-.16),higher=Math.min(1.08,pitch+.16);
+  const flatter=Math.max(aimed ? .26 : .32,pitch-.16),higher=Math.min(aimed ? 1.15 : 1.08,pitch+.16);
   trial(flatter,0);trial(higher,0);
   const direction=Math.sign(side)||1;
   for(const step of streetOffsets){
@@ -119,8 +93,8 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
   camera,get heading(){return heading;},recenter,
   resize(width,height){camera.aspect=width/height;camera.updateProjectionMatrix();},
   orbit(dx,dy){
-   heading=T.MathUtils.euclideanModulo(heading-dx*.006,2*Math.PI);
-   pitch=T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
+   heading=T.MathUtils.euclideanModulo(heading-dx*(aimed?.0028:.006),2*Math.PI);
+   pitch=aimed?T.MathUtils.clamp(pitch+dy*.0026,.24,1.12):T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
   },
   zoom(delta){distance=T.MathUtils.clamp(distance*Math.exp(delta*.0018),8.5,15.5);},
   update(player,dt,reducedMotion,corridor){
@@ -128,19 +102,19 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    pivot.set(player.x,player.y+1.25,player.z);
    sightlines?.prepare(pivot.x,pivot.z,distance+.8);
    let safePitch=pitch,safeSide=0,bestDistance=0;
-   if(street){
+   if(street||aimed){
     const pose=corridor?corridorPose(corridor):streetPose(clearDistance(pitch));
     safePitch=pose.angle;safeSide=pose.offset;bestDistance=pose.distance;
    }else bestDistance=clearDistance(pitch);
    // Above a close obstruction there may be room to keep the traveller in frame.
-   for(let angle=pitch;!street&&bestDistance<comfortableDistance&&angle<maxClearancePitch;){
+   for(let angle=pitch;!street&&!aimed&&bestDistance<comfortableDistance&&angle<maxClearancePitch;){
     angle=Math.min(maxClearancePitch,angle+.14);
     const available=clearDistance(angle);
     if(available>bestDistance){safePitch=angle;bestDistance=available;}
    }
    // Right against an overhang, even a vertical arm can hit its underside.
    // Try perches off to either side while keeping the mouse heading for movement.
-   if(!street&&sightlines&&bestDistance<comfortableDistance){
+   if(!street&&!aimed&&sightlines&&bestDistance<comfortableDistance){
     const preferredSide=Math.sign(side)||1;
     for(const offset of eaveOffsets){
      for(const sign of [preferredSide,-preferredSide]){
@@ -153,22 +127,22 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    }
    const recovery=1-Math.exp(-12*dt);
    const requiredLift=safePitch-pitch;
-   lift=corridor||reducedMotion||!street&&lift<=requiredLift?requiredLift:T.MathUtils.lerp(lift,requiredLift,recovery);
-   side=corridor||reducedMotion||!street&&safeSide||Math.abs(side-safeSide)<.005?safeSide:T.MathUtils.lerp(side,safeSide,recovery);
+   lift=corridor||reducedMotion||!street&&!aimed&&lift<=requiredLift?requiredLift:T.MathUtils.lerp(lift,requiredLift,recovery);
+   side=corridor||reducedMotion||!street&&!aimed&&safeSide||Math.abs(side-safeSide)<.005?safeSide:T.MathUtils.lerp(side,safeSide,recovery);
    let angle=Math.min(maxClearancePitch,pitch+lift);
    let available=Math.abs(angle-safePitch)<1e-6&&side===safeSide?bestDistance:clearDistance(angle,side);
-   if(available<(street?2.5:comfortableDistance)&&available+.5<bestDistance){
+   if(available<(street||aimed?2.5:comfortableDistance)&&available+.5<bestDistance){
     lift=requiredLift;side=safeSide;angle=safePitch;available=bestDistance;
    }
    setArm(angle,side);
    clearance=available<clearance||reducedMotion?available:T.MathUtils.lerp(clearance,available,recovery);
    camera.position.copy(pivot).addScaledVector(arm,clearance);
    const facing=corridor?heading+side:heading;
-   const ahead=Math.min(corridor ? .92 : 2.25,clearance*.24);
-   const shoulder=corridor?0:Math.min(.55,clearance*.055);
+   const ahead=aimed?Math.min(2.6,clearance*.39):Math.min(corridor ? .92 : 2.25,clearance*.24);
+   const shoulder=aimed?Math.min(.92,clearance*.18):corridor?0:Math.min(.55,clearance*.055);
    const dx=Math.sin(facing),dz=Math.cos(facing);
-   focus.set(pivot.x+dx*ahead-dz*shoulder,pivot.y,pivot.z+dz*ahead+dx*shoulder);
-   if(!street&&Math.abs(side)>.005)camera.up.copy(forward);
+   focus.set(pivot.x+dx*ahead-dz*shoulder,pivot.y+(aimed?Math.min(.45,clearance*.10):0),pivot.z+dz*ahead+dx*shoulder);
+   if(!street&&!aimed&&Math.abs(side)>.005)camera.up.copy(forward);
    else camera.up.set(0,1,0);
    if(street){
     const wantedFov=corridor?64:49+15*(1-T.MathUtils.smoothstep(clearance,2.7,5.5));

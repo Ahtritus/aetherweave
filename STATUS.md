@@ -4,6 +4,12 @@
 
 ## Active · M07.12, M07.14–M07.15 and M05.2–M05.3
 
+**3 December · M07.17 accepted.** Book I now defaults to the elevated third-person [follow camera](village/road-camera.mjs). The traveller stays in view on the [road](village/road.mjs) and in [Alderwick](village/game.mjs). The angled option and overhead rooms remain available. A camera fixture checks the full figure at both pitch limits and beside a wall.
+
+Assisted headless Chrome through the normal fresh Book I launch on a temporary local source server at 1280 × 720, seed `7`. Mouse and keyboard drove the playthrough, with read-only browser probes for position, camera and aether. Captured and turned the camera, recentered, composed `Keth Torr Tov`, and verified Shift+Q kept capture and 10 aether. Alt targeting and the primary click moved the pebble and beam, taking aether from 10 to 5 to 0. Crossed to Alderwick with the traveller visible, entered and exited the Willow Inn, then switched between the follow and angled views. No page errors. Next, check the exchange-to-shrine approach at the specified desktop sizes under M07.8 and M07.12.
+
+`npm.cmd test` passed 162/162. `npm.cmd run build` and `git diff --check` passed.
+
 **3 December · M07.14 startup transfer.** [The launcher](index.html) no longer requests the 3,597,399-byte legacy Turning Fair illustration on Book I startup. [The legacy scene](village/game.mjs) requests it when opening the original dialog, both on its first visit and from Help. The source server on port 18128 served the normal launcher with the deferred URL, `/dev` and the legacy PNG (HTTP 200). `npm.cmd test` passed 161/161, `npm.cmd run build`, module syntax and `git diff --check` passed. These checks cover file delivery and wiring. Browser transfer time and the visual replay are still open.
 
 **Resume playtest.** The production profiling URL returns “Local browser access is unavailable for this chat” when opened in the in-app browser. Resume when that browser can open the [public entry with the readout](https://ahtritus.github.io/aetherweave/?profile=1). Use normal controls from the illustrated opening. At 1280 × 720 on Low, record the renderer, camera, and 60 active seconds after warm-up on the crossing, town and Greywood routes. Check the shrine lane, inn threshold, cellar, and town at 20:30. Then compare the authored ring in both views and run the Ice and Magma trials. Keep these plan items open until the corresponding checks pass. M07.15 still needs playable copies of the three spell reference clips.

@@ -6,7 +6,7 @@ export function pointerAction(mode,button,travel){
  return mode==='select'?'select':mode==='cast'?'cast':null;
 }
 
-export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw,focus,look,firstPerson=false,
+export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw,focus,look,followView=false,
  onUnlock=()=>{},wheelMove=()=>{},signal}){
  const controls=document.getElementById('pointerModes'),toggle=document.getElementById('pointerModeToggle'),hover=document.getElementById('pointerReading'),target=document.getElementById('selectedReading');
  const buttons=[...controls.querySelectorAll('button')];
@@ -18,7 +18,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  const dragLook=()=>lockFailed||!canvas.requestPointerLock;
  function syncCapture(){
   if(!captureHint)return;
-  captureHint.hidden=!firstPerson||locked();
+  captureHint.hidden=!followView||locked();
   captureHint.textContent=dragLook()?'Drag to look · Click to cast':'Click the scene to capture the mouse';
  }
  function aim(x,y){point({clientX:x,clientY:y});redraw();}
@@ -37,9 +37,9 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   try{canvas.requestPointerLock()?.catch(failedLock);}catch{failedLock();}
  }
  function syncMode(){
-  controls.hidden=toggle.hidden=firstPerson;
-  document.body.dataset.view=firstPerson?'first-person':'angled';
-  controls.dataset.mode=mode;document.body.dataset.pointerMode=firstPerson?'cast':mode;
+  controls.hidden=toggle.hidden=followView;
+  document.body.dataset.view=followView?'follow':'angled';
+  controls.dataset.mode=mode;document.body.dataset.pointerMode=followView?'cast':mode;
   for(const button of buttons){
    const choice=button.dataset.mode;
    button.setAttribute('aria-pressed',String(choice===mode));
@@ -56,9 +56,9 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   syncMode();
   hover.hidden=true;focus();redraw();
  }
- const switchClick=()=>{if(enabled()&&!firstPerson)change(nextMode());};
+ const switchClick=()=>{if(enabled()&&!followView)change(nextMode());};
  toggle.onclick=switchClick;
- for(const button of buttons)button.onclick=()=>{if(enabled()&&!firstPerson)change(button.dataset.mode);};
+ for(const button of buttons)button.onclick=()=>{if(enabled()&&!followView)change(button.dataset.mode);};
  function cancel(){
   const id=gesture?.id;gesture=null;
   if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
@@ -88,20 +88,20 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  canvas.addEventListener('pointerdown',event=>{
   if(!enabled()||event.button!==0||event.ctrlKey||gesture)return;
   focus();
-  if(firstPerson&&locked()){cast();return;}
-  if(!firstPerson||precision)track(event);
+  if(followView&&locked()){cast();return;}
+  if(!followView||precision)track(event);
   gesture={id:event.pointerId,button:event.button,mode,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,travel:0,dragging:false};
   canvas.setPointerCapture(event.pointerId);
  });
  canvas.addEventListener('pointermove',event=>{
   if(!enabled())return;
-  if(firstPerson&&locked())return;
-  if(!firstPerson||precision)track(event);
+  if(followView&&locked())return;
+  if(!followView||precision)track(event);
   if(gesture?.id!==event.pointerId)return;
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
   gesture.travel+=Math.hypot(dx,dy);gesture.x=event.clientX;gesture.y=event.clientY;
-  if(firstPerson&&precision)return;
-  const move=firstPerson?look:pan;
+  if(followView&&precision)return;
+  const move=followView?look:pan;
   if(gesture.dragging){move(dx,dy);redraw();return;}
   if(gesture.travel>dragThreshold){
    gesture.dragging=true;document.body.classList.add('panning');
@@ -110,9 +110,9 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  });
  canvas.addEventListener('pointerup',event=>{
   if(gesture?.id!==event.pointerId)return;
-  const action=event.button===gesture.button&&pointerAction(firstPerson?'cast':gesture.mode,gesture.button,gesture.travel+Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y));
+  const action=event.button===gesture.button&&pointerAction(followView?'cast':gesture.mode,gesture.button,gesture.travel+Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y));
   cancel();if(!enabled())return;
-  if(firstPerson){
+  if(followView){
    if(!action)return;
    if(!precision&&!lockFailed&&canvas.requestPointerLock&&event.pointerType!=='touch'){capture();return;}
    if(precision)track(event);
@@ -125,11 +125,11 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,cancel);
  canvas.addEventListener('pointerleave',()=>{
   if(locked())return;
-  if(firstPerson&&precision)center();else location=null;
+  if(followView&&precision)center();else location=null;
   hover.hidden=true;redraw();
  });
  document.addEventListener?.('mousemove',event=>{
-  if(!firstPerson||!locked())return;
+  if(!followView||!locked())return;
   const {movementX:dx,movementY:dy}=event;
   if(!dx&&!dy)return;
   if(retainingLock){wheelMove(dx,dy);return;}
@@ -143,7 +143,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  document.addEventListener?.('pointerlockchange',()=>{
   if(locked()){
    requesting=false;lockFailed=false;
-   if(!firstPerson||!enabled()&&!retainingLock)releasePointer();
+   if(!followView||!enabled()&&!retainingLock)releasePointer();
    else hadLock=true;
   }else if(hadLock){
    hadLock=false;retainingLock=false;endPrecision();onUnlock();
@@ -152,21 +152,21 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  },{signal});
  document.addEventListener?.('pointerlockerror',failedLock,{signal});
  syncMode();
- if(firstPerson)point({clientX:innerWidth/2,clientY:innerHeight/2});
+ if(followView)point({clientX:innerWidth/2,clientY:innerHeight/2});
  return {
-  get mode(){return firstPerson?'cast':mode;},get selected(){return selected;},get over(){return firstPerson||!!location;},
+  get mode(){return followView?'cast':mode;},get selected(){return selected;},get over(){return followView||!!location;},
   get locked(){return locked();},get dragLook(){return dragLook();},
-  setFirstPerson(active){
-   if(firstPerson===active)return;
-   suspend();firstPerson=active;lockFailed=false;syncMode();
+  setFollowView(active){
+   if(followView===active)return;
+   suspend();followView=active;lockFailed=false;syncMode();
    if(active)center();
   },
-  setCastMode(){if(!firstPerson)change('cast');},
-  leaveExplore(){if(!firstPerson&&mode==='explore')change('select');},
+  setCastMode(){if(!followView)change('cast');},
+  leaveExplore(){if(!followView&&mode==='explore')change('select');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){
    if(event.repeat||!enabled())return false;
-   if(firstPerson){
+   if(followView){
     if(event.key!=='Alt')return false;
     event.preventDefault();cancel();center();precision=true;return true;
    }
@@ -177,13 +177,13 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
    return true;
   },
   up(event){if(event.key==='Alt')endPrecision();},
-  resize(){if(firstPerson){endPrecision();center();}},
+  resize(){if(followView){endPrecision();center();}},
   resume(){retainingLock=false;},
   suspend,
   update(valid){
    if(selected&&!valid(selected))selected=null;
-   updateReading(target,enabled()&&!firstPerson?selected:null);
-   const subject=enabled()&&(firstPerson||location)&&!gesture&&(firstPerson||mode!=='explore')?pick()?.entity:null;
+   updateReading(target,enabled()&&!followView?selected:null);
+   const subject=enabled()&&(followView||location)&&!gesture&&(followView||mode!=='explore')?pick()?.entity:null;
    updateReading(hover,subject===selected?null:subject);
    if(!hover.hidden){
     const x=location?.x??innerWidth/2,y=location?.y??innerHeight/2;

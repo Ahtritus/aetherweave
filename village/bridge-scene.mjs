@@ -205,10 +205,9 @@ export function buildBridgeScene(scene,seed,groundWaves=[]){
   if(walking)actor.rotation=Math.atan2(dx,dz);
   actor.x=x;actor.z=z;actor.g.position.set(x,0,z);actor.rig.update(camera,actor.rotation,walking,time,1);
  }
- function update({time,player,camera,heading,walking,showTraveller=true,repaired,repair,haldenWalk,attuned,beamPending,target,valid,reduced}){
+ function update({time,player,camera,heading,walking,repaired,repair,haldenWalk,attuned,beamPending,target,valid,reduced}){
   river.update(time,reduced);
   for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+(reduced?0:time)*speed)%46);
-  traveller.visible=showTraveller;
   traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time);
   const first=haldenWalk<1.7,t=first?haldenWalk/1.7:(haldenWalk-1.7)/2.05;
   poseActor(halden,mix(first?site.halden[0]:.15,first?.15:-2.05,t),mix(first?site.halden[1]:6.8,first?6.8:-.1,t),time,camera);

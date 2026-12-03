@@ -13,7 +13,7 @@ import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
 import {createWalkKeys,createWalkMotor} from './walking.mjs';
 import {updateWind} from './vegetation.mjs';
-import {createFirstPersonCamera,createFollowCamera} from './road-camera.mjs';
+import {createFollowCamera} from './road-camera.mjs';
 import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible,streetCorridor} from './camera-geometry.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {createRegion,worldHalf} from './region.mjs';
@@ -896,21 +896,21 @@ const roomCamera=new T.OrthographicCamera(-15,15,8,-8,.1,60);
 const interiors=setupInteriors(scene);
 let camera=outdoorCamera;
 const cameraOffset=new T.Vector3(12,29,19),cameraHeading=Math.atan2(-cameraOffset.x,-cameraOffset.z);
-const firstPerson=createFirstPersonCamera(-Math.PI/2);
+const follow=createFollowCamera([],{initialHeading:-Math.PI/2,aimed:true,sightlines:exteriorSightlines});
 const angledStreet=createFollowCamera([],{initialHeading:cameraHeading,sightlines:exteriorSightlines,street:true});
 let corridorAxis=null;
-let useFirstPerson=run.firstPerson??bookOne;
-const inFirstPerson=()=>camera===firstPerson.camera;
-const viewHeading=()=>inFirstPerson()?firstPerson.heading:cameraHeading;
+let useFollowView=run.followView??bookOne;
+const inFollowView=()=>camera===follow.camera;
+const viewHeading=()=>inFollowView()?follow.heading:cameraHeading;
 const cameraButton=document.createElement('button');cameraButton.type='button';$('sceneryView').before(cameraButton);
 function describeCamera(){
- cameraButton.textContent=useFirstPerson?'Angled view':'First-person view';
- cameraButton.title='Switch to the '+(useFirstPerson?'angled':'first-person')+' camera';
+ cameraButton.textContent=useFollowView?'Angled view':'Follow view';
+ cameraButton.title='Switch to the '+(useFollowView?'angled':'third-person')+' camera';
 }
 describeCamera();
 cameraButton.onclick=()=>{
  if(interiors.current)return;
- useFirstPerson=!useFirstPerson;run.firstPerson=useFirstPerson;describeCamera();
+ useFollowView=!useFollowView;run.followView=useFollowView;describeCamera();
  mouse.clearTarget();returnToTraveller();startAim();$('view').focus({preventScroll:true});
 };
 const surveyOffset=new T.Vector3();
@@ -937,13 +937,13 @@ function aimOnGround(){
  ray.setFromCamera(cursor,camera);
  ground.constant=-player.y;
  const distance=ray.ray.distanceToPlane(ground);
- ray.ray.at(inFirstPerson()?Math.min(64,distance??64):(distance??64),groundPoint);
+ ray.ray.at(inFollowView()?Math.min(64,distance??64):(distance??64),groundPoint);
  return {dx:groundPoint.x-player.x,dz:groundPoint.z-player.z};
 }
 function projectileAim(){
  const hit=pick(e=>e.projectileTarget||e.faction==='hostile'&&e.props.HEALTH>0);
  let point=hit?.point,dx,dy=0,dz;
- if(!point&&inFirstPerson()){
+ if(!point&&inFollowView()){
   ground.constant=-player.y;
   ray.ray.at(Math.min(64,ray.ray.distanceToPlane(ground)??64),groundPoint);
   point=groundPoint;
@@ -955,13 +955,13 @@ function projectileAim(){
 }
 function followPlayer(dt){
  cameraButton.hidden=!!interiors.current;
- corridorAxis=interiors.current||useFirstPerson||surveyOffset.lengthSq()>0?null:streetCorridor(buildings,player,corridorAxis);
- const nextCamera=interiors.current?roomCamera:useFirstPerson?firstPerson.camera:corridorAxis?angledStreet.camera:outdoorCamera;
+ corridorAxis=interiors.current||useFollowView||surveyOffset.lengthSq()>0?null:streetCorridor(buildings,player,corridorAxis);
+ const nextCamera=interiors.current?roomCamera:useFollowView?follow.camera:corridorAxis?angledStreet.camera:outdoorCamera;
  if(nextCamera!==camera){
   camera=nextCamera;
-  $('view').setAttribute('aria-label',interiors.current?'Room view of Alderwick':inFirstPerson()?'First-person view of Alderwick and the Greywood':'Angled view of Alderwick and the Greywood');
-  if(!inFirstPerson())cursorReady=false;
-  mouse.setFirstPerson(inFirstPerson());syncAimUI();
+  $('view').setAttribute('aria-label',interiors.current?'Room view of Alderwick':inFollowView()?'Follow view of Alderwick and the Greywood':'Angled view of Alderwick and the Greywood');
+  if(!inFollowView())cursorReady=false;
+  mouse.setFollowView(inFollowView());syncAimUI();
  }
  if(interiors.current){
   const {b}=interiors.current,aspect=innerWidth/innerHeight;
@@ -975,7 +975,7 @@ function followPlayer(dt){
  cameraTarget.set(player.x,player.y*.7,player.z).add(surveyOffset);
  if(surveyOffset.lengthSq()>0||cameraAnchor.distanceToSquared(cameraTarget)>144||presentation.reducedMotion)cameraAnchor.copy(cameraTarget);
  else cameraAnchor.lerp(cameraTarget,1-Math.exp(-dt*9));
- if(inFirstPerson()){firstPerson.update(player);return;}
+ if(inFollowView()){follow.update(player,dt,presentation.reducedMotion);return;}
  if(camera===angledStreet.camera)angledStreet.update(player,dt,presentation.reducedMotion,corridorAxis);
  else{
   const setback=Math.max(1,zoomHeight/18);
@@ -1014,7 +1014,7 @@ function drawWardGuide(paused){
 }
 function syncAimUI(){
  $('resume').hidden=aiming||!!conversation||!!document.querySelector('dialog[open]');
- $('captureHelp').textContent=inFirstPerson()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
+ $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
  $('reticle').hidden=!aiming||!!conversation||!!document.querySelector('dialog[open]');
 }
 function releaseAim(keepLock=false){
@@ -1038,13 +1038,13 @@ function pointCursor(event){
  nextPick=0;
 }
 function returnToTraveller(resetView=false){
- if(resetView&&inFirstPerson())firstPerson.recenter();
+ if(resetView&&inFollowView())follow.recenter();
  surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversation&&!document.querySelector('dialog[open]'),point:pointCursor,
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
- firstPerson:useFirstPerson,look:(dx,dy)=>{firstPerson.look(dx,dy);firstPerson.update(player);},
+ followView:useFollowView,look:(dx,dy)=>{follow.orbit(dx,dy);follow.update(player,0,presentation.reducedMotion);},
  wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();releaseAim();$('resumeAim').focus();},
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;
@@ -1063,7 +1063,7 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversa
 function resize(){
  needsRender=true;
  presentation.resize(innerWidth,innerHeight);
- firstPerson.resize(innerWidth,innerHeight);mouse.resize();
+ follow.resize(innerWidth,innerHeight);mouse.resize();
  angledStreet.resize(innerWidth,innerHeight);
  const halfHeight=zoomHeight;
  outdoorCamera.top=halfHeight;outdoorCamera.bottom=-halfHeight;
@@ -1076,7 +1076,7 @@ canvas.addEventListener('wheel',event=>{
  event.preventDefault();
  if(aiming&&adjustMagnitude(event))return;
  if(interiors.current)return;
- if(inFirstPerson())return;
+ if(inFollowView())return;
  zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
  camera.far=150+zoomHeight*5;
  camera.top=zoomHeight;camera.bottom=-zoomHeight;camera.right=zoomHeight*innerWidth/innerHeight;camera.left=-camera.right;camera.updateProjectionMatrix();
@@ -1383,7 +1383,7 @@ function refreshHUD(){
    b.classList.toggle('equipped',active);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell.color||'#a4aaa0');b.title=name.textContent+' · Cast '+progress.castingKeys[i+slotCount];b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':inFirstPerson()?'Click cast · Alt precision · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':inFollowView()?'Click cast · Alt precision · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
  const sustained=field.effects.filter(e=>e.upkeep),upkeep=sustained.reduce((cost,e)=>cost+e.upkeep,0);
  $('workingStatus').hidden=!pending&&!timedWorking&&!upkeep;
  if(pending||timedWorking||upkeep){
@@ -1472,7 +1472,7 @@ function frame(now){
  requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
  const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
- if(inFirstPerson())heading=firstPerson.heading;
+ if(inFollowView())heading=follow.heading;
  if(dt){
   const input=movementInput(dt),n=input.moving;
   if(n&&surveyOffset.lengthSq())returnToTraveller();
@@ -1481,11 +1481,11 @@ function frame(now){
   if(dodging){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
   const canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
   const lastX=player.x,lastZ=player.z;
-  const backpedalling=inFirstPerson()&&input.forward<0&&!dodging;
+  const backpedalling=inFollowView()&&input.forward<0&&!dodging;
   const moved=walkMotor.step(player,{x:dx,z:dz},dodging?18:speed*(backpedalling?.84:1),dt,canMove,dodging);
   if(dodging&&dodgeTime===0)walkMotor.reset();
   travellerWalking=moved>.001;
-  if(travellerWalking&&!inFirstPerson())heading=Math.atan2(player.x-lastX,player.z-lastZ);
+  if(travellerWalking&&!inFollowView())heading=Math.atan2(player.x-lastX,player.z-lastZ);
   if(dodging){
    dodgeDistance+=moved;
    dodgeTo.set(player.x,player.y,player.z);
@@ -1558,7 +1558,6 @@ function frame(now){
  region.update(cameraAnchor.x,cameraAnchor.z,zoomHeight*2,skyLight);
  scene.fog.density=.009/Math.max(1,zoomHeight/18);
  traveller.position.set(player.x,player.y,player.z);
- traveller.visible=!inFirstPerson();
  travellerRig.update(camera,heading,travellerWalking,anim);
  for(const e of npcVisuals){let walking=false;
   if(e.id==='carrier'&&dt&&e.y<.05){
@@ -1611,7 +1610,7 @@ function frame(now){
  }else cellarPin.hidden=true;
  const candidates=paused?[]:registry.filter(e=>!e.combat&&(!inside||insideFootprint(inside.b,e,.1))&&!(e.kind==='Garden'&&progress.flags[e.id])&&inReach(e)&&(!e.talkable||availableTopics(e).length));
  const preferred=mouse.mode==='select'&&candidates.includes(mouse.selected)?mouse.selected:null;
- const aimed=inFirstPerson()&&candidates.length?pick(e=>candidates.includes(e))?.entity:null;
+ const aimed=inFollowView()&&candidates.length?pick(e=>candidates.includes(e))?.entity:null;
  const report=bookOne&&candidates.find(e=>e.id==='odo'&&townJobReport(progress,'forge')||e.id==='innkeeper'&&townJobReport(progress,'cellar'));
  nearby=preferred||report||aimed||(candidates.includes(hovered)?hovered:candidates.sort((a,b)=>distance(a)-distance(b))[0])||null;
  nearPin.hidden=!nearby;
@@ -1645,7 +1644,7 @@ function frame(now){
  if(!paused||!wasPaused||needsRender||wheel.slowdown){
   if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
   const profileArea=inside?.b.name??(player.x>48?'Greywood':'Alderwick')+(skyLight<.2?' at night':' by day');
-  presentation.render(inside?interiors.scene:scene,camera,inside||inFirstPerson()?0:rush,dodgeVector,viewHeading(),paused?undefined:now,profileArea);
+  presentation.render(inside?interiors.scene:scene,camera,inside||inFollowView()?0:rush,dodgeVector,viewHeading(),paused?undefined:now,profileArea);
  }
  wasPaused=paused;needsRender=false;
 }

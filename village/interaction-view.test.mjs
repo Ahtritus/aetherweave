@@ -75,7 +75,7 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  buttons[2].onclick();send('pointerdown',0,10);send('pointerup',0,10);
  assert.equal(casts.length,1);
  mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
- mouse.setFirstPerson(true);assert.equal(modeToggle.hidden,true);
+ mouse.setFollowView(true);assert.equal(modeToggle.hidden,true);
  send('pointermove',0,30,8);send('pointermove',0,35,11);
  assert.deepEqual(turns,[]);assert.deepEqual(points.at(-1),[500,400]);
  send('pointerdown',0,35,11);send('pointerup',0,35,11);assert.equal(casts.length,1);
@@ -91,7 +91,7 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  send('pointerdown',0,15);assert.equal(casts.length,2);
  enabled=true;mouse.resume();move(2,3);assert.deepEqual(turns,[[5,3],[2,3]]);
  lock(null);assert.equal(unlocks,1);
- mouse.setFirstPerson(false);assert.equal(mouse.mode,'select');
+ mouse.setFollowView(false);assert.equal(mouse.mode,'select');
 });
 
 test('door guidance routes around the footprint and ends at its real entrance',()=>{

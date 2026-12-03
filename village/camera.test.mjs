@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {eyeHeight,groundAim,lookVector,walkingInput} from './camera.mjs';
-import {createFirstPersonCamera,createFollowCamera} from './road-camera.mjs';
+import {createFollowCamera} from './road-camera.mjs';
 import {bridgeSite} from './bridge.mjs';
 import {house,instanceScenery} from './art.mjs';
 import {cameraMeshBounds,createCameraSightlines,streetCorridor} from './camera-geometry.mjs';
@@ -10,7 +10,7 @@ import {createWalkKeys,createWalkMotor} from './walking.mjs';
 import {createCharacterRig,walkFoot} from './character-rig.mjs';
 import {buildTown,townLayout} from './town.mjs';
 
-test('first-person forward movement follows flat aim and strafing stays perpendicular',()=>{
+test('camera-relative forward movement follows flat aim and strafing stays perpendicular',()=>{
  for(const heading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
   const aim=lookVector(heading,0),walk=walkingInput(heading,{forward:1}),right=walkingInput(heading,{strafe:1});
   assert.deepEqual([walk.x,walk.z],[aim.dx,aim.dz]);
@@ -20,7 +20,7 @@ test('first-person forward movement follows flat aim and strafing stays perpendi
  }
 });
 
-test('the first-person view ray places a ward where it crosses the ground',()=>{
+test('the view ray places a ward where it crosses the ground',()=>{
  const aim=lookVector(Math.PI/2,-Math.PI/4);
  assert.ok(Math.abs(Math.hypot(aim.dx,aim.dy,aim.dz)-1)<1e-9);
  const ground=groundAim(Math.PI/2,-Math.PI/4,eyeHeight);
@@ -28,21 +28,34 @@ test('the first-person view ray places a ward where it crosses the ground',()=>{
  assert.ok(Math.abs(groundAim(0,.1,eyeHeight).dz-64*Math.cos(.1))<1e-9);
 });
 
-test('the elevated first-person camera keeps a stable eye, horizon and field of view',()=>{
- const view=createFirstPersonCamera(),{camera}=view,ray=new T.Raycaster();
+test('the aimed follow camera puts the full traveller below and beside the reticle',()=>{
+ const view=createFollowCamera([],{aimed:true}),{camera}=view;
+ const [x,z]=bridgeSite.start,player={x,y:0,z};
  view.resize(1280,720);
- view.update({x:2,y:0,z:8});
- ray.setFromCamera(new T.Vector2(),camera);
- assert.deepEqual(camera.position.toArray(),[2,2.5,8]);
- assert.ok(Math.abs(ray.ray.direction.y+Math.sin(Math.PI/12))<1e-9);
- assert.ok(Math.abs(2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)*180/Math.PI-95)<1e-8);
- view.look(200,10000);
- view.update({x:3,y:.1,z:7});
- ray.setFromCamera(new T.Vector2(),camera);
- assert.ok(Math.abs(ray.ray.direction.y+Math.sin(72*Math.PI/180))<1e-9);
- assert.deepEqual(camera.position.toArray(),[3,2.6,7]);
- assert.ok(Math.abs(camera.matrixWorld.elements[1])<1e-9);
- view.recenter();assert.equal(view.heading,Math.PI);
+ for(const [dx,dy] of [[0,0],[380,-10000],[-70,10000]]){
+  view.orbit(dx,dy);view.update(player,.016,true);
+  const walk=walkingInput(view.heading,{forward:1});
+  assert.ok((camera.position.x-x)*walk.x+(camera.position.z-z)*walk.z<-2.5);
+  assert.ok(camera.position.y>2.5);
+  for(const height of [0,1,1.9]){
+   const screen=new T.Vector3(x,height,z).project(camera);
+   assert.ok(screen.x<-.025&&screen.x>-.95&&screen.y>-.97&&screen.y<.35,screen.toArray().join(','));
+  }
+  assert.ok(Math.abs(camera.matrixWorld.elements[1])<1e-9);
+  assert.equal(camera.fov,57);
+ }
+});
+
+test('the aimed follow camera keeps the traveller visible beside a wall',()=>{
+ const wall=new T.Box3(new T.Vector3(-5,0,.55),new T.Vector3(5,5,6));
+ const view=createFollowCamera([wall],{aimed:true}),{camera}=view;
+ view.resize(1280,720);
+ view.update({x:0,y:0,z:0},.016,true);
+ assert.ok(!wall.containsPoint(camera.position));
+ for(const height of [0,1,1.9]){
+  const screen=new T.Vector3(0,height,0).project(camera);
+  assert.ok(Math.abs(screen.x)<1&&Math.abs(screen.y)<1,screen.toArray().join(','));
+ }
 });
 
 test('the river follow view frames the traveller and first cast, and its aim follows the perspective projection',()=>{

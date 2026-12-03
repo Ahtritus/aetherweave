@@ -4,9 +4,9 @@
 
 ## Camera and visual direction
 
-A stylized, illustrated dark-fantasy world in 3D. Book I develops the elevated first-person outdoor view. Retain the existing angled outdoor view as an option. The map shows explored places and known leads. Approve the traveller, Halden and the first creature at gameplay scale before expanding the character set.
+A stylized, illustrated dark-fantasy world in 3D. Book I develops an elevated third-person follow view outdoors. Keep the traveller visible below and slightly to the left of the reticle. Retain the existing angled outdoor view as a compatibility option. The map shows explored places and known leads. Approve the traveller, Halden and the first creature at gameplay scale before expanding the character set.
 
-The outdoor camera sits approximately 2.5 m above the traveller's feet and starts 15° down. It uses a 95° horizontal field of view on standard desktop displays and a vertical limit on narrow displays. Relative mouse movement turns it, with a lower vertical sensitivity and bounded pitch. Keep the horizon level and the camera steady through footsteps, sprinting, dodging and ordinary spell effects. Preserve the outdoor heading through rooms and reading. Home returns to the scene's starting heading.
+The outdoor camera starts about six metres back along an elevated boom. Relative mouse movement orbits around the traveller with bounded pitch. The reticle continues to aim into the world during a turn. Keep the horizon level, keep the field of view fixed through sprinting and dodging, and let the camera recover smoothly once it clears a wall. Preserve the outdoor heading through rooms and reading. Home returns to the scene's starting heading.
 
 Keep exterior walls and roofs opaque. Check the view along narrow lanes, beside eaves and across the door threshold at the player's actual height. Derive doorway guidance from the building footprint. Crossing the threshold opens the fitted overhead room view and makes the pointer available for interaction.
 
