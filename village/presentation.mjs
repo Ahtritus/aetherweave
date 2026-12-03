@@ -124,10 +124,12 @@ export function frameDetail(){
 
 export function frameReadings(){
  const history=new Float32Array(7200);
- let count=0,write=0,previous;
+ let count=0,write=0,previous,setting;
+ function reset(){count=write=0;previous=undefined;}
  return {
-  reset(){count=write=0;previous=undefined;},
-  sample(now){
+  reset,
+  sample(now,context){
+   if(context!==setting){setting=context;reset();}
    const elapsed=now-previous;previous=now;
    if(!Number.isFinite(elapsed)||elapsed<=0)return;
    history[write]=elapsed;write=(write+1)%history.length;
@@ -136,8 +138,9 @@ export function frameReadings(){
   read(){
    if(!count)return null;
    const ordered=history.slice(0,count).sort();
-   const mean=ordered.reduce((sum,value)=>sum+value,0)/count;
-   return {fps:1000/mean,p95:ordered[Math.ceil(count*.95)-1],seconds:mean*count/1000,frames:count};
+   let sum=0,onBudget=0;
+   for(const interval of ordered){sum+=interval;if(interval<33.4)onBudget++;}
+   return {fps:1000*count/sum,p95:ordered[Math.ceil(count*.95)-1],seconds:sum/1000,frames:count,onBudget:onBudget/count};
   }
  };
 }
@@ -170,7 +173,7 @@ export function createPresentation(renderer) {
  const refreshShadow=shadowCadence();
  const profiler=new URLSearchParams(location.search).has('profile');
  const readings=profiler?frameReadings():null;
- let readout,readAt=0,profileMotion;
+ let readout,readAt=0,profileKey;
  if(profiler){
   readout=document.createElement('output');readout.id='renderProfile';
   document.getElementById('view').append(readout);renderer.info.autoReset=false;
@@ -191,14 +194,16 @@ export function createPresentation(renderer) {
    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, 1200 / height));
    renderer.setSize(width, height, false);
   },
-  render(scene, camera, rush, direction, heading,now) {
+  render(scene, camera, rush, direction, heading,now,profileArea='Forest road') {
    if(budget.sample(now))resizeTarget();
    const reduced=reducedMotion();
    if(profiler){
-    if(profileMotion!==reduced){readings.reset();readout.textContent='';readAt=0;profileMotion=reduced;}
-    readings.sample(now);renderer.info.reset();
+    const nextKey=[scene.id,camera.id,profileArea,width,height,reduced].join('/');
+    if(profileKey!==nextKey){profileKey=nextKey;readAt=0;readout.textContent=profileArea;}
+    readings.sample(now,profileKey);renderer.info.reset();
    }
-   if(refreshShadow(scene,now,budget.detail))renderer.shadowMap.needsUpdate=true;
+   const shadowFrame=refreshShadow(scene,now,budget.detail);
+   if(shadowFrame)renderer.shadowMap.needsUpdate=true;
    uniforms.depthSpan.value=camera.far-camera.near;
    uniforms.cameraPlanes.value.set(camera.near,camera.far);
    uniforms.perspective.value=!!camera.isPerspectiveCamera;
@@ -229,7 +234,7 @@ export function createPresentation(renderer) {
    renderer.render(output, screenCamera);
    if(profiler&&now>=readAt){
     const reading=readings.read(),{calls,triangles}=renderer.info.render;
-    if(reading)readout.textContent=`${reading.fps.toFixed(1)} fps · p95 ${reading.p95.toFixed(1)} ms · ${reading.seconds.toFixed(1)} s · ${reading.frames} frames\n${target.width} × ${target.height} · ${calls} draws · ${triangles.toLocaleString()} tris · ${reduced?'reduced motion':'normal motion'}`;
+    if(reading)readout.textContent=`${profileArea} · ${width} × ${height} viewport · ${reduced?'reduced motion':'normal motion'}\n${reading.fps.toFixed(1)} fps · p95 ${reading.p95.toFixed(1)} ms · ${(100*reading.onBudget).toFixed(1)}% under 33.4 ms\n${reading.seconds.toFixed(1)} s · ${reading.frames} frames · ${target.width} × ${target.height} rendered\n${calls} draws · ${triangles.toLocaleString()} tris${shadowFrame?' · shadows refreshed':''}`;
     readAt=now+1000;
    }
   }

@@ -125,9 +125,23 @@ test('frame profiling excludes paused gaps and retains foreground stalls in the 
  assert.equal(readings.read(),null);
  readings.sample(0);readings.sample(10);readings.sample(20);readings.sample(100);
  readings.sample(undefined);readings.sample(10000);readings.sample(10010);
- assert.deepEqual(readings.read(),{fps:1000/27.5,p95:80,seconds:.11,frames:4});
+ assert.deepEqual(readings.read(),{fps:1000/27.5,p95:80,seconds:.11,frames:4,onBudget:.75});
  readings.reset();readings.sample(10020);
  assert.equal(readings.read(),null);
+});
+
+test('frame profiling starts over for a new area, viewport or camera',()=>{
+ const readings=frameReadings();
+ readings.sample(0,'town');readings.sample(17,'town');readings.sample(47,'town');
+ assert.equal(readings.read().frames,2);
+ assert.equal(readings.read().onBudget,1);
+ readings.sample(3000,'room');
+ assert.equal(readings.read(),null);
+ readings.sample(3040,'room');assert.equal(readings.read().onBudget,0);
+ readings.sample(undefined,'room');readings.sample(8000,'room');readings.sample(8010,'room');
+ assert.equal(readings.read().onBudget,.5);
+ readings.sample(8070,'room:resized');assert.equal(readings.read(),null);
+ readings.sample(8090,'room:angled');assert.equal(readings.read(),null);
 });
 
 test('shadow updates spread across slow frames and still refresh when the scene switches',()=>{

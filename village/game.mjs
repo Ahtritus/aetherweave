@@ -1639,7 +1639,8 @@ function frame(now){
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
  if(!paused||!wasPaused||needsRender||wheel.slowdown){
   if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
-  presentation.render(inside?interiors.scene:scene,camera,inside||inFirstPerson()?0:rush,dodgeVector,viewHeading(),paused?undefined:now);
+  const profileArea=inside?.b.name??(player.x>48?'Greywood':'Alderwick')+(skyLight<.2?' at night':' by day');
+  presentation.render(inside?interiors.scene:scene,camera,inside||inFirstPerson()?0:rush,dodgeVector,viewHeading(),paused?undefined:now,profileArea);
  }
  wasPaused=paused;needsRender=false;
 }
