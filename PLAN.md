@@ -117,6 +117,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 - [x] M07.17 Replace the first-person outdoor framing with an elevated third-person follow camera that shows the traveller. Check normal launch, authored Push, camera clearance, wheel and precision input, and the room transition. Keep the angled view available.
 - [x] M07.18 Refine follow-view aim and restore the dodge. Verify centered casting with captured and uncaptured mouse look, readable field prompts at desktop and narrow sizes, and the same dodge key and effect on the road and in town. Check a localized distortion on authored Push and reduced motion.
 - [x] M07.20 Capture relative gameplay input through Pointer Lock. Check unrestricted yaw, center aim, capture-only first click, pause, retry and focus loss.
+- [x] M07.21 Make fine mouse corrections respond immediately and extend vertical aim. Verify pitch reversal at both stops and both directions across the viewport under Pointer Lock.
 - [ ] M07.19 Soften the elevated chase camera. Check small mouse movements, deliberate turns, settling and centered aim.
 
 - [ ] M07.1 Play a new character from prologue to aftermath and one migrated character through the entry choices. Record browser, seed, observed actions and any assistance. Test all endings across runs, including a peaceful specialist route and an authored combat route.

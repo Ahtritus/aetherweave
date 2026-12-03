@@ -4,6 +4,8 @@ const initialPitch=Math.PI*0.21;
 const initialDistance=11.2;
 const comfortableDistance=5.5;
 const maxClearancePitch=Math.PI/2;
+const minAimedPitch=-.15,maxAimedPitch=1.25,minAimedBoomPitch=.06;
+const aimedSensitivity=.00155;
 const bodySamples=[[0,.24],[0,.93],[0,1.76],[-.24,1.12],[.24,1.12]];
 const eaveOffsets=[.9,1.6,2.1,2.5,Math.PI];
 const eavePitch=1.25;
@@ -18,10 +20,10 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
  const ray=new T.Ray(),boxHit=new T.Vector3();
  const eye=new T.Vector3(),sample=new T.Vector3(),toEye=new T.Vector3();
  let heading,pitch,distance,clearance,lift,side;
- let targetHeading,targetPitch,slackX,slackY;
+ let targetHeading,targetPitch;
  function recenter(){
   heading=initialHeading;pitch=aimed?.48:initialPitch;distance=aimed?6.2:initialDistance;clearance=distance;lift=side=0;
-  targetHeading=heading;targetPitch=pitch;slackX=slackY=0;
+  targetHeading=heading;targetPitch=pitch;
  }
  function bodyClear(distance){
   eye.copy(pivot).addScaledVector(arm,distance);
@@ -54,7 +56,7 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
   }
   return clear;
  }
- function streetPose(base){
+ function streetPose(base,pitch){
   let best={angle:pitch,offset:0,distance:base,score:Math.min(base,streetDistance)};
   if(base>=streetDistance)return best;
   const trial=(angle,offset)=>{
@@ -62,7 +64,7 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    const score=Math.min(distance,streetDistance)-Math.abs(offset)*.68-Math.abs(angle-pitch)*1.9;
    if(score>best.score)best={angle,offset,distance,score};
   };
-  const flatter=Math.max(aimed ? .26 : .32,pitch-.16),higher=Math.min(aimed ? 1.15 : 1.08,pitch+.16);
+  const flatter=Math.max(aimed?minAimedBoomPitch:.32,pitch-.16),higher=Math.min(aimed?maxAimedPitch:1.08,pitch+.16);
   trial(flatter,0);trial(higher,0);
   const direction=Math.sign(side)||1;
   for(const step of streetOffsets){
@@ -96,12 +98,8 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
   resize(width,height){camera.aspect=width/height;camera.updateProjectionMatrix();},
   orbit(dx,dy){
    if(aimed){
-    // A small floating dead zone absorbs jitter but accumulates slow, deliberate motion.
-    const x=slackX+dx,y=slackY+dy;
-    const retained=3/Math.max(3,Math.hypot(x,y));
-    slackX=x*retained;slackY=y*retained;
-    targetHeading-=(x-slackX)*.00155;
-    targetPitch=T.MathUtils.clamp(targetPitch+(y-slackY)*.00127,.14,1.12);
+    targetHeading-=dx*aimedSensitivity;
+    targetPitch=T.MathUtils.clamp(targetPitch+dy*aimedSensitivity,minAimedPitch,maxAimedPitch);
     return;
    }
    heading=T.MathUtils.euclideanModulo(heading-dx*.006,2*Math.PI);
@@ -117,9 +115,10 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    forward.set(Math.sin(heading),0,Math.cos(heading));
    pivot.set(player.x,player.y+1.25,player.z);
    sightlines?.prepare(pivot.x,pivot.z,distance+.8);
-   let safePitch=pitch,safeSide=0,bestDistance=0;
+   const boomPitch=aimed?Math.max(minAimedBoomPitch,pitch):pitch;
+   let safePitch=boomPitch,safeSide=0,bestDistance=0;
    if(street||aimed){
-    const pose=corridor?corridorPose(corridor):streetPose(clearDistance(pitch));
+    const pose=corridor?corridorPose(corridor):streetPose(clearDistance(boomPitch),boomPitch);
     safePitch=pose.angle;safeSide=pose.offset;bestDistance=pose.distance;
    }else bestDistance=clearDistance(pitch);
    // Above a close obstruction there may be room to keep the traveller in frame.
@@ -142,10 +141,10 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
     }
    }
    const recovery=1-Math.exp(-12*dt);
-   const requiredLift=safePitch-pitch;
+   const requiredLift=safePitch-boomPitch;
    lift=corridor||reducedMotion||!street&&!aimed&&lift<=requiredLift?requiredLift:T.MathUtils.lerp(lift,requiredLift,recovery);
    side=corridor||reducedMotion||!street&&!aimed&&safeSide||Math.abs(side-safeSide)<.005?safeSide:T.MathUtils.lerp(side,safeSide,recovery);
-   let angle=Math.min(maxClearancePitch,pitch+lift);
+   let angle=Math.min(maxClearancePitch,boomPitch+lift);
    let available=Math.abs(angle-safePitch)<1e-6&&side===safeSide?bestDistance:clearDistance(angle,side);
    if(available<(street||aimed?2.5:comfortableDistance)&&available+.5<bestDistance){
     lift=requiredLift;side=safeSide;angle=safePitch;available=bestDistance;
@@ -159,6 +158,12 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    const shoulder=aimed?Math.min(.92,clearance*.18):corridor?0:Math.min(.55,clearance*.055);
    const dx=Math.sin(facing),dz=Math.cos(facing);
    focus.set(pivot.x+dx*ahead-dz*shoulder,pivot.y+(aimed?Math.min(.45,clearance*.10):0),pivot.z+dz*ahead+dx*shoulder);
+   // Let the reticle rise above the horizon while keeping the camera boom above the traveller.
+   if(pitch<boomPitch){
+    const horizontal=Math.hypot(focus.x-camera.position.x,focus.z-camera.position.z);
+    const elevation=Math.atan2(focus.y-camera.position.y,horizontal)+boomPitch-pitch;
+    focus.y=camera.position.y+horizontal*Math.tan(elevation);
+   }
    if(!street&&!aimed&&Math.abs(side)>.005)camera.up.copy(forward);
    else camera.up.set(0,1,0);
    if(street){

@@ -29,13 +29,13 @@ test('the view ray places a ward where it crosses the ground',()=>{
  assert.ok(Math.abs(groundAim(0,.1,eyeHeight).dz-64*Math.cos(.1))<1e-9);
 });
 
-test('soft chase absorbs jitter and settles consistently across frame rates',()=>{
+test('soft chase responds to a single mouse count and settles consistently across frame rates',()=>{
  const player={x:0,y:0,z:0};
  for(const hz of [30,60,144]){
   const view=createFollowCamera([],{aimed:true});
-  view.orbit(2,0);view.orbit(-2,0);view.update(player,1/hz,false);
-  assert.equal(view.heading,Math.PI);
-  view.orbit(203,0);
+  view.orbit(1,0);view.update(player,1/hz,false);
+  assert.ok(view.heading<Math.PI);
+  view.orbit(199,0);
   const target=Math.PI-.31;
   view.update(player,1/hz,false);
   assert.ok(view.heading<Math.PI&&view.heading>target);
@@ -53,8 +53,8 @@ test('the aimed follow camera puts the full traveller below and beside the retic
  for(const [dx,dy] of [[0,0],[380,-10000],[-70,10000]]){
   view.orbit(dx,dy);view.update(player,.016,true);
   const walk=walkingInput(view.heading,{forward:1});
-  assert.ok((camera.position.x-x)*walk.x+(camera.position.z-z)*walk.z<-2.5);
-  assert.ok(camera.position.y>2);
+  assert.ok((camera.position.x-x)*walk.x+(camera.position.z-z)*walk.z<-1.8);
+  assert.ok(camera.position.y>1.5);
   for(const height of [0,1,1.9]){
    const screen=new T.Vector3(x,height,z).project(camera);
    assert.ok(screen.x<-.025&&screen.x>-.95&&screen.y>-.97&&screen.y<.35,screen.toArray().join(','));
@@ -66,6 +66,23 @@ test('the aimed follow camera puts the full traveller below and beside the retic
  ray.setFromCamera(new T.Vector2(),camera);
  const ground=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
  assert.ok(Math.hypot(ground.x-x,ground.z-z)<2,ground.toArray().join(','));
+});
+
+test('vertical look crosses the horizon and reverses immediately at either limit',()=>{
+ const view=createFollowCamera([],{aimed:true}),player={x:0,y:0,z:0};
+ const direction=new T.Vector3();
+ const lookY=(dy)=>{
+  view.orbit(0,dy);view.update(player,.016,true);
+  return view.camera.getWorldDirection(direction).y;
+ };
+ const high=lookY(-10000);
+ assert.ok(high>.18);
+ assert.equal(lookY(-10000),high);
+ assert.ok(lookY(1)<high);
+ const low=lookY(10000);
+ assert.ok(low<-.85);
+ assert.equal(lookY(10000),low);
+ assert.ok(lookY(-1)>low);
 });
 
 test('the aimed follow camera keeps the traveller visible beside a wall',()=>{
