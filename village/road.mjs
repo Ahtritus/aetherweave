@@ -134,7 +134,7 @@ function pick(accept=()=>true){
 function targetObject(){
  const eligible=e=>e?.props&&e.g.visible&&!(e===siteView.beam&&beamUnavailable());
  const aimed=mouse.over?pick(eligible)?.entity:null,selected=eligible(mouse.selected)?mouse.selected:null;
- return aimed||selected;
+ return inFollowView()?aimed:aimed||selected;
 }
 const prepare=(args,target=targetObject()?.id)=>prepareCast(progress,field.objects,target,{...args,aimProjectiles:true});
 const quote=node=>Field.quote(field,node,undefined,{checkAether:false});
@@ -308,7 +308,7 @@ $('helpButton').onclick=()=>{
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
-$('resumeAim').onclick=resume;
+$('resumeAim').onclick=()=>{resume();mouse.capture();};
 $('journal').onclick=()=>{
  const notes=caravanNotes(progress),state=progress.bridge.inscription;
  if(state!=='unread')notes.push('Standing stone\n'+readings[state]+(state==='attuned'?'\nKeth Torr Tov · Push the selected object away.':''));
@@ -332,7 +332,7 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('di
  }});
 function describePointer(){
  $('interactionHint').textContent=inFollowView()?'Click cast · C dodge · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
- $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
+ $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Resume captures the mouse':'WASD move · Q switches Select and Cast · Esc pause';
 }
 describePointer();
 cameraButton.onclick=()=>{
@@ -386,9 +386,9 @@ document.addEventListener('keydown',event=>{
  if(key==='enter'&&event.target===view&&canCast)activate();
 },options);
 document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());if(!wheel.up(event)&&aiming)weave.up(event);},options);
-addEventListener('blur',()=>{pressed.clear();walkMotor.reset();mouse.suspend();wheel.cancel();weave.reset();},options);
+addEventListener('blur',()=>{wheel.cancel();suspend();},options);
 if(run.write)addEventListener('pagehide',save,options);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();mouse.suspend();wheel.cancel();if(run.write)save();}},options);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wheel.cancel();suspend();if(run.write)save();}},options);
 
 function pin(node,x,y,z,visible){
  pinPoint.set(x,y,z).project(camera);node.hidden=!visible||Math.abs(pinPoint.z)>1||Math.abs(pinPoint.x)>.9||Math.abs(pinPoint.y)>.87;
@@ -414,7 +414,6 @@ function frame(now){
  const dt=document.hasFocus()&&!document.hidden?Math.min(.04,(now-lastFrame)/1000)*(wheel.slowdown ? .18 : aiming?1:0):0;
  lastFrame=now;
  let walking=false;
- mouse.stepLook(dt);
  if(inFollowView())heading=follow.heading;
  if(dt){
   const keys=pressed.sample(dt),{forward}=keys;

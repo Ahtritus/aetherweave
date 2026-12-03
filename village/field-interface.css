@@ -190,10 +190,7 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 #spellWheel[data-captured=true][open] {position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100% - 20px);z-index:30;box-shadow:0 0 0 100vmax #141812a6,0 22px 72px #15160ed9}
 #wheelHint {margin:6px 0;color:var(--muted);font-size:12px}
 body[data-view="follow"] #reticle:not(.hit):not(.on-target) {opacity:.72}
-body[data-view="follow"] #view canvas {cursor:default}
-body[data-view="follow"]:not([data-look="idle"]) #view canvas {cursor:none}
-body[data-view="follow"][data-look="idle"] #reticle,
-body[data-view="follow"][data-look="steering"]:not(:has(#view canvas:hover)) #reticle {display:none}
+body[data-view="follow"] #view canvas {cursor:none}
 #fieldPrompts {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;flex-basis:100%;margin-bottom:4px}
 #fieldPrompts:not(:has(> :not([hidden]))) {display:none}
 #fieldInteract {padding:4px 8px;font-size:12px;color:#f1dfb6;border-color:#a58a55;text-align:left;max-width:100%}

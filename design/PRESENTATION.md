@@ -8,7 +8,7 @@ A stylized, illustrated dark-fantasy world in 3D. Book I develops an elevated th
 
 The outdoor camera starts about six metres back along an elevated boom. A small floating dead zone absorbs hand jitter. A deliberate sweep sets a new orbit heading and bounded pitch. Ease toward them over about a quarter second with a level horizon. Reduced motion applies the same low sensitivity directly. The reticle continues to aim into the world during a turn. Keep the horizon level, keep the field of view fixed through sprinting and dodging, and let the camera recover smoothly once it clears a wall. Preserve the outdoor heading through rooms and reading. Home returns to the scene's starting heading.
 
-Give the follow view a single centered reticle during active look. Place interaction and cast feedback in the HUD, clear of projected world markers. Give dodge a brief split in the view with a wake along the travelled path. Use similar refraction around authored Force contact, tracing the recipient and fading in place. Reduced motion skips both distortions.
+Give the follow view a single centered reticle throughout outdoor gameplay. Place interaction and cast feedback in the HUD, clear of projected world markers. Give dodge a brief split in the view with a wake along the travelled path. Use similar refraction around authored Force contact, tracing the recipient and fading in place. Reduced motion skips both distortions.
 
 Keep exterior walls and roofs opaque. Check the view along narrow lanes, beside eaves and across the door threshold at the player's actual height. Derive doorway guidance from the building footprint. Crossing the threshold opens the fitted overhead room view and makes the pointer available for interaction.
 

@@ -100,8 +100,8 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
     const x=slackX+dx,y=slackY+dy;
     const retained=3/Math.max(3,Math.hypot(x,y));
     slackX=x*retained;slackY=y*retained;
-    targetHeading-=(x-slackX)*.00095;
-    targetPitch=T.MathUtils.clamp(targetPitch+(y-slackY)*.00078,.14,1.12);
+    targetHeading-=(x-slackX)*.00155;
+    targetPitch=T.MathUtils.clamp(targetPitch+(y-slackY)*.00127,.14,1.12);
     return;
    }
    heading=T.MathUtils.euclideanModulo(heading-dx*.006,2*Math.PI);

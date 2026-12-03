@@ -94,17 +94,15 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  assert.equal(doc.body.dataset.look,'idle');
  canvas.requestPointerLock=()=>{throw Error('Capture refused');};
  send('pointerdown',0,490,400);send('pointerup',0,490,400);
- assert.equal(doc.body.dataset.look,'steering');
- send('pointermove',0,580,400);mouse.stepLook(.04);
- assert.deepEqual(turns,[[5,3],[2,3]]);
- send('pointermove',0,920,440);mouse.stepLook(.04);
- assert.ok(turns.at(-1)[0]>0&&turns.at(-1)[1]===0);
- assert.deepEqual(points.at(-1),[500,400]);
- mouse.stepLook(.2);const settled=turns.length;mouse.stepLook(.2);assert.equal(turns.length,settled);
- send('pointerdown',0,920,440);send('pointerup',0,920,440);
- assert.equal(casts.length,3);
- canvas.dispatchEvent(new Event('pointerleave'));mouse.stepLook(.04);
- assert.equal(turns.length,settled);
+ assert.equal(doc.body.dataset.look,'idle');assert.equal(unlocks,2);
+ send('pointermove',0,999,400);move(100,0);
+ assert.equal(turns.length,2);assert.equal(casts.length,2);
+ canvas.requestPointerLock=()=>{};
+ mouse.capture();doc.dispatchEvent(new Event('pointerlockerror'));assert.equal(unlocks,3);
+ mouse.capture();mouse.suspend();lock(canvas);assert.equal(mouse.locked,false);
+ canvas.requestPointerLock=()=>lock(canvas);
+ mouse.capture();assert.equal(mouse.locked,true);assert.equal(casts.length,2);
+ send('pointerdown',0,15);assert.equal(casts.length,3);
  mouse.setFollowView(false);assert.equal(mouse.mode,'select');
 });
 

@@ -735,7 +735,7 @@ function targetObject(){
  const eligible=e=>e&&objects[e.id]===e&&e.props.HEALTH!==0;
  const selected=eligible(mouse.selected)?mouse.selected:null;
  const aimed=mouse.over?pick(eligible)?.entity:null;
- const target=aimed||selected;
+ const target=inFollowView()?aimed:aimed||selected;
  return target&&!field.lineBlocked(player,target)?target:null;
 }
 function prepareFrontier(args,target=targetObject()?.id){return prepareCast(progress,objects,target,{...args,aimProjectiles:true});}
@@ -1010,7 +1010,7 @@ function drawWardGuide(paused){
 }
 function syncAimUI(){
  $('resume').hidden=aiming||!!conversation||!!document.querySelector('dialog[open]');
- $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
+ $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Resume captures the mouse':'WASD move · Q switches Select and Cast · Esc pause';
  $('reticle').hidden=!aiming||!!conversation||!!document.querySelector('dialog[open]');
 }
 function releaseAim(keepLook=false){
@@ -1025,7 +1025,7 @@ function startAim(){
  $('view').focus({preventScroll:true});
  syncAimUI();
 }
-$('resumeAim').onclick=startAim;
+$('resumeAim').onclick=()=>{startAim();mouse.capture();};
 function pointCursor(event){
  cursorReady=true;
  cursor.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
@@ -1464,7 +1464,6 @@ function frame(now){
  requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
  const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
- mouse.stepLook(dt);
  if(inFollowView())heading=follow.heading;
  if(dt){
   const input=movementInput(dt),n=input.moving;

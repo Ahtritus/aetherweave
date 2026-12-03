@@ -36,7 +36,7 @@ test('soft chase absorbs jitter and settles consistently across frame rates',()=
   view.orbit(2,0);view.orbit(-2,0);view.update(player,1/hz,false);
   assert.equal(view.heading,Math.PI);
   view.orbit(203,0);
-  const target=Math.PI-.19;
+  const target=Math.PI-.31;
   view.update(player,1/hz,false);
   assert.ok(view.heading<Math.PI&&view.heading>target);
   for(let frame=1;frame<hz;frame++)view.update(player,1/hz,false);
