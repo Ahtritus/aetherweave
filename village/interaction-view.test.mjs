@@ -31,6 +31,8 @@ test('the cast notice separates low reserve from targeting errors',()=>{
 });
 
 test('the field input listeners separate pan, selection, cast and interrupted gestures',t=>{
+ const oldPointer=globalThis.PointerEvent;globalThis.PointerEvent=Event;
+ t.after(()=>{if(oldPointer)globalThis.PointerEvent=oldPointer;else delete globalThis.PointerEvent;});
  const canvas=new EventTarget(),attrs=new Map(),captures=new Set(),pan=[],casts=[];
  const buttons=pointerModes.map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
  const label={textContent:''},reading={hidden:true,querySelector:()=>label};
@@ -85,8 +87,9 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  send('pointerdown',0,35,11);send('pointerup',0,35,11);assert.equal(casts.length,1);
  assert.equal(mouse.locked,true);
  assert.equal(doc.body.dataset.look,'locked');
- const move=(dx,dy)=>doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:dx,movementY:dy}));
- move(5,3);assert.deepEqual(turns,[[5,3]]);
+ const move=(dx,dy)=>doc.dispatchEvent(Object.assign(new Event('pointermove'),{movementX:dx,movementY:dy}));
+ doc.dispatchEvent(Object.assign(new Event('pointerrawupdate'),{movementX:0,movementY:0,getCoalescedEvents:()=>[{movementX:5,movementY:3}]}));
+ assert.deepEqual(turns,[[5,3]]);move(5,3);assert.deepEqual(turns,[[5,3]]);
  send('pointerdown',0,15);assert.equal(casts.length,2);
  assert.equal(mouse.key({key:'Alt',preventDefault(){}}),false);
  assert.deepEqual(points.at(-1),[500,400]);

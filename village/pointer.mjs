@@ -146,7 +146,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   location=null;
   hover.hidden=true;redraw();
  });
- // Choose one event stream so the compatibility mouse event cannot double the turn.
+ let rawSinceMove=false;
  const lookEvent=typeof PointerEvent==='function'?'pointermove':'mousemove';
  let applied=0;
  if(new URLSearchParams(globalThis.location?.search).get('input')==='1'){
@@ -171,15 +171,31 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   },200);
   signal?.addEventListener('abort',()=>{clearInterval(timer);panel.remove();},{once:true});
  }
+ function applyMovement(event){
+  if(!followView||!locked()||event.pointerType&&event.pointerType!=='mouse')return false;
+  let dx=event.movementX,dy=event.movementY;
+  if(!dx&&!dy){
+   dx=dy=0;
+   for(const sample of event.getCoalescedEvents?.()??[]){
+    dx+=sample.movementX;dy+=sample.movementY;
+   }
+  }
+  if(!dx&&!dy)return false;
+  if(retainingLock)wheelMove(dx,dy);
+  else if(enabled()){applied++;look(dx,dy);}
+  return true;
+ }
+ if(lookEvent==='pointermove')document.addEventListener('pointerrawupdate',event=>{
+  if(applyMovement(event))rawSinceMove=true;
+ },{capture:true,signal});
  document.addEventListener?.(lookEvent,event=>{
-  if(!followView||!locked())return;
-  const {movementX:dx,movementY:dy}=event;
-  if(!dx&&!dy)return;
-  if(retainingLock){wheelMove(dx,dy);return;}
-  if(!enabled())return;
-  applied++;look(dx,dy);
+  if(event.pointerType&&event.pointerType!=='mouse')return;
+  // The next pointermove groups the raw updates already delivered for this mouse.
+  if(!rawSinceMove)applyMovement(event);
+  rawSinceMove=false;
  },{capture:true,signal});
  document.addEventListener?.('pointerlockchange',()=>{
+  rawSinceMove=false;
   if(locked()){
    const expected=requesting||hadLock;
    requesting=null;
