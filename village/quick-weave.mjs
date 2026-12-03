@@ -12,7 +12,7 @@ export function extendRecipe(source,parts){
  const words=parts.map(part=>extensionWords.get(part.trim().toLowerCase()));
  if(words.some(word=>!word))throw Error('Add Greater, Lesser or Seek after the spell name.');
  const seeking=words.filter(word=>word==='Kyren').length;
- if(seeking&&(op.id!=='bolt'||op.resource==='STEAM'||op.seek||seeking>1))throw Error('Use Seek once on a launched fire or water bolt.');
+ if(seeking&&(op.id!=='bolt'||!SpellCompiler.aethariWords[definition.wordIds[0]]?.seeking||op.seek||seeking>1))throw Error('Use Seek once on a launched fire or water bolt.');
  const modifiers=words.filter(word=>word!=='Kyren');
  const scale=Math.log2(op.magnitude.multiplier),steps=[...(scale===0?[]:[scale>0?'Ghar':'Min']),...modifiers];
  const index=scale+modifiers.reduce((value,word)=>value+(word==='Ghar'?1:-1),0)+2;

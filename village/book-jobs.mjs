@@ -1,4 +1,5 @@
 import {heardTopic} from './dialogue.mjs';
+import {research,researchFlag} from './research.mjs';
 
 export const townJobRewards=Object.freeze({forge:6,cellar:5,mill:7});
 
@@ -36,10 +37,11 @@ export function checkMill(progress,wheel){
  return true;
 }
 
-export const bookTracks=['arrival','forge','cellar','mill','night','steam'];
-export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell',steam:'Fire and water'};
+export const bookTracks=['arrival','forge','cellar','mill','night','steam','ice','magma'];
+export const bookTrackLabels={arrival:'Arrival',forge:'Edric’s forge',cellar:'Elara’s cellar',mill:'Alderwick Mill',night:'The night bell',steam:'Fire and water',ice:research.ice.title,magma:research.magma.title};
 
 const finishedJobs=[['bookForgeLit','The forge is warm again.'],['bookCellarLit','The Willow Inn has its winter cider.'],['bookMillRepaired','The millwheel turns again.']];
+const willowObjective={title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Look for a willow branch on the sign and speak with Elara Wren.'};
 
 export function townJobReport(progress,job){
  const [flag,speaker,topic]=job==='forge'?['bookForgeLit','odo','forge-lit']:['bookCellarLit','innkeeper','cellar-lit'];
@@ -48,8 +50,8 @@ export function townJobReport(progress,job){
 
 export function releaseObjective(progress){
  const f=progress.flags;
- if(f.bookOpeningComplete)return {title:'Alderwick is yours to explore',hint:'You can still visit Maeron, help the other residents or try the Steam experiment.'};
- if(!f.willowVisited)return {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
+ if(f.bookOpeningComplete)return {title:'Alderwick is yours to explore',hint:'You can still visit Maeron, help the other residents or follow the lab experiments in your journal.'};
+ if(!f.willowVisited)return willowObjective;
  if(!finishedJobs.some(([flag])=>f[flag]))return {title:'Help someone in Alderwick',label:'Edric’s forge',target:'odo',hint:'Help Edric light the forge, Elara find a cider cask, or Anwen restart the mill. The journal tracks each job.'};
  if(!f.bookNightHeard)return {title:'Rest at the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Elara offers a room or a free place by the hearth. Listen for the bell.'};
  if(!f.bookNightWitness)return {title:'Ask Ilyen about the bell',label:'Shrine of the Last Light',target:'chaplain',hint:'The same three strikes sounded twice. Ask Sister Ilyen what she heard.'};
@@ -67,6 +69,15 @@ export function finishOpening(progress){
 
 export function bookObjective(progress){
  const f=progress.flags;
+ const trial=Object.hasOwn(research,progress.bookTracked)?research[progress.bookTracked]:null;
+ if(trial){
+  const title=trial.title;
+  if(progress.words.includes(trial.word))return {title,label:trial.applicationName,target:trial.application,
+   hint:f[researchFlag(trial,'used')]?trial.result:trial.useHint};
+  if(f[researchFlag(trial,'clue')])return {title,label:trial.name,target:trial.station,
+   hint:f[researchFlag(trial,'proven')]?'Inspect the inscription and attune its word.':`Inspect the ${trial.name.toLowerCase()} to read the trial and prepare its parents.`};
+  return {title,label:trial.teacherName,target:trial.teacher,hint:`Ask ${trial.teacherName} about the ${trial.name.toLowerCase()}.`};
+ }
  switch(progress.bookTracked){
   case 'forge':
    if(townJobReport(progress,'forge'))return {title:'Report the lit forge',label:'Edric Voss',target:'odo',hint:'Speak to Edric beside the lit coals. The forge work is done.'};
@@ -85,7 +96,7 @@ export function bookObjective(progress){
   case 'night':return f.bookNightHeard?{title:bookTrackLabels.night,label:f.bookNightWitness?'Alderwick Mill':'Shrine of the Last Light',target:f.bookNightWitness?'miller':'chaplain',hint:f.bookNightWitness?'Ilyen rang once. The second sound may have travelled along the millrace.':'The same three strikes sounded twice in the night. Ask Sister Ilyen about the evening bell.'}:
    {title:bookTrackLabels.night,label:'Willow Inn',target:'innkeeper',hint:'After helping with a local job, rest at the Willow Inn to listen for the bell.'};
   default:
-   if(!f.willowVisited)return {title:'Find the Willow Inn',label:'Willow Inn',target:'innkeeper',hint:'Halden recommended the Willow Inn. Look for the willow sign and speak with Elara Wren.'};
+   if(!f.willowVisited)return willowObjective;
    if(!f.maeronMagnitude)return {title:'Study with Maeron',label:'Maeron Vale',target:'sage',hint:'Find Maeron near the east gate. His practice bench compares how Min and Ghar change a working.'};
    return {title:'Explore Alderwick',label:'Alderwick waystone',target:'book_waystone',hint:'Visit the forge, mill or shrine. You can return to Maeron’s practice bench at any time.'};
  }

@@ -1,6 +1,6 @@
 import {riverPaint} from './river-paint.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,paintedMaterial,round,tube,woods} from './art.mjs';
+import {box,groundStones,meadowGrass,paintedMaterial,round,tube,woods} from './art.mjs';
 import {actorSprite} from './sprites.mjs';
 import {random} from './world.mjs';
 import {bridgeSite as site,bridgeWords,repairPose} from './bridge.mjs';
@@ -33,7 +33,7 @@ function wheel(wagon,x,z){
  tube(frame,0x4e4941,0,0,0,.16,.22).rotation.z=Math.PI/2;
 }
 
-export function buildBridgeScene(scene,seed){
+export function buildBridgeScene(scene,seed,groundWaves=[]){
  const rng=random(seed^0xa61e23), pickables=[],boxes=[];
  const range=site.bankNear-site.bankFar, middle=(site.bankFar+site.bankNear)/2;
  surface(scene,0,-.04,(40+site.bankNear)/2,72,40-site.bankNear,0xa5a56b,'grass');
@@ -42,13 +42,14 @@ export function buildBridgeScene(scene,seed){
  const water=new T.Mesh(new T.PlaneGeometry(72,range+.2),river.material);
  water.rotation.x=-Math.PI/2;water.position.set(0,-.46,middle);water.receiveShadow=true;scene.add(water);
  const nearLength=23.5-site.bankNear,farLength=site.bankFar+28;
- surface(scene,0,.002,(23.5+site.bankNear)/2,4.6,nearLength,0x8f7c5f,'brush');
- surface(scene,0,.002,(site.bankFar-28)/2,4.6,farLength,0xa48d68,'brush');
+ surface(scene,0,.002,(23.5+site.bankNear)/2,4.6,nearLength,0x8f7c5f,'mud');
+ surface(scene,0,.002,(site.bankFar-28)/2,4.6,farLength,0xa48d68,'mud');
+ const stones=[];
  for(const side of [-1,1]){
   surface(scene,side*1.03,.012,(23.5+site.bankNear)/2,.225,nearLength,0x786b54,'brush');
   for(let edge=0;edge<28;edge++){
    const x=side*(2.2+rng()*.25),z=site.bankNear+.38+edge*.78;
-   round(scene,0x888365,x,.022,z,.11+rng()*.22,.035,.12+rng()*.33);
+   stones.push({x,y:.015,z,w:.11+rng()*.22,h:.06,d:.12+rng()*.29});
   }
  }
  const ripples=Array.from({length:28},(_,i)=>{
@@ -64,7 +65,13 @@ export function buildBridgeScene(scene,seed){
   // Preserve the layout sequence used for rocks and roadside plants.
   rng();rng();rng();
  }
- woods(scene,trees);
+ const {canopyBounds,updateDetail}=woods(scene,trees);
+ const grassAreas=[];
+ for(const side of [-1,1])for(const [z,count] of [[-14,590],[1,740],[12,840],[22,630]]){
+  grassAreas.push([side*6.3,z,8,9,count,z<-5]);
+  grassAreas.push([side*14.3,z,8,9,Math.round(count*.48),true]);
+ }
+ const grassDetail=meadowGrass(scene,random(seed^0x9873),groundWaves,(x,z)=>Math.abs(x)<2.65||z>site.bankFar-.65&&z<site.bankNear+.48||Math.abs(x-site.wagon[0])<1.65&&Math.abs(z-site.wagon[1])<2.6,grassAreas);
  const bankRng=random(seed^0x4713);
  for(const [z,inward] of [[site.bankFar,1],[site.bankNear,-1]]){
   const positions=[],colors=[],indices=[];
@@ -95,14 +102,14 @@ export function buildBridgeScene(scene,seed){
  for(let i=0;i<98;i++){
   const x=(rng()-.5)*31,z=(rng()-.5)*37;
   if(z>site.bankFar-.25&&z<site.bankNear+.25||Math.abs(x)<2.55)continue;
-  if(Math.abs(x)>5.3)round(scene,0x657558,x,.12,z,.35+rng()*.8,.18+rng()*.24,.39+rng()*.7);
+  if(Math.abs(x)>5.3)stones.push({x,y:.045,z,w:.26+rng()*.7,h:.17+rng()*.33,d:.22+rng()*.73});
   else for(let j=0;j<3;j++)tube(scene,i%3?0x8b9461:0xe3c58b,x+(j-1)*.11,.12,z+j*.05,.027,.18+rng()*.23).rotation.z=(j-1)*.28;
  }
  for(const z of [site.bankNear,site.bankFar])for(let i=-10;i<=10;i++){
   if(Math.abs(i)<2)continue;
-  const stone=round(scene,i%3?0x596864:0x7f8070,i*1.5+bankRng()*.7,-.18,z+(rng()-.5)*.9,.16+rng()*.56,.14+rng()*.23,.2+bankRng()*.41);
-  stone.material=paintedMaterial(i%3?0x596864:0x7f8070,'stone');
+  stones.push({x:i*1.5+bankRng()*.7,y:-.17,z:z+(rng()-.5)*.9,w:.16+rng()*.56,h:.14+rng()*.23,d:.2+bankRng()*.41});
  }
+ groundStones(scene,stones,seed^0x52a7);
 
  const wagon=group(scene,site.wagon);wagon.rotation.y=-.23;
  plank(wagon,0x72513b,0,.76,0,1.52,.19,3.3);
@@ -199,9 +206,9 @@ export function buildBridgeScene(scene,seed){
   actor.x=x;actor.z=z;actor.g.position.set(x,0,z);actor.rig.update(camera,actor.rotation,walking,time,1);
  }
  function update({time,player,camera,heading,walking,repaired,repair,haldenWalk,attuned,beamPending,target,valid,reduced}){
-  river.update(time);
-  for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+time*speed)%46);
-  traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time,1);
+  river.update(time,reduced);
+  for(const {m,x,speed} of ripples)m.position.x=-23+((x+23+(reduced?0:time)*speed)%46);
+  traveller.position.set(player.x,player.y,player.z);travellerRig.update(camera,heading,walking,time);
   const first=haldenWalk<1.7,t=first?haldenWalk/1.7:(haldenWalk-1.7)/2.05;
   poseActor(halden,mix(first?site.halden[0]:.15,first?.15:-2.05,t),mix(first?site.halden[1]:6.8,first?6.8:-.1,t),time,camera);
   for(const entity of [pebble,beam])entity.g.position.set(entity.x,Math.max(0,entity.y),entity.z);
@@ -248,5 +255,7 @@ export function buildBridgeScene(scene,seed){
   cue.visible=!!target&&target.g.visible;
   if(cue.visible){cue.position.set(target.x,.04,target.z);cue.scale.setScalar(target===beam?1.65:target===pebble?.58:1);cue.material.color.setHex(valid?0xc6e9b8:0xd9ab79);}
  }
- return {pillar,pebble,beam,halden,crew,gate,boxes,pickables,update,push(origin,target,time){if(force)force.target.g.rotation.z=0;const dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz)||1;force={dx:dx/d,dz:dz/d,target,time};}};
+ return {pillar,pebble,beam,halden,crew,gate,boxes,canopyBounds,pickables,update,
+  detail(camera,quality){updateDetail(camera,quality);grassDetail(camera,quality);},
+  push(origin,target,time){if(force)force.target.g.rotation.z=0;const dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz)||1;force={dx:dx/d,dz:dz/d,target,time};}};
 }

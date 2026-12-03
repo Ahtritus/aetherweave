@@ -1,4 +1,5 @@
 import * as T from '../node_modules/three/build/three.module.js';
+import {createCharacterRig} from './character-rig.mjs';
 
 // Each resident has a six-frame sheet: front/back and three walking poses.
 export function actorSprite(group, actor) {
@@ -54,18 +55,31 @@ export function actorSprite(group, actor) {
  const map=new T.CanvasTexture(canvas);map.magFilter=map.minFilter=T.LinearFilter;map.generateMipmaps=false;map.colorSpace=T.SRGBColorSpace;map.repeat.x=1/6;
  const sprite=new T.Sprite(new T.SpriteMaterial({map,alphaTest:.5,depthWrite:true,toneMapped:false}));
  sprite.center.set(.5,0);sprite.scale.set(1.27,1.90,1);group.add(sprite);
+ const featured=hero||id==='halden'||id==='chaplain';
+ const profile={color:coat.getHex(),skin,hair,hooded:mage||id==='chaplain',staff:mage,book:hero,guard,
+  height:hero?1:.91+(hash%19)*.008,girth:hero?1:.86+((hash>>>8)%29)*.01};
+ let model,detailed=false;
  const shadow=new T.Mesh(new T.CircleGeometry(.37,12),new T.MeshBasicMaterial({color:0x393440,transparent:true,opacity:.36,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.11;group.add(shadow);
  const portrait=document.createElement('canvas');portrait.width=width*scale;portrait.height=height*scale;
  portrait.getContext('2d').drawImage(canvas,0,0,portrait.width,portrait.height,0,0,portrait.width,portrait.height);
  return {portrait,pose(strike,side){
+  if(model){model.pose(strike,side);return;}
   sprite.material.rotation=-strike*side*.20;
   sprite.scale.set(1.27*(1+.12*strike),1.90*(1-.10*strike),1);
- },update(camera,heading,walking,time,daylight=1){
+ },update(camera,heading,walking,time,daylight=1,detail=1){
+  shadow.visible=group.position.y<.12;
+  const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z;
+  const radius=10+detail*9+(detailed?2:0);
+  detailed=featured||Math.hypot(dx,dz)<radius;
+  if(detailed&&!model)model=createCharacterRig(group,profile);
+  sprite.visible=!detailed;
+  if(model)model.visible=detailed;
+  if(detailed){model.update(heading,walking,time);return;}
   sprite.material.color.setRGB(.20+.80*daylight,.27+.73*daylight,.40+.60*daylight);
-  shadow.visible=group.position.y<.12;const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z;
   const back=dx*Math.sin(heading)+dz*Math.cos(heading)<0;
-  const frame=walking?[0,1,0,2][Math.floor(time*9)%4]:0;
+  const cycle=Math.floor(time*9)%4;
+  const frame=walking?[0,1,0,2][cycle]:0;
   map.offset.x=((back?3:0)+frame)/6;
  }};
 }

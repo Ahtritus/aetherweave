@@ -32,6 +32,12 @@
       addImpact(s,{x:o.x,y:o.y+1.1,z:o.z,dy:0,dx:0,dz:1,resource:'VAPOUR',color:0xd2e3da},true);
     }
   }
+  function stepResearch(trial,dt){
+    if(trial.latched)return;
+    trial.elapsed=trial.charge.every(value=>value>=1)?trial.elapsed+dt:0;
+    trial.latched=trial.elapsed>=trial.hold;
+    for(let i=0;i<trial.charge.length;i++)trial.charge[i]=Math.max(0,trial.charge[i]-dt*.035);
+  }
   function thermalContact(s,o,resource,energy){
     const material=o.materialState;
     if(!material)return false;
@@ -96,6 +102,13 @@
   }
   function quote(s,n,aim,{checkAether=true}={}){
     const self=s.objects.self,obj=id=>inReach(s,id,n.reach??n.expr?.reach);
+    if(n.op==='RING'){
+      const cost=n.initialCost;
+      const warning=s.effects.filter(e=>e.op==='RING').length>=3?'Let an active ring end before casting another.':null;
+      if(checkAether&&warning)throw Error(warning);
+      if(checkAether&&self.props.AETHER<cost)throw insufficientAether(s,cost,'Not enough aether.');
+      return {cost,warning};
+    }
     if(n.op==='IMPULSE'){
       const spec=SpellEngine.impulseSpec(n.definition),cost=spec.cost;
       if(checkAether && self.props.AETHER<cost)throw insufficientAether(s,cost,'Not enough aether.');
@@ -177,8 +190,17 @@
     return {a,b,cost,amount};
   }
   function cast(s,n,aim){
-    if(n.upkeep&&release(s,n.id))return 'Released the bound light.';
+    if(n.upkeep){
+      const index=s.effects.findIndex(e=>e.upkeep&&e.id===n.id&&e.op===n.op&&(n.op!=='RING'||e.radius===n.radius&&e.strength===n.strength));
+      if(index!==-1){s.effects.splice(index,1);return n.op==='RING'?'Released the bound ring.':'Released the bound light.';}
+    }
     const {a,b,cost,amount,spec:aimedSpec,vector,ward,impulse,seekTarget}=quote(s,n,aim);
+    if(n.op==='RING'){
+      const {x,y,z,props}=s.objects.self,ring={...n,x,y,z,start:s.time,end:n.upkeep?Infinity:s.time+n.duration,contacts:new Map()};
+      for(const o of Object.values(s.objects))if(ringTarget(o))ring.contacts.set(o,{x:o.x,z:o.z});
+      s.effects.push(ring);props.AETHER-=cost;
+      return 'Fire ring formed · −'+cost.toFixed(1)+' ae';
+    }
     if(n.op==='IMPULSE'){
       const change=impulse/a.props.MASS;
       a.vx+=vector.dx*change;
@@ -260,6 +282,23 @@
     s.effects=s.effects.filter(e=>!e.upkeep||anchor!==undefined&&e.id!==anchor);
     return count!==s.effects.length;
   }
+  function ringTarget(o){return o.id!=='self'&&(o.materialState||o.combat&&o.props.HEALTH>0);}
+  function tickRing(s,ring,dt){
+    const previousCenter={x:ring.x,z:ring.z};
+    if(ring.bound){const source=s.objects[ring.id];ring.x=source.x;ring.y=source.y;ring.z=source.z;}
+    for(const o of Object.values(s.objects)){
+      if(!ringTarget(o))continue;
+      const last=ring.contacts.get(o)??o;
+      ring.contacts.set(o,{x:o.x,z:o.z});
+      if(Math.abs((o.y||0)-ring.y)>ring.height)continue;
+      const contact=SpellEngine.ringContactFraction(ring,last,o,previousCenter)*dt;
+      if(!contact||s.lineBlocked?.(ring,o))continue;
+      if(thermalContact(s,o,ring.resource,ring.strength*contact))continue;
+      const damage=ring.damage*contact*(o.wet?.65:1)*(o.armour||1);
+      o.props.HEALTH=Math.max(0,o.props.HEALTH-damage);
+      if(!o.wet)o.burning=Math.max(o.burning||0,1.2);
+    }
+  }
   function tick(s,dt,dx=0,dz=0){
     if(dt<=0)return;
     const self=s.objects.self;
@@ -295,20 +334,26 @@
       o.y=Math.max(0,o.y+o.vy*dt);if(!o.y)o.vy=Math.max(0,o.vy);
       o.props.SPEED=Math.hypot(o.vx,o.vz,o.vy);
     }
+    const frameStart=s.time;
     s.time+=dt;s.effects=s.effects.filter(e=>{
-      if(e.end<=s.time)return false;
-      if(!e.upkeep)return true;
-      const lost=!s.objects[e.id]||s.objects[e.id].props.HEALTH===0;
-      const due=e.upkeep*dt,exhausted=self.props.AETHER<=due;
-      if(!lost)self.props.AETHER=Math.max(0,self.props.AETHER-due);
-      if(lost||exhausted)s.onRelease?.(lost?'The anchor was lost.':'The bound light faded as your aether ran out.');
-      return !lost&&!exhausted;
+      if(e.upkeep){
+        const lost=!s.objects[e.id]||s.objects[e.id].props.HEALTH===0;
+        const due=e.upkeep*dt,exhausted=self.props.AETHER<=due;
+        if(!lost)self.props.AETHER=Math.max(0,self.props.AETHER-due);
+        if(lost||exhausted){
+          s.onRelease?.(lost?'The anchor was lost.':`The bound ${e.op==='RING'?'ring':'light'} faded as your aether ran out.`);
+          return false;
+        }
+      }
+      if(e.op==='RING'&&e.end>frameStart)tickRing(s,e,Math.min(dt,e.end-frameStart));
+      return e.end>s.time;
     });
     tickShots(s,dt);
     s.wards=s.wards.filter(ward=>ward.end>s.time);
     for(const o of Object.values(s.objects)){
       o.props.BRIGHTNESS=12;
       if(o.boiler)stepBoiler(s,o,dt);
+      if(o.researchTrial)stepResearch(o.researchTrial,dt);
       if(o.shaft){
         const shaft=o.shaft,drive=Math.max(shaft.flow??0,shaft.driveUntil>s.time?shaft.drivePower:0);
         shaft.speed+=(drive-shaft.speed)*Math.min(1,dt*1.8);
@@ -398,6 +443,15 @@
   }
   function applyImpact(s,victim,shot,dx,dz){
     const winding=victim.ai==='windup';
+    if(victim.researchTrial){
+      const trial=victim.researchTrial,index=trial.parents.indexOf(shot.resource);
+      if(index!==-1&&!trial.latched)trial.charge[index]=Math.min(3,trial.charge[index]+shot.power/16);
+      s.onImpact?.(victim,0,shot,false);return;
+    }
+    if(victim.researchUse){
+      if(shot.resource===victim.researchUse.resource)victim.researchUse.done=true;
+      s.onImpact?.(victim,0,shot,false);return;
+    }
     if(victim.boiler&&(shot.resource==='HEAT'||shot.resource==='WATER')){
       const b=victim.boiler;
       if(shot.resource==='HEAT')b.temperature=Math.min(180,b.temperature+shot.power*5);

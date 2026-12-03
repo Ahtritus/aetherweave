@@ -75,7 +75,7 @@ export function createRegion(scene,seed){
  const batches=parts.map(([geo,mat])=>{
   const mesh=new T.InstancedMesh(geo,mat,2400);mesh.count=0;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);return mesh;
  });
- const pose=new T.Object3D();let last='';
+ const pose=new T.Object3D();let last='',cameraBounds=[];
  function piece(type,x,y,z,w,h,d){
   const batch=batches[type];pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.updateMatrix();batch.setMatrixAt(batch.count++,pose.matrix);
  }
@@ -84,11 +84,13 @@ export function createRegion(scene,seed){
   const i=Math.round(x/block),j=Math.round(z/block),detail=span<185;
   const key=[i,j,detail].join('/');if(key===last)return;last=key;
   for(const b of batches)b.count=0;
+  cameraBounds=[];
   if(detail)for(let a=i-4;a<=i+4;a++)for(let b=j-4;b<=j+4;b++){
    const s=lot(a,b);if(core(s.x,s.z)||Math.max(Math.abs(s.x),Math.abs(s.z))>=worldHalf)continue;
    if(urban(s.x,s.z))for(const dx of [-10,10])for(const dz of [-10,10]){
     const px=s.x+dx,pz=s.z+dz,height=3.3+(s.h%3)*1.18;
     piece(0,px,height/2,pz,8,height,10);piece(1,px,height,pz,8,2.5,10);
+    cameraBounds.push(new T.Box3(new T.Vector3(px-4,0,pz-5),new T.Vector3(px+4,height+2.5,pz+5)));
     piece(2,px+2,height+1.65,pz-2,.7,2.8,.8);
     piece(2,px,.95,pz+5.02,1.14,1.9,.12);
     for(const side of [-1,1])piece(3,px+side*2.3,2,pz+5.04,.88,1.15,.12);
@@ -100,5 +102,5 @@ export function createRegion(scene,seed){
   }
   for(const b of batches){b.visible=b.count>0;b.instanceMatrix.needsUpdate=true;b.computeBoundingSphere();}
  }
- return {update,blocked};
+ return {update,blocked,get cameraBounds(){return cameraBounds;}};
 }

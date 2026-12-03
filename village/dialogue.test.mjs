@@ -25,6 +25,8 @@ test('Halden moves heard topics out of the available conversation in either orde
   assert.equal(hasRoadConversation(p,'halden'),false);
   assert.equal(p.dialogue.length,5);
   p.bridge.repaired=true;
+  assert.match(hear(p,'halden','Halden Mercer').line,/You’re a weaver/);
+  assert.deepEqual(hear(p,'halden','Halden Mercer','weaver-stone').choices.map(([,id])=>id),['repaired']);
   assert.match(hear(p,'halden','Halden Mercer').line,/six crowns/);
   assert.deepEqual(roadConversation(p,'halden').choices.map(([,id])=>id),['willow']);
   assert.match(hear(p,'halden','Halden Mercer','willow').line,/east gate/);

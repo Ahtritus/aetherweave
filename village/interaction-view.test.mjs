@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import {createAmbience,localSound} from './ambience.mjs';
-import {enteredBuilding,setupInteriors} from './interiors.mjs';
+import {doorwayMarker,enteredBuilding,setupInteriors} from './interiors.mjs';
 import {pointerAction,pointerModes,setupPointer} from './pointer.mjs';
 import {castNotice,setupFieldHud} from './field-hud.mjs';
 
@@ -32,7 +32,7 @@ test('the cast notice separates low reserve from targeting errors',()=>{
 
 test('the field input listeners separate pan, selection, cast and interrupted gestures',t=>{
  const canvas=new EventTarget(),attrs=new Map(),captures=new Set(),pan=[],casts=[];
- const buttons=pointerModes.map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
+ const buttons=[...pointerModes,'look'].map(mode=>({dataset:{mode},setAttribute(name,value){attrs.set(mode+name,value);}}));
  const label={textContent:''},reading={hidden:true,querySelector:()=>label};
  const modeToggle={textContent:'',setAttribute(name,value){attrs.set(name,value);}};
  const elements={pointerModes:{dataset:{},querySelectorAll:()=>buttons},pointerModeToggle:modeToggle,pointerReading:reading,selectedReading:{...reading}};
@@ -43,7 +43,8 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  t.after(()=>delete globalThis.document);
  const subject={name:'Loose beam',kind:'Object'};
  let enabled=true;
- const mouse=setupPointer({canvas,enabled:()=>enabled,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),recenter(){},redraw(){},focus(){}});
+ const turns=[];
+ const mouse=setupPointer({canvas,enabled:()=>enabled,point(){},pick:()=>({entity:subject}),cast:()=>casts.push('cast'),pan:(...delta)=>pan.push(delta),look:(...delta)=>turns.push(delta),recenter(){},redraw(){},focus(){}});
  const send=(type,button,x,y=0)=>canvas.dispatchEvent(Object.assign(new Event(type),{pointerId:1,button,clientX:x,clientY:y}));
  const toggle=(options={})=>mouse.key({key:'q',code:'KeyQ',preventDefault(){},...options});
  assert.equal(modeToggle.textContent,'Q · Select');
@@ -56,6 +57,9 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  send('pointerdown',0,10);send('pointermove',0,12);send('pointermove',0,20);send('pointermove',0,24);send('pointerup',0,24);
  assert.deepEqual(pan,[[10,0],[4,0]]);assert.equal(casts.length,1);
  send('pointerdown',2,10);send('pointerup',2,10);assert.equal(casts.length,1);
+ send('pointerdown',2,10);send('pointermove',2,21);send('pointerup',2,21);
+ assert.deepEqual(pan.at(-1),[4,0]);assert.equal(casts.length,1);
+ assert.equal(canvas.dispatchEvent(new Event('contextmenu',{cancelable:true})),true);
  send('pointerdown',0,10);toggle();send('pointerup',0,10);
  assert.equal(casts.length,1);assert.equal(mouse.mode,'select');
  modeToggle.onclick();assert.equal(mouse.mode,'cast');
@@ -65,6 +69,26 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  buttons[2].onclick();send('pointerdown',0,10);send('pointerup',0,10);
  assert.equal(casts.length,1);
  mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
+ mouse.setFollowView(true);assert.equal(modeToggle.textContent,'Q · Look');
+ send('pointermove',0,30,8);send('pointermove',0,35,11);
+ assert.deepEqual(turns,[[5,3]]);
+ send('pointerdown',0,35,11);send('pointerup',0,35,11);assert.equal(casts.length,1);
+ toggle();assert.equal(mouse.mode,'cast');
+ send('pointerdown',0,10);send('pointermove',0,23);send('pointerup',0,23);
+ assert.deepEqual(turns,[[5,3]]);assert.equal(casts.length,1);
+ send('pointerdown',0,15);send('pointerup',0,15);assert.equal(casts.length,2);
+ toggle();assert.equal(mouse.mode,'select');toggle();assert.equal(mouse.mode,'look');
+ mouse.setFollowView(false);assert.equal(mouse.mode,'select');
+});
+
+test('door guidance routes around the footprint and ends at its real entrance',()=>{
+ const building={name:'New house',x:7,z:12,w:8,d:6};
+ const behind=doorwayMarker(building,{x:8,z:7});
+ assert.ok(behind.x>building.x+building.w/2&&behind.z<9);
+ const side=doorwayMarker(building,{x:behind.x,z:12});
+ assert.ok(side.z>15&&side.name.endsWith('path'));
+ assert.deepEqual(doorwayMarker(building,side),{name:'New house door',x:7,z:15.55,y:-.95});
+ assert.deepEqual(doorwayMarker(building,{x:7.75,z:15.05}),doorwayMarker(building,side));
 });
 
 test('the compact HUD toggles its controls and shows a low-reserve notice in scenery view',t=>{

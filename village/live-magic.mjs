@@ -1,4 +1,4 @@
-const castDelay=node=>node.op==='WARD'?.24:node.duration||0;
+const castDelay=node=>node.op==='WARD'?.24:node.op==='RING'?0:node.duration||0;
 
 export function aethariPhrase(source){
  const phrase=source.replace(/#[^\n]*/g,'').trim();
@@ -31,6 +31,10 @@ export function compileLive(source,objects,target,{aimProjectiles=true}={}){
  if(definition.operations[0].id==='illuminate'){
   const profile=SpellEngine.lightSpec(definition);
   const node={op:'EMIT',resource:'LIGHT',id:'self',reach:0,...profile,...(operation.sustained?{upkeep:.65*scale,initialCost:2*scale+profile.radius*.25}:{}),definition};
+  return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
+ }
+ if(operation.id==='revolve'){
+  const node={op:'RING',resource:operation.resource,id:'self',definition,...SpellEngine.ringSpec(definition)};
   return validateLiveProgram({interval:0,span:0,runs:1,body:[node]});
  }
  const node={op:'IMPULSE',id:target??null,definition};

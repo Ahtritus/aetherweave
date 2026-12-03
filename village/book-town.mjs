@@ -1,5 +1,5 @@
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,paintedMaterial,round,tube} from './art.mjs';
+import {box,groundStones,paintedMaterial,round,tube} from './art.mjs';
 import {streetSign} from './ward-art.mjs';
 
 export const bookGate={x:43,z:0};
@@ -22,20 +22,22 @@ export function bookWorkPoints(smith,mill){
  const forgeFront=smith.z+smith.d/2+1.35,millSide=mill.x+mill.w/2;
  return {coals:{x:smith.x-2.65,z:forgeFront},kindling:{x:smith.x+2.65,z:forgeFront},boiler:{x:smith.x+.35,z:forgeFront+1.45},
   axle:{x:millSide+.36,z:mill.z},headgate:{x:millSide+1.22,z:mill.z+2.75},
-  beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11},lens:{x:28.1,z:-10.45}};
+  beans:{x:23.9,z:12.75},tablet:{x:29.2,z:-11},lens:{x:28.1,z:-10.45},
+  frost_trough:{x:mill.x-1.8,z:mill.z+mill.d/2+2.4},stone_mould:{x:smith.x+3.7,z:forgeFront+1.8},
+  mill_leak:{x:millSide+1.75,z:mill.z-1.5},shrine_socket:{x:36.3,z:-9.8}};
 }
 
 export function dressBookApproaches(scene,{inn,smith,mill,temple}){
- const clear=[];
+ const clear=[],pavers=[];
  function footway(points,color){
   for(let i=1;i<points.length;i++){
    const [x,z]=points[i-1],[endX,endZ]=points[i],dx=endX-x,dz=endZ-z;
    const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.64));
    for(let step=0;step<steps;step++){
     const t=step/steps,offset=.10*Math.sin(step*2.3+i);
-    const stone=round(scene,color,x+dx*t+offset,.071,z+dz*t-offset,.38+Math.abs(offset),.055,.31+Math.abs(offset));
-    stone.rotation.y=step*.67;
-    clear.push({x:stone.position.x,z:stone.position.z,w:.93,d:.86});
+    const cx=x+dx*t+offset,cz=z+dz*t-offset;
+    pavers.push({x:cx,y:.033,z:cz,w:.34+Math.abs(offset),h:.069,d:.29+Math.abs(offset),color});
+    clear.push({x:cx,z:cz,w:.93,d:.86});
    }
   }
  }
@@ -50,6 +52,7 @@ export function dressBookApproaches(scene,{inn,smith,mill,temple}){
  footway([[mill.x,millFront+1.5],[mill.x+1.5,millFront+2.7],[mill.x+4.5,millFront+3.9]],0xa8a18c);
  const shrineFront=temple.z+temple.d/2;
  footway([[39.1,shrineFront+2.0],[temple.x+3.5,shrineFront+2.2],[temple.x,shrineFront+1.75]],0x9e9c96);
+ groundStones(scene,pavers,0x8d01);
  return clear;
 }
 

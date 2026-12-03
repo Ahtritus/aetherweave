@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../compiler.js';import '../engine.js';import '../field.js';
 import {newProgress,prepareCast,restoreProgress,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,firstPushReactionReady,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite,drawRoadCharge,finishBridge,observeBridge,reachAlderwick,repairDuration,repairPose} from './bridge.mjs';
 import {caravanNotes,roadConversation} from './road-story.mjs';
 import {recordTopic} from './dialogue.mjs';
 import {defaultCastingKeys,restoreCastingKeys,restoreQuickWeaveKey} from './casting-keys.mjs';
@@ -81,13 +81,15 @@ test('Halden gives a cargo lead, a bell witness and the inn after the repair',()
  assert.ok(roadConversation(p,'halden').choices.some(([,topic])=>topic==='cargo'));
  assert.match(roadConversation(p,'halden','cargo').line,/Mereth.*Elara/);
  assert.match(roadConversation(p,'halden','stone').line,/three times.*again/);
+ assert.equal(roadConversation(p,'halden','willow').reply,null);
+ assert.equal(roadConversation(p,'halden','repaired').reply,null);
  p.flags.caravanBell=true;
  assert.match(caravanNotes(restoreProgress(JSON.stringify(p)))[0],/three bell strokes twice/);
  p.bridge.repaired=true;
- assert.match(roadConversation(p,'halden','repaired').line,/six crowns.*Elara/);
+ assert.match(roadConversation(p,'halden','repaired').line,/deck holds.*six crowns.*east gate.*Willow Inn.*Elara/s);
 });
 
-test('Halden recognizes the first moved object once, and a missed reply survives reload',()=>{
+test('Push continues through the pebble and timber before Halden recognizes the weaver and introduces Alderwick',()=>{
  for(const [id,expected,x,z] of [['pebble','practice',.8,6],['beam','handoff',-.85,3]]){
   let p=newProgress(7,'book-one');const field=bridgeField();
   for(let i=0;i<3;i++)advanceInscription(p);
@@ -103,29 +105,37 @@ test('Halden recognizes the first moved object once, and a missed reply survives
   let milestone='';
   for(let i=0;i<60&&!milestone;i++){Field.tick(field,.02);milestone=observeBridge(p,field.objects);}
   assert.equal(milestone,expected);
-  const contactTime=field.time,target=field.objects[id];
-  assert.equal(firstPushReactionReady(0,target),false);
-  for(let i=0;i<28;i++)Field.tick(field,.02);
-  assert.equal(firstPushReactionReady(field.time-contactTime,target),false);
+  const target=field.objects[id];
+  for(let i=0;i<90;i++)Field.tick(field,.02);
   if(id==='pebble')assert.ok(Math.hypot(target.x-bridgeSite.pebble[0],target.z-bridgeSite.pebble[1])>1);
-  for(let i=0;i<46;i++)Field.tick(field,.02);
-  assert.equal(firstPushReactionReady(field.time-contactTime,target),true);
-  const first=roadConversation(p,'halden','weaver');
-  assert.match(first.line,/You’re a weaver/);
-  assert.match(first.line,id==='pebble'?/pebble/:/timber/);
-  assert.deepEqual(first.choices.map(([,topic])=>topic),['weaver-stone']);
+  assert.equal(roadConversation(p,'halden','weaver').reply,null);
+  assert.equal(roadConversation(p,'halden','repaired').reply,null);
+  if(id==='pebble'){
+   Object.assign(field.objects.self,{x:-.85,z:3});
+   const [beam]=prepareCast(p,field.objects,'beam',{source:'Keth Torr Tov'}).body;
+   Field.cast(field,beam);
+   for(let i=0;i<60&&!p.flags.bridgeHandoff;i++){Field.tick(field,.02);observeBridge(p,field.objects);}
+  }
+  assert.equal(p.flags.bridgeHandoff,true);
+  assert.equal(roadConversation(p,'halden','weaver').reply,null);
+  assert.equal(finishBridge(p),true);
+  const first=roadConversation(p,'halden');
+  assert.match(first.line,/deck holds.*You’re a weaver/);
+  assert.deepEqual(first.choices.map(([,topic])=>topic),['weaver-stone','repaired']);
   assert.equal(recordTopic(p,'halden',first.reply,'Halden Mercer',first.prompt,first.line),true);
   p=restoreProgress(JSON.stringify(p));
   assert.equal(roadConversation(p,'halden','weaver').reply,null);
   assert.ok(roadConversation(p,'halden').choices.some(([,topic])=>topic==='weaver-stone'));
   const clue=roadConversation(p,'halden','weaver-stone');
-  assert.match(clue.line,/under the bridge.*cuts lit/);
+  assert.match(clue.line,/cuts.*lit.*under the bridge/);
+  assert.deepEqual(clue.choices.map(([,topic])=>topic),['repaired']);
   assert.equal(recordTopic(p,'halden',clue.reply,'Halden Mercer',clue.prompt,clue.line),true);
   p=restoreProgress(JSON.stringify(p));
   assert.equal(roadConversation(p,'halden','weaver-stone').reply,null);
   assert.match(caravanNotes(p).join('\n'),/from under the bridge/);
-  assert.equal(field.objects.self.props.AETHER,5);
-  assert.equal(p.gold,18);
+  assert.match(roadConversation(p,'halden','repaired').line,/east gate.*Willow Inn.*Elara/);
+  assert.equal(field.objects.self.props.AETHER,id==='pebble'?0:5);
+  assert.equal(p.gold,24);
  }
 });
 

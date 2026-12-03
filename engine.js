@@ -14,6 +14,25 @@
     const scale=definition.operations[0].magnitude.multiplier,form=definition.form.magnitude.multiplier;
     return {strength:90*scale,radius:2.4*form,duration:8};
   }
+  function ringSpec(definition){
+    const wording=definition.operations[0],scale=wording.magnitude.multiplier,form=definition.form.magnitude.multiplier;
+    const radius=2.6*form,bound=definition.anchor==='self',upkeep=wording.sustained?.55+scale*.35+form*.15:0;
+    return {radius,innerRadius:radius-.29,outerRadius:radius+.29,height:1.6,bound,upkeep,duration:6,
+      initialCost:4+scale*2+form+(bound?1:0),strength:1400*scale,damage:6*scale};
+  }
+  function ringContactFraction(ring,from,to,previousCenter){
+    const x=from.x-previousCenter.x,z=from.z-previousCenter.z,dx=to.x-ring.x-x,dz=to.z-ring.z-z;
+    const inner=ring.innerRadius**2,outer=ring.outerRadius**2,motion=dx*dx+dz*dz,radial=x*x+z*z;
+    if(motion<1e-10)return Number(radial>=inner&&radial<=outer);
+    const cross=x*dx+z*dz;
+    const portion=radius=>{
+      const discriminant=cross*cross-motion*(radial-radius);
+      if(discriminant<=0)return 0;
+      const offset=Math.sqrt(discriminant),enter=(-cross-offset)/motion,exit=(-cross+offset)/motion;
+      return Math.max(0,Math.min(1,exit)-Math.max(0,enter));
+    };
+    return Math.max(0,portion(outer)-portion(inner));
+  }
   const round = n => Number(n.toFixed(3));
   function world() {
     const objects={};
@@ -53,6 +72,11 @@
           ?"Release "+n.strength+" J of "+n.resource.toLowerCase()+" in a "+Math.min(n.reach,projectileSpec(n,0).radius)+" m radius around you."
           :"Project "+n.strength+" J of "+n.resource.toLowerCase()+(n.id?" at "+name(n.id):" along your aim")+" over "+n.duration+" s (reach "+n.reach+" m).");
         if(n.op==="WARD") add("Raise a "+round(wardSpec(n).width)+" m water wall "+(n.id?"at "+name(n.id):"where you aim")+" for "+n.duration+" s using "+n.amount+" L (reach "+n.reach+" m).");
+        if(n.op==='RING'){
+          add(n.definition.translation);
+          if(n.definition.inferredWordIds.includes('cyr'))add('Cyr (Ring) inferred from Thren (Revolve).');
+          add(`${round(n.radius)} m radius · clear centre. ${n.upkeep?`${round(n.upkeep)} ae/s until released`:`${n.duration} s duration`}.`);
+        }
         if(n.op==="EMIT") add(n.radius?`${n.definition.translation} ${n.strength} lm within a ${round(n.radius)} m radius${n.upkeep?` · ${round(n.upkeep)} ae/s until released`:` for ${n.duration} s`}.`:"Emit "+n.strength+" lm of light from the "+name(n.id)+" for "+n.duration+" s"+range+".");
         if(n.op==="HOLD") add("Hold the "+name(n.id)+" with up to "+n.strength+" N for "+n.duration+" s"+range+".");
         if(n.op==="MOVE") add("Push the "+name(n.id)+" "+n.dir.toLowerCase()+(n.anchor?(n.dir==="AWAY"?" from the ":" the ")+name(n.anchor):"")+" with "+n.strength+" N for "+n.duration+" s"+range+".");
@@ -179,7 +203,8 @@
   }
   // Named recipes and authored formulas share these effect and cost rules.
   function projectileSpec(n,distance) {
-    const profiles={AETHER:{damage:1,push:.4,radius:0,color:0xa1b9ff},FORCE:{damage:.3,push:6,radius:1.6,color:0xd0e8de},WATER:{damage:.65,push:3.5,radius:1.7,color:0x58cbe8},HEAT:{damage:1.15,push:.5,radius:2.8,color:0xff914d},STEAM:{damage:.8,push:1.2,radius:1.3,color:0xd4e5da}};
+    const profiles={AETHER:{damage:1,push:.4,radius:0,color:0xa1b9ff},FORCE:{damage:.3,push:6,radius:1.6,color:0xd0e8de},WATER:{damage:.65,push:3.5,radius:1.7,color:0x58cbe8},HEAT:{damage:1.15,push:.5,radius:2.8,color:0xff914d},STEAM:{damage:.8,push:1.2,radius:1.3,color:0xd4e5da},
+      AIR:{damage:.35,push:2.2,radius:.9,color:0xd4ede1},EARTH:{damage:.82,push:1.8,radius:.6,color:0xc49a72},ICE:{damage:.92,push:.5,radius:.9,color:0x9edcf3},MAGMA:{damage:1.25,push:.4,radius:1,color:0xff823c}};
     const p=profiles[n.resource];
     return {...p,resource:n.resource,power:n.strength,damage:n.strength*p.damage,push:p.push*n.strength/18,cost:n.strength*.105*(1+distance*.018)+(n.seek?1.8:0),duration:n.duration};
   }
@@ -206,5 +231,5 @@
     return Math.abs(x*ward.dz-z*ward.dx)<=ward.width/2&&y>=0&&y<=ward.height?fraction:null;
   }
   const forceCost=(strength,duration,loss=1)=>strength*duration*.003*loss;
-  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity,impulseSpec,lightSpec};
+  globalThis.SpellEngine={world,execute,explain,read,projectileSpec,impact,forceCost,wardSpec,wardCrossing,wardWaterCapacity,impulseSpec,lightSpec,ringSpec,ringContactFraction};
 })();

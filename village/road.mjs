@@ -1,6 +1,6 @@
 import * as T from '../node_modules/three/build/three.module.js';
 import {learnedRecipes,prepareCast,saveRecipe} from './adventure.mjs';
-import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,firstPushReactionReady,observeBridge,repairDuration} from './bridge.mjs';
+import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,observeBridge,repairDuration} from './bridge.mjs';
 import {buildBridgeScene} from './bridge-scene.mjs';
 import {activeRun as run,prepareTownArrival} from './run-session.mjs';
 import {createPresentation} from './presentation.mjs';
@@ -13,12 +13,16 @@ import {eventCastingKey} from './casting-keys.mjs';
 import {setupQuickWeave} from './quick-weave.mjs';
 import {glyphImage} from './glyphs.mjs';
 import {walkingInput} from './camera.mjs';
+import {createWalkKeys,createWalkMotor} from './walking.mjs';
+import {updateWind} from './vegetation.mjs';
+import {createFollowCamera} from './road-camera.mjs';
+import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible} from './camera-geometry.mjs';
 import {blocked,lineBlocked} from './world.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes,hasRoadConversation,roadConversation} from './road-story.mjs';
-import {heardTopic,recordTopic,renderDialogueLog} from './dialogue.mjs';
+import {recordTopic,renderDialogueLog} from './dialogue.mjs';
 import {setupFieldHud} from './field-hud.mjs';
 
 const $=id=>document.getElementById(id);
@@ -42,10 +46,10 @@ view.append(canvas);
 const presentation=createPresentation(renderer);
 const sun=new T.DirectionalLight(0xffe0ab,2.8);
 sun.position.set(-14,23,-12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-17,right:17,top:21,bottom:-21,far:75});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:21,bottom:-21,far:75});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3.1;sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;
 scene.add(sun,sun.target,new T.HemisphereLight(0xcde5df,0x696674,1.85));
-const siteView=buildBridgeScene(scene,seed);
 const spellEffects=createSpellEffects(scene);
+const siteView=buildBridgeScene(scene,seed,spellEffects.groundWaves);
 const field=Field.create(),player=field.objects.self;
 Object.assign(player,{x:site.start[0],z:site.start[1],name:'You'});
 Object.assign(field,{objects:{self:player,pillar:siteView.pillar,pebble:siteView.pebble,beam:siteView.beam},
@@ -63,13 +67,24 @@ const handoffPin=document.createElement('span'),gatePin=document.createElement('
 for(const pin of [handoffPin,gatePin]){pin.className='road-sign';view.append(pin);}
 handoffPin.textContent='Crew handoff';gatePin.textContent='Alderwick';
 notice.type='button';notice.className='near-pin';notice.hidden=true;view.append(notice);
-const camera=new T.OrthographicCamera(-15,15,8,-8,.1,100);
+const angledCamera=new T.OrthographicCamera(-15,15,8,-8,.1,100);
+const followCamera=createFollowCamera([],{sightlines:createCameraSightlines(cameraMeshBounds(scene),{volumes:siteView.canopyBounds})});
+let camera=run.followView===false?angledCamera:followCamera.camera;
+const following=()=>camera===followCamera.camera;
+const cameraButton=document.createElement('button');
+cameraButton.type='button';$('sceneryView').before(cameraButton);
+function describeCamera(){
+ cameraButton.textContent=following()?'C · Angled view':'C · Follow view';
+ cameraButton.title='Switch to the '+(following()?'angled':'follow')+' camera (C)';
+ cameraButton.setAttribute('aria-pressed',String(following()));
+}
+describeCamera();
 const viewOffset=new T.Vector3(11,22,17),cameraHeading=Math.atan2(-viewOffset.x,-viewOffset.z);
-const cameraFocus=new T.Vector3(),pointer=new T.Vector2(),pinPoint=new T.Vector3(),ray=new T.Raycaster(),pressed=new Set();
+const cameraFocus=new T.Vector3(),pointer=new T.Vector2(),pinPoint=new T.Vector3(),ray=new T.Raycaster(),pressed=createWalkKeys();
 const roadPan=new T.Vector2();
+const walkMotor=createWalkMotor();
 let zoom=9.8,aiming=true,renderDirty=true,lastFrame=performance.now(),heading=Math.PI,nearby=null,castReady=0;
 let repairElapsed=0,haldenWalk=0,repairCue=0;
-let firstPush=progress.flags.bridgeHandoff||progress.bridge.pebbleMoved?{at:-2,target:siteView.pebble}:null;
 const workings=createWorkingSet(progress,()=>learnedRecipes(progress));
 cameraFocus.set(player.x,0,player.z-2);
 
@@ -101,12 +116,13 @@ function save(){
 
 function retireRoad(){
  lifetime.abort();cancelAnimationFrame(frameId);mouse.suspend();fieldHud.clear();
+ cameraButton.remove();
  spellEffects.dispose();presentation.dispose();renderer.forceContextLoss();renderer.dispose();scene.clear();
 }
 
 function pick(accept=()=>true){
  ray.setFromCamera(pointer,camera);
- const hit=ray.intersectObjects(siteView.pickables.filter(g=>g.visible&&accept(g.userData.entity)),true)[0];
+ const hit=ray.intersectObjects(siteView.pickables.filter(g=>g.visible&&accept(g.userData.entity)),true).find(({object})=>sceneObjectVisible(object));
  if(!hit)return null;
  let target=hit.object;
  while(target&&!target.userData.entity)target=target.parent;
@@ -155,10 +171,10 @@ function refreshBar(){
  refreshStory();
 }
 function resume(){aiming=true;view.focus({preventScroll:true});syncInput();}
-function suspend(){aiming=false;pressed.clear();mouse.suspend();mouse.update(()=>true);weave.reset();syncInput();}
+function suspend(){aiming=false;pressed.clear();walkMotor.reset();mouse.suspend();mouse.update(()=>true);weave.reset();syncInput();}
 function syncInput(){
  const modal=!!document.querySelector('dialog[open]');
- $('reticle').hidden=!aiming||modal;$('resume').hidden=aiming||modal;renderDirty=true;
+ $('reticle').hidden=!aiming||modal;$('resume').hidden=aiming||modal;cameraButton.disabled=!aiming||modal;renderDirty=true;
 }
 function recoverFocus(){if(!document.querySelector('dialog[open]'))resume();}
 function readyWorking(selection,slot){
@@ -238,7 +254,7 @@ function talk(actor,topic){
   progress.flags.caravanMet=true;
   if(reply==='cargo')progress.flags.caravanCargo=true;
   if(reply==='stone'||reply==='weaver-stone')progress.flags.caravanBell=true;
-  if(reply==='repaired')progress.flags.caravanPaidHeard=true;
+  if(reply==='repaired'){progress.flags.caravanPaidHeard=true;progress.flags.caravanBell=true;}
  }
  if(reply)recordTopic(progress,actor.id,reply,actor.name,prompt,line);
  $('roadLine').textContent=line;$('roadLine').parentElement.scrollTop=0;replies.replaceChildren();
@@ -282,13 +298,12 @@ $('readPrologue').textContent='Replay the Age of Embers';
 $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
 $('helpButton').onclick=()=>{
  $('helpHeading').textContent='Forest road controls';
- $('help').querySelector('p').textContent='Move with WASD and press F to interact. Q switches your click between Select and Cast. Drag to pan, and press Home to recenter. F2 hides or restores the HUD.';
+ $('help').querySelector('p').textContent='Move the mouse to look. W moves forward, S steps back and A/D sidestep. Q cycles Look, Cast and Select. Use a short click to cast or select. F interacts. C switches camera view, scroll adjusts distance and Home resets the view.';
  showRoadDialog('help');
 };
 for(const id of ['mapButton','radarButton','switchQuest','track','workshop','openWorkshop','startLesson','trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;
 for(const node of $('help').querySelectorAll('dl, p:not(:first-of-type)'))node.hidden=true;
 $('objectiveHint').hidden=false;$('chapter').textContent='The Whisper Beneath';$('district').textContent='Forest road';
-$('interactionHint').textContent='Q switch click · Drag to pan';
 $('resumeAim').onclick=resume;
 $('journal').onclick=()=>{
  const notes=caravanNotes(progress),state=progress.bridge.inscription;
@@ -302,20 +317,35 @@ function point(event){
  $('reticle').style.left=event.clientX+'px';$('reticle').style.top=event.clientY+'px';renderDirty=true;
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('dialog[open]'),point,pick,cast:activate,
- focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;},recenter:()=>roadPan.set(0,0),
+ focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;describePointer();},recenter:()=>roadPan.set(0,0),
+ followView:following(),look:(dx,dy)=>followCamera.orbit(dx,dy),signal:lifetime.signal,
  pan(dx,dy){
   const metres=2*zoom/innerHeight,forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});
   const vertical=dy*metres*viewOffset.length()/viewOffset.y;
   roadPan.x=T.MathUtils.clamp(roadPan.x-right.x*dx*metres+forward.x*vertical,-12,12);
   roadPan.y=T.MathUtils.clamp(roadPan.y-right.z*dx*metres+forward.z*vertical,-17,17);
  }});
+function describePointer(){
+ $('interactionHint').textContent=mouse.mode==='look'?(mouse.locked?'Mouse looks · Q cast':'Move mouse to look · Click to capture · Q cast'):following()?'Q switch mouse mode':'Q switch click · Drag to pan';
+ $('captureHelp').textContent=following()?'WASD move · Mouse looks · Q cycles Look, Cast and Select · Esc pause':'WASD move · Q switches Select and Cast · Esc pause';
+}
+describePointer();
+cameraButton.onclick=()=>{
+ if(!aiming)return;
+ camera=following()?angledCamera:followCamera.camera;
+ run.followView=following();describeCamera();
+ mouse.setFollowView(following());mouse.suspend();describePointer();view.focus({preventScroll:true});renderDirty=true;
+};
 canvas.addEventListener('wheel',event=>{
  event.preventDefault();if(aiming&&adjustMagnitude(event))return;
+ if(!aiming)return;
+ if(following()){followCamera.zoom(T.MathUtils.clamp(event.deltaY,-200,200));renderDirty=true;return;}
  zoom=T.MathUtils.clamp(zoom*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),5.5,13);resize();
 },{passive:false});
 function resize(){
  const halfWidth=zoom*innerWidth/innerHeight;
- Object.assign(camera,{top:zoom,bottom:-zoom,left:-halfWidth,right:halfWidth});camera.updateProjectionMatrix();
+ Object.assign(angledCamera,{top:zoom,bottom:-zoom,left:-halfWidth,right:halfWidth});angledCamera.updateProjectionMatrix();
+ followCamera.resize(innerWidth,innerHeight);
  presentation.resize(innerWidth,innerHeight);renderDirty=true;
 }
 addEventListener('resize',resize,options);
@@ -328,9 +358,13 @@ document.addEventListener('keydown',event=>{
  if(key==='k'){prepared();return;}
  if(key==='j'){$('journal').click();return;}
  if(!aiming)return;
+ if(key==='c'){event.preventDefault();cameraButton.click();return;}
  if(wheel.down(event))return;
  if(mouse.key(event))return;
- if(key==='home'){event.preventDefault();roadPan.set(0,0);renderDirty=true;return;}
+ if(key==='home'){
+  event.preventDefault();if(following())followCamera.recenter();else roadPan.set(0,0);
+  renderDirty=true;return;
+ }
  if(weave.down(event))return;
  pressed.add(key);
  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(key))event.preventDefault();
@@ -338,15 +372,15 @@ document.addEventListener('keydown',event=>{
  const index=progress.castingKeys.indexOf(eventCastingKey(event));
  if(index>=0&&index<progress.slots.length)selectSlot(index);
  if(index>=progress.slots.length&&mouse.mode!=='explore'&&selectSlot(index-progress.slots.length))activate();
- if(key==='enter'&&event.target===view&&mouse.mode!=='explore')activate();
+ if(key==='enter'&&event.target===view&&mouse.mode!=='explore'&&mouse.mode!=='look')activate();
 },options);
 document.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());wheel.up(event);if(aiming)weave.up(event);},options);
-addEventListener('blur',()=>{pressed.clear();mouse.suspend();wheel.cancel();weave.reset();},options);
+addEventListener('blur',()=>{pressed.clear();walkMotor.reset();mouse.suspend();wheel.cancel();weave.reset();},options);
 if(run.write)addEventListener('pagehide',save,options);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pressed.clear();if(run.write)save();}},options);
 
 function pin(node,x,y,z,visible){
- pinPoint.set(x,y,z).project(camera);node.hidden=!visible||Math.abs(pinPoint.x)>.9||Math.abs(pinPoint.y)>.87;
+ pinPoint.set(x,y,z).project(camera);node.hidden=!visible||Math.abs(pinPoint.z)>1||Math.abs(pinPoint.x)>.9||Math.abs(pinPoint.y)>.87;
  if(!node.hidden){node.style.left=(pinPoint.x*.5+.5)*100+'%';node.style.top=(.5-pinPoint.y*.5)*100+'%';}
 }
 function advanceRepair(dt){
@@ -356,20 +390,12 @@ function advanceRepair(dt){
   Object.assign(siteView.beam,{movable:false,vx:0,vy:0,vz:0});
   say('Nessa: There. Iven, take the far end.');refreshStory();save();
  }
- if(result&&!firstPush&&!heardTopic(progress,'halden','weaver')){
-  firstPush={at:field.time,target:result==='practice'?siteView.pebble:siteView.beam};
- }
- if(firstPush){
-  if(!firstPushReactionReady(field.time-firstPush.at,firstPush.target))return;
-  firstPush=null;
-  if(talk(siteView.halden,'weaver'))return;
- }
  if(!progress.flags.bridgeHandoff)return;
  repairElapsed+=dt*(presentation.reducedMotion?2:1);
  if([.95,2.6,3.35,4.1,4.8][repairCue]<=repairElapsed){sound.cue('joinery');repairCue++;}
  if(repairElapsed>=repairDuration&&finishBridge(progress)){
   say('The crossing is open. Halden pays you six crowns.');refreshStory();refreshVitals();save();sound.cue('trade');
-  talk(siteView.halden,'repaired');
+  talk(siteView.halden);
  }
 }
 function frame(now){
@@ -377,15 +403,15 @@ function frame(now){
  const dt=document.hasFocus()&&!document.hidden?Math.min(.04,(now-lastFrame)/1000)*(wheel.slowdown ? .18 : aiming?1:0):0;
  lastFrame=now;
  let walking=false;
+ if(following())heading=followCamera.heading;
  if(dt){
-  const down=(...keys)=>Number(keys.some(key=>pressed.has(key)));
-  const input=walkingInput(cameraHeading,{forward:down('w','arrowup')-down('s','arrowdown'),strafe:down('d','arrowright')-down('a','arrowleft')});
+  const keys=pressed.sample(dt),{forward}=keys;
+  const input=walkingInput(following()?heading:cameraHeading,keys);
   if(input.moving&&mouse.mode!=='explore')roadPan.set(0,0);
-  const step=dt*(pressed.has('shift')?6.2:4.25),x=player.x+input.x*step,z=player.z+input.z*step;
-  if(!collision(x,player.z,.29,'self'))player.x=x;
-  if(!collision(player.x,z,.29,'self'))player.z=z;
-  walking=input.moving;
-  if(walking)heading=Math.atan2(input.x,input.z);
+  const backpedalling=following()&&forward<0;
+  const speed=(pressed.has('shift')?6.2:4.25)*(backpedalling?.84:1);
+  walking=walkMotor.step(player,input,speed,dt,(x,z)=>!collision(x,z,.29,'self'))>.001;
+  if(walking&&!following())heading=Math.atan2(input.x,input.z);
   Field.tick(field,dt);
   advanceRepair(dt);
   if(progress.flags.caravanMet||progress.bridge.repaired)haldenWalk=Math.min(3.75,haldenWalk+dt);
@@ -397,12 +423,16 @@ function frame(now){
  sound.ambient(roadSounds,player,false,!showingOpening);
  if(!dt&&!renderDirty)return;
  refreshInteraction();
- const blend=presentation.reducedMotion||mouse.mode==='explore'?1:dt?1-Math.exp(-9*dt):0;
- cameraFocus.x=T.MathUtils.lerp(cameraFocus.x,player.x*.7+roadPan.x,blend);
- const showWork=progress.flags.bridgeHandoff&&mouse.mode!=='explore'&&!presentation.reducedMotion;
- const viewZ=player.z-4.1+roadPan.y;
- cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,showWork?T.MathUtils.lerp(viewZ,-3.5,.52):viewZ,blend);
- camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ if(following())followCamera.update(player,dt,presentation.reducedMotion);
+ else{
+  const blend=presentation.reducedMotion||mouse.mode==='explore'?1:dt?1-Math.exp(-9*dt):0;
+  cameraFocus.x=T.MathUtils.lerp(cameraFocus.x,player.x*.7+roadPan.x,blend);
+  const showWork=progress.flags.bridgeHandoff&&mouse.mode!=='explore'&&!presentation.reducedMotion;
+  const viewZ=player.z-4.1+roadPan.y;
+  cameraFocus.z=T.MathUtils.lerp(cameraFocus.z,showWork?T.MathUtils.lerp(viewZ,-3.5,.52):viewZ,blend);
+  camera.position.copy(cameraFocus).add(viewOffset);camera.lookAt(cameraFocus);camera.updateMatrixWorld();
+ }
+ scene.updateMatrixWorld(true);
  mouse.update(e=>e.g.visible);
  const target=aiming&&mouse.mode==='cast'&&mouse.over&&workings.ready?targetObject():null;
  let valid=false;
@@ -413,7 +443,8 @@ function frame(now){
  siteView.update({time:field.time,player,camera,heading,walking,repaired:progress.bridge.repaired,repair:progress.flags.bridgeHandoff?repairElapsed:null,haldenWalk,attuned:progress.bridge.inscription==='attuned',beamPending:progress.bridge.pebbleMoved,target,valid,reduced:presentation.reducedMotion});
  pin(handoffPin,site.handoff[0],.05,site.handoff[1],progress.bridge.pebbleMoved&&!beamUnavailable());
  pin(gatePin,site.gate[0],3.07,site.gate[1],progress.bridge.repaired);
- spellEffects.update(field);presentation.render(scene,camera,0,{x:0,z:0},heading);
+ updateWind(scene,field.time,presentation.reducedMotion);siteView.detail(camera.position,presentation.detail);
+ spellEffects.update(field);presentation.render(scene,camera,0,{x:0,z:0},heading,dt>0?now:undefined);
  renderDirty=false;
 }
 

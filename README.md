@@ -34,6 +34,10 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 ## Book I · The Whisper Beneath
 
+Book I starts in the elevated follow view. Move the mouse to turn and tilt. **W** walks forward, **S** steps backward, and **A/D** sidestep while you keep facing the same way. **Q** cycles **Look**, **Cast** and **Select**. A primary click captures the mouse in Look or uses the cursor in Cast and Select. Scroll adjusts distance and **Home** recentres. Use **Angled view** on the toolbar to switch views. **C** also switches views on the forest road and dodges in town.
+
+Follow the path marker around the inn to the door marker and walk through the arch. The view switches to overhead inside and returns to your chosen camera when you step back out.
+
 Watch or skip the captioned Age of Embers opening. Meet Halden by the wagon to hear about his cargo, the crossing and the standing stone. Follow the road to the stone, decipher its glyphs and attune them to light them. Choose **Create your first spell**, then select the highlighted tiles in order (**Force**, **Push**, **Selected object**) or type `Keth Torr Tov` under **Write the words instead**. **Create and ready spell** equips Push and switches to Cast mode. Click the small stone to practise for 5 aether, then push the loose timber toward the two stakes. The stone restores your road reserve if you run dry. Nessa and Iven build the crossing and Halden points you to the Willow Inn. Read the town waystone or use the map to find the inn, Edric’s forge, the mill and the Shrine of the Last Light.
 
 Meet Maeron Vale near the east gate to learn Min and Ghar. Open his practice bench, choose **Clay puck** or **Sphere of light**, and press **Run trial**. The bench provides its own aether. **Open in Grimoire** brings the chosen phrase into Compose. You can also edit a prepared Push from your recipes, change its **Magnitude**, and save it back to the same slot. For a sphere of light, **Apply to** chooses brightness or radius.
@@ -120,6 +124,8 @@ Cast it outside the Lye Glass near both tanks. From 4 L, it transfers twice, the
 ## Local save fixtures
 
 Use `/dev?chapter=book-one&seed=7` or `/dev?chapter=frontier&seed=7` under `npm start` when testing older saves or alternate seeds. Development runs preserve local saves through reload. `workbench.html` and `clearing.html` are also available on the local source server. Public runs use tab memory for the inventory, Grimoire and story state.
+
+Add `?profile=1` to the normal local launch to display the average frame rate, 95th-percentile frame interval, render size and draw counts. The reading covers up to the latest 7,200 active frame intervals and starts again on the transition into town.
 
 ## Source layout
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.

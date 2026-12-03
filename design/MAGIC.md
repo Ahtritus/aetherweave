@@ -34,6 +34,8 @@ Maeron's Book I bench teaches Min, Ghar, Luma and Orbis. All five Push strengths
 
 Edric supplies Fire, Water and Launch and lends Banked Ember as an inherited working. Either heat route needs a combustible target. The forge pays when the coals ignite at 240 °C. Quenching hot kindling releases vapour and leaves Steam attunement for the later research experiment. Elara teaches a sustained Light bound to Self. Ordinary Hearth Light opens for 2.6 aether and maintains illumination for 0.65 aether per second. The player can release it or cast the same bound light again to dismiss it. Anwen's inherited Miller's Turn supplies temporary rotation. Anwen can maintain the motion with water after the shaft catches.
 
+After the forge is lit, Edric teaches Cyr, Thren, Kaer and Sae. `Vael Cyr Thren` forms a six-second ring at the caster’s position on cast. `Kaer Sae` binds the centre to the caster. Add `Aev` to maintain a bound ring and charge upkeep until release or exhaustion. An ordinary ring has a 2.6 m radius and costs 7 aether. Its bound form starts at 8 aether and the ordinary sustained form costs 1.05 aether per second. The same sustained ring can be recast to release it while other workings stay active. Backspace releases all sustained workings.
+
 ## Reference expressions
 
 | Inscription | Observable result | Distinguishing check |
@@ -68,6 +70,8 @@ Use reusable effect profiles and explicitly authored compatibility. A permitted 
 | Teach or publish | Demonstrate a working, share an inscription or submit a discovery to a library. | Recipient can learn a finished recipe. Credit and attunement are separate records. |
 
 **Book I experiments** each have a clue, a repeatable observable success condition, a supply refill and a second place to use the discovery. At Edric's forge, water and fire casts fill and heat the same boiler. Captured vapour raises a vane and exposes the Vanyr inscription. Both parents and Edric's clue are required to record proof, and the player attunes at the vane. A saved Vanyr Draev Tov bolt removes soot from the shrine lantern. Ice (Nyr + Aeris) requires keeping a film of water frozen across a marked gap. Magma (Vael + Dhor) requires keeping a sample fluid long enough to fill a stone mould. Ice, Steam and Magma are the three regional research unlocks. Rare two- and three-parent recipes live in the lexicon, including compounds that use another compound as a parent. Unlocking the parents makes experimentation possible.
+
+Anwen teaches Aeris for the frost trough by the mill. Edric teaches Dhor for the crucible and stone mould. Inspect either station to read its state, prepare a parent working, reset the trial or draw enough charge for another attempt. Either order is valid. The film or melt has to hold for three seconds. The completed inscription and its attunement survive a save. A Nyris bolt plugs the leaking mill tank and a Voldhar bolt casts a new seam in the split socket on the shrine path. Both changes persist.
 
 ## First implementation contract
 

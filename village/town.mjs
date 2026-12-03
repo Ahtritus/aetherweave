@@ -1,10 +1,11 @@
 import * as T from '../node_modules/three/build/three.module.js';
-import {box,round,tube,house,table,person,woods,riverbank,paintedMaterial} from './art.mjs';
+import {box,groundStones,round,tube,house,table,person,woods,riverbank,paintedMaterial} from './art.mjs';
 import {random} from './world.mjs';
 import {townPlaces,wardResidents} from './town-story.mjs';
 import {jailCell,wardLandmark,streetSign} from './ward-art.mjs';
 import {bookLandmarks,dressBookLandmark} from './book-town.mjs';
 import {furnishBookRoom} from './room-furnishings.mjs';
+import {streetCorridor} from './camera-geometry.mjs';
 
 export const establishments=[
  ['tavern','The Crooked Hart','Tavern',-15,13,10,8],
@@ -73,7 +74,10 @@ export function buildTown(scene,buildings,addBarrier,{book=false}={}){
  stones.receiveShadow=true;paving.add(stones);
  for(const b of buildings){
   const g=new T.Group();g.position.set(b.x,0,b.z);scene.add(g);
-  const houseViews=house(g,b,{book});shells.push({b,g,...houseViews});
+  const {x,z,w,d}=b;
+  const shallow={front:streetCorridor(buildings,{x,z:z+d/2+.4})==='x',back:streetCorridor(buildings,{x,z:z-d/2-.4})==='x',
+   west:streetCorridor(buildings,{x:x-w/2-.4,z})==='z',east:streetCorridor(buildings,{x:x+w/2+.4,z})==='z'};
+  const houseViews=house(g,b,{book,shallow});shells.push({b,g,...houseViews});
   wardLandmark(houseViews.shell,b);
   if(book&&bookLandmarks[b.id])dressBookLandmark(houseViews.shell,b);
   if(b.id==='jail'){
@@ -241,9 +245,15 @@ export function forest(scene,seed,addBarrier,enemyRows){
   if(Math.abs(x)<49&&Math.abs(z)<49||Math.abs(z)<3.4||Math.abs(x)<3.4||roadVerge||enemyRows.some(e=>Math.hypot(x-e.x,z-e.z)<5)||Math.hypot(x-112,z+5)<12)continue;
   trees.push({x,z,h:6+r()*6,tint:r()});addBarrier(x,z,.55,.55);
  }
- woods(scene,trees);
+ const forestView=woods(scene,trees);
  for(const bank of [[63,-14,18,9,2.3],[77,18,17,10,2.7],[90,-15,19,9,3.0],[107,22,15,8,2.1]])riverbank(scene,addBarrier,...bank);
- for(let i=0;i<25;i++){const x=52+r()*95,z=(r()-.5)*120;if(Math.abs(z)<5||x>=108&&x<=136&&z>1&&z<16)continue;round(scene,0x7e877c,x,.5,z,.7+r(),.5+r(),.7+r());}
+ const stones=[];
+ for(let i=0;i<25;i++){
+  const x=52+r()*95,z=(r()-.5)*120;
+  if(Math.abs(z)<5||x>=108&&x<=136&&z>1&&z<16)continue;
+  stones.push({x,y:.3,z,w:.7+r(),h:.5+r(),d:.7+r()});
+ }
+ groundStones(scene,stones,seed^0x52a7);
  for(const [x,z] of [[57,5],[64,-7],[72,6]]){
   const log=tube(scene,0x554937,x,.6,z,.43,3.3);log.rotation.z=1.3;
   for(let k=0;k<3;k++){const snag=box(scene,0x827253,x+k*.46-.5,.95+k*.12,z,.13,.94,.15);snag.rotation.z=.45;}
@@ -269,5 +279,5 @@ export function forest(scene,seed,addBarrier,enemyRows){
   box(scene,0x8b9286,x,h/2,z,1.7,h,1.3);addBarrier(x,z,1.7,1.3);
  }
  for(let i=0;i<5;i++)box(scene,0x899183,104+i*1.5,.3,-13,1,.6,.8);
- return trees;
+ return forestView;
 }

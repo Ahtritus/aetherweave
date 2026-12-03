@@ -280,18 +280,24 @@
     ghar: Object.freeze({id:"ghar",family:"modifier",spokenName:"Ghar",glyphId:"ghar",translation:"Greater",description:"Increase the magnitude of the preceding essence or grouped form",discovery:"maeron",requiresAttunement:true,multiplier:2}),
     luma: Object.freeze({id:"luma",family:"essence",spokenName:"Luma",glyphId:"luma",translation:"Light",description:"Illumination",discovery:"maeron",requiresAttunement:true,operations:Object.freeze(["illuminate"])}),
     orbis: Object.freeze({id:"orbis",family:"form",spokenName:"Orbis",glyphId:"orbis",translation:"Sphere",description:"A spherical manifestation",discovery:"maeron",requiresAttunement:true}),
-    vael: Object.freeze({id:'vael',family:'essence',spokenName:'Vael',translation:'Fire',discovery:'edric',requiresAttunement:true}),
-    nyr: Object.freeze({id:'nyr',family:'essence',spokenName:'Nyr',translation:'Water',discovery:'edric',requiresAttunement:true}),
+    cyr: Object.freeze({id:'cyr',family:'form',spokenName:'Cyr',glyphId:'cyr',translation:'Ring',description:'A perimeter with a clear centre',discovery:'edric',requiresAttunement:true}),
+    vael: Object.freeze({id:'vael',family:'essence',spokenName:'Vael',translation:'Fire',discovery:'edric',requiresAttunement:true,projectile:'HEAT',seeking:true}),
+    nyr: Object.freeze({id:'nyr',family:'essence',spokenName:'Nyr',translation:'Water',discovery:'edric',requiresAttunement:true,projectile:'WATER',seeking:true}),
     draev: Object.freeze({id:'draev',family:'behaviour',spokenName:'Draev',translation:'Launch',discovery:'edric',requiresAttunement:true}),
     velis: Object.freeze({id:'velis',family:'behaviour',spokenName:'Velis',translation:'Restore',discovery:'edric',requiresAttunement:true}),
     kaer: Object.freeze({id:'kaer',family:'behaviour',spokenName:'Kaer',translation:'Bind',discovery:'elara',requiresAttunement:true}),
     sae: Object.freeze({id:'sae',family:'designation',spokenName:'Sae',translation:'Self',discovery:'elara',requiresAttunement:true}),
     aev: Object.freeze({id:'aev',family:'upkeep',spokenName:'Aev',translation:'Sustain',discovery:'elara',requiresAttunement:true}),
     roth: Object.freeze({id:'roth',family:'behaviour',spokenName:'Roth',translation:'Rotate',discovery:'anwen',requiresAttunement:true}),
+    thren: Object.freeze({id:'thren',family:'behaviour',spokenName:'Thren',glyphId:'thren',translation:'Revolve',description:'Carry a working around its centre',discovery:'edric',requiresAttunement:true}),
     veyra: Object.freeze({id:'veyra',family:'essence',spokenName:'Veyra',translation:'Life',discovery:'gardener',requiresAttunement:true}),
     veyth: Object.freeze({id:'veyth',family:'behaviour',spokenName:'Veyth',translation:'Grow',discovery:'gardener',requiresAttunement:true}),
     kyren: Object.freeze({id:'kyren',family:'behaviour',spokenName:'Kyren',translation:'Seek',discovery:'maeron',requiresAttunement:true}),
-    vanyr: Object.freeze({id:'vanyr',family:'essence',spokenName:'Vanyr',translation:'Steam',discovery:'forge-vane',requiresAttunement:true})
+    vanyr: Object.freeze({id:'vanyr',family:'essence',spokenName:'Vanyr',translation:'Steam',discovery:'forge-vane',requiresAttunement:true,projectile:'STEAM'}),
+    aeris: Object.freeze({id:'aeris',family:'essence',spokenName:'Aeris',translation:'Air',discovery:'anwen',requiresAttunement:true,projectile:'AIR'}),
+    dhor: Object.freeze({id:'dhor',family:'essence',spokenName:'Dhor',translation:'Earth',discovery:'edric',requiresAttunement:true,projectile:'EARTH'}),
+    nyris: Object.freeze({id:'nyris',family:'essence',spokenName:'Nyris',translation:'Ice',discovery:'frost-trough',requiresAttunement:true,projectile:'ICE'}),
+    voldhar: Object.freeze({id:'voldhar',family:'essence',spokenName:'Voldhar',translation:'Magma',discovery:'stone-mould',requiresAttunement:true,projectile:'MAGMA'})
   });
 
   // Aim may supply a property-qualified selection for an omitted designation.
@@ -331,17 +337,49 @@
       modifiers.push(word.id);wordIds.push(word.id);cursor++;
     }
     const magnitude=scale(modifiers,'essence');
-    if(['vael','nyr','vanyr'].includes(essence.id)){
-      const behaviour=read('behaviour','Draev (Launch) or Velis (Restore)');
+    const nextWord=tokens[cursor]?.toLowerCase?.();
+    const ringGroup=nextWord?.match(/^\(([^()]+)\)$/)?.[1].trim().split(/\s+/);
+    if(['cyr','thren'].includes(nextWord)||ringGroup?.at(-1)==='cyr'||essence.id==='vael'&&nextWord==='kaer'){
+      if(essence.id!=='vael')fail('unsupported-form','The ring lesson currently supports Vael (Fire).');
+      let formMagnitude=scale([],'form');
+      const explicitForm=nextWord==='cyr'||ringGroup?.at(-1)==='cyr';
+      if(ringGroup){
+        const modifiers=ringGroup.slice(0,-1);
+        if(!modifiers.length||modifiers.some(id=>aethariWords[id]?.family!=='modifier'))fail('invalid-form','Use Cyr, or group its modifier as (Ghar Cyr).');
+        formMagnitude=scale(modifiers,'form');wordIds.push(...ringGroup);cursor++;
+      }else if(explicitForm)read('form','Cyr (Ring)');
+      let revolved=false,bound=false;
+      for(let i=0;i<2&&cursor<tokens.length;i++){
+        const id=currentWord().id;
+        if(id==='thren'&&!revolved){read('behaviour','Thren (Revolve)');revolved=true;}
+        else if(id==='kaer'&&!bound){
+          read('behaviour','Kaer (Bind)');
+          if(read('designation','Sae (Self)').id!=='sae')fail('incompatible-word','Bind this ring to Sae (Self).',cursor-1);
+          bound=true;
+        }else break;
+      }
+      if(!revolved)fail('missing-word','Add Thren (Revolve) to set the ring in motion.');
+      const sustained=cursor<tokens.length&&currentWord().id==='aev';
+      if(sustained){
+        if(!bound)fail('incompatible-word','Add Kaer Sae before Aev to sustain a bound ring.');
+        read('upkeep','Aev (Sustain)');
+      }
+      if(cursor<tokens.length)fail('incompatible-word','End the ring after its motion, anchor and upkeep.');
+      return {schemaVersion:1,wordIds,inferredWordIds:explicitForm?[]:['cyr'],translation:bound?'Revolve a ring of fire that follows you.':'Revolve a ring of fire around your casting position.',
+        form:{id:'cyr',magnitude:formMagnitude},anchor:bound?'self':'cast-point',recipient:null,filter:null,
+        operations:[{id:'revolve',essenceId:'vael',resource:'HEAT',magnitude,sustained}],children:[]};
+    }
+    if(essence.projectile){
+      const behaviour=read('behaviour',essence.id==='vael'?'Draev (Launch) or Velis (Restore)':'Draev (Launch)');
       const restore=essence.id==='vael'&&behaviour.id==='velis';
       if(!restore&&behaviour.id!=='draev')fail('incompatible-word',`Use Draev to launch ${essence.translation.toLowerCase()}.`,cursor-1);
       const designation=read('designation','Tov (Selected object)');
       if(designation.id!=='tov')fail('misplaced-word','End the working with Tov (Selected object).',cursor-1);
-      const canSeek=!restore&&essence.id!=='vanyr';
+      const canSeek=!restore&&essence.seeking;
       const seek=canSeek&&cursor<tokens.length&&currentWord().id==='kyren';
       if(seek)read('behaviour','Kyren (Seek)');
       if(cursor<tokens.length)fail('misplaced-word',canSeek?'After the target, only Kyren (Seek) fits here.':'This working ends after the selected object.');
-      const resource=({vael:'HEAT',nyr:'WATER',vanyr:'STEAM'})[essence.id];
+      const resource=essence.projectile;
       return {schemaVersion:1,wordIds,inferredWordIds:[],translation:restore?'Revive dormant embers.':`Launch a short${seek?' seeking':''} bolt of ${essence.translation.toLowerCase()}.`,recipient:{selection:'aim',kind:'object'},operations:[{id:restore?'revive-embers':'bolt',resource,magnitude,seek}],children:[]};
     }
     if(essence.id==='luma'){
@@ -362,8 +400,7 @@
       if(cursor<tokens.length)fail('misplaced-word','End the light working after its anchor and upkeep.');
       return {schemaVersion:1,wordIds,inferredWordIds:[],translation:'Create a sphere of light that follows you.',form:{id:'orbis',magnitude:formMagnitude},anchor:'self',recipient:null,filter:null,operations:[{id:'illuminate',essenceId:'luma',magnitude,sustained}],children:[]};
     }
-    const next=tokens[cursor]?.toLowerCase?.();
-    if(essence.id==='veyra'||next==='roth'){
+    if(essence.id==='veyra'||nextWord==='roth'){
       const growth=essence.id==='veyra';
       const expected=growth?'veyth':'roth',action=read('behaviour',growth?'Veyth (Grow)':'Roth (Rotate)');
       if(action.id!==expected)fail('incompatible-word','Choose the matching behaviour for this essence.',cursor-1);

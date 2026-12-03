@@ -37,9 +37,17 @@ export function furnishBookRoom(room,b,addBarrier){
  }
  function rug(x,z,width,depth,color){
   const runner=new T.Group();runner.position.set(x,.10,z);room.add(runner);
-  box(runner,color,0,0,0,width,.026,depth);
-  for(const side of [-1,1])box(runner,0xc0a47a,0,.013,side*(depth/2-.12),width-.13,.012,.075);
-  for(const side of [-1,1])box(runner,0xa28665,side*(width/2-.17),.013,0,.045,.012,depth-.23);
+  const cloth=(shade,...size)=>{const piece=box(runner,shade,...size);piece.material=paintedMaterial(shade,'cloth');piece.castShadow=false;return piece;};
+  cloth(color,0,0,0,width,.026,depth);
+  for(const side of [-1,1]){
+   cloth(0xc0a47a,0,.013,side*(depth/2-.12),width-.13,.012,.075);
+   cloth(0xa28665,side*(width/2-.17),.013,0,.045,.012,depth-.23);
+   for(let i=0;i<7;i++)cloth(0xb29a72,(i-3)*width/7,.007,side*(depth/2+.026),.028,.009,.092);
+  }
+  for(const z of [-depth*.29,0,depth*.29]){
+   cloth(0xa37f63,0,.016,z,.23,.011,.23).rotation.y=Math.PI/4;
+   cloth(color,0,.022,z,.115,.008,.115).rotation.y=Math.PI/4;
+  }
  }
  function rack(x,z,width,stock){
   wood(0x5b4436,x,.83,z,width,1.55,.30);
@@ -72,6 +80,11 @@ export function furnishBookRoom(room,b,addBarrier){
    bench(-2.6,-1.32,2.25,1.05,.94);bench(-2.72,-.15,1.7,.55);
    for(let i=0;i<4;i++)tube(room,[0xc5a866,0x849884][i%2],-3.25+i*.44,1.10,-1.28,.095,.19);
    rug(.21,.64,1.9,4,0x813f44);rack(-.05,back+.49,1.42,'jugs');
+   bench(right-.92,2.14,1.22,.88,.84);
+   const folded=box(room,0x917452,right-.92,.916,2.14,.54,.034,.54);
+   folded.material=paintedMaterial(0xa79069,'cloth');folded.rotation.y=.19;
+   tube(room,0xbda873,right-1.14,1.04,2.11,.093,.21);
+   chest(left+.82,2.66,.91);
    break;
   case 'smith':
    bench(left+1.88,back+.78,2.62,.8,.88);

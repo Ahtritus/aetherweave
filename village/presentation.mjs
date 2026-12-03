@@ -13,16 +13,30 @@ const fragment = `
  uniform sampler2D depthMap;
  uniform vec2 texel;
  uniform float depthSpan;
+ uniform vec2 cameraPlanes;
+ uniform bool perspective;
+ float sceneDepth(vec2 uv){
+  float depth=texture2D(depthMap,uv).r;
+  if(!perspective)return depth*depthSpan;
+  return cameraPlanes.x*cameraPlanes.y/(cameraPlanes.y-depth*depthSpan);
+ }
  // Opposed samples cancel a continuous slope and pick up nearby concavities.
  float contactShade(vec2 uv,vec2 offset,float center){
-  float a=(center-texture2D(depthMap,uv+offset).r)*depthSpan;
-  float b=(center-texture2D(depthMap,uv-offset).r)*depthSpan;
+  float a=center-sceneDepth(uv+offset);
+  float b=center-sceneDepth(uv-offset);
   return smoothstep(.025,.32,a+b)*(1.-smoothstep(.45,1.2,max(abs(a),abs(b))));
  }
  uniform vec2 cameraRemainder;
  uniform vec2 rushDirection;
  uniform float rush;
  varying vec2 screenUv;
+
+ // Flat central texels with a short ramp retain painted edges when resampled.
+ vec2 paintedUv(vec2 uv){
+  vec2 pix=uv/texel-.5;
+  vec2 fraction=smoothstep(vec2(.21),vec2(.79),fract(pix));
+  return (floor(pix)+fraction+.5)*texel;
+ }
 
  void main() {
   vec2 pixel = screenUv - 0.5;
@@ -34,37 +48,78 @@ const fragment = `
    sampleUv += wake * (edge * rush);
   }
 
-  vec3 color = texture2D(world, sampleUv).rgb;
+  vec3 color = texture2D(world, paintedUv(sampleUv)).rgb;
   if (rush > 0.0) {
    vec2 fringe = (pixel * 0.012 + rushDirection * 0.003) * (edge * rush);
    color.r = texture2D(world, sampleUv + fringe).r;
    color.b = texture2D(world, sampleUv - fringe).b;
    color += vec3(0.07, 0.13, 0.15) * (edge * edge * rush);
   }
-  float depth=texture2D(depthMap,sampleUv).r;
+  float depth=sceneDepth(sampleUv);
   float contact=contactShade(sampleUv,texel*vec2(3.,2.),depth)
                +contactShade(sampleUv,texel*vec2(-2.,3.),depth);
-  color*=1.-contact*vec3(.07,.063,.045);
+  color*=1.-contact*vec3(.12,.101,.08);
   float luminance = dot(color, vec3(.2126, .7152, .0722));
   // Tint reflected light gently while preserving the hue of each material.
-  float shade = 1.0 - smoothstep(.025, .26, luminance);
-  color *= mix(vec3(1.03, 1.01, .98), vec3(.83, .93, 1.08), shade);
+  float shade = 1.0 - smoothstep(.024, .30, luminance);
+  color *= mix(vec3(1.033, 1.018, .98), vec3(.88, .96, 1.08), shade);
+  color *= 1.-edge*.045;
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }
 `;
 
+const detailTiers=[.58,.76,.9,1];
+
+export function frameDetail(){
+ let tier=detailTiers.length-1,average=16.7,last,slow=0,spare=0;
+ return {
+  get detail(){return detailTiers[tier];},
+  sample(now){
+   const elapsed=now-last;last=now;
+   if(!Number.isFinite(elapsed)||elapsed<=0||elapsed>125){slow=spare=0;return false;}
+   average+=.075*(Math.min(elapsed,50)-average);
+   slow=average>21?slow+1:0;
+   spare=average<15.5?spare+1:0;
+   if(slow>=42&&tier>0){tier--;slow=spare=0;return true;}
+   if(spare>=240&&tier<detailTiers.length-1){tier++;slow=spare=0;return true;}
+   return false;
+  }
+ };
+}
+
+export function frameReadings(){
+ const history=new Float32Array(7200);
+ let count=0,write=0,previous;
+ return {
+  sample(now){
+   const elapsed=now-previous;previous=now;
+   if(!(elapsed>0&&elapsed<=1000))return;
+   history[write]=elapsed;write=(write+1)%history.length;
+   count=Math.min(count+1,history.length);
+  },
+  read(){
+   if(!count)return null;
+   const ordered=history.slice(0,count).sort();
+   const mean=ordered.reduce((sum,value)=>sum+value,0)/count;
+   return {fps:1000/mean,p95:ordered[Math.ceil(count*.95)-1],seconds:mean*count/1000,frames:count};
+  }
+ };
+}
+
 export function createPresentation(renderer) {
  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+ const halfFloat=renderer.extensions.has('EXT_color_buffer_float')&&renderer.extensions.has('OES_texture_float_linear');
  const target = new T.WebGLRenderTarget(1, 1, {
-  type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
-  minFilter: T.NearestFilter,
-  magFilter: T.NearestFilter
+  type: halfFloat ? T.HalfFloatType : T.UnsignedByteType,
+  minFilter: T.LinearFilter,
+  magFilter: T.LinearFilter
  });
  target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const uniforms = {
   depthMap: {value:target.depthTexture},depthSpan:{value:1},texel:{value:new T.Vector2()},
+  cameraPlanes: {value:new T.Vector2()},perspective:{value:false},
   world: { value: target.texture },
   cameraRemainder: { value: new T.Vector2() },
   rushDirection: { value: new T.Vector2() },
@@ -76,44 +131,72 @@ export function createPresentation(renderer) {
  const output = new T.Scene();
  const screenCamera = new T.Camera();
  const right = new T.Vector3(), up = new T.Vector3(), correction = new T.Vector3();
+ const budget=frameDetail();let width=1,height=1;
+ renderer.shadowMap.autoUpdate=false;
+ let shadowScene,shadowTime=-Infinity;
+ const profiler=new URLSearchParams(location.search).has('profile');
+ const readings=profiler?frameReadings():null;
+ let readout,readAt=0;
+ if(profiler){
+  readout=document.createElement('output');readout.id='renderProfile';
+  document.getElementById('view').append(readout);renderer.info.autoReset=false;
+ }
  output.add(screen);
- renderer.domElement.classList.add('pixel-view');
+ function resizeTarget(){
+  const scale=Math.min(devicePixelRatio||1,1440/width,900/height)*budget.detail;
+  const columns=Math.max(1,Math.round(width*scale)),rows=Math.max(1,Math.round(height*scale));
+  target.setSize(columns,rows);uniforms.texel.value.set(1/columns,1/rows);
+ }
 
  return {
   get reducedMotion() { return reducedMotion.matches; },
-  dispose() {target.dispose();screen.geometry.dispose();material.dispose();},
-  resize(width, height) {
-   const scale = Math.min(devicePixelRatio || 1, 960 / width, 720 / height);
-   const columns = Math.max(1, Math.round(width * scale));
-   const rows = Math.max(1, Math.round(height * scale));
-   target.setSize(columns, rows);
-   uniforms.texel.value.set(1/columns,1/rows);
+  get detail(){return budget.detail;},
+  dispose() {readout?.remove();target.dispose();screen.geometry.dispose();material.dispose();},
+  resize(nextWidth,nextHeight) {
+   width=nextWidth;height=nextHeight;resizeTarget();
    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, 1200 / height));
    renderer.setSize(width, height, false);
   },
-  render(scene, camera, rush, direction, heading) {
+  render(scene, camera, rush, direction, heading,now) {
+   if(budget.sample(now))resizeTarget();
+   readings?.sample(now);
+   if(profiler)renderer.info.reset();
+   const shadowInterval=budget.detail<.9?32:15;
+   if(scene!==shadowScene||now===undefined||now-shadowTime>=shadowInterval){
+    renderer.shadowMap.needsUpdate=true;shadowScene=scene;shadowTime=now??-Infinity;
+   }
    uniforms.depthSpan.value=camera.far-camera.near;
+   uniforms.cameraPlanes.value.set(camera.near,camera.far);
+   uniforms.perspective.value=!!camera.isPerspectiveCamera;
    uniforms.rush.value = reducedMotion.matches ? 0 : rush;
    uniforms.rushDirection.value.set(
     -Math.cos(heading) * direction.x + Math.sin(heading) * direction.z,
     0.45 * (Math.sin(heading) * direction.x + Math.cos(heading) * direction.z)
    );
    // Move the scene on whole virtual pixels, then restore the fractional motion in the composite.
-   right.setFromMatrixColumn(camera.matrixWorld, 0);
-   up.setFromMatrixColumn(camera.matrixWorld, 1);
-   const width = camera.right - camera.left, height = camera.top - camera.bottom;
-   const dx = width / target.width, dy = height / target.height;
-   const x = camera.position.dot(right) / dx, y = camera.position.dot(up) / dy;
-   const rx = x - Math.round(x), ry = y - Math.round(y);
-   uniforms.cameraRemainder.value.set(rx / target.width, ry / target.height);
-   correction.copy(right).multiplyScalar(rx * dx).addScaledVector(up, ry * dy);
-   camera.position.sub(correction);
+   correction.set(0,0,0);
+   uniforms.cameraRemainder.value.set(0,0);
+   if(camera.isOrthographicCamera){
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    up.setFromMatrixColumn(camera.matrixWorld, 1);
+    const width = camera.right - camera.left, height = camera.top - camera.bottom;
+    const dx = width / target.width, dy = height / target.height;
+    const x = camera.position.dot(right) / dx, y = camera.position.dot(up) / dy;
+    const rx = x - Math.round(x), ry = y - Math.round(y);
+    uniforms.cameraRemainder.value.set(rx / target.width, ry / target.height);
+    correction.copy(right).multiplyScalar(rx * dx).addScaledVector(up, ry * dy);
+    camera.position.sub(correction);
+   }
    renderer.setRenderTarget(target);
    renderer.render(scene, camera);
    renderer.setRenderTarget(null);
-   camera.position.add(correction);
-   camera.updateMatrixWorld();
+   if(camera.isOrthographicCamera){camera.position.add(correction);camera.updateMatrixWorld();}
    renderer.render(output, screenCamera);
+   if(profiler&&now>=readAt){
+    const reading=readings.read(),{calls,triangles}=renderer.info.render;
+    if(reading)readout.textContent=`${reading.fps.toFixed(1)} fps · p95 ${reading.p95.toFixed(1)} ms · ${reading.seconds.toFixed(1)} s · ${reading.frames} frames\n${target.width} × ${target.height} · ${calls} draws · ${triangles.toLocaleString()} tris · ${reducedMotion.matches?'reduced motion':'normal motion'}`;
+    readAt=now+1000;
+   }
   }
  };
 }

@@ -10,10 +10,19 @@ export function enteredBuilding(shells,player,current){
  return shells.find(({b})=>insideFootprint(b,player,-.10))??null;
 }
 
+export function doorwayMarker(building,player){
+ const front=building.z+building.d/2,back=building.z-building.d/2;
+ const side=player.x<building.x?-1:1,sideDistance=Math.abs(player.x-building.x);
+ if(player.z>=front+.75||player.z>=front-.1&&sideDistance<building.w/2)return {name:building.name+' door',x:building.x,z:front+.55,y:-.95};
+ const x=building.x+side*(building.w/2+1.35);
+ const aroundBack=player.z<back-.55&&sideDistance<building.w/2+.85;
+ return {name:building.name+' path',x,z:aroundBack?back-1.1:front+1.7,y:-1.75};
+}
+
 export function setupInteriors(street){
  const scene=new T.Scene();scene.background=new T.Color(0x29251e);
  const light=new T.DirectionalLight(0xffe5bb,1.55);light.castShadow=true;
- light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.023;
+ light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.023;light.shadow.radius=3.2;
  Object.assign(light.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:32});
  light.shadow.camera.updateProjectionMatrix();
  const fill=new T.HemisphereLight(0xe4d9c5,0x635246,1.45);

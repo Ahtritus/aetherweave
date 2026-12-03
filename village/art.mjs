@@ -1,5 +1,6 @@
 import * as T from '../node_modules/three/build/three.module.js';
 import {paintSurface,surfaceSeed} from './brush-profiles.mjs';
+import {foliageBand,grassWind,movingLeaves,windFor} from './vegetation.mjs';
 import {random} from './world.mjs';
 const mats=new Map(),textures=new Map();
 const outline=new T.Shape();outline.moveTo(-.44,-.48);outline.lineTo(.44,-.48);outline.quadraticCurveTo(.48,-.48,.48,-.44);outline.lineTo(.48,.44);outline.quadraticCurveTo(.48,.48,.44,.48);outline.lineTo(-.44,.48);outline.quadraticCurveTo(-.48,.48,-.48,.44);outline.lineTo(-.48,-.44);outline.quadraticCurveTo(-.48,-.48,-.44,-.48);
@@ -55,14 +56,14 @@ const oak=0x715342,stone=0xbab09e,plaster=0xe3cfb4;
 function textured(mesh,color,kind){mesh.material=paintedMaterial(color,kind);return mesh;}
 function beam(g,a,b,r=.1,color=oak){const from=new T.Vector3(...a),to=new T.Vector3(...b),v=to.clone().sub(from);const m=new T.Mesh(cyl,paintedMaterial(color,'wood'));m.scale.set(r,v.length(),r);m.position.copy(from.add(to).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());m.castShadow=true;g.add(m);return m;}
 function archShape(width,height){const s=new T.Shape(),r=width/2,y=height-r;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,y);s.absarc(0,y,r,0,Math.PI,false);s.closePath();return s;}
-function window(g,x,y,z,rot=0){
- const group=new T.Group();group.position.set(x,y,z);group.rotation.y=rot;g.add(group);
+function window(g,x,y,z,rot=0,shallow=false){
+ const group=new T.Group();group.position.set(x,y,z);group.rotation.y=rot;group.scale.z=shallow ? .44 : 1;g.add(group);
  const frame=new T.Mesh(new T.ExtrudeGeometry(archShape(1.1,1.55),{depth:.14,bevelEnabled:true,bevelSize:.04,bevelThickness:.03,bevelSegments:1,steps:1,curveSegments:10}),paintedMaterial(oak,'wood'));group.add(frame);
  const pane=new T.Mesh(new T.ShapeGeometry(archShape(.84,1.32)),new T.MeshStandardMaterial({color:0xd8ab57,emissive:0xcf8b32,emissiveIntensity:.77,roughness:.7}));pane.position.set(0,.08,.18);group.add(pane);
  box(group,0x876039,0,.65,.23,.065,1.18,.065);box(group,0x876039,0,.63,.23,.8,.06,.06);
  for(const side of [-1,1]){const shutter=textured(box(group,0x476c71,side*.73,.55,.08,.32,1.15,.12),0x476c71,'wood');shutter.rotation.y=side*.22;}
  textured(box(group,0x765132,0,-.03,.28,1.45,.15,.47),0x765132,'wood');
- for(let i=0;i<4;i++)round(group,[0x6e9055,0x7a9d52,0xa595bc,0xe6c47a][i],-.5+i*.33,.1,.33,.17,.16,.16);
+ if(!shallow)for(let i=0;i<4;i++)round(group,[0x6e9055,0x7a9d52,0xa595bc,0xe6c47a][i],-.5+i*.33,.1,.33,.17,.16,.16);
 }
 function banner(g,x,y,z,color){
  const shape=new T.Shape();shape.moveTo(-.43,0);shape.lineTo(.43,0);shape.lineTo(.37,-1.2);shape.lineTo(0,-1.55);shape.lineTo(-.37,-1.2);shape.closePath();
@@ -70,7 +71,7 @@ function banner(g,x,y,z,color){
  beam(g,[x-.55,y+.08,z],[x+.55,y+.08,z],.045,0xc3a354);
  const emblem=new T.Mesh(new T.CircleGeometry(.14,4),new T.MeshStandardMaterial({color:0xf4d88d,side:T.DoubleSide}));emblem.position.set(x,y-.57,z+.02);emblem.rotation.z=Math.PI/4;g.add(emblem);
 }
-export function house(g,b,{book=false}={}){
+export function house(g,b,{book=false,shallow={}}={}){
  const {w,d}=b,h=b.id==='manor'?4.7:3.75,rise=b.id==='guild'?3.9:3.3;
  const shell=new T.Group(),roomFrame=new T.Group();g.add(shell);
  textured(box(g,stone,0,.03,0,w,.08,d),stone,'stone');
@@ -93,10 +94,10 @@ export function house(g,b,{book=false}={}){
   for(const z of [-d/2,0,d/2])beam(shell,[side*w/2,.2,z],[side*(w/2+.05),h,z],.14);
   beam(shell,[side*w/2,h-.12,-d/2],[side*w/2,h-.12,d/2],.16);
   textured(box(shell,plaster,side*(half/2+.825),h/2,d/2,half,h,.24),plaster,'plaster');
-  window(shell,side*(w/2+ .16),1.25,0,side*Math.PI/2);
+  window(shell,side*(w/2+ .16),1.25,0,side*Math.PI/2,side<0?shallow.west:shallow.east);
  }
  textured(box(shell,plaster,0,h/2,-d/2,w,h,.28),plaster,'plaster');textured(box(roomFrame,stone,0,.22,-d/2,w,.44,.28),stone,'stone');
- for(const side of [-1,1]){window(shell,side*w*.27,1.15,-d/2-.16,Math.PI);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
+ for(const side of [-1,1]){window(shell,side*w*.27,1.15,-d/2-.16,Math.PI,shallow.back);beam(shell,[side*w*.46,.2,-d/2-.16],[side*w*.46,h,-d/2-.16],.13);}
  textured(box(shell,plaster,0,h-.55,d/2,1.8,1.1,.25),plaster,'plaster');
  // A genuine arched opening, with a matching walkable doorway.
  for(const side of [-1,1])for(let i=0;i<4;i++)textured(box(shell,stone,side*.98,.24+i*.45,d/2+.09,.3,.43,.34),stone,'stone');
@@ -105,7 +106,7 @@ export function house(g,b,{book=false}={}){
   const voussoir=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.3,bevelEnabled:false,curveSegments:2}),paintedMaterial(i%2?stone:0xc9ba97,'stone'));voussoir.position.z=d/2-.06;shell.add(voussoir);
  }
  for(const side of [-1,1]){
-  const x=side*(half/2+.825);window(shell,x,1.15,d/2+.16);
+  const x=side*(half/2+.825);window(shell,x,1.15,d/2+.16,0,shallow.front);
   beam(shell,[side*.94,.12,d/2+.15],[side*(w/2-.13),h-.2,d/2+.15],.095);
   beam(shell,[side*(w/2-.1),.15,d/2+.15],[side*(w/2-.1),h,d/2+.15],.15);
   for(let i=0;i<Math.ceil(w/2);i++)textured(box(shell,i%2?0xb9ac8b:0xc8b995,side*(1.26+i*.77),.26,d/2+.18,.73,.43,.36),stone,'stone');
@@ -160,69 +161,64 @@ export function terrain(scene,r){
  const flowers=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),paintedMaterial(0xffffff),220),m=new T.Object3D();
  for(let i=0;i<flowers.count;i++){const x=(r()-.5)*85,z=(r()-.5)*70;m.position.set(x,.11,z);m.scale.set(.09,.12,.09);if(Math.abs(x)<3||Math.abs(z)<3||Math.abs(x)<24&&Math.abs(z)<20)m.scale.setScalar(0);m.updateMatrix();flowers.setMatrixAt(i,m.matrix);flowers.setColorAt(i,new T.Color(i%4?0x6b864c:0xc2a2d3));}scene.add(flowers);return land;
 }
-export function meadowGrass(scene,r,groundWaves,keepClear=()=>false){
- const vertices=[];
+export function meadowGrass(scene,r,groundWaves,keepClear=()=>false,layout){
+ const vertices=[],bladeColors=[],indices=[];
  for(let blade=0;blade<5;blade++){
-  const x=(r()-.5)*.33,z=(r()-.5)*.28,w=.024+r()*.024,h=.26+r()*.42;
+  const x=(r()-.5)*.33,z=(r()-.5)*.28,w=.019+r()*.023,h=.21+r()*.42;
   const angle=blade*2.399963,dx=Math.cos(angle)*w,dz=Math.sin(angle)*w;
-  const tipX=x+Math.cos(angle+.6)*.15,tipZ=z+Math.sin(angle+.6)*.15;
-  vertices.push(x-dx,0,z-dz,x+dx,0,z+dz,tipX,h,tipZ);
+  const leanX=Math.cos(angle+.6)*.17,leanZ=Math.sin(angle+.6)*.17;
+  const start=vertices.length/3;
+  vertices.push(x-dx,0,z-dz,x+dx,0,z+dz,x-dx*.57+leanX*.34,h*.57,z-dz*.57+leanZ*.34,
+   x+dx*.57+leanX*.34,h*.57,z+dz*.57+leanZ*.34,x+leanX,h,z+leanZ);
+  bladeColors.push(.43,.54,.51,.49,.59,.50,.79,.93,.70,.72,.87,.62,1.15,1.15,.81);
+  indices.push(start,start+1,start+2,start+1,start+3,start+2,start+2,start+3,start+4);
  }
  const geometry=new T.BufferGeometry();
- geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
- geometry.computeVertexNormals();
- const bladeColors=[];
- for(let i=0;i<vertices.length/9;i++)bladeColors.push(.48,.58,.48, .48,.58,.48, 1.12,1.08,.84);
- geometry.setAttribute('color',new T.Float32BufferAttribute(bladeColors,3));
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);
+ geometry.setAttribute('color',new T.Float32BufferAttribute(bladeColors,3));geometry.computeVertexNormals();
  const material=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:1,vertexColors:true});
  material.onBeforeCompile=shader=>{
-  shader.uniforms.groundWaves={value:groundWaves};
   // Thin grass transmits sky light on both faces, especially at the tips.
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
    '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.78));');
-  shader.vertexShader=`uniform vec4 groundWaves[${groundWaves.length}];\n`+shader.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   vec2 stem = instanceMatrix[3].xz;
-   vec2 bend = vec2(0.0);
-   for (int i = 0; i < ${groundWaves.length}; i++) {
-    vec4 wave = groundWaves[i];
-    vec2 away = stem - wave.xy;
-    float distanceToCenter = length(away);
-    float front = 1.0 - smoothstep(0.02, 0.65, abs(distanceToCenter - wave.z));
-    bend += away / max(0.01, distanceToCenter) * front * wave.w;
-   }
-   vec2 localX = instanceMatrix[0].xz;
-   vec2 localZ = instanceMatrix[2].xz;
-   transformed.xz += vec2(dot(bend, localX) / dot(localX, localX),
-                         dot(bend, localZ) / dot(localZ, localZ)) * position.y * position.y * 0.82;
-  `);
+  grassWind(shader,windFor(scene),groundWaves);
  };
- const transform=new T.Object3D(),color=new T.Color();
- function patch(cx,cz,width,depth,count,forest){
+ const transform=new T.Object3D(),color=new T.Color(),patches=[];
+ function patch(cx,cz,width,depth,count,forest,common=false){
   const grass=new T.InstancedMesh(geometry,material,count);
   let written=0;
   const shades=forest?[0x405f4d,0x516f58,0x7d8560,0x476966]:[0x6c804c,0x82935a,0xa08d59,0x607d66];
   for(let i=0;i<count;i++){
    const x=cx+(r()-.5)*width,z=cz+(r()-.5)*depth;
-   if(count>5000&&Math.min(Math.abs(z-1.65*Math.sin(x*.24)),Math.abs(x-1.65*Math.sin(z*.24)))<.65+r()*.55)continue;
+   if(common&&Math.min(Math.abs(z-1.65*Math.sin(x*.24)),Math.abs(x-1.65*Math.sin(z*.24)))<.7+r()*.55)continue;
+   const drift=.44+.29*Math.sin(x*.81+Math.cos(z*.52))+.24*Math.sin(z*1.17);
+   if(r()>drift+.25||keepClear(x,z))continue;
    const size=.42+r()*.64;
    transform.position.set(x,.012,z);
    transform.rotation.y=r()*Math.PI*2;
    transform.scale.set(size,(forest?.95:.63)*size,size);
-   if(keepClear(x,z))continue;
    transform.updateMatrix();
    grass.setMatrixAt(written,transform.matrix);
    grass.setColorAt(written++,color.setHex(shades[i%shades.length]));
   }
-  grass.count=written;grass.receiveShadow=true;
-  scene.add(grass);
+  grass.count=written;grass.receiveShadow=true;grass.computeBoundingSphere();
+  if(grass.boundingSphere)grass.boundingSphere.radius+=.9;
+  scene.add(grass);patches.push({grass,cx,cz,count:written,band:2});
  }
- patch(0,0,31,31,18000,true);
- for(const [x,z] of [[-6,-9],[8,-12],[-21,5],[23,4]])patch(x,z,3.8,2.8,65,false);
- for(const x of [53,63,73,83,93]){
-  patch(x,-5.75,8,4.4,180,true);
-  patch(x,12.8,8,3.8,135,true);
+ if(layout){for(const area of layout)patch(...area);}
+ else{
+  for(let x=-16;x<=16;x+=8)for(let z=-16;z<=16;z+=8)patch(x,z,8,8,750,true,true);
+  for(const [x,z] of [[-6,-9],[8,-12],[-21,5],[23,4],[33,18],[38,8],[38,-12]])patch(x,z,4,3,120,false);
+  for(let x=53;x<=123;x+=10){patch(x,-5.75,8,4.4,260,true);patch(x,12.8,8,3.8,200,true);}
  }
+ return (camera,detail)=>{
+  for(const patch of patches){
+   const distance=Math.hypot(patch.cx-camera.x,patch.cz-camera.z,camera.y*.35);
+   patch.band=foliageBand(distance,patch.band,detail);
+   patch.grass.visible=patch.band>0;
+   patch.grass.count=patch.band===2?patch.count:Math.ceil(patch.count*.28);
+  }
+ };
 }
 export function riverbank(scene,addBarrier,x,z,width,depth,height){
  const geometry=new T.PlaneGeometry(width,depth,32,24).rotateX(-Math.PI/2);
@@ -248,14 +244,53 @@ export function riverbank(scene,addBarrier,x,z,width,depth,height){
  scene.add(bank);
  addBarrier(x,z,width*.61,depth*.56);
 }
+
+function weatheredSurface(geometry,phase,amount){
+ const p=geometry.getAttribute('position');
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const broad=Math.sin(x*3.3-z*3.6+phase)*Math.cos(y*4.6+phase*.57);
+  const small=Math.sin(x*8.7+y*8.1+z*8.4+phase);
+  const scale=1+amount*(broad*.68+small*.32);
+  p.setXYZ(i,x*scale,y*scale,z*scale);
+ }
+ geometry.computeVertexNormals();geometry.computeBoundingBox();
+ return geometry;
+}
+
+const stoneShapes=[.31,2.95,4.72].map(phase=>weatheredSurface(new T.SphereGeometry(1,11,7),phase,.32));
+export function groundStones(scene,rows,seed){
+ const poses=new T.Object3D(),shade=new T.Color(),rng=random(seed);
+ const colors=[0x757d70,0x9b9687,0x6a736f,0x7b786b,0x8b8d85];
+ const groups=stoneShapes.map(()=>[]);
+ for(const row of rows)groups[Math.floor(rng()*groups.length)].push(row);
+ for(const [variant,group] of groups.entries()){
+  if(!group.length)continue;
+  const mesh=new T.InstancedMesh(stoneShapes[variant],paintedMaterial(0xffffff,'slate'),group.length);
+  mesh.castShadow=mesh.receiveShadow=true;
+  for(const [i,{x,y,z,w,h,d,color}] of group.entries()){
+   poses.position.set(x,y,z);poses.scale.set(w,h,d);
+   poses.rotation.set((rng()-.5)*.22,rng()*Math.PI*2,(rng()-.5)*.25);
+   poses.updateMatrix();mesh.setMatrixAt(i,poses.matrix);
+   shade.setHex(color??colors[Math.floor(rng()*colors.length)]).multiplyScalar(.89+rng()*.25);
+   mesh.setColorAt(i,shade);
+  }
+  mesh.computeBoundingSphere();scene.add(mesh);
+ }
+}
+
+export const leafMarksPerTree=156;
 export function woods(scene,rows){
  const leaves=paintedMaterial(0xffffff,'foliage').clone();leaves.flatShading=false;
- const needles=new T.LatheGeometry([[0,-.45],[.67,-.46],[1,-.34],[.79,-.17],[.62,.02],[.38,.27],[.14,.51],[0,.61]].map(([x,y])=>new T.Vector2(x,y)),14);
- const bark=new T.CylinderGeometry(.55,1,1,12),broadleaf=new T.IcosahedronGeometry(1,2),m=new T.Object3D(),color=new T.Color();
+ movingLeaves(leaves,windFor(scene),false);
+ const needles=weatheredSurface(new T.LatheGeometry([[0,-.45],[.61,-.48],[1,-.34],[.79,-.17],[.62,.02],[.38,.27],[.14,.51],[0,.61]].map(([x,y])=>new T.Vector2(x,y)),14),2.1,.19);
+ const bark=new T.CylinderGeometry(.47,1,1,12),broadleaf=weatheredSurface(new T.SphereGeometry(1,15,11),.6,.24),m=new T.Object3D(),color=new T.Color();
+ const canopyBounds=[],partBounds=new T.Box3(),details=[];
+ broadleaf.computeBoundingBox();needles.computeBoundingBox();
  const set=(mesh,i,x,y,z,w,h,d,rotation=0)=>{m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.set(0,rotation,0);m.updateMatrix();mesh.setMatrixAt(i,m.matrix);};
  const groves=new Map();
  for(const tree of rows){
-  const key=Math.floor(tree.x/30)+','+Math.floor(tree.z/30);
+  const key=Math.floor(tree.x/24)+','+Math.floor(tree.z/24);
   if(!groves.has(key))groves.set(key,[]);
   groves.get(key).push(tree);
  }
@@ -270,42 +305,60 @@ export function woods(scene,rows){
   const pine=pineCount?add(needles,leaves,pineCount*3):null;
   // Broken canopy edges catch the sun as individual leaf clusters. Batch the
   // marks per grove so a wood costs one extra draw call at any tree count.
-  const dabCount=84;
+  const dabCount=leafMarksPerTree;
   const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute([-.9,0,0, .15,.3,.45, 1,.12,0, .1,-.16,-.48],3));
-  geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();
-  const dabs=new T.InstancedMesh(geometry,new T.MeshLambertMaterial({side:T.DoubleSide}),grove.length*dabCount);
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-.94,0,0, -.10,.11,.38, .70,.19,.27, 1,.21,0, .49,.02,-.37, -.30,-.09,-.26, .09,.21,0],3));
+  geometry.setIndex([0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6]);geometry.computeVertexNormals();
+  const leafMaterial=new T.MeshLambertMaterial({side:T.DoubleSide});movingLeaves(leafMaterial,windFor(scene),true);
+  const dabs=new T.InstancedMesh(geometry,leafMaterial,grove.length*dabCount);
   dabs.receiveShadow=true;scene.add(dabs);
   let crownIndex=0,pineIndex=0;
   grove.forEach(({x,z,h,tint},i)=>{
+   const canopy=new T.Box3();
+   let markRadius=0;
    const brush=random((Math.round(x*1031)^Math.round(z*1223))>>>0);
+   const heading=tint*21+x*.37+z*.22;
+   const pineTree=tint>.48;
+   const palette=tint<.15?[0xaf7f48,0xc49357,0xbf884c]:pineTree?[0x647d59,0x829364,0x617958]:[0x789158,0x8c9d62,0x738b62];
+   const centres=Array.from({length:3},(_,tier)=>{
+    const angle=heading+tier*2.39996,lean=h*(.11+.02*tier),radius=h*(pineTree?.32-tier*.055:.26-tier*.022);
+    return {x:x+Math.sin(angle)*lean*(pineTree?.20:1),z:z+Math.cos(angle)*lean*(pineTree?.20:1),
+     y:h*(pineTree?.45+tier*.16:.64+tier*.085),radius,depth:radius*(pineTree?1:.92),height:h*(pineTree?.70:.25-tier*.022),angle};
+   });
    for(let j=0;j<dabCount;j++){
-    const tier=j%3,angle=brush()*Math.PI*2,vertical=brush()*1.8-.8;
-    const pineTree=tint>.48;
-    const radius=pineTree?h*(.32-tier*.055)*(1-vertical)*.65:h*.26*Math.sqrt(1-vertical*vertical);
-    const cx=pineTree?x:x+Math.sin(tier*2)*h*.13,cz=pineTree?z:z+Math.cos(tier*2)*h*.13;
-    const cy=h*(pineTree?.48+tier*.16:.62+tier*.085);
-    m.position.set(cx+Math.cos(angle)*radius,cy+vertical*h*.24,cz+Math.sin(angle)*radius);
-    m.rotation.set(brush()*.7,brush()*3,.15+brush()*.65);
-    const size=h*(.031+brush()*.029);
-    m.scale.set(size*1.6,size,size);m.updateMatrix();dabs.setMatrixAt(i*dabCount+j,m.matrix);
-    color.setHex(tint<.15?[0xcf904c,0xe8af61,0xb27a42][tier]:[0x93a367,0xaeb677,0x6d8b65][tier]);
-    dabs.setColorAt(i*dabCount+j,color.multiplyScalar(.72+.28*vertical));
+    const tier=j%3,centre=centres[tier],angle=brush()*Math.PI*2,vertical=pineTree?brush()*.72-.33:brush()*1.68-.78;
+    const width=pineTree?1-(vertical+.33)*1.1:Math.sqrt(1-vertical*vertical);
+    const shell=width*(.99+Math.sin(angle*5.0+tier)*.10+brush()*.085);
+    m.position.set(centre.x+Math.cos(angle)*centre.radius*shell,centre.y+vertical*centre.height,centre.z+Math.sin(angle)*centre.depth*shell);
+    m.rotation.set((brush()-.5)*.86,angle+Math.PI/2,(brush()-.5)*.98);
+    const size=h*(.009+brush()*.013);
+    canopy.expandByPoint(m.position);markRadius=Math.max(markRadius,size*1.45);
+    const stamp=j*grove.length+i;
+    m.scale.set(size*(pineTree?1.45:1.2),size,size*(pineTree?.6:1));m.updateMatrix();dabs.setMatrixAt(stamp,m.matrix);
+    color.setHex(palette[tier]);dabs.setColorAt(stamp,color.multiplyScalar(.79+.26*vertical+.22*brush()));
    }
+   canopy.expandByScalar(markRadius+.12);
    set(trunk,i,x,h*.28,z,.38,h*.56,.36);
    for(let k=0;k<3;k++){
-    color.setHex(tint<.15?[0xa96939,0xc38b47,0xd3a252][k]:[0x426457,0x63815b,0x8c995e][k]);
-    if(tint>.48){
-     const radius=h*(.32-k*.055);
-     set(pine,pineIndex,x,h*(.48+k*.16),z,radius,h*.69,radius,k*.7);
-     pine.setColorAt(pineIndex++,color);
-    }else{
-     set(crown,crownIndex,x+Math.sin(k*2)*h*.13,h*(.62+k*.085),z+Math.cos(k*2)*h*.13,h*.26,h*.24,h*.25,tint*4+k);
-     crown.setColorAt(crownIndex++,color);
-    }
+    const {x,y,z,radius,height,depth,angle}=centres[k],mesh=pineTree?pine:crown,index=pineTree?pineIndex++:crownIndex++;
+    color.setHex(palette[k]).multiplyScalar(.54+.12*k);
+    set(mesh,index,x,y,z,radius,height,depth,angle);
+    mesh.setColorAt(index,color);
+    canopy.union(partBounds.copy(mesh.geometry.boundingBox).applyMatrix4(m.matrix));
    }
+   canopyBounds.push(canopy);
   });
+  dabs.computeBoundingSphere();dabs.boundingSphere.radius+=.7;
+  details.push({dabs,trees:grove.length,dabCount,band:2});
  }
+ return {canopyBounds,updateDetail(camera,detail){
+  for(const patch of details){
+   const {dabs,trees,dabCount}=patch,{center,radius}=dabs.boundingSphere;
+   patch.band=foliageBand(center.distanceTo(camera)-radius*.55,patch.band,detail);
+   dabs.visible=patch.band>0;
+   dabs.count=trees*(patch.band===2?dabCount:Math.ceil(dabCount*.28));
+  }
+ }};
 }
 
 // Identical static pieces can share a draw call. Keep each wall group separate

@@ -11,6 +11,10 @@ import {townLayout,residents,buildTown,creature,forest} from './town.mjs';
 import {recipes,itemNames,enemies,learnedRecipes,know,learn,prepareCast,saveRecipe,collectLoot,guild,apothecary,familyQuest,buyPint,sellParts,objective,spawnEnemy,stepEnemies,engagedEnemy} from './adventure.mjs';
 import {setupGrimoire} from './palette.mjs';
 import {eyeHeight,walkingInput} from './camera.mjs';
+import {createWalkKeys,createWalkMotor} from './walking.mjs';
+import {updateWind} from './vegetation.mjs';
+import {createFollowCamera} from './road-camera.mjs';
+import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible,streetCorridor} from './camera-geometry.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {createRegion,worldHalf} from './region.mjs';
 import {createPresentation} from './presentation.mjs';
@@ -24,7 +28,7 @@ import {activeRun as run} from './run-session.mjs';
 import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints,dressBookApproaches} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
 import {setupPointer} from './pointer.mjs';
-import {enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
+import {doorwayMarker,enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
 import {chimneySmoke} from './chimney-smoke.mjs';
 import {paintMapBase} from './map-art.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
@@ -35,11 +39,14 @@ import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
 import {bookObjective,bookTrackLabels,bookTracks,cellarMarkVisible,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobReport,townJobRewards,wheelShaft} from './book-jobs.mjs';
 import {setupSpellWheel} from './spell-wheel.mjs';
 import {canAttuneSteam,recordSteamProof,steamBoiler,steamPhrase,steamReading} from './steam.mjs';
+import {canAttuneResearch,newTrial,recordResearchApplication,recordResearchProof,research,researchFlag,trialReading} from './research.mjs';
+import {drawResearchUse,drawTrial} from './research-art.mjs';
 const $=id=>document.getElementById(id),{progress,publicRun,sound}=run,{seed,chapter}=progress;
 const bookOne=chapter==='book-one';
-const releasedActions=new Set([...Object.keys(bookResidents),'ivo','outfitter','well','book_waystone','forge_coals','forge_kindling','forge_boiler','shrine_lens','cellar_hatch','cellar_cask','cellar_steps','wayfarers_tablet','book_mill_axle','book_mill_headgate','book_beans']);
+const releasedActions=new Set([...Object.keys(bookResidents),'ivo','outfitter','well','book_waystone','forge_coals','forge_kindling','forge_boiler','shrine_lens','cellar_hatch','cellar_cask','cellar_steps','wayfarers_tablet','book_mill_axle','book_mill_headgate','book_beans',...Object.values(research).flatMap(trial=>[trial.station,trial.application])]);
 const fieldHud=setupFieldHud({focus:()=>$('view').focus({preventScroll:true}),recovery:bookOne?'Draw aether from the village well.':'Draw from the well, buy a cell from Ivo, or rest at the inn.'});
 const field=Field.create(),objects=field.objects,player=objects.self;
+const walkMotor=createWalkMotor();
 player.name='You';
 Object.assign(player,bookOne?bookGate:{x:0,z:8},{combat:true,faction:'player',invulnerable:0});player.props.HEALTH=progress.hp;player.props.AETHER=progress.mana;
 field.water=progress.wardWater;field.castHeight=eyeHeight;
@@ -49,7 +56,7 @@ let renderer,needsRender=true;try{renderer=new T.WebGLRenderer({antialias:true,p
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
 const presentation=createPresentation(renderer);
 const skyFill=new T.HemisphereLight(0xc4d9ee,0x746949,1);
-const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=2;sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
+const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3.5;sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
 const cellarSite={id:'book_cellar',name:'Willow Inn cellar',x:0,z:-115,w:8,d:7};
 let inCellar=false;
@@ -58,7 +65,8 @@ const outsideRelease=(x,z,r)=>publicRun&&(x<-(44-r)||x>82-r||Math.abs(z)>44-r||(
 const obstacle=(x,z,r=.32,id)=>inCellar?(!insideFootprint(cellarSite,{x,z},-r)||blocked(x,z,cellarObstacles,r)):outsideRelease(x,z,r)||Math.abs(x)>worldHalf-r||Math.abs(z)>worldHalf-r||region.blocked(x,z,r)||(Math.abs(x)<180&&Math.abs(z)<140&&blocked(x,z,id?boxes.filter(b=>b.id!==id):boxes,r));
 field.obstructed=(x,z,o)=>obstacle(x,z,.23,o.id);field.shotBlocked=(x,z)=>obstacle(x,z,.08);
 field.lineBlocked=(a,b)=>lineBlocked(a,b,boxes);
-const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});forest(scene,progress.seed,barrier,enemies);
+const {shells}=buildTown(scene,buildings,barrier,{book:bookOne});
+const grove=forest(scene,progress.seed,barrier,enemies);
 if(publicRun){
  for(const [x,z,w,d] of [[-43.4,0,1,11],[0,43.4,11,1],[81.35,0,1,8]]){
   box(scene,0x615647,x,1.12,z,w,.16,d);
@@ -84,14 +92,12 @@ instanceScenery(scene);
 const animateSluice=lowerSluice(scene);
 const {cart,restock}=dressSquare(scene,barrier,seed,{keepMillSiteClear:bookOne});
 // Cache fixed geometry for checking visibility under the cursor.
-scene.updateMatrixWorld(true);
-const staticBlockers=[];
-scene.traverse(mesh=>{
- if(!mesh.isMesh)return;
- for(let parent=mesh;parent;parent=parent.parent)if(parent===cart)return;
- staticBlockers.push({mesh,bounds:new T.Box3().setFromObject(mesh)});
+const staticBlockers=cameraMeshBounds(scene).filter(({mesh})=>{
+ for(let parent=mesh;parent;parent=parent.parent)if(parent===cart)return false;
+ return true;
 });
 const region=createRegion(scene,seed);
+const exteriorSightlines=createCameraSightlines(staticBlockers,{volumes:grove.canopyBounds,generatedBounds:()=>region.cameraBounds});
 const labels=document.createElement('div');labels.id='signs';$('view').append(labels);
 const exitPin=document.createElement('span');exitPin.className='room-exit';exitPin.textContent='Door to the street';exitPin.hidden=true;$('view').append(exitPin);
 const cellarPin=document.createElement('span');cellarPin.className='room-cue';cellarPin.textContent='Cider cask';cellarPin.hidden=true;$('view').append(cellarPin);
@@ -114,7 +120,7 @@ const distance=e=>Math.hypot(e.x-player.x,e.z-player.z);
 let conversation=null,nearby=null,castReady=0,pending=null,timedWorking=null,runeInput=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},heading=Math.PI;
 let dodgeStarted=-Infinity,dodgeDistance=0;
 const dodgeFrom=new T.Vector3(),dodgeTo=new T.Vector3();
-const pressed=new Set();
+const pressed=createWalkKeys();
 function say(text){fieldHud.show(text);}
 function save(){
  progress.hp=player.props.HEALTH;progress.mana=player.props.AETHER;progress.wardWater=field.water;
@@ -132,6 +138,18 @@ function finishJobReading(job,message){
  updateAfterAction(message);
 }
 function trackTownJob(job){progress.bookTracked=job;waypoint=null;routes.value='';}
+function researchTopics(key,parentIndex){
+ const trial=research[key],word=trial.words[parentIndex],clue=researchFlag(trial,'clue');
+ return [
+  ...(!progress.flags[clue]?[[`Ask about the ${trial.name.toLowerCase()}`,()=>{
+   progress.flags[clue]=true;trackTownJob(key);return trial.clue;
+  },`${key}-clue`]]:[]),
+  ...(progress.flags[clue]&&!progress.words.includes(word)?[[`Learn ${trial.parentNames[parentIndex]}`,()=>{
+   know(progress,word,'DRAEV','TOV');
+   return `${SpellCompiler.aethariWords[word.toLowerCase()].spokenName} means ${trial.parentNames[parentIndex]}. Use Launch and Selected object to send it into the ${trial.name.toLowerCase()}.`;
+  },`${key}-parent`]]:[])
+ ];
+}
 function clearJobTracking(job){if(publicRun&&progress.bookTracked===job)trackTownJob('arrival');}
 function purchase(cost,action){if(progress.gold<cost)return 'You need '+cost+' crowns.';const result=action();if(result===false)return 'You do not need that right now.';progress.gold-=cost;return result;}
 function heal(amount){if(player.props.HEALTH>=100)return false;player.props.HEALTH=Math.min(100,player.props.HEALTH+amount);return 'Recovered '+amount+' vitality.';}
@@ -290,17 +308,24 @@ function residentActions(row){
     return 'Banked Ember revives yesterday’s heat. A fire bolt can kindle it too. The working coals are right beside me. The bed on the other side of the door is for practice.';
    },'cold-coals']]:[]),
    ...(progress.flags.bookForgeLesson?[
+    ...researchTopics('magma',1),
     ...(progress.flags.bookForgeLit?[
      ['Ask about the brass vane',()=>{
       progress.flags.bookSteamClue=true;
+      trackTownJob('steam');
       return 'Edric: The copper pot needs both water and heat. Try one without the other and read the gauge. When the vapour stays in the pipe, it lifts the brass vane. There’s a word scratched beneath the catch.';
-     },'steam-clue']
+     },'steam-clue'],
+     ...(!progress.words.includes('THREN')?[["Learn Ring and Revolve",()=>{
+      know(progress,'CYR','THREN','KAER','SAE');
+      return 'Edric: Vael Cyr Thren holds fire at the perimeter. Stand in the middle to cast. Kaer Sae carries it with you. Elara knows how to sustain a bound working with Aev.';
+     },'fire-ring-lesson']]:[['Compose a fire ring',()=>{closeConversation();glossary('compose','Vael Cyr Thren');return 'Fire, Ring and Revolve.';}]])
     ]:[]),
     ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Fire, Launch and Selected object.';}],
     ['Ready Banked Ember',()=>{closeConversation();readyWorking({id:'rekindle'});mouse.setCastMode();return 'Banked Ember ready. Click the marked forge coals beside Edric.';}]
    ]:[])
   ];
   if(row.id==='miller')return [
+   ...researchTopics('ice',1),
    ...(!progress.flags.bookMillLesson?[['Ask what stopped the wheel',()=>{
     progress.flags.bookMillLesson=true;learn(progress,'mill_turn');know(progress,'KETH','ROTH','TOV');
     return 'Anwen: The wheel can still turn. Lift the headgate to let the water reach it, or ready Miller’s Turn and aim at the axle. Once it starts I can hold the gate open myself.';
@@ -400,7 +425,7 @@ const boiler=bookOne?prop('forge_boiler',workPoints.boiler.x,workPoints.boiler.z
 },'A copper boiler feeds a vane through a narrow pipe.',()=>progress.flags.bookSteamClue?[
  ['Read the boiler',()=>steamReading(boiler.boiler)],
  ...(!progress.flags.bookSteamProven?[
-  ['Ready Quenching Water',()=>{closeConversation();readyWorking({id:'quench'});return 'Quenching Water readied. Cast at the boiler.';}],
+  ['Ready Quenching Water',()=>{closeConversation();readyWorking({id:'quench'});mouse.setCastMode();return 'Quenching Water readied. Cast at the boiler.';}],
   ['Compose a fire bolt',()=>{closeConversation();glossary('compose','Vael Draev Tov');return 'Use Fire, Launch and Selected object.';}],
   ['Drain and cool the boiler',()=>{Object.assign(boiler.boiler,steamBoiler());return 'The boiler is cool and empty. You can run the trial again.';}]
  ]:[]),
@@ -410,7 +435,7 @@ const boiler=bookOne?prop('forge_boiler',workPoints.boiler.x,workPoints.boiler.z
  },'steam-attunement']]:[]),
  ...(progress.words.includes('VANYR')?[['Compose a Steam working',()=>{closeConversation();glossary('compose',steamPhrase);return 'Steam, Launch and Selected object.';}]]:[])
 ]:[['Inspect the vane',()=> 'Ask Edric what the vane measures once the forge is running.']],{solid:false}):null;
-if(boiler)Object.assign(boiler,{name:'Forge boiler',projectileTarget:true,hitHeight:2,boiler:steamBoiler(progress.flags.bookSteamProven)});
+if(boiler)Object.assign(boiler,{name:'Forge boiler',projectileTarget:true,actionMenu:true,hitHeight:2,boiler:steamBoiler(progress.flags.bookSteamProven)});
 const shrineLens=bookOne?prop('shrine_lens',workPoints.lens.x,workPoints.lens.z,g=>{
  tube(g,0x66513d,0,.66,0,.075,1.32);
  box(g,0x776445,0,1.37,0,.44,.57,.39);
@@ -423,6 +448,46 @@ if(shrineLens){
  shrineLens.props.SOOT=progress.flags.bookSteamLensClean?0:1;soot.visible=shrineLens.props.SOOT>0;
  if(!soot.visible)shrineLens.description='The clean glass reveals a scratched dedication.';
 }
+const researchStations=bookOne?Object.entries(research).map(([key,trial])=>{
+ const flag=state=>researchFlag(trial,state);
+ const compose=phrase=>{closeConversation();glossary('compose',phrase);return `Use ${phrase} in the Grimoire.`;};
+ const reading=()=>trialReading(progress,trial,station.researchTrial);
+ const points=workPoints[trial.station],target=workPoints[trial.application];
+ let paintStation,paintUse;
+ const station=prop(trial.station,points.x,points.z,g=>{paintStation=drawTrial(g,key,trial.word.toLowerCase());},trial.clue,()=>[
+  ['Read the trial',reading],
+  ...(progress.flags[flag('clue')]&&!progress.flags[flag('proven')]?[
+   ...trial.words.map((word,i)=>[`Prepare ${trial.parentNames[i]}`,()=>{
+    if(!progress.words.includes(word))return word==='NYR'?'Ask Edric about his forge to learn Nyr (Water).':`Speak to ${trial.teacherName} to learn ${trial.parentNames[i]}.`;
+    return compose(`${SpellCompiler.aethariWords[word.toLowerCase()].spokenName} Draev Tov`);
+   }]),
+   ['Reset the sample',()=>{station.researchTrial=newTrial(trial);return 'The sample is ready for another trial.';}],
+   ['Draw a lab charge',()=>{
+    if(player.props.AETHER>=12)return 'You have enough aether for both parents.';
+    player.props.AETHER=12;return 'The lab charge restores your reserve to 12 ae.';
+   }]
+  ]:[]),
+  ...(canAttuneResearch(progress,trial)?[[`Attune ${trial.nameOfEssence}`,()=>{
+   know(progress,trial.word);return `${trial.nameOfEssence} answers the inscription. ${trial.useHint}`;
+  },`${key}-attunement`]]:[]),
+  ...(progress.words.includes(trial.word)?[[`Compose a ${trial.nameOfEssence} working`,()=>compose(trial.phrase)]]:[])
+ ],{solid:false});
+ const application=prop(trial.application,target.x,target.z,g=>{paintUse=drawResearchUse(g,key);},trial.useHint,()=>[
+  ['Inspect the repair',()=>application.researchUse.done?trial.result:trial.useHint]
+ ],{solid:false});
+ Object.assign(station,{name:trial.name,actionMenu:true,projectileTarget:true,hitHeight:1.5,reading,researchTrial:newTrial(trial,progress.flags[flag('proven')])});
+ Object.assign(application,{name:trial.applicationName,projectileTarget:true,hitHeight:1.5,researchUse:{resource:trial.resource,done:!!progress.flags[flag('used')]}});
+ paintStation(station.researchTrial);paintUse(application.researchUse.done);
+ return {update(){
+  paintStation(station.researchTrial);
+  if(recordResearchProof(progress,trial,station.researchTrial)){
+   sound.cue('discovery');updateAfterAction(trial.proven);
+  }
+  if(recordResearchApplication(progress,trial,application.researchUse)){
+   paintUse(true);updateAfterAction(trial.result);
+  }
+ }};
+}):[];
 const cellarObstacles=[];
 const cellarShell=bookOne?makeCellar():null;
 let caskChalk;
@@ -636,7 +701,7 @@ for(const x of [13,28,44,58,74,90,106]){
 }
 function updateRiverScenery(){
  const returned=!!progress.flags.riverReturned;
- animateMillrace(anim,returned);roots.visible=basinWater.visible=returned;
+ animateMillrace(presentation.reducedMotion?0:anim,returned);roots.visible=basinWater.visible=returned;
  for(const lamp of roadLamps)lamp.visible=returned;
 }
 const dummy=prop('dummy',-.4,1.5,g=>{tube(g,0x7b6348,0,.9,0,.07,1.8);box(g,0x7b6348,0,1.5,0,1.3,.1,.15);round(g,0xbca377,0,1.6,0,.3,.4,.22);round(g,0xbca377,0,2.15,0,.22,.22,.2);},'A guild practice dummy. Aim at its chest and fire Magic Missile.',()=>[['Practice casting',()=> 'Equip Magic Missile with 1. Press Q for Cast, then click the dummy’s chest.']],{solid:false});dummy.name='Practice dummy';dummy.props.HEALTH=10000;dummy.hp=10000;dummy.projectileTarget=true;dummy.hitHeight=2.25;
@@ -776,7 +841,7 @@ function showPanel(){
  const e=conversation,open=!!e;
  $('panel').hidden=!open;$('narration').hidden=open;$('storyDock').classList.toggle('conversation',open);if(!open)return;
  $('kind').textContent=e.kind||'Greywood';$('title').textContent=e.name;
- const greeting=bookOne&&e.id==='odo'&&progress.flags.bookForgeLit?'The coals are holding. I can get back to the iron.':e.id==='miller'?millerGreeting(e.description):e.description;
+ const greeting=e.reading?e.reading():e.boiler&&progress.flags.bookSteamClue?steamReading(e.boiler):bookOne&&e.id==='odo'&&progress.flags.bookForgeLit?'The coals are holding. I can get back to the iron.':e.id==='miller'?millerGreeting(e.description):e.description;
  $('info').textContent=e.result||greeting||'A creature of the Greywood.';
  const portrait=$('portrait');
  portrait.dataset.style=e.style||(e.talkable?'person':'object');portrait.style.setProperty('--coat','#'+(e.color||0x667d73).toString(16).padStart(6,'0'));
@@ -805,12 +870,13 @@ function inReach(e){
 function promptFor(e){
  if(bookOne&&e.id==='odo'&&townJobReport(progress,'forge'))return 'Report the lit forge to Edric';
  if(bookOne&&e.id==='innkeeper'&&townJobReport(progress,'cellar'))return 'Report the marked cask to Elara';
+ if(e.actionMenu)return 'Inspect '+e.name.toLowerCase();
  return e.talkable?'Talk to '+e.name:(e.actions()[0]?.[0]||e.name);
 }
 function interact(e=nearby){
  if(!inReach(e))return say('Approach a person, supplies, or a golden monster drop.');
  sound.cue('select');
- if(e.talkable){
+ if(e.talkable||e.actionMenu){
   const topics=availableTopics(e);if(!topics.length)return;
   setConversation(e);releaseAim();
   // A resident with only an introduction can say it as soon as the panel opens.
@@ -827,6 +893,24 @@ const roomCamera=new T.OrthographicCamera(-15,15,8,-8,.1,60);
 const interiors=setupInteriors(scene);
 let camera=outdoorCamera;
 const cameraOffset=new T.Vector3(12,29,19),cameraHeading=Math.atan2(-cameraOffset.x,-cameraOffset.z);
+const exteriorFollow=createFollowCamera([],{initialHeading:-Math.PI/2,sightlines:exteriorSightlines,street:true});
+const angledStreet=createFollowCamera([],{initialHeading:cameraHeading,sightlines:exteriorSightlines,street:true});
+let corridorAxis=null;
+let useFollow=run.followView??bookOne;
+const following=()=>camera===exteriorFollow.camera;
+const viewHeading=()=>following()?exteriorFollow.heading:cameraHeading;
+const cameraButton=document.createElement('button');cameraButton.type='button';$('sceneryView').before(cameraButton);
+function describeCamera(){
+ cameraButton.textContent=useFollow?'Angled view':'Follow view';
+ cameraButton.title='Switch to the '+(useFollow?'angled':'follow')+' camera';
+ cameraButton.setAttribute('aria-pressed',String(useFollow));
+}
+describeCamera();
+cameraButton.onclick=()=>{
+ if(!aiming||interiors.current)return;
+ useFollow=!useFollow;run.followView=useFollow;describeCamera();
+ mouse.suspend();mouse.clearTarget();returnToTraveller();$('view').focus({preventScroll:true});
+};
 const surveyOffset=new T.Vector3();
 let zoomHeight=innerWidth<720?7.6:9.0;
 const cameraAnchor=new T.Vector3(player.x,player.y,player.z),cameraTarget=new T.Vector3();
@@ -838,12 +922,11 @@ let hovered=null,nextPick=0;
 function pick(accept){
  ray.setFromCamera(cursor,camera);
  const stage=interiors.current?interiors.scene:scene;
- const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent===stage&&accept(g.userData.entity)),true)[0];if(!hit)return null;
+ const hit=ray.intersectObjects(pickables.filter(g=>g.visible&&g.parent===stage&&accept(g.userData.entity)),true).find(({object})=>sceneObjectVisible(object));if(!hit)return null;
  const previousFar=ray.far;ray.far=hit.distance-.02;
  const blocked=!interiors.current&&staticBlockers.some(({mesh,bounds})=>{
   if(!ray.ray.intersectsBox(bounds))return false;
-  for(let parent=mesh;parent;parent=parent.parent)if(!parent.visible)return false;
-  return ray.intersectObject(mesh,false).length>0;
+  return sceneObjectVisible(mesh)&&ray.intersectObject(mesh,false).length>0;
  });
  ray.far=previousFar;if(blocked)return null;
  let g=hit.object;while(g&&!g.userData.entity)g=g.parent;return g&&{entity:g.userData.entity,point:hit.point};
@@ -862,6 +945,14 @@ function projectileAim(){
  return distance>.12?{dx:dx/distance,dy:dy/distance,dz:dz/distance,target:hit?.entity.id}:{dx:Math.sin(heading),dy:0,dz:Math.cos(heading)};
 }
 function followPlayer(dt){
+ cameraButton.hidden=!!interiors.current;
+ corridorAxis=interiors.current||surveyOffset.lengthSq()>0?null:streetCorridor(buildings,player,corridorAxis);
+ const nextCamera=interiors.current?roomCamera:useFollow?exteriorFollow.camera:corridorAxis?angledStreet.camera:outdoorCamera;
+ if(nextCamera!==camera){
+  camera=nextCamera;
+  $('view').setAttribute('aria-label',interiors.current?'Room view of Alderwick':following()?'Follow view of Alderwick and the Greywood':'Angled view of Alderwick and the Greywood');
+  mouse.setFollowView(following());
+ }
  if(interiors.current){
   const {b}=interiors.current,aspect=innerWidth/innerHeight;
   const halfHeight=Math.max((b.d+3.4)/1.8,(b.w+2.4)/(2*aspect));
@@ -874,10 +965,15 @@ function followPlayer(dt){
  cameraTarget.set(player.x,player.y*.7,player.z).add(surveyOffset);
  if(surveyOffset.lengthSq()>0||cameraAnchor.distanceToSquared(cameraTarget)>144||presentation.reducedMotion)cameraAnchor.copy(cameraTarget);
  else cameraAnchor.lerp(cameraTarget,1-Math.exp(-dt*9));
- const setback=Math.max(1,zoomHeight/18);
- camera.position.copy(cameraAnchor).addScaledVector(cameraOffset,setback);
- camera.lookAt(cameraAnchor);
- camera.updateMatrixWorld();
+ if(following()||camera===angledStreet.camera){
+  const rig=following()?exteriorFollow:angledStreet;
+  rig.update(player,dt,presentation.reducedMotion,corridorAxis);
+ }else{
+  const setback=Math.max(1,zoomHeight/18);
+  camera.position.copy(cameraAnchor).addScaledVector(cameraOffset,setback);
+  camera.lookAt(cameraAnchor);
+  camera.updateMatrixWorld();
+ }
  if(!cursorReady){
   if(lessonStage()==='practice'&&distance(dummy)<10)cameraTarget.set(dummy.x,dummy.y+1.6,dummy.z);
   else cameraTarget.set(player.x+Math.sin(heading)*5,player.y,player.z+Math.cos(heading)*5);
@@ -909,10 +1005,11 @@ function drawWardGuide(paused){
 }
 function syncAimUI(){
  $('resume').hidden=aiming||!!conversation||!!document.querySelector('dialog[open]');
+ $('captureHelp').textContent=following()?'WASD move · Mouse looks · Q cycles Look, Cast and Select · Esc pause':'WASD move · Q switches Select and Cast · Esc pause';
  $('reticle').hidden=!aiming;
 }
 function releaseAim(){
- aiming=false;pressed.clear();mouse.suspend();mouse.update(()=>true);
+ aiming=false;pressed.clear();walkMotor.reset();mouse.suspend();mouse.update(()=>true);
  weave.reset();
  setRuneInput(null);
  syncAimUI();
@@ -931,12 +1028,14 @@ function pointCursor(event){
  $('reticle').style.top=event.clientY+'px';
  nextPick=0;
 }
-function returnToTraveller(){
+function returnToTraveller(resetView=false){
+ if(resetView&&following())exteriorFollow.recenter();
  surveyOffset.set(0,0,0);cameraAnchor.set(player.x,player.y*.7,player.z);followPlayer(0);needsRender=true;
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversation&&!document.querySelector('dialog[open]'),point:pointCursor,
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
+ followView:useFollow,look:(dx,dy)=>exteriorFollow.orbit(dx,dy),
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;
   if(interiors.current){
@@ -954,6 +1053,8 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversa
 function resize(){
  needsRender=true;
  presentation.resize(innerWidth,innerHeight);
+ exteriorFollow.resize(innerWidth,innerHeight);
+ angledStreet.resize(innerWidth,innerHeight);
  const halfHeight=zoomHeight;
  outdoorCamera.top=halfHeight;outdoorCamera.bottom=-halfHeight;
  outdoorCamera.right=halfHeight*innerWidth/innerHeight;outdoorCamera.left=-outdoorCamera.right;
@@ -965,6 +1066,7 @@ canvas.addEventListener('wheel',event=>{
  event.preventDefault();
  if(aiming&&adjustMagnitude(event))return;
  if(interiors.current)return;
+ if(following()){exteriorFollow.zoom(T.MathUtils.clamp(event.deltaY,-200,200));followPlayer(0);needsRender=true;return;}
  zoomHeight=T.MathUtils.clamp(zoomHeight*Math.exp(T.MathUtils.clamp(event.deltaY,-200,200)*.0025),6,4800);
  camera.far=150+zoomHeight*5;
  camera.top=zoomHeight;camera.bottom=-zoomHeight;camera.right=zoomHeight*innerWidth/innerHeight;camera.left=-camera.right;camera.updateProjectionMatrix();
@@ -979,7 +1081,7 @@ if(bookOne){
  const ageOpening=setupAgeOpening({progress,sound,save,road:false,onOpen:releaseAim,onClose:startAim});
  $('readPrologue').textContent='Replay the Age of Embers';
  $('readPrologue').onclick=()=>{$('help').close();ageOpening.open({again:true});};
- $('help').querySelector('p').textContent='You arrived with Halden’s caravan. Follow the town signs or open the map to find the Willow Inn, forge, mill, and shrine.';
+ $('help').querySelector('p').textContent='Follow the town signs or open the map to find the Willow Inn, forge, mill, and shrine. In the outdoor follow view, move the mouse to look and use Q to cycle Look, Cast and Select.';
 }
 $('enterTown').onclick=()=>{$('prologue').close();startAim();};
 $('prologue').addEventListener('close',()=>{
@@ -1113,7 +1215,8 @@ if(bookOne){
  const select=$('bookQuest');
  for(const track of bookTracks)select.add(new Option(bookTrackLabels[track],track));
  select.onchange=()=>{progress.bookTracked=select.value;waypoint=null;routes.value='';save();refreshHUD();};
- for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet'],['Forge boiler','forge_boiler'],['Shrine lantern','shrine_lens']])routes.add(new Option(name,id));
+ for(const [name,id] of [['Ivo’s exchange','ivo'],['Aether well','well'],['Wayfarer’s tablet','wayfarers_tablet'],['Forge boiler','forge_boiler'],['Shrine lantern','shrine_lens'],
+  ...Object.values(research).flatMap(trial=>[[trial.name,trial.station],[trial.applicationName,trial.application]])])routes.add(new Option(name,id));
 }
 $('bookTrade').addEventListener('close',returnFromMagic);
 const chapters={river:'The High River',guild:'Adventurers’ Guild',sluice:'The Lower Sluice',town:'The Turning Fair'};
@@ -1139,7 +1242,7 @@ function drawRadar(){
  }
  ctx.save();ctx.translate(80,80);ctx.rotate(Math.PI-heading);ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();ctx.fillText('N',76,13);
 }
-function getDestination(){if(waypoint){const b=places.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,...(b.approach||{x:b.x,z:b.z+b.d/2+1})}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>2.7)return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||(!publicRun?registry.find(e=>e.id==='sera'):null);}
+function getDestination(){if(waypoint){const b=places.find(b=>'place_'+b.id===waypoint);const chosen=b?{name:b.name,doorway:b.id,...(b.approach||{x:b.x,z:b.z+b.d/2+1})}:registry.find(e=>e.id===waypoint);if(chosen&&distance(chosen)>(chosen.doorway?1:2.7))return chosen;waypoint=null;routes.value='';}const q=currentObjective();return registry.find(e=>e.id===q.target)||enemies.find(e=>e.id===q.target)||(!publicRun?registry.find(e=>e.id==='sera'):null);}
 function drawMap(){
  const c=$('mapCanvas'),ctx=c.getContext('2d'),sx=x=>30+(x+75)*3.4,sz=z=>185+z*3.25;
  paintMapBase(ctx,c.width,c.height,sx,sz,progress.seed);
@@ -1180,6 +1283,9 @@ function routeMarker(dest){
   {name:'South gate',x:0,z:45,inside:player.z<43,outside:player.z>48,there:dest.z>48,here:dest.z<43}];
  const gate=gates.find(g=>g.outside&&g.here)||gates.find(g=>g.inside&&g.there);
  if(gate)return gate;
+ const door=dest.doorway||(dest.inside&&dest.building)||(dest.id==='cellar_hatch'&&'inn');
+ const building=door&&buildings.find(b=>b.id===door);
+ if(building)return doorwayMarker(building,player);
  return dest;
 }
 function updateQuestPin(){
@@ -1207,7 +1313,7 @@ document.addEventListener('keydown',event=>{
  if(wheel.down(event))return;
  if(mouse.key(event))return;
  if(weave.down(event))return;
- if(key==='home'){event.preventDefault();returnToTraveller();return;}
+ if(key==='home'){event.preventDefault();returnToTraveller(true);return;}
  if(key==='q'&&event.shiftKey){event.preventDefault();pressed.clear();setRuneInput('');return;}
  if(key==='backspace'){
   event.preventDefault();
@@ -1223,7 +1329,7 @@ document.addEventListener('keydown',event=>{
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
  if(binding>=0&&binding<slotCount)equipSlot(binding);
  if(binding>=slotCount&&mouse.mode!=='explore'&&equipSlot(binding-slotCount))castActive();
- if(key==='enter'&&event.target===$('view')&&mouse.mode!=='explore')castActive();
+ if(key==='enter'&&event.target===$('view')&&mouse.mode!=='explore'&&mouse.mode!=='look')castActive();
  if(key==='c'&&field.time>=dodgeReady){
   sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
   const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
@@ -1257,12 +1363,13 @@ function refreshHUD(){
    b.classList.toggle('equipped',active);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell.color||'#a4aaa0');b.title=name.textContent+' · Cast '+progress.castingKeys[i+slotCount];b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':aiming?'Q switch click · Drag to pan':'M map · G grimoire · J journal';
- const boundLight=field.effects.find(e=>e.upkeep);
- $('workingStatus').hidden=!pending&&!timedWorking&&!boundLight;
- if(pending||timedWorking||boundLight){
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':mouse.mode==='look'?(mouse.locked?'Mouse looks · Q cast':'Move mouse to look · Click to capture · Q cast'):following()?'Q switch mouse mode':'Q switch click · Drag to pan';
+ const sustained=field.effects.filter(e=>e.upkeep),upkeep=sustained.reduce((cost,e)=>cost+e.upkeep,0);
+ $('workingStatus').hidden=!pending&&!timedWorking&&!upkeep;
+ if(pending||timedWorking||upkeep){
   const timed=timedWorking?'Timed · '+Math.max(0,timedWorking.readyAt-field.time).toFixed(1)+' s':'';
-  $('workingStatus').textContent=[pending?'Chain in progress':'',timed,boundLight?`Bound light · ${boundLight.upkeep.toFixed(2)} ae/s`:'','Backspace release'].filter(Boolean).join(' · ');
+  const activeLabel=sustained.length>1?'Sustained workings':sustained[0]?.op==='RING'?'Bound ring':'Bound light';
+  $('workingStatus').textContent=[pending?'Chain in progress':'',timed,upkeep?`${activeLabel} · ${upkeep.toFixed(2)} ae/s`:'','Backspace release'].filter(Boolean).join(' · ');
  }
  $('openWorkshop').hidden=!progress.flags.vossTrained;
  const stage=lessonStage(),lessonButton=$('lessonAction');
@@ -1289,6 +1396,7 @@ field.onImpact=(victim,damage,shot,interrupted)=>{
  if(handleSluiceBolt(shot,victim===windlass?'windlass':'struck player'))return;
  if(shot.owner==='self')hitMarkerUntil=field.time+.24;
  if(victim.boiler&&progress.flags.bookSteamClue){say(steamReading(victim.boiler));return;}
+ if(victim.reading){say(victim.reading());return;}
  if(victim.id==='dummy'){
   victim.props.HEALTH=10000;
   if(!shot.radial)recordPracticeHit();
@@ -1309,7 +1417,7 @@ field.onShotEnd=(shot,outcome)=>{
 };
 const effectsLayer=new T.Group();scene.add(effectsLayer);
 const spellEffects=createSpellEffects(effectsLayer);
-meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves,bookOne?(x,z)=>blocked(x,z,clearPaths,.16)||buildings.some(b=>insideFootprint(b,{x,z},.34)):undefined);
+const grassDetail=meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves,(x,z)=>blocked(x,z,clearPaths,.16)||buildings.some(b=>insideFootprint(b,{x,z},.44))||Math.abs(x)>19&&Math.abs(z)<2.5||Math.abs(z)>18&&Math.abs(x)<2.5);
 const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
 function showLift(o){
@@ -1324,38 +1432,49 @@ function showLift(o){
  fx.tag.textContent='↑ '+o.y.toFixed(1)+' m';positionPin(fx.tag,o.x,o.y+(o.id==='self'||o.talkable?2.65:1.45),o.z);
 }
 const marker=new T.Vector3();
-function positionPin(element,x,y,z,visible=true,clamp=false){marker.set(x,y,z).project(camera);const behind=marker.z>1,out=Math.abs(marker.x)>.92||Math.abs(marker.y)>.87;element.hidden=!visible||behind||(!clamp&&out);if(!element.hidden){const mx=clamp?T.MathUtils.clamp(marker.x,-.72,.72):marker.x,my=clamp?T.MathUtils.clamp(marker.y,-.45,.78):marker.y;element.style.left=(mx*.5+.5)*100+'%';element.style.top=(.5-my*.5)*100+'%';element.classList.toggle('offscreen',out);}}
+function positionPin(element,x,y,z,visible=true,clamp=false){
+ marker.set(x,y,z).project(camera);
+ const behind=marker.z>1||marker.z< -1;
+ const out=behind||Math.abs(marker.x)>.92||Math.abs(marker.y)>.87;
+ element.hidden=!visible||(!clamp&&out)||(behind&&!camera.isPerspectiveCamera);
+ if(!element.hidden){
+  if(behind){marker.x=marker.x>0?-.72:.72;marker.y=0;}
+  const mx=clamp?T.MathUtils.clamp(marker.x,-.72,.72):marker.x,my=clamp?T.MathUtils.clamp(marker.y,-.45,.78):marker.y;
+  element.style.left=(mx*.5+.5)*100+'%';element.style.top=(.5-my*.5)*100+'%';element.classList.toggle('offscreen',out);
+ }
+}
 let prev=performance.now(),uiAt=0,saveAt=0,anim=0,footAt=0,combatMusicUntil=0,wasPaused=false;
-function movementInput(){
- const down=(a,b)=>Number(pressed.has(a)||pressed.has(b));
- const forward=down('w','arrowup')-down('s','arrowdown');
- const strafe=down('d','arrowright')-down('a','arrowleft');
- return walkingInput(interiors.current?Math.PI:cameraHeading,{forward,strafe});
+function movementInput(dt=0){
+ const input=pressed.sample(dt);
+ return {...walkingInput(interiors.current?Math.PI:viewHeading(),input),forward:input.forward};
 }
 function frame(now){
  requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
  const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
+ if(following())heading=exteriorFollow.heading;
  if(dt){
-  const input=movementInput(),n=input.moving;
+  const input=movementInput(dt),n=input.moving;
   if(n&&surveyOffset.lengthSq())returnToTraveller();
   let {x:dx,z:dz}=input;
   const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0),dodging=dodgeTime>0;
   if(dodging){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
-  const step=dt*(dodgeTime>0?18:speed),canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
+  const canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
   const lastX=player.x,lastZ=player.z;
-  if(canMove(player.x+dx*step,player.z))player.x+=dx*step;if(canMove(player.x,player.z+dz*step))player.z+=dz*step;
-  const moved=Math.hypot(player.x-lastX,player.z-lastZ);
+  const backpedalling=following()&&input.forward<0&&!dodging;
+  const moved=walkMotor.step(player,{x:dx,z:dz},dodging?18:speed*(backpedalling?.84:1),dt,canMove,dodging);
+  if(dodging&&dodgeTime===0)walkMotor.reset();
   travellerWalking=moved>.001;
-  if(travellerWalking)heading=Math.atan2(player.x-lastX,player.z-lastZ);
+  if(travellerWalking&&!following())heading=Math.atan2(player.x-lastX,player.z-lastZ);
   if(dodging){
    dodgeDistance+=moved;
    dodgeTo.set(player.x,player.y,player.z);
    if(dodgeTime===0&&dodgeDistance>.45&&!presentation.reducedMotion)spellEffects.burst(player,'DODGE',field.time,.48,4.1);
   }
-  if(n&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
+  if(travellerWalking&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
   player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
+  for(const station of researchStations)station.update();
   if(boiler){
    steamVane.rotation.z=boiler.boiler.vane*1.05;
    if(recordSteamProof(progress,boiler.boiler)){
@@ -1378,8 +1497,9 @@ function frame(now){
    beanLeaves.scale.y=.35+garden.props.GROWTH;
   }
   const sluiceUpdate=stepSluiceDefense(field);if(sluiceUpdate)say(sluiceUpdate);
-  animateRiver(anim);
-  animateCanal(anim);
+  const waterTime=presentation.reducedMotion?0:anim;
+  animateRiver(waterTime);
+  animateCanal(waterTime);
   lens.rotation.y=anim*.6; lens.material.emissiveIntensity=progress.flags.millAwake?1.4:Math.min(1,(millEye.props.BRIGHTNESS-12)*.22+.08);
   const litDuringLesson=millEye.props.BRIGHTNESS>=13.5&&lessonStage()==='light';
   const discovery=advanceRiver(progress,millEye.props.BRIGHTNESS,headstone.y);
@@ -1407,7 +1527,8 @@ function frame(now){
  }
  const inside=inCellar?cellarShell:enteredBuilding(shells,player,interiors.current===cellarShell?null:interiors.current);
  if(inside!==interiors.current){
-  surveyOffset.set(0,0,0);camera=inside?roomCamera:outdoorCamera;
+  surveyOffset.set(0,0,0);
+  walkMotor.reset();
   cameraAnchor.set(player.x,player.y*.7,player.z);document.body.classList.toggle('inside-room',!!inside);
   mouse.clearTarget();needsRender=true;nextPick=0;
  }
@@ -1418,7 +1539,7 @@ function frame(now){
  region.update(cameraAnchor.x,cameraAnchor.z,zoomHeight*2,skyLight);
  scene.fog.density=.009/Math.max(1,zoomHeight/18);
  traveller.position.set(player.x,player.y,player.z);
- travellerRig.update(camera,heading,travellerWalking,anim,skyLight);
+ travellerRig.update(camera,heading,travellerWalking,anim);
  for(const e of npcVisuals){let walking=false;
   if(e.id==='carrier'&&dt&&e.y<.05){
    e.sack.visible=bakery(progress).cargo>0;
@@ -1440,7 +1561,7 @@ function frame(now){
    }
   }
   e.g.position.set(e.x,e.y,e.z);if(!walking&&(!e.walker||conversation===e)&&distance(e)<8)e.g.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);
- e.rig.update(camera,e.g.rotation.y,walking,anim,skyLight);}
+ e.rig.update(camera,e.g.rotation.y,walking,anim,skyLight,presentation.detail);}
  for(const [id,v] of enemyVisuals){const e=objects[id],alive=e.props.HEALTH>0;v.g.visible=alive;v.g.position.set(e.x,e.y+(e.type==='spore'?.1+Math.sin(anim*3+e.home.x)*.15:Math.sin(anim*10)*.025),e.z);v.g.rotation.y=e.facing||0;v.g.scale.setScalar(e.flashUntil>field.time?1.08:1);if(alive)v.animate(e,anim+e.home.x);const winding=alive&&e.ai==='windup';if(winding&&!v.ring.visible&&distance(e)<22)sound.cue(e.type);v.ring.visible=winding;if(winding){const radius=e.type==='boss'?4.6:e.type==='spore'?.8:2.8;v.ring.position.set(e.attackX,.09,e.attackZ);v.ring.scale.setScalar(radius);v.ring.material.opacity=.25+.55*(1-e.timer/e.windupLength);}}
  updateLoot();animateAnimals(anim);
  for(const o of Object.values(objects))if(o.y>.12&&o.movable&&o.props.HEALTH!==0)showLift(o);
@@ -1483,10 +1604,10 @@ function frame(now){
  sun.position.set(cameraAnchor.x-25,48,cameraAnchor.z+23);sun.target.position.set(cameraAnchor.x,0,cameraAnchor.z);if(eventFire)eventFire.g.children.forEach((m,i)=>{m.scale.y=.7+Math.sin(anim*8+i)*.25;});
  const dodgeAge=field.time-dodgeStarted;
  spellEffects.dodgeStreak(dodgeFrom,dodgeTo,presentation.reducedMotion?0:Math.max(0,1-dodgeAge/.46));
- drawWardGuide(paused);spellEffects.update(field);animateSluice(anim,sluiceWarning(field),progress.sluiceOutcome);
+ drawWardGuide(paused);spellEffects.update(field,inside?interiors.scene:scene);animateSluice(anim,sluiceWarning(field),progress.sluiceOutcome);
  scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
- skyFill.intensity=.11+1.05*skyLight;
- sun.intensity=.045+2.9*daylight;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
+ skyFill.intensity=.11+1.05*skyLight+.25*daylight;
+ sun.intensity=.045+2.67*daylight;sun.position.x=cameraAnchor.x-40*Math.cos((hour-6)*Math.PI/12);sun.position.y=9+16*daylight;
  sun.color.setHSL(.075+.04*daylight,.62,.67+.23*daylight);
  const inDanger=Array.from(enemyVisuals.keys()).some(id=>engagedEnemy(player,objects[id]));
  if(inDanger||field.sluiceDefense)combatMusicUntil=field.time+3;
@@ -1499,7 +1620,10 @@ function frame(now){
  smoke(anim,cameraAnchor,presentation.reducedMotion);
  if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(run.write&&now>saveAt&&!paused){save();saveAt=now+3000;}
  const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
- if(!paused||!wasPaused||needsRender||wheel.slowdown)presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,cameraHeading);
+ if(!paused||!wasPaused||needsRender||wheel.slowdown){
+  if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
+  presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodgeVector,viewHeading(),paused?undefined:now);
+ }
  wasPaused=paused;needsRender=false;
 }
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;
