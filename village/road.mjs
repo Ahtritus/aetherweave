@@ -328,7 +328,8 @@ function point(event){
 }
 const mouse=setupPointer({canvas,enabled:()=>aiming&&!document.querySelector('dialog[open]'),point,pick,cast:activate,
  focus:()=>view.focus({preventScroll:true}),redraw:()=>{renderDirty=true;describePointer();},recenter:()=>roadPan.set(0,0),
- followView:inFollowView(),look:follow.orbit,signal:lifetime.signal,
+ followView:inFollowView(),look:follow.orbit,
+ readCamera:()=>camera.matrixWorld.elements.slice(8,11).map(value=>value.toFixed(3)).join(' '),signal:lifetime.signal,
  wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();pause();},
  pan(dx,dy){
   const metres=2*zoom/innerHeight,forward=walkingInput(cameraHeading,{forward:1}),right=walkingInput(cameraHeading,{strafe:1});

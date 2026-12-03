@@ -20,7 +20,7 @@ export function pointerAction(mode,button,travel){
  return mode==='select'?'select':mode==='cast'?'cast':null;
 }
 
-export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw,focus,look,followView=false,
+export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw,focus,look,readCamera,followView=false,
  onUnlock=()=>{},wheelMove=()=>{},signal}){
  const controls=document.getElementById('pointerModes'),toggle=document.getElementById('pointerModeToggle'),hover=document.getElementById('pointerReading'),target=document.getElementById('selectedReading');
  const buttons=[...controls.querySelectorAll('button')];
@@ -146,14 +146,39 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   location=null;
   hover.hidden=true;redraw();
  });
- document.addEventListener?.('mousemove',event=>{
+ // Choose one event stream so the compatibility mouse event cannot double the turn.
+ const lookEvent=typeof PointerEvent==='function'?'pointermove':'mousemove';
+ let applied=0;
+ if(new URLSearchParams(globalThis.location?.search).get('input')==='1'){
+  const panel=document.createElement('output');
+  panel.id='cameraInputReadout';document.body.append(panel);
+  const counts={pointermove:0,mousemove:0,pointerrawupdate:0};
+  for(const type of Object.keys(counts))document.addEventListener(type,event=>{
+   if(event.movementX||event.movementY)counts[type]++;
+  },{capture:true,signal});
+  const keys=new Set();
+  for(const type of ['keydown','keyup'])document.addEventListener(type,event=>{
+   const key=event.key.toLowerCase();
+   if(isWalkKey(key))type==='keydown'?keys.add(key):keys.delete(key);
+  },{capture:true,signal});
+  window.addEventListener('blur',()=>keys.clear(),{signal});
+  const timer=setInterval(()=>{
+   panel.textContent=[
+    'Camera input · '+(locked()?'locked':'unlocked')+' · '+(retainingLock?'wheel':enabled()?'playing':'paused')+' · '+([...keys].join('+')||'idle'),
+    'Pointer '+counts.pointermove+' · Mouse '+counts.mousemove+' · Raw '+counts.pointerrawupdate,
+    'Turns '+applied+' · View '+readCamera()
+   ].join('\n');
+  },200);
+  signal?.addEventListener('abort',()=>{clearInterval(timer);panel.remove();},{once:true});
+ }
+ document.addEventListener?.(lookEvent,event=>{
   if(!followView||!locked())return;
   const {movementX:dx,movementY:dy}=event;
   if(!dx&&!dy)return;
   if(retainingLock){wheelMove(dx,dy);return;}
   if(!enabled())return;
-  look(dx,dy);
- },{signal});
+  applied++;look(dx,dy);
+ },{capture:true,signal});
  document.addEventListener?.('pointerlockchange',()=>{
   if(locked()){
    const expected=requesting||hadLock;

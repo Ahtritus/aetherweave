@@ -1047,6 +1047,7 @@ const mouse=setupPointer({canvas,enabled:()=>aiming&&runeInput===null&&!conversa
  pick:()=>pick(e=>e.props?.HEALTH!==0),cast:castActive,
  recenter:returnToTraveller,redraw:()=>{needsRender=true;nextPick=0;},focus:()=>$('view').focus({preventScroll:true}),
  followView:useFollowView,look:follow.orbit,
+ readCamera:()=>camera.matrixWorld.elements.slice(8,11).map(value=>value.toFixed(3)).join(' '),
  wheelMove:wheel.move,onUnlock:()=>{wheel.cancel();pause();},
  pan(dx,dy){
   const metres=2*camera.top/innerHeight;
