@@ -15,7 +15,7 @@ Open [Aetherweave locally](http://127.0.0.1:8128/). `npm run build` creates the 
 
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
-- In the follow view, click the scene to capture the mouse, move it to look, and click or press Enter to cast. Hold **Alt/Option** to move the reticle without turning. Home recenters and Esc releases the mouse and pauses.
+- In the follow view, click the scene to start looking. Move the mouse to turn, then click or press Enter to cast at the center reticle. If mouse capture is unavailable, move toward a screen edge to turn. Home recenters and Esc returns the cursor and pauses.
 - In overhead rooms and the optional angled view, hover to read, press **Q** to switch between **Select** and **Cast**, or drag to pan. Select can pin a subject. Backtick (`) also reaches **Explore**, which pans while casting is suspended. **Field controls** opens the hotbar and game tools. F2 toggles the HUD.
 - Use 1–8 to equip a spell. Shots can miss and hit cover. Object spells can also use a pinned target. A rejected cast shows the cause, and low aether shows the cost, reserve, and a place to recharge.
 - Shift+1–8 casts a prepared slot directly outside Explore. Change both equip and cast keys under **Casting keys** in G.
@@ -34,7 +34,7 @@ The gold objective marker guides you through the gates on the way to a destinati
 
 ## Book I · The Whisper Beneath
 
-Book I starts in an elevated third-person follow view with the traveller visible. **W** walks forward, **S** steps backward, and **A/D** sidestep as you look. Use **Angled view** on the toolbar to switch to the older view. **C** also switches views on the forest road and dodges in town.
+Book I starts in an elevated third-person follow view with the traveller visible. **W** walks forward, **S** steps backward, and **A/D** sidestep as you look. Use **Angled view** on the toolbar to switch views. Press **C** to dodge along your movement direction, or forward while standing still.
 
 Follow the path marker around the inn to the door marker and walk through the arch. The view switches to overhead inside and returns to your chosen camera when you step back out. Click the scene again to capture the mouse whenever you return to the follow view.
 

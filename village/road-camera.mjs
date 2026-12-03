@@ -93,8 +93,8 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
   camera,get heading(){return heading;},recenter,
   resize(width,height){camera.aspect=width/height;camera.updateProjectionMatrix();},
   orbit(dx,dy){
-   heading=T.MathUtils.euclideanModulo(heading-dx*(aimed?.0028:.006),2*Math.PI);
-   pitch=aimed?T.MathUtils.clamp(pitch+dy*.0026,.24,1.12):T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
+   heading=T.MathUtils.euclideanModulo(heading-dx*(aimed?.002:.006),2*Math.PI);
+   pitch=aimed?T.MathUtils.clamp(pitch+dy*.00165,.14,1.12):T.MathUtils.clamp(pitch+dy*.005,.43,1.02);
   },
   zoom(delta){distance=T.MathUtils.clamp(distance*Math.exp(delta*.0018),8.5,15.5);},
   update(player,dt,reducedMotion,corridor){
@@ -138,7 +138,8 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
    clearance=available<clearance||reducedMotion?available:T.MathUtils.lerp(clearance,available,recovery);
    camera.position.copy(pivot).addScaledVector(arm,clearance);
    const facing=corridor?heading+side:heading;
-   const ahead=aimed?Math.min(2.6,clearance*.39):Math.min(corridor ? .92 : 2.25,clearance*.24);
+   const lookDown=aimed?T.MathUtils.smoothstep(pitch,.52,1.12):0;
+   const ahead=aimed?Math.min(2.6,clearance*.39)*(1-.79*lookDown):Math.min(corridor ? .92 : 2.25,clearance*.24);
    const shoulder=aimed?Math.min(.92,clearance*.18):corridor?0:Math.min(.55,clearance*.055);
    const dx=Math.sin(facing),dz=Math.cos(facing);
    focus.set(pivot.x+dx*ahead-dz*shoulder,pivot.y+(aimed?Math.min(.45,clearance*.10):0),pivot.z+dz*ahead+dx*shoulder);

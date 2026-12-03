@@ -85,6 +85,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 - [ ] M05.9 Deliver optional hold-to-weave word bindings. Build the fire ring through a live sequence, release to equip and click to cast. Compare it to a typed phrase. Test conflicting keys, cancel, invalid sequence and focus loss.
 - [ ] M05.10 Exercise compiled targeting and gestures on projectile, area, directional, self, object and multi-point fixtures. Check charged release, channel end, toggle cancellation, switching with a bound working active, shared upkeep at exhaustion and cancellation before placement commits. Play the Veilgate casting encounter in the casting spec and save the improvised spell from recents.
 - [x] M05.11 Clear stale hostile health displays when the player disengages or returns to town. Make Force Push recognize eligible movable wolves without permitting pushes on fixed scenery or invalid targets.
+- [ ] M05.12 Prototype a taught martial technique beyond the starter dodge. Define its practice encounter, timing, recovery and counterplay. Verify it works without aether and its lesson survives reload.
 
 ## M06 · The Whisper Beneath
 
@@ -114,6 +115,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 - [ ] M07.15 Match the requested spell-animation direction once the three reference clips can be reviewed. Check cast, travel, impact, sustain and release for the playable spell families, including indoors and with reduced motion.
 - [x] M07.16 Make elevated first-person the Book I outdoor view. Verify pointer capture, centered aim, stable precision targeting, camera-relative movement, room entry and return, and an authored Push through the normal launch. Check keyboard and pointer wheel selection, cancellation without spending aether, and legacy hold bindings. Retain the angled view as a compatibility option.
 - [x] M07.17 Replace the first-person outdoor framing with an elevated third-person follow camera that shows the traveller. Check normal launch, authored Push, camera clearance, wheel and precision input, and the room transition. Keep the angled view available.
+- [x] M07.18 Refine follow-view aim and restore the dodge. Verify centered casting with captured and uncaptured mouse look, readable field prompts at desktop and narrow sizes, and the same dodge key and effect on the road and in town. Check a localized distortion on authored Push and reduced motion.
 
 - [ ] M07.1 Play a new character from prologue to aftermath and one migrated character through the entry choices. Record browser, seed, observed actions and any assistance. Test all endings across runs, including a peaceful specialist route and an authored combat route.
 - [ ] M07.2 Review town day/night, road, forest and Veilgate at the agreed screen sizes. Exercise keyboard focus, UI scaling, remaps, captions, reduced flash and low effects. Record screenshots, representative frame timings and cold-load conditions using the presentation spec.

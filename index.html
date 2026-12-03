@@ -4,8 +4,6 @@
 <body>
 <main id="view" tabindex="0" aria-label="Angled view of Alderwick and the Greywood"></main>
 <div id="reticle" hidden aria-hidden="true"><span></span></div>
-<p id="mouseCaptureHint" hidden>Click the scene to capture the mouse</p>
-<div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
 <div id="selectedReading" class="pointer-reading" hidden aria-label="Selected target" role="status"><strong></strong><small></small><p></p></div>
 <section id="runeOverlay" hidden aria-label="Quick rune casting">
  <kbd>Shift+`</kbd><strong id="runeInput"></strong><span id="runeMatch"></span>
@@ -23,13 +21,19 @@
  <button id="resumeAim" type="button">Resume</button>
  <p id="captureHelp">WASD move · Q switches Select and Cast · Esc pause</p>
 </section>
-<aside id="fieldNotice" hidden aria-hidden="true"><strong id="noticeTitle" hidden></strong><span id="feedback"></span></aside><span id="fieldAnnounce" class="sr-only" role="status" aria-atomic="true"></span>
+<span id="fieldAnnounce" class="sr-only" role="status" aria-atomic="true"></span>
 <footer id="storyDock">
+ <aside id="fieldNotice" hidden aria-hidden="true"><strong id="noticeTitle" hidden></strong><span id="feedback"></span></aside>
  <nav id="pointerModes" aria-label="Mouse mode" data-mode="select"><button type="button" data-mode="select" aria-pressed="true">Select</button><button type="button" data-mode="cast" aria-pressed="false">Cast</button><button type="button" data-mode="explore" aria-pressed="false">Explore</button></nav>
  <div class="dock-tools"><span id="interactionHint">M map · G grimoire · J journal</span><section class="field-workings" aria-label="Ready and prepared workings"><button id="weaveActive" type="button" title="Open prepared workings (K)" aria-live="polite">No working ready</button><div id="hotbar" aria-label="Prepared spells"></div></section></div>
  <div id="textWindow">
   <div id="portrait" aria-hidden="true" data-style="narrator"><span class="portrait-emblem">✦</span><span class="portrait-cloak"></span><span class="portrait-neck"></span><span class="portrait-face"></span><span class="portrait-hair"></span><span class="portrait-hat"></span></div>
   <section id="narration" aria-label="Instructions">
+   <div id="fieldPrompts">
+    <button type="button" id="fieldInteract" hidden><kbd>F</kbd> <span></span></button>
+    <span id="mouseCaptureHint" hidden>Click the scene to look and aim</span>
+    <div id="pointerReading" class="pointer-reading" hidden><strong></strong><small></small></div>
+   </div>
    <h2 id="objectiveTitle">The river overhead</h2>
    <details id="objectiveDetails"><summary>Details</summary><small id="chapter">The High River</small><p id="objectiveHint" hidden></p><div><button id="switchQuest" hidden></button> <button id="track">Find the glass eye</button></div></details><button id="firstSpellAction" type="button" hidden>Open Grimoire</button><p id="firstCastHint" hidden></p>
    <div id="lessonActions" hidden><button id="lessonAction" hidden></button><button id="skipLesson">Skip tutorial</button></div>
@@ -152,7 +156,7 @@
 <dialog id="map" aria-labelledby="mapHeading"><div class="dialogHead"><h2 id="mapHeading">Alderwick & the Greywood</h2><form method="dialog"><button>Close map</button></form></div><label>Track destination <select id="destination"></select></label><canvas id="mapCanvas" width="760" height="450" aria-label="Map of Alderwick, Lowwater Quay, the Turning Fair, and the Greywood"></canvas><p>Follow gold to your destination. The west gate leads to Lowwater Quay, the south gate to the fair, and the east gate to the Greywood.</p></dialog>
 <dialog id="help" aria-labelledby="helpHeading"><div class="dialogHead"><h2 id="helpHeading">How to play</h2><form method="dialog"><button>Close help</button></form></div><p>Follow your current objective and speak to people along the way.</p><dl>
 <dt>Move and sprint</dt><dd>WASD or arrows to move. Hold Shift to sprint. Home recenters the view.</dd>
-<dt>Mouse and trackpad</dt><dd>Click the outdoor third-person scene to capture the mouse. Move it to look, click or use Enter to cast, and hold Alt/Option to aim without turning. In overhead and angled views, Q switches between Select and Cast.</dd>
+<dt>Mouse and trackpad</dt><dd>Click the outdoor scene to look with the mouse. Click again or press Enter to cast at the center of the view. Esc returns the cursor. In overhead and angled views, Q switches between Select and Cast.</dd>
 <dt>Aim and cast</dt><dd>Equip with 1–8. Shift+1–8 casts a slot directly outside Explore. Remap those keys in G.</dd>
 <dt>Quick Weave</dt><dd>Double-tap Shift or press V to search a spell or type an attuned phrase. Tab completes a name. Enter equips and Escape cancels.</dd>
 <dt>Spell wheel</dt><dd>Hold Shift, tap Q to cycle and release Shift to equip. You can also point at a spell. Esc keeps your current spell. Change the hold key in Edit loadout.</dd>

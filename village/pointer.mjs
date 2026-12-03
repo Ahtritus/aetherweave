@@ -1,5 +1,12 @@
 export const pointerModes=['select','cast','explore'];
 const dragThreshold=5;
+const steeringDeadZone=.32;
+
+function edgeInput(position,size){
+ const offset=position/size*2-1;
+ const travel=Math.min(1,Math.max(0,(Math.abs(offset)-steeringDeadZone)/(1-steeringDeadZone)));
+ return Math.sign(offset)*travel**2;
+}
 
 export function pointerAction(mode,button,travel){
  if(button!==0||travel>dragThreshold)return null;
@@ -12,14 +19,15 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  const buttons=[...controls.querySelectorAll('button')];
  const captureHint=document.getElementById('mouseCaptureHint');
  let mode='select',selected=null,gesture=null,location=null;
- let precision=false,retainingLock=false,hadLock=false,lockFailed=false,requesting=false;
+ let retainingLock=false,hadLock=false,requesting=false,steering=false,steeringPoint=null,steeringUsed=false;
  const nextMode=()=>mode==='cast'?'select':'cast';
  const locked=()=>document.pointerLockElement===canvas;
- const dragLook=()=>lockFailed||!canvas.requestPointerLock;
+ const looking=()=>locked()||steering;
  function syncCapture(){
+  document.body.dataset.look=followView?(locked()?'locked':steering?'steering':'idle'):'idle';
   if(!captureHint)return;
-  captureHint.hidden=!followView||locked();
-  captureHint.textContent=dragLook()?'Drag to look · Click to cast':'Click the scene to capture the mouse';
+  captureHint.hidden=!followView||locked()||steering&&steeringUsed;
+  captureHint.textContent=steering?'Move toward a screen edge to turn':'Click the scene to look and aim';
  }
  function aim(x,y){point({clientX:x,clientY:y});redraw();}
  function center(){location=null;aim(innerWidth/2,innerHeight/2);}
@@ -29,12 +37,17 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  }
  function failedLock(){
   if(!requesting)return;
-  requesting=false;lockFailed=true;syncCapture();redraw();
+  requesting=false;
+  if(followView&&enabled())steering=true;
+  syncCapture();redraw();
  }
  function capture(){
   if(requesting)return;
   requesting=true;
-  try{canvas.requestPointerLock()?.catch(failedLock);}catch{failedLock();}
+  try{
+   if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(failedLock);
+   else failedLock();
+  }catch{failedLock();}
  }
  function syncMode(){
   controls.hidden=toggle.hidden=followView;
@@ -76,48 +89,43 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   if(note){const description=subject.description||'';if(note.textContent!==description)note.textContent=description;}
  }
  function track(event){location={x:event.clientX,y:event.clientY};aim(location.x,location.y);}
- function endPrecision(){
-  if(!precision)return;
-  precision=false;cancel();center();
- }
- function suspend(keepLock=false){
-  cancel();endPrecision();retainingLock=keepLock&&locked();
+ function suspend(keepLook=false){
+  cancel();requesting=false;steering=keepLook&&steering;steeringPoint=null;retainingLock=keepLook&&locked();
   if(!retainingLock)releasePointer();
-  location=null;hover.hidden=true;
+  location=null;hover.hidden=true;syncCapture();
  }
  canvas.addEventListener('pointerdown',event=>{
   if(!enabled()||event.button!==0||event.ctrlKey||gesture)return;
   focus();
-  if(followView&&locked()){cast();return;}
-  if(!followView||precision)track(event);
+  if(followView){if(looking())cast();return;}
+  track(event);
   gesture={id:event.pointerId,button:event.button,mode,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,travel:0,dragging:false};
   canvas.setPointerCapture(event.pointerId);
  });
  canvas.addEventListener('pointermove',event=>{
   if(!enabled())return;
-  if(followView&&locked())return;
-  if(!followView||precision)track(event);
+  if(followView){
+   if(steering)steeringPoint={x:event.clientX,y:event.clientY};
+   return;
+  }
+  track(event);
   if(gesture?.id!==event.pointerId)return;
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
   gesture.travel+=Math.hypot(dx,dy);gesture.x=event.clientX;gesture.y=event.clientY;
-  if(followView&&precision)return;
-  const move=followView?look:pan;
-  if(gesture.dragging){move(dx,dy);redraw();return;}
+  if(gesture.dragging){pan(dx,dy);redraw();return;}
   if(gesture.travel>dragThreshold){
    gesture.dragging=true;document.body.classList.add('panning');
-   move(event.clientX-gesture.startX,event.clientY-gesture.startY);redraw();
+   pan(event.clientX-gesture.startX,event.clientY-gesture.startY);redraw();
   }
  });
  canvas.addEventListener('pointerup',event=>{
-  if(gesture?.id!==event.pointerId)return;
-  const action=event.button===gesture.button&&pointerAction(followView?'cast':gesture.mode,gesture.button,gesture.travel+Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y));
-  cancel();if(!enabled())return;
   if(followView){
-   if(!action)return;
-   if(!precision&&!lockFailed&&canvas.requestPointerLock&&event.pointerType!=='touch'){capture();return;}
-   if(precision)track(event);
-   cast();return;
+   if(enabled()&&event.button===0&&!event.ctrlKey&&!looking())capture();
+   return;
   }
+  if(gesture?.id!==event.pointerId)return;
+  const action=event.button===gesture.button&&pointerAction(gesture.mode,gesture.button,gesture.travel+Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y));
+  cancel();if(!enabled())return;
   track(event);
   if(action==='cast')cast();
   if(action==='select'){selected=pick()?.entity??null;updateReading(target,selected);}
@@ -125,7 +133,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,cancel);
  canvas.addEventListener('pointerleave',()=>{
   if(locked())return;
-  if(followView&&precision)center();else location=null;
+  steeringPoint=null;location=null;
   hover.hidden=true;redraw();
  });
  document.addEventListener?.('mousemove',event=>{
@@ -134,19 +142,15 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   if(!dx&&!dy)return;
   if(retainingLock){wheelMove(dx,dy);return;}
   if(!enabled())return;
-  if(precision){
-   const x=Math.max(8,Math.min(innerWidth-8,(location?.x??innerWidth/2)+dx));
-   const y=Math.max(8,Math.min(innerHeight-8,(location?.y??innerHeight/2)+dy));
-   track({clientX:x,clientY:y});
-  }else{look(dx,dy);redraw();}
+  look(dx,dy);redraw();
  },{signal});
  document.addEventListener?.('pointerlockchange',()=>{
   if(locked()){
-   requesting=false;lockFailed=false;
+   requesting=false;steering=false;steeringPoint=null;
    if(!followView||!enabled()&&!retainingLock)releasePointer();
    else hadLock=true;
   }else if(hadLock){
-   hadLock=false;retainingLock=false;endPrecision();onUnlock();
+   hadLock=false;retainingLock=false;onUnlock();
   }
   syncCapture();redraw();
  },{signal});
@@ -154,38 +158,41 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  syncMode();
  if(followView)point({clientX:innerWidth/2,clientY:innerHeight/2});
  return {
-  get mode(){return followView?'cast':mode;},get selected(){return selected;},get over(){return followView||!!location;},
-  get locked(){return locked();},get dragLook(){return dragLook();},
+  get mode(){return followView?'cast':mode;},get selected(){return selected;},get over(){return followView?looking():!!location;},
+  get locked(){return locked();},
+  stepLook(dt){
+   if(!steering||!steeringPoint||!dt||!enabled())return;
+   const dx=edgeInput(steeringPoint.x,innerWidth),dy=edgeInput(steeringPoint.y,innerHeight);
+   if(dx||dy){
+    if(!steeringUsed){steeringUsed=true;syncCapture();}
+    look(dx*870*dt,dy*620*dt);redraw();
+   }
+  },
   setFollowView(active){
    if(followView===active)return;
-   suspend();followView=active;lockFailed=false;syncMode();
+   suspend();followView=active;syncMode();
    if(active)center();
   },
   setCastMode(){if(!followView)change('cast');},
   leaveExplore(){if(!followView&&mode==='explore')change('select');},
   clearTarget(){selected=null;updateReading(target,null);},
   key(event){
-   if(event.repeat||!enabled())return false;
-   if(followView){
-    if(event.key!=='Alt')return false;
-    event.preventDefault();cancel();center();precision=true;return true;
-   }
+   if(event.repeat||!enabled()||followView)return false;
    if(!event.shiftKey&&!event.altKey&&event.key?.toLowerCase()==='q'){event.preventDefault();switchClick();return true;}
    if(event.code!=='Backquote')return false;
    event.preventDefault();
    change(pointerModes[(pointerModes.indexOf(mode)+1)%pointerModes.length]);
    return true;
   },
-  up(event){if(event.key==='Alt')endPrecision();},
-  resize(){if(followView){endPrecision();center();}},
+  resize(){if(followView){steeringPoint=null;center();}},
   resume(){retainingLock=false;},
   suspend,
   update(valid){
    if(selected&&!valid(selected))selected=null;
    updateReading(target,enabled()&&!followView?selected:null);
-   const subject=enabled()&&(followView||location)&&!gesture&&(followView||mode!=='explore')?pick()?.entity:null;
+   const subject=enabled()&&(followView?looking():location&&mode!=='explore')&&!gesture?pick()?.entity:null;
    updateReading(hover,subject===selected?null:subject);
-   if(!hover.hidden){
+   if(!hover.hidden&&!followView){
     const x=location?.x??innerWidth/2,y=location?.y??innerHeight/2;
     hover.style.left=Math.max(4,Math.min(x+16,innerWidth-hover.offsetWidth-8))+'px';
     hover.style.top=Math.max(4,Math.min(y+19,innerHeight-hover.offsetHeight-8))+'px';

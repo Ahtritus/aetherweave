@@ -71,6 +71,8 @@ Persist stable references or a versioned expression for later recompilation. Kee
 
 Build visuals from five layers. **Geometry** gives a silhouette and sample path. **Material** supplies the surface. **Particles** express the essence. **Motion** reads the behaviour transform. **Secondary effects** add impact response, light, distortion and sound. Pool transient effects and reduce decorative density at low quality while retaining the gameplay boundary and critical cues.
 
+At contact, authored Push uses the impact position and compiled brush scale to drive a brief ring of refraction over nearby scenery. The same Force event drives the world-space weave. Reduced motion keeps the world-space response visible and skips screen refraction.
+
 | Shared ring geometry | Essence-specific rendering |
 | --- | --- |
 | Fire | Flame tongues rise off the orbit, sparks cool and the perimeter crackles. |

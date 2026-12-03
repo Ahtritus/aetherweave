@@ -1,8 +1,14 @@
 # Aetherweave · Development handoff
 
-**Updated 3 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
+**Updated 4 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
 
 ## Active · M07.12, M07.14–M07.15 and M05.2–M05.3
+
+**4 December · M07.18 accepted.** [Follow input](village/pointer.mjs) keeps one centered reticle, with slower captured look and edge steering around a dead zone when capture is unavailable. The HUD lays out interaction, capture and cast feedback outside the center of the view. C drives the shared [dodge](village/dodge.mjs) in both scenes. Its trail and view distortion return, and authored Force contact produces [local refraction](village/presentation.mjs). Learned martial techniques have a separate M05.12 entry.
+
+Assisted headless Chrome with mouse and keyboard through the fresh normal Book I launch, seed `7`, at 1280 × 720 and 620 × 620. Read-only probes reported view direction, aim, aether and shader state. At the desktop size the caster used the center for both authored Push casts, spending 10 → 5 → 0 ae, and reached Alderwick. Shift+Q kept capture. C moved the traveller and triggered the distortion on both sides of the crossing. Force contact activated the local ripple. Feedback and the F prompt occupied separate rows. At the narrow size, forcing the browser capture API off confirmed stationary center look, edge turning, a single reticle, cursor handoff over the toolbar, and no overlap between the look hint and interaction prompt. The wheel retained edge steering, and Reduced allowed the dodge without the distortion. No page or shader errors. The default server started on port 8128. The verification process could only reach its own temporary source server on port 28129.
+
+`npm.cmd test` passed 163/163. `npm.cmd run build` and `git diff --check` passed. Start M05.12 with a practice encounter that gives a physical technique a distinct timing window. The shrine approach and unassisted pointer feel remain open.
 
 **3 December · M07.17 accepted.** Book I now defaults to the elevated third-person [follow camera](village/road-camera.mjs). The traveller stays in view on the [road](village/road.mjs) and in [Alderwick](village/game.mjs). The angled option and overhead rooms remain available. A camera fixture checks the full figure at both pitch limits and beside a wall.
 

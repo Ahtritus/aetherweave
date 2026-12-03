@@ -46,8 +46,7 @@ body[data-pointer-mode="cast"] #weaveActive {background:#444733;border-color:#e1
 #hotbar .equipped kbd,#hotbar button.equipped .aethari-glyph {color:#30291c}
 #hotbar button.locked {opacity:.54}
 #pointerModes button {background:#2b3025;color:#f2dfb8;border-color:#9c8253}
-.pointer-reading,.near-pin,.road-sign,.room-exit,.room-cue {background:#252a20f2;border-color:#a58a55;color:#f1dfb6}
-button.near-pin {pointer-events:auto}
+.pointer-reading,.road-sign,.room-exit,.room-cue {background:#252a20f2;border-color:#a58a55;color:#f1dfb6}
 .room-cue {position:absolute;transform:translate(-50%,-125%);pointer-events:none;border-width:1px;border-style:solid;padding:4px 9px;font:13px Georgia,serif}
 #reticle {color:#e0c391}#reticle.on-target,#reticle.hit {color:#ffdf94}
 
@@ -151,8 +150,8 @@ body:not(.field-tools-open) :is(#toolbar #sound,#mapButton,#helpButton,#radarBut
 body:not(.field-tools-open) #vitals {width:min(172px,52vw);padding:5px 8px}
 body:not(.field-tools-open) #vitals .meter {height:16px;grid-template-columns:35px 1fr 49px;gap:5px}
 body:not(.field-tools-open) #storyDock:not(.conversation) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
-body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:2;grid-row:1;min-height:0;margin:0}
-body:not(.field-tools-open) #storyDock:not(.conversation) #textWindow {grid-column:1;grid-row:1;justify-self:start;width:auto;max-width:min(430px,100%)}
+body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:2;grid-row:2;min-height:0;margin:0}
+body:not(.field-tools-open) #storyDock:not(.conversation) #textWindow {grid-column:1;grid-row:2;justify-self:start;width:auto;max-width:min(430px,100%)}
 body:not(.field-tools-open) #storyDock:not(.conversation) .dock-menu {grid-column:1/-1;margin:0;padding:0}
 body:not(.field-tools-open) #fieldToolsPanel:not(:has(#event:not([hidden]),#workingStatus:not([hidden]))) {display:none}
 #storyDock:not(.conversation) #textWindow {min-height:0;padding:7px 11px;background:#25281fdc;border:0;border-left:1px solid #b59a65;box-shadow:none}
@@ -191,8 +190,20 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 #spellWheel[data-captured=true][open] {position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100% - 20px);z-index:30;box-shadow:0 0 0 100vmax #141812a6,0 22px 72px #15160ed9}
 #wheelHint {margin:6px 0;color:var(--muted);font-size:12px}
 body[data-view="follow"] #reticle:not(.hit):not(.on-target) {opacity:.72}
-#mouseCaptureHint {position:fixed;top:calc(50% + 18px);left:50%;transform:translateX(-50%);margin:0;padding:4px 8px;white-space:nowrap;background:#25281bdf;color:#f0e3c8;font-size:12px;pointer-events:none}
-body:has(#reticle[hidden]) #mouseCaptureHint,body.scenery-view #mouseCaptureHint {display:none}
+body[data-view="follow"] #view canvas {cursor:default}
+body[data-view="follow"]:not([data-look="idle"]) #view canvas {cursor:none}
+body[data-view="follow"][data-look="idle"] #reticle,
+body[data-view="follow"][data-look="steering"]:not(:has(#view canvas:hover)) #reticle {display:none}
+#fieldPrompts {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;flex-basis:100%;margin-bottom:4px}
+#fieldPrompts:not(:has(> :not([hidden]))) {display:none}
+#fieldInteract {padding:4px 8px;font-size:12px;color:#f1dfb6;border-color:#a58a55;text-align:left;max-width:100%}
+#fieldInteract kbd {background:#e1c589;color:#21352e;border:0}
+#mouseCaptureHint {font-size:12px;color:#e5cca0}
+body:has(#resume:not([hidden])) #mouseCaptureHint {display:none}
+body[data-view="follow"] #pointerReading {position:static;max-width:100%;padding:0;background:none;border:0}
+body[data-view="follow"] #pointerReading strong {font:inherit;color:var(--muted)}
+body[data-view="follow"] #pointerReading small {display:none}
+body[data-view="follow"] #fieldInteract:not([hidden]) ~ #pointerReading {display:none}
 .wheel-entry:disabled {opacity:.47}
 #wheelEditor {border-top:1px solid #a38a57;padding-top:10px}
 #wheelEntries {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
@@ -205,13 +216,13 @@ body:has(#reticle[hidden]) #mouseCaptureHint,body.scenery-view #mouseCaptureHint
 #magnitudeRig[data-ran] span {transition:left .55s ease-out,width .35s ease,opacity .2s ease}
 html[data-motion='reduced'] #magnitudeRig[data-ran] span {transition:none}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,.room-cue,#fieldNotice:not(.failure)) {visibility:hidden}
+body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.road-sign,.room-exit,.room-cue,#fieldNotice:not(.failure)) {visibility:hidden}
 body.scenery-view #storyDock.conversation :is(.dock-tools,.dock-menu,#pointerModes) {display:none}
 body.scenery-view #toolbar button:not(#sceneryView) {display:none}
 body.scenery-view #sceneryView {opacity:.55}
 body.scenery-view #sceneryView:is(:hover,:focus-visible) {opacity:1}
 #fieldNotice {
- position:fixed;bottom:clamp(65px,11vh,98px);left:50%;z-index:14;transform:translateX(-50%);
+ grid-column:1/-1;grid-row:1;margin:0 auto 5px;
  width:max-content;max-width:min(410px,86vw);padding:8px 13px;
  background:#292b21f0;border:1px solid #9b8253;color:#f0e1c2;pointer-events:none;
  font:14px/1.42 var(--book-type);box-shadow:0 4px 22px #18150e65;
@@ -219,6 +230,7 @@ body.scenery-view #sceneryView:is(:hover,:focus-visible) {opacity:1}
 #fieldNotice.failure {padding:10px 14px;border-color:#d4a676;background:#32271ff5}
 #noticeTitle {display:block;color:#ffddaa;font:600 17px/1.3 var(--book-type);margin-bottom:3px}
 body:has(dialog[open]) #fieldNotice {visibility:hidden}
+body.scenery-view:not(:has(dialog[open])) #fieldNotice.failure {visibility:visible}
 body.aether-rejected #vitals {border-left-color:#eeaf78;background:#392a1dea}
 body.aether-rejected #manaText {color:#ffd09b}
 body.aether-rejected #weaveActive {border-color:#dfa87c}
@@ -278,13 +290,11 @@ body.aether-rejected #weaveActive {border-color:#dfa87c}
  .reading-page {padding:13px 0 0;border-left:0;border-top:1px solid #9c7a4b78}
  #grimoireTabs button {padding-inline:9px}
  #roadDialogue {grid-template-columns:67px minmax(0,1fr);gap:11px;padding:12px}
- #view .near-pin {top:47%;max-width:90vw;white-space:normal}
  header h1 {font-size:18px}
  #hotbar button {min-height:26px}
  body:not(.field-tools-open) #toolbar {top:13px;flex-direction:row}
  body:not(.field-tools-open) #storyDock:not(.conversation) {grid-template-columns:minmax(0,1fr);gap:4px}
- body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:1;grid-row:2;justify-content:end}
- #fieldNotice {bottom:77px}
+ body:not(.field-tools-open) #storyDock:not(.conversation) .dock-tools {grid-column:1;grid-row:3;justify-content:end}
  #inscription.story-reader,#roadDialogue.illustrated {height:min(690px,calc(100dvh - 22px));grid-template-columns:1fr;grid-template-rows:minmax(0,clamp(66px,24dvh,170px)) minmax(0,1fr)}
  .story-reader .reader-page,.illustrated .reader-page {padding:12px 14px;border-left:0;border-top:1px solid #a58b59}
  #inscriptionWords .aethari-glyph {width:34px;height:34px}

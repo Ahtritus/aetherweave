@@ -87,7 +87,7 @@ export function setupSpellWheel({getProgress,getRecipes,getReady,equip,onOpen,on
   captured=!!binding&&isCaptured();dialog.dataset.captured=String(captured);
   render();
   if(captured)dialog.show();else dialog.showModal();
-  onOpen(captured);$('wheelCenter').focus();return true;
+  onOpen(!!binding);$('wheelCenter').focus();return true;
  }
  for(const [code,name] of Object.entries(wheelBindings))$('wheelBinding').add(new Option(name,code));
  $('wheelKey').textContent=wheelBindings[getProgress().wheel?.binding]||wheelBindings[defaultBinding];

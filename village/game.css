@@ -8,7 +8,6 @@ h1,h2,h3{font:normal 25px/1.15 "Palatino Linotype","Book Antiqua",Georgia,serif;
 .ending-page h2{font-size:clamp(31px,6vw,48px);color:#f7e7b9}
 .ending-kicker,.ending-caption{color:#d4bb86;font-size:.78em}.ending-kicker{margin:0 0 .6em}
 .ending-caption{border-top:1px solid #a48d605c;padding-top:14px}
-.bridge-road .near-pin{pointer-events:auto;z-index:3}
 .bridge-road #interactionHint{display:none}
 .bridge-road .dock-tools{justify-content:end}
 .road-sign{position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:3px 8px;background:#25352be8;color:#f2dfad;border:1px solid #aa9d74;white-space:nowrap;font:14px Georgia,serif}
@@ -138,8 +137,6 @@ body:not([data-pointer-mode="cast"]) #reticle{display:none}
 #reticle span{width:3px;height:3px;left:10px;top:10px;border-radius:50%}
 #reticle.on-target{color:#ffe4a1}
 #reticle.hit{color:#a8f8dc;transform:translate(-50%,-50%) rotate(45deg)}
-.near-pin{position:fixed;left:50%;top:calc(50% + 28px);display:flex;align-items:center;gap:8px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;background:#182b27ee;color:#f8edce;border:1px solid #bfab7f;border-radius:3px;padding:5px 9px;font-size:12px}
-.near-pin kbd{background:#e1c589;color:#21352e;line-height:1.5;border:0}
 #resume{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:min(370px,88vw);padding:20px;text-align:center;background:#1c302bee;border:1px solid #bca477;box-shadow:0 12px 75px #1323219e}
 #resume button{background:#e3cc96;color:#1c2c26;border-color:#f3ddb0;font-weight:650;padding:8px 26px;cursor:pointer}
 #captureHelp{color:var(--muted);font-size:12px;margin:9px 0 0}

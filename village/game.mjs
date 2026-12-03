@@ -34,6 +34,7 @@ import {paintMapBase} from './map-art.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes} from './road-story.mjs';
 import {setupFieldHud} from './field-hud.mjs';
+import {createDodge} from './dodge.mjs';
 import {heardTopic,recordTopic,renderDialogueLog,unheardActions} from './dialogue.mjs';
 import {magnitudeScroll,setupMagnitudeLesson} from './magnitude.mjs';
 import {bookObjective,bookTrackLabels,bookTracks,cellarMarkVisible,checkCellar,checkForge,checkMill,combustible,finishOpening,hearNightBell,releaseObjective,townJobReport,townJobRewards,wheelShaft} from './book-jobs.mjs';
@@ -102,11 +103,8 @@ const labels=document.createElement('div');labels.id='signs';$('view').append(la
 const exitPin=document.createElement('span');exitPin.className='room-exit';exitPin.textContent='Door to the street';exitPin.hidden=true;$('view').append(exitPin);
 const cellarPin=document.createElement('span');cellarPin.className='room-cue';cellarPin.textContent='Cider cask';cellarPin.hidden=true;$('view').append(cellarPin);
 function label(text,kind='building-sign'){const e=document.createElement('button');e.className=kind;e.textContent=text;labels.append(e);return e;}
-const questPin=label('Your destination','quest-pin'),nearPin=document.createElement('button');
-nearPin.type='button';nearPin.onclick=()=>interact();
-nearPin.className='near-pin';nearPin.hidden=true;$('view').append(nearPin);
-const interactKey=document.createElement('kbd'),interactLabel=document.createElement('span');
-interactKey.textContent='F';nearPin.append(interactKey,interactLabel);
+const questPin=label('Your destination','quest-pin'),nearPin=$('fieldInteract'),interactLabel=nearPin.querySelector('span');
+nearPin.onclick=()=>interact();
 function group(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);return g;}
 function register(e,g){
  if(publicRun&&e.actions&&!releasedActions.has(e.id)&&e.kind!=='Animal'){
@@ -117,9 +115,7 @@ function register(e,g){
  registry.push(e);return e;
 }
 const distance=e=>Math.hypot(e.x-player.x,e.z-player.z);
-let conversation=null,nearby=null,castReady=0,pending=null,timedWorking=null,runeInput=null,dodgeTime=0,dodgeReady=0,dodgeVector={x:0,z:-1},heading=Math.PI;
-let dodgeStarted=-Infinity,dodgeDistance=0;
-const dodgeFrom=new T.Vector3(),dodgeTo=new T.Vector3();
+let conversation=null,nearby=null,castReady=0,pending=null,timedWorking=null,runeInput=null,heading=Math.PI;
 const pressed=createWalkKeys();
 function say(text){fieldHud.show(text);}
 function save(){
@@ -1017,8 +1013,8 @@ function syncAimUI(){
  $('captureHelp').textContent=inFollowView()?'WASD move · F interact · Click the scene to capture':'WASD move · Q switches Select and Cast · Esc pause';
  $('reticle').hidden=!aiming||!!conversation||!!document.querySelector('dialog[open]');
 }
-function releaseAim(keepLock=false){
- aiming=false;pressed.clear();walkMotor.reset();mouse.suspend(keepLock);mouse.update(()=>true);
+function releaseAim(keepLook=false){
+ aiming=false;pressed.clear();walkMotor.reset();mouse.suspend(keepLook);mouse.update(()=>true);
  weave.reset();
  setRuneInput(null);
  syncAimUI();
@@ -1312,7 +1308,6 @@ function updateQuestPin(){
 }
 document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.metaKey||event.ctrlKey)return;
- if(event.key==='Alt'&&mouse.key(event))return;
  if(event.altKey)return;
  const key=event.key.toLowerCase();
  if(conversation){
@@ -1328,7 +1323,7 @@ document.addEventListener('keydown',event=>{
  if(key==='escape')releaseAim();
  if(!aiming)return;
  if(wheel.down(event))return;
- if(event.code==='Backquote'&&event.shiftKey){event.preventDefault();pressed.clear();mouse.suspend(mouse.locked);mouse.resume();setRuneInput('');return;}
+ if(event.code==='Backquote'&&event.shiftKey){event.preventDefault();pressed.clear();mouse.suspend(true);mouse.resume();setRuneInput('');return;}
  if(mouse.key(event))return;
  if(weave.down(event))return;
  if(key==='home'){event.preventDefault();returnToTraveller(true);return;}
@@ -1345,18 +1340,14 @@ document.addEventListener('keydown',event=>{
  if(key==='t')$('lessonAction').click();
  const binding=progress.castingKeys.indexOf(eventCastingKey(event));
  if(binding>=0&&binding<slotCount)equipSlot(binding);
- if(binding>=slotCount&&mouse.mode!=='explore'&&equipSlot(binding-slotCount))castActive();
- if(key==='enter'&&event.target===$('view')&&mouse.mode!=='explore')castActive();
- if(key==='c'&&field.time>=dodgeReady){
-  sound.cue('dodge');dodgeTime=.24;dodgeReady=field.time+.82;player.invulnerable=.38;
-  const input=movementInput();dodgeVector=input.moving?input:{x:Math.sin(heading),z:Math.cos(heading)};
-  dodgeStarted=field.time;dodgeDistance=0;
-  dodgeFrom.set(player.x,player.y,player.z);dodgeTo.copy(dodgeFrom);
-  if(!presentation.reducedMotion)spellEffects.burst(player,'DODGE',field.time,.54,4.4);
+ const canCast=mouse.mode!=='explore'&&(!inFollowView()||mouse.over);
+ if(binding>=slotCount&&canCast&&equipSlot(binding-slotCount))castActive();
+ if(key==='enter'&&event.target===$('view')&&canCast)castActive();
+ if(key==='c'&&dodge.start(field.time,movementInput(),inFollowView()?follow.heading:heading)){
   if(lessonStage()==='dodge'){progress.flags.tutorialDodge=true;fieldHud.clear();save();refreshHUD();}
  }
 });
-document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());mouse.up(e);if(!wheel.up(e)&&aiming)weave.up(e);});
+document.addEventListener('keyup',e=>{pressed.delete(e.key.toLowerCase());if(!wheel.up(e)&&aiming)weave.up(e);});
 window.addEventListener('blur',()=>{wheel.cancel();releaseAim();});
 if(run.write)window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wheel.cancel();releaseAim();if(run.write)save();}});
@@ -1383,7 +1374,7 @@ function refreshHUD(){
    b.classList.toggle('equipped',active);b.setAttribute('aria-pressed',String(active));b.style.setProperty('--spell',spell.color||'#a4aaa0');b.title=name.textContent+' · Cast '+progress.castingKeys[i+slotCount];b.append(number,icon,name);b.onclick=()=>equipSlot(i);b.setAttribute('aria-label','Slot '+(i+1)+': '+name.textContent);$('hotbar').append(b);
   });
  }
- $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':inFollowView()?'Click cast · Alt precision · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
+ $('interactionHint').textContent=conversation?'Esc · Leave conversation':surveyOffset.lengthSq()?'Home · Recenter view':!aiming?'M map · G grimoire · J journal':inFollowView()?'Click cast · C dodge · '+$('wheelKey').textContent+' spell wheel':'Q switch click · Drag to pan';
  const sustained=field.effects.filter(e=>e.upkeep),upkeep=sustained.reduce((cost,e)=>cost+e.upkeep,0);
  $('workingStatus').hidden=!pending&&!timedWorking&&!upkeep;
  if(pending||timedWorking||upkeep){
@@ -1437,6 +1428,7 @@ field.onShotEnd=(shot,outcome)=>{
 };
 const effectsLayer=new T.Group();scene.add(effectsLayer);
 const spellEffects=createSpellEffects(effectsLayer);
+const dodge=createDodge(player,walkMotor,spellEffects,sound,()=>presentation.reducedMotion);
 const grassDetail=meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves,(x,z)=>blocked(x,z,clearPaths,.16)||buildings.some(b=>insideFootprint(b,{x,z},.44))||Math.abs(x)>19&&Math.abs(z)<2.5||Math.abs(z)>18&&Math.abs(x)<2.5);
 const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
 const lifts=new Map(),liftGeo=new T.RingGeometry(.51,.61,12);
@@ -1472,25 +1464,18 @@ function frame(now){
  requestAnimationFrame(frame);const paused=mouse.mode==='explore'&&surveyOffset.lengthSq()>0||!aiming||!!conversation||!!document.querySelector('dialog[open]')||document.hidden;
  const tempo=document.hidden?0:wheel.slowdown ? .18 : paused?0:1,dt=T.MathUtils.clamp((now-prev)/1000,0,.04)*tempo;prev=now;anim+=dt;
  let travellerWalking=false;
+ mouse.stepLook(dt);
  if(inFollowView())heading=follow.heading;
  if(dt){
   const input=movementInput(dt),n=input.moving;
   if(n&&surveyOffset.lengthSq())returnToTraveller();
-  let {x:dx,z:dz}=input;
-  const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0),dodging=dodgeTime>0;
-  if(dodging){dx=dodgeVector.x;dz=dodgeVector.z;dodgeTime=Math.max(0,dodgeTime-dt);}
+  const speed=(pressed.has('shift')?6.8:4.2)+(progress.flags.cloak?.4:0),dodging=dodge.active;
   const canMove=(x,z)=>!obstacle(x,z)&&!npcVisuals.some(c=>Math.hypot(c.x-x,c.z-z)<.44&&Math.abs(c.y-player.y)<1.5);
   const lastX=player.x,lastZ=player.z;
   const backpedalling=inFollowView()&&input.forward<0&&!dodging;
-  const moved=walkMotor.step(player,{x:dx,z:dz},dodging?18:speed*(backpedalling?.84:1),dt,canMove,dodging);
-  if(dodging&&dodgeTime===0)walkMotor.reset();
+  const moved=dodging?dodge.step(field.time,dt,canMove):walkMotor.step(player,input,speed*(backpedalling?.84:1),dt,canMove);
   travellerWalking=moved>.001;
   if(travellerWalking&&!inFollowView())heading=Math.atan2(player.x-lastX,player.z-lastZ);
-  if(dodging){
-   dodgeDistance+=moved;
-   dodgeTo.set(player.x,player.y,player.z);
-   if(dodgeTime===0&&dodgeDistance>.45&&!presentation.reducedMotion)spellEffects.burst(player,'DODGE',field.time,.48,4.1);
-  }
   if(travellerWalking&&player.y<.1&&anim>=footAt){sound.cue('step');footAt=anim+(pressed.has('shift')?.28:.4);}
   player.armour=progress.flags.armour?.8:1;
   Field.tick(field,dt);
@@ -1548,7 +1533,7 @@ function frame(now){
  const inside=inCellar?cellarShell:enteredBuilding(shells,player,interiors.current===cellarShell?null:interiors.current);
  if(inside!==interiors.current){
   surveyOffset.set(0,0,0);
-  pressed.clear();walkMotor.reset();
+  pressed.clear();dodge.cancel();
   cameraAnchor.set(player.x,player.y*.7,player.z);document.body.classList.toggle('inside-room',!!inside);
   mouse.clearTarget();needsRender=true;nextPick=0;
  }
@@ -1622,8 +1607,7 @@ function frame(now){
  halo.visible=!!nearby;
  for(const v of lootVisuals.values())v.g.rotation.y=anim*.7;
  sun.position.set(cameraAnchor.x-25,48,cameraAnchor.z+23);sun.target.position.set(cameraAnchor.x,0,cameraAnchor.z);if(eventFire)eventFire.g.children.forEach((m,i)=>{m.scale.y=.7+Math.sin(anim*8+i)*.25;});
- const dodgeAge=field.time-dodgeStarted;
- spellEffects.dodgeStreak(dodgeFrom,dodgeTo,presentation.reducedMotion?0:Math.max(0,1-dodgeAge/.46));
+ const rush=dodge.draw(field.time,paused);
  drawWardGuide(paused);spellEffects.update(field,inside?interiors.scene:scene);animateSluice(anim,sluiceWarning(field),progress.sluiceOutcome);
  scene.fog.color.copy(nightMist).lerp(dayMist,skyLight);
  const lighting=exteriorLight(daylight,skyLight);
@@ -1640,11 +1624,10 @@ function frame(now){
  sound.ambient(townSounds,player,!!inside,!prologue&&hour>=6&&hour<22);
  smoke(anim,cameraAnchor,presentation.reducedMotion);
  if(now>uiAt){drawRadar();refreshHUD();uiAt=now+180;}if(run.write&&now>saveAt&&!paused){save();saveAt=now+3000;}
- const rush=paused?0:Math.max(0,1-dodgeAge/.34)**1.4;
  if(!paused||!wasPaused||needsRender||wheel.slowdown){
   if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
   const profileArea=inside?.b.name??(player.x>48?'Greywood':'Alderwick')+(skyLight<.2?' at night':' by day');
-  presentation.render(inside?interiors.scene:scene,camera,inside||inFollowView()?0:rush,dodgeVector,viewHeading(),paused?undefined:now,profileArea);
+  presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodge.direction,viewHeading(),paused?undefined:now,profileArea,field);
  }
  wasPaused=paused;needsRender=false;
 }

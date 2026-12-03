@@ -31,6 +31,8 @@ const fragment = `
  uniform vec2 cameraRemainder;
  uniform vec2 rushDirection;
  uniform float rush;
+ uniform vec4 forceRipple;
+ uniform float viewAspect;
  varying vec2 screenUv;
 
  // Flat central texels with a short ramp retain painted edges when resampled.
@@ -44,6 +46,17 @@ const fragment = `
   vec2 pixel = screenUv - 0.5;
   float edge = smoothstep(0.12, 0.64, length(pixel * vec2(0.86, 1.0)));
   vec2 sampleUv = screenUv + cameraRemainder;
+  vec2 refraction = vec2(0.0);
+  float crease = 0.0;
+  if (forceRipple.w > 0.0) {
+   vec2 delta = (screenUv - forceRipple.xy) * vec2(viewAspect, 1.0);
+   float distance = length(delta);
+   float band = (distance - forceRipple.z) / 0.04;
+   crease = (1.0 - smoothstep(0.05, 0.62, abs(band))) * forceRipple.w;
+   vec2 normal = delta / max(0.001, distance) / vec2(viewAspect, 1.0);
+   refraction = normal * sin(band * 5.0) * exp(-band * band * 2.3) * forceRipple.w;
+   sampleUv += refraction * 0.014;
+  }
   if (rush > 0.0) {
    float stream = sin(length(pixel - rushDirection * 0.085) * 54.0 - rush * 7.0);
    vec2 wake = pixel * (0.058 + 0.014 * stream) + rushDirection * 0.016;
@@ -51,6 +64,11 @@ const fragment = `
   }
 
   vec3 color = texture2D(world, paintedUv(sampleUv)).rgb;
+  if (crease > 0.0) {
+   color.r = texture2D(world, sampleUv + refraction * 0.004).r;
+   color.b = texture2D(world, sampleUv - refraction * 0.004).b;
+   color += vec3(0.026, 0.06, 0.055) * crease;
+  }
   if (rush > 0.0) {
    vec2 fringe = (pixel * 0.012 + rushDirection * 0.003) * (edge * rush);
    color.r = texture2D(world, sampleUv + fringe).r;
@@ -160,7 +178,7 @@ export function createPresentation(renderer) {
   world: { value: target.texture },
   cameraRemainder: { value: new T.Vector2() },
   rushDirection: { value: new T.Vector2() },
-  rush: { value: 0 }
+  rush: { value: 0 },forceRipple:{value:new T.Vector4()},viewAspect:{value:1}
  };
  const material = new T.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, depthTest: false, depthWrite: false });
  const screen = new T.Mesh(new T.PlaneGeometry(2, 2), material);
@@ -168,6 +186,7 @@ export function createPresentation(renderer) {
  const output = new T.Scene();
  const screenCamera = new T.Camera();
  const right = new T.Vector3(), up = new T.Vector3(), correction = new T.Vector3();
+ const contactPoint=new T.Vector3(),contactEdge=new T.Vector3();
  const budget=frameDetail();let width=1,height=1;
  renderer.shadowMap.autoUpdate=false;
  const refreshShadow=shadowCadence();
@@ -179,6 +198,20 @@ export function createPresentation(renderer) {
   document.getElementById('view').append(readout);renderer.info.autoReset=false;
  }
  output.add(screen);
+ function drawForceRipple(camera,field){
+  const ripple=uniforms.forceRipple.value;
+  ripple.w=0;
+  const impact=field?.impacts.findLast(e=>e.resource==='FORCE'&&e.origin&&field.time-e.start<.40);
+  if(!impact)return;
+  const age=T.MathUtils.clamp((field.time-impact.start)/.40,0,1);
+  contactPoint.set(impact.x,impact.y+.32,impact.z);
+  up.setFromMatrixColumn(camera.matrixWorld,1);
+  contactEdge.copy(contactPoint).addScaledVector(up,Math.min(2.5,impact.brushScale||1)*(.22+age*1.35));
+  contactPoint.project(camera);contactEdge.project(camera);
+  if(Math.abs(contactPoint.z)>1||Math.abs(contactPoint.x)>1.45||Math.abs(contactPoint.y)>1.45)return;
+  const radius=T.MathUtils.clamp(Math.abs(contactEdge.y-contactPoint.y)*.5,.012,.24);
+  ripple.set(contactPoint.x*.5+.5,contactPoint.y*.5+.5,radius,(1-age)**1.4);
+ }
  function resizeTarget(){
   const scale=Math.min(devicePixelRatio||1,1440/width,900/height)*budget.detail;
   const columns=Math.max(1,Math.round(width*scale)),rows=Math.max(1,Math.round(height*scale));
@@ -194,7 +227,7 @@ export function createPresentation(renderer) {
    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, 1200 / height));
    renderer.setSize(width, height, false);
   },
-  render(scene, camera, rush, direction, heading,now,profileArea='Forest road') {
+  render(scene, camera, rush, direction, heading,now,profileArea='Forest road',field) {
    if(budget.sample(now))resizeTarget();
    const reduced=reducedMotion();
    if(profiler){
@@ -209,6 +242,8 @@ export function createPresentation(renderer) {
    uniforms.perspective.value=!!camera.isPerspectiveCamera;
    uniforms.fineContact.value=budget.detail>=.76;
    uniforms.rush.value = reduced ? 0 : rush;
+   uniforms.viewAspect.value=width/height;
+   drawForceRipple(camera,reduced?null:field);
    uniforms.rushDirection.value.set(
     -Math.cos(heading) * direction.x + Math.sin(heading) * direction.z,
     0.45 * (Math.sin(heading) * direction.x + Math.cos(heading) * direction.z)

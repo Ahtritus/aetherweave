@@ -7,6 +7,7 @@ import {bridgeSite} from './bridge.mjs';
 import {house,instanceScenery} from './art.mjs';
 import {cameraMeshBounds,createCameraSightlines,streetCorridor} from './camera-geometry.mjs';
 import {createWalkKeys,createWalkMotor} from './walking.mjs';
+import {createDodge} from './dodge.mjs';
 import {createCharacterRig,walkFoot} from './character-rig.mjs';
 import {buildTown,townLayout} from './town.mjs';
 
@@ -36,7 +37,7 @@ test('the aimed follow camera puts the full traveller below and beside the retic
   view.orbit(dx,dy);view.update(player,.016,true);
   const walk=walkingInput(view.heading,{forward:1});
   assert.ok((camera.position.x-x)*walk.x+(camera.position.z-z)*walk.z<-2.5);
-  assert.ok(camera.position.y>2.5);
+  assert.ok(camera.position.y>2);
   for(const height of [0,1,1.9]){
    const screen=new T.Vector3(x,height,z).project(camera);
    assert.ok(screen.x<-.025&&screen.x>-.95&&screen.y>-.97&&screen.y<.35,screen.toArray().join(','));
@@ -44,6 +45,10 @@ test('the aimed follow camera puts the full traveller below and beside the retic
   assert.ok(Math.abs(camera.matrixWorld.elements[1])<1e-9);
   assert.equal(camera.fov,57);
  }
+ const ray=new T.Raycaster();
+ ray.setFromCamera(new T.Vector2(),camera);
+ const ground=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+ assert.ok(Math.hypot(ground.x-x,ground.z-z)<2,ground.toArray().join(','));
 });
 
 test('the aimed follow camera keeps the traveller visible beside a wall',()=>{
@@ -145,6 +150,22 @@ test('walking starts and settles smoothly without drifting through a wall',()=>{
  for(let i=0;i<30;i++)move(input);
  assert.ok(player.z>0&&player.z<.20);
  motor.reset();assert.equal(move({x:0,z:0}),0);
+});
+
+test('the starter dodge has bounded travel, reuses the walk collision and releases its effects',()=>{
+ const motor=createWalkMotor(),player={x:0,y:0,z:0},bursts=[],streaks=[];
+ const dodge=createDodge(player,motor,{burst:(...args)=>bursts.push(args),dodgeStreak:(_a,_b,value)=>streaks.push(value)},
+  {cue(){}},()=>false);
+ assert.ok(dodge.start(0,{moving:true,x:1,z:0},0));
+ assert.equal(player.invulnerable,.38);
+ assert.equal(dodge.start(.14,{moving:false},0),false);
+ for(let i=0;dodge.active;i++)dodge.step(i*.037,.037,(x)=>x<1.25);
+ assert.ok(player.x>.6&&player.x<1.25);
+ assert.equal(bursts.length,2);assert.ok(dodge.draw(.25,false)>0);assert.ok(streaks.at(-1)>0);
+ assert.equal(dodge.draw(.6,false),0);assert.equal(streaks.at(-1),0);
+ assert.ok(dodge.start(1,{moving:false},0));
+ for(let i=0;dodge.active;i++)dodge.step(1+i*.037,.037,()=>true);
+ assert.ok(Math.abs(player.z-4.32)<1e-8);
 });
 
 test('a layered character has volume and plants a foot during the walk cycle',()=>{
