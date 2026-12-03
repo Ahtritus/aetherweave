@@ -1,3 +1,5 @@
+import {reducedMotion} from './motion-settings.mjs';
+
 export const agePlates=[
  {title:'Creation',image:'A golden current draws mountains from a dark sea beneath the stars.',caption:'The Firstborn spoke into the Aether. The words took weight. The mountains rose, and living things found their names.',position:'0% 0%',duration:8000},
  {title:'Radiance',image:'Teachers and listeners gather beneath the arches of a sunlit aqueduct city.',caption:'In the Age of Radiance, mortals learned enough of the First Tongue to carry water, raise cities and keep the dark outside their doors.',position:'100% 0%',duration:9000},
@@ -20,7 +22,7 @@ export function setupAgeOpening({progress,sound,save,onOpen,onClose,road=true}){
   const plate=agePlates[page];
   const art=$('agePlate');
   art.style.backgroundPosition=plate.position;art.setAttribute('aria-label',plate.image);
-  if(resetScroll&&art.animate&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(resetScroll&&art.animate&&!reducedMotion()){
    art.getAnimations().forEach(animation=>animation.cancel());
    art.animate([{opacity:.3},{opacity:1}],{duration:720,easing:'ease-out'});
   }

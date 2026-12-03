@@ -1,6 +1,6 @@
 import {highRiver,lowerSluice,millrace,tideDial} from './high-river.mjs';
 import {beginSluice,cancelSluiceDefense,fillWaterskin,keeperLedger,resolveSluiceBolt,sluiceObjective,sluiceOutcome,sluiceSite,sluiceWarning,startSluiceDefense,stepSluiceDefense} from './sluice.mjs';
-import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,drawAether,restAtInn} from './adventure.mjs';
+import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,drawAether,restAtInn,waitAtInnUntilNight} from './adventure.mjs';
 import {dressSquare} from './square.mjs';
 import {actorSprite} from './sprites.mjs';
 import {bakery,buyBread,market,tradeCharge,villageClock,insureCart,checkMedicineDeadline} from './adventure.mjs';
@@ -17,7 +17,7 @@ import {createFollowCamera} from './road-camera.mjs';
 import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible,streetCorridor} from './camera-geometry.mjs';
 import {createSpellEffects} from './effects.mjs';
 import {createRegion,worldHalf} from './region.mjs';
-import {createPresentation} from './presentation.mjs';
+import {createPresentation,daylightAt} from './presentation.mjs';
 import {outlyingPlaces,openSealInquiry,sealDecision,townChronicle,townObjective,wardStories} from './town-story.mjs';
 import {streetAnimal,waterfront} from './ward-art.mjs';
 import {advanceProgram,aethariPhrase,startProgram} from './live-magic.mjs';
@@ -295,7 +295,8 @@ function residentActions(row){
     return 'Your first day in Alderwick is complete.';
    },'alderwick-ending']]:[]),
    ['Rent a room until dawn · 5 crowns',()=>restAtWillow(true)],
-   ['Rest by the hearth until dawn',()=>restAtWillow(false)]
+   ['Rest by the hearth until dawn',()=>restAtWillow(false)],
+   ['Wait until nightfall',()=>waitAtInnUntilNight(progress)]
   ];
   if(row.id==='odo')return [
    ...(townJobReport(progress,'forge')?[['Tell Edric the coals caught',()=>{
@@ -1534,8 +1535,7 @@ function frame(now){
  }
  interiors.sync(inside,inside?[traveller,effectsLayer,halo,...registry.filter(e=>e.g&&insideFootprint(inside.b,e)).map(e=>e.g)]:[]);
  followPlayer(dt);
- const hour=(8+progress.playTime/30)%24,daylight=T.MathUtils.clamp(Math.sin((hour-6)*Math.PI/12)*1.6,0,1);
- const skyLight=T.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.20)*1.42,0,1);
+ const hour=(8+progress.playTime/30)%24,{daylight,skyLight}=daylightAt(hour);
  region.update(cameraAnchor.x,cameraAnchor.z,zoomHeight*2,skyLight);
  scene.fog.density=.009/Math.max(1,zoomHeight/18);
  traveller.position.set(player.x,player.y,player.z);

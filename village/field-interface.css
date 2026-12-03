@@ -197,7 +197,7 @@ body[data-pointer-mode="cast"] #pointerModeToggle {background:#d4b97d;color:#2b2
 #magnitudeRig[data-kind="push"] span {position:absolute;top:50%;left:calc(6% + var(--puck,0%) * .88);width:23px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#b5a07b;box-shadow:0 3px 6px #0e120c}
 #magnitudeRig[data-kind="light"] span {display:block;position:absolute;top:0;left:6%;width:var(--spread,0%);height:100%;opacity:var(--glow,0);background:linear-gradient(90deg,#f7de89,transparent);border-right:1px solid #e4bc65}
 #magnitudeRig[data-ran] span {transition:left .55s ease-out,width .35s ease,opacity .2s ease}
-@media(prefers-reduced-motion:reduce){#magnitudeRig[data-ran] span {transition:none}}
+html[data-motion='reduced'] #magnitudeRig[data-ran] span {transition:none}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.scenery-view :is(header,#vitals,#storyDock:not(.conversation),#radarButton,#target,#reticle,.pointer-reading,#signs,.near-pin,.road-sign,.room-exit,.room-cue,#fieldNotice:not(.failure)) {visibility:hidden}
 body.scenery-view #storyDock.conversation :is(.dock-tools,.dock-menu,#pointerModes) {display:none}

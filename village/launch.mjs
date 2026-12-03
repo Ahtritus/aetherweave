@@ -1,5 +1,6 @@
 import {activateRun,createRun} from './run-session.mjs';
 import {soundscape} from './audio.mjs';
+import {bindMotionSettings} from './motion-settings.mjs';
 
 const initialBody=document.body.cloneNode(true);
 for(const script of initialBody.querySelectorAll('script'))script.remove();
@@ -29,11 +30,11 @@ async function start(){
  run.enterTown=async retireRoad=>{
   retireRoad();
   document.body.replaceWith(initialBody.cloneNode(true));
-  bindSound();
+  bindSound();bindMotionSettings();
   try{await import('./game.mjs');}catch(error){showLoadError(error);}
  };
  activateRun(run);
- bindSound();
+ bindSound();bindMotionSettings();
  if(run.progress.checkpoint==='road')await import('./road.mjs');
  else await import('./game.mjs');
 }

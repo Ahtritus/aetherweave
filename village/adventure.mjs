@@ -64,6 +64,12 @@ export function restAtInn(p,caster,room){
  const late=checkMedicineDeadline(p)?' The infirmary bell rings. The medicine missed its run.':'';
  return (room?'You wake at 08:00 with full vitality and aether.':'You wake by the hearth at 08:00. The well has gathered a fresh charge.')+late;
 }
+export function waitAtInnUntilNight(p){
+ const {hour,minute}=villageClock(p),now=hour*60+minute,night=20*60+30;
+ if(now>=night||hour<6)return 'It is already dark outside.';
+ p.playTime+=(night-now)/2;
+ return 'You wait by the hearth until 20:30. Night has fallen over Alderwick.';
+}
 export function bakery(p){
  const tick=Math.floor(p.playTime/10);
  const b=p.bakery??={tick,grain:2,cargo:0,flour:0,loaves:4};

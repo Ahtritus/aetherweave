@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {groundStones,leafMarksPerTree,meadowGrass,woods} from './art.mjs';
-import {frameDetail,frameReadings} from './presentation.mjs';
+import {daylightAt,frameDetail,frameReadings} from './presentation.mjs';
+import {bindMotionSettings,reducedMotion,usesReducedMotion} from './motion-settings.mjs';
+import {villageClock,waitAtInnUntilNight} from './adventure.mjs';
 import {foliageBand,updateWind,windFor} from './vegetation.mjs';
 import {random} from './world.mjs';
 
@@ -70,4 +72,51 @@ test('frame profiling excludes paused gaps and retains foreground stalls in the 
  readings.sample(0);readings.sample(10);readings.sample(20);readings.sample(100);
  readings.sample(undefined);readings.sample(10000);readings.sample(10010);
  assert.deepEqual(readings.read(),{fps:1000/27.5,p95:80,seconds:.11,frames:4});
+ readings.reset();readings.sample(10020);
+ assert.equal(readings.read(),null);
+});
+
+test('nightfall is reachable from the inn and does not mark the bell as heard',()=>{
+ const progress={playTime:0,flags:{}};
+ assert.match(waitAtInnUntilNight(progress),/20:30/);
+ assert.deepEqual(villageClock(progress),{day:1,hour:20,minute:30});
+ assert.deepEqual(progress.flags,{});
+ assert.deepEqual(daylightAt(20.5),{daylight:0,skyLight:0});
+ assert.deepEqual(daylightAt(12),{daylight:1,skyLight:1});
+ assert.match(waitAtInnUntilNight(progress),/already dark/);
+ assert.equal(progress.playTime,375);
+});
+
+test('motion can follow the system or be set explicitly for comparison',()=>{
+ assert.equal(usesReducedMotion('system',false),false);
+ assert.equal(usesReducedMotion('system',true),true);
+ assert.equal(usesReducedMotion('reduced',false),true);
+ assert.equal(usesReducedMotion('normal',true),false);
+});
+
+test('the motion control survives the replacement of the road UI with the town UI',t=>{
+ const media=new EventTarget(),dataset={},saved=new Map();let select={value:''};
+ const previous=Object.fromEntries(['window','document','localStorage'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ const install=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true});
+ install('window',{matchMedia:()=>media});
+ install('document',{documentElement:{dataset},getElementById:()=>select});
+ install('localStorage',{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)});
+ t.after(()=>{for(const [key,descriptor] of Object.entries(previous))if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
+ media.matches=true;bindMotionSettings();
+ assert.equal(select.value,'system');assert.equal(dataset.motion,'reduced');
+ select.value='normal';select.onchange();assert.equal(reducedMotion(),false);
+ select={value:''};bindMotionSettings();assert.equal(select.value,'normal');
+ select.value='system';select.onchange();media.matches=false;media.dispatchEvent(new Event('change'));
+ assert.equal(dataset.motion,'normal');
+});
+
+test('a sustained foreground stall reduces detail and remains visible in frame telemetry',()=>{
+ const budget=frameDetail(),readings=frameReadings();
+ budget.sample(0);readings.sample(0);
+ for(let frame=1;frame<=8;frame++){
+  budget.sample(frame*155);readings.sample(frame*155);
+ }
+ assert.equal(budget.detail,.9);
+ readings.sample(2240);
+ assert.equal(readings.read().p95,1000);
 });

@@ -125,7 +125,9 @@ Cast it outside the Lye Glass near both tanks. From 4 L, it transfers twice, the
 
 Use `/dev?chapter=book-one&seed=7` or `/dev?chapter=frontier&seed=7` under `npm start` when testing older saves or alternate seeds. Development runs preserve local saves through reload. `workbench.html` and `clearing.html` are also available on the local source server. Public runs use tab memory for the inventory, Grimoire and story state.
 
-Add `?profile=1` to the normal local launch to display the average frame rate, 95th-percentile frame interval, render size and draw counts. The reading covers up to the latest 7,200 active frame intervals and starts again on the transition into town.
+Add `?profile=1` to the normal launch to display the average frame rate, 95th-percentile frame interval, render size and draw counts. The reading covers up to the latest 7,200 active frame intervals and starts again on the transition into town or a change in motion mode.
+
+Open **Field controls → Help → Motion** to follow the system preference or select Normal or Reduced explicitly. Ask Elara to wait until nightfall for a night walk. Resting by the hearth still advances to dawn.
 
 ## Source layout
 - village/town.mjs: establishments, residents, town/forest geometry and creature models.

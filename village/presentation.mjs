@@ -1,4 +1,5 @@
 import * as T from '../node_modules/three/build/three.module.js';
+import {reducedMotion} from './motion-settings.mjs';
 
 const vertex = `
  varying vec2 screenUv;
@@ -72,17 +73,23 @@ const fragment = `
 
 const detailTiers=[.58,.76,.9,1];
 
+export function daylightAt(hour){
+ const sunHeight=Math.sin((hour-6)*Math.PI/12);
+ return {daylight:T.MathUtils.clamp(sunHeight*1.6,0,1),skyLight:T.MathUtils.clamp((sunHeight+.20)*1.42,0,1)};
+}
+
 export function frameDetail(){
- let tier=detailTiers.length-1,average=16.7,last,slow=0,spare=0;
+ let tier=detailTiers.length-1,average=16.7,last,slow=0,spare=0,stalls=0;
  return {
   get detail(){return detailTiers[tier];},
   sample(now){
    const elapsed=now-last;last=now;
-   if(!Number.isFinite(elapsed)||elapsed<=0||elapsed>125){slow=spare=0;return false;}
+   if(!Number.isFinite(elapsed)||elapsed<=0){slow=spare=stalls=0;return false;}
+   stalls=elapsed>125?stalls+1:0;
    average+=.075*(Math.min(elapsed,50)-average);
    slow=average>21?slow+1:0;
    spare=average<15.5?spare+1:0;
-   if(slow>=42&&tier>0){tier--;slow=spare=0;return true;}
+   if((slow>=42||stalls>=8)&&tier>0){tier--;slow=spare=stalls=0;return true;}
    if(spare>=240&&tier<detailTiers.length-1){tier++;slow=spare=0;return true;}
    return false;
   }
@@ -93,9 +100,10 @@ export function frameReadings(){
  const history=new Float32Array(7200);
  let count=0,write=0,previous;
  return {
+  reset(){count=write=0;previous=undefined;},
   sample(now){
    const elapsed=now-previous;previous=now;
-   if(!(elapsed>0&&elapsed<=1000))return;
+   if(!Number.isFinite(elapsed)||elapsed<=0)return;
    history[write]=elapsed;write=(write+1)%history.length;
    count=Math.min(count+1,history.length);
   },
@@ -109,7 +117,6 @@ export function frameReadings(){
 }
 
 export function createPresentation(renderer) {
- const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
  const halfFloat=renderer.extensions.has('EXT_color_buffer_float')&&renderer.extensions.has('OES_texture_float_linear');
  const target = new T.WebGLRenderTarget(1, 1, {
   type: halfFloat ? T.HalfFloatType : T.UnsignedByteType,
@@ -136,7 +143,7 @@ export function createPresentation(renderer) {
  let shadowScene,shadowTime=-Infinity;
  const profiler=new URLSearchParams(location.search).has('profile');
  const readings=profiler?frameReadings():null;
- let readout,readAt=0;
+ let readout,readAt=0,profileMotion;
  if(profiler){
   readout=document.createElement('output');readout.id='renderProfile';
   document.getElementById('view').append(readout);renderer.info.autoReset=false;
@@ -149,7 +156,7 @@ export function createPresentation(renderer) {
  }
 
  return {
-  get reducedMotion() { return reducedMotion.matches; },
+  get reducedMotion() { return reducedMotion(); },
   get detail(){return budget.detail;},
   dispose() {readout?.remove();target.dispose();screen.geometry.dispose();material.dispose();},
   resize(nextWidth,nextHeight) {
@@ -159,8 +166,11 @@ export function createPresentation(renderer) {
   },
   render(scene, camera, rush, direction, heading,now) {
    if(budget.sample(now))resizeTarget();
-   readings?.sample(now);
-   if(profiler)renderer.info.reset();
+   const reduced=reducedMotion();
+   if(profiler){
+    if(profileMotion!==reduced){readings.reset();readout.textContent='';readAt=0;profileMotion=reduced;}
+    readings.sample(now);renderer.info.reset();
+   }
    const shadowInterval=budget.detail<.9?32:15;
    if(scene!==shadowScene||now===undefined||now-shadowTime>=shadowInterval){
     renderer.shadowMap.needsUpdate=true;shadowScene=scene;shadowTime=now??-Infinity;
@@ -168,7 +178,7 @@ export function createPresentation(renderer) {
    uniforms.depthSpan.value=camera.far-camera.near;
    uniforms.cameraPlanes.value.set(camera.near,camera.far);
    uniforms.perspective.value=!!camera.isPerspectiveCamera;
-   uniforms.rush.value = reducedMotion.matches ? 0 : rush;
+   uniforms.rush.value = reduced ? 0 : rush;
    uniforms.rushDirection.value.set(
     -Math.cos(heading) * direction.x + Math.sin(heading) * direction.z,
     0.45 * (Math.sin(heading) * direction.x + Math.cos(heading) * direction.z)
@@ -194,7 +204,7 @@ export function createPresentation(renderer) {
    renderer.render(output, screenCamera);
    if(profiler&&now>=readAt){
     const reading=readings.read(),{calls,triangles}=renderer.info.render;
-    if(reading)readout.textContent=`${reading.fps.toFixed(1)} fps · p95 ${reading.p95.toFixed(1)} ms · ${reading.seconds.toFixed(1)} s · ${reading.frames} frames\n${target.width} × ${target.height} · ${calls} draws · ${triangles.toLocaleString()} tris · ${reducedMotion.matches?'reduced motion':'normal motion'}`;
+    if(reading)readout.textContent=`${reading.fps.toFixed(1)} fps · p95 ${reading.p95.toFixed(1)} ms · ${reading.seconds.toFixed(1)} s · ${reading.frames} frames\n${target.width} × ${target.height} · ${calls} draws · ${triangles.toLocaleString()} tris · ${reduced?'reduced motion':'normal motion'}`;
     readAt=now+1000;
    }
   }

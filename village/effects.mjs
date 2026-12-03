@@ -2,6 +2,7 @@ import * as T from '../node_modules/three/build/three.module.js';
 
 import {pressureWeave} from './pressure-weave.mjs';
 import {impactBrush} from './impact-brush.mjs';
+import {reducedMotion} from './motion-settings.mjs';
 
 const white=0xf1f7ff;
 const sphere=new T.SphereGeometry(1,10,8),crystal=new T.ConeGeometry(.13,.65,5),ring=new T.RingGeometry(.92,1,48),flame=new T.IcosahedronGeometry(1,1),plane=new T.PlaneGeometry(1,1);
@@ -156,7 +157,6 @@ function pulseVisual(pulse){
  return g;
 }
 export function createSpellEffects(scene){
- const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
  const entries=new Map();
  const pulses=new Set();
  const groundWaves=Array.from({length:3},()=>new T.Vector4());
@@ -231,7 +231,7 @@ export function createSpellEffects(scene){
    active.add(e);
    if(e.origin){
     const g=get(e,()=>{
-     const weave=pressureWeave(e,reduced?.matches);
+     const weave=pressureWeave(e,reducedMotion());
      weave.group.userData.animate=weave.update;
      return weave.group;
     });
@@ -267,7 +267,7 @@ export function createSpellEffects(scene){
     const g=get(e,()=>{const visual=fireRing(e);visual.userData.castScene=currentScene;return visual;});
     const ringScene=e.bound?currentScene:g.userData.castScene;
     if(g.parent!==ringScene)ringScene.add(g);
-    g.position.set(e.x,e.y||0,e.z);g.userData.animate(field.time,reduced?.matches);
+    g.position.set(e.x,e.y||0,e.z);g.userData.animate(field.time,reducedMotion());
     continue;
    }
    const g=get(e,()=>{
