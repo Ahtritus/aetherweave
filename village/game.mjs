@@ -1084,9 +1084,14 @@ canvas.addEventListener('wheel',event=>{
 },{passive:false});
 window.addEventListener('resize',resize);resize();followPlayer(0);
 function openDialog(id){$(id).showModal();releaseAim();}
+function openFairPrologue(){
+ const art=$('prologue').querySelector('.prologue-art');
+ if(!art.hasAttribute('src'))art.src=art.dataset.src;
+ openDialog('prologue');
+}
 $('helpButton').onclick=()=>openDialog('help');
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{syncAimUI();if(!$('resume').hidden)$('resumeAim').focus({preventScroll:true});});
-$('readPrologue').onclick=()=>{$('help').close();openDialog('prologue');};
+$('readPrologue').onclick=()=>{$('help').close();openFairPrologue();};
 if(bookOne){
  const ageOpening=setupAgeOpening({progress,sound,save,road:false,onOpen:releaseAim,onClose:startAim});
  $('readPrologue').textContent='Replay the Age of Embers';
@@ -1647,7 +1652,7 @@ function frame(now){
 updateLoot();updateRiverScenery();animateCanal(0);refreshHUD();$('loading').hidden=true;
 if(publicRun){$('mapCanvas').setAttribute('aria-label','Map of Alderwick and the nearby Greywood');$('map').querySelector('p').textContent='Follow the gold marker. The Greywood road lies beyond the east gate.';}
 if(bookOne){$('startLesson').hidden=true;for(const id of ['trackTown','trackRiver','trackGuild','trackSluice','chronicle'])$(id).hidden=true;}
-if(!bookOne&&!progress.flags.prologueSeen)openDialog('prologue');else if(publicRun)startAim();else $('resumeAim').focus({preventScroll:true});
+if(!bookOne&&!progress.flags.prologueSeen)openFairPrologue();else if(publicRun)startAim();else $('resumeAim').focus({preventScroll:true});
 if(run.write)save();
 syncAimUI();requestAnimationFrame(frame);
 
