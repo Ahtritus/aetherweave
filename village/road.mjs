@@ -19,7 +19,7 @@ import {createFollowCamera} from './road-camera.mjs';
 import {cameraMeshBounds,createCameraSightlines,sceneObjectVisible} from './camera-geometry.mjs';
 import {blocked,lineBlocked} from './world.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
-import {setupPointer} from './pointer.mjs';
+import {setupPointer,tabThroughPause} from './pointer.mjs';
 import {createWorkingSet,inspectWorking,renderReadied,setupPrepared,workingGlyph} from './working-set.mjs';
 import {caravanNotes,hasRoadConversation,roadConversation} from './road-story.mjs';
 import {recordTopic,renderDialogueLog} from './dialogue.mjs';
@@ -362,7 +362,7 @@ document.addEventListener('keydown',event=>{
  if(document.querySelector('dialog[open]')||event.ctrlKey||event.metaKey)return;
  if(event.altKey)return;
  const key=event.key.toLowerCase();
- if(event.repeat||event.defaultPrevented)return;
+ if(event.defaultPrevented||tabThroughPause(event,$('resume'))||event.repeat)return;
  if(key==='escape'){event.preventDefault();if(aiming)pause();else recoverFocus();return;}
  if(key==='f1'){event.preventDefault();$('helpButton').click();return;}
  if(key==='tab'&&aiming&&mouse.locked){
@@ -462,7 +462,7 @@ function frame(now){
  const target=aiming&&mouse.mode==='cast'&&mouse.over&&workings.ready?targetObject():null;
  let valid=false;
  if(target&&workings.ready){
-  try{Field.quote(field,prepare(workings.ready.selection).body[0]);valid=true;}catch{}
+  try{Field.quote(field,prepare(workings.ready.selection,target.id).body[0]);valid=true;}catch{}
  }
  $('reticle').classList.toggle('on-target',valid);
  siteView.update({time:field.time,player,camera,heading,walking,repaired:progress.bridge.repaired,repair:progress.flags.bridgeHandoff?repairElapsed:null,haldenWalk,attuned:progress.bridge.inscription==='attuned',beamPending:progress.bridge.pebbleMoved,target,valid,reduced:presentation.reducedMotion});

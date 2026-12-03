@@ -119,6 +119,7 @@ The player accepted M04 and the paired M03.14 and M05.11 follow-ups after manual
 - [x] M07.20 Capture relative gameplay input through Pointer Lock. Check unrestricted yaw, center aim, capture-only first click, pause, retry and focus loss.
 - [x] M07.21 Make fine mouse corrections respond immediately and extend vertical aim. Verify pitch reversal at both stops and both directions across the viewport under Pointer Lock.
 - [x] M07.22 Restore field focus and mouse aim after menus. Verify keyboard dialogue and spell selection, Escape pause and resume, and keyboard recovery when the browser needs a fresh gesture.
+- [x] M07.23 Keep camera input live on the first walk and make paused keyboard focus repeatable. Stress-test short and repeated movement, pause, menu and focus changes.
 - [ ] M07.19 Soften the elevated chase camera. Check small mouse movements, deliberate turns, settling and centered aim.
 
 - [ ] M07.1 Play a new character from prologue to aftermath and one migrated character through the entry choices. Record browser, seed, observed actions and any assistance. Test all endings across runs, including a peaceful specialist route and an authored combat route.

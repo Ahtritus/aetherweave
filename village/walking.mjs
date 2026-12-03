@@ -1,11 +1,12 @@
 const directions=['w','arrowup','s','arrowdown','a','arrowleft','d','arrowright'];
 const minimumStep=.085;
+export const isWalkKey=key=>directions.includes(key);
 
 export function createWalkKeys(){
  const held=new Set(),remaining=new Map();
  return {
   add(key){
-   if(!held.has(key)&&directions.includes(key))remaining.set(key,minimumStep);
+   if(!held.has(key)&&isWalkKey(key))remaining.set(key,minimumStep);
    held.add(key);
   },
   delete(key){held.delete(key);},

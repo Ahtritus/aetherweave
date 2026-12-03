@@ -1,3 +1,18 @@
+import {isWalkKey} from './walking.mjs';
+
+export function tabThroughPause(event,resume){
+ if(event.key!=='Tab'||resume.hidden)return false;
+ const controls=[...document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),summary')]
+  .filter(element=>element.tabIndex>=0&&element.getClientRects().length>0);
+ if(!controls.length)return false;
+ const focused=controls.indexOf(document.activeElement);
+ const step=event.shiftKey?-1:1;
+ const next=focused<0?(event.shiftKey?controls.length-1:0):(focused+step+controls.length)%controls.length;
+ event.preventDefault();
+ controls[next].focus({preventScroll:true});
+ return true;
+}
+
 export const pointerModes=['select','cast','explore'];
 const dragThreshold=5;
 export function pointerAction(mode,button,travel){
@@ -11,7 +26,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  const buttons=[...controls.querySelectorAll('button')];
  const captureHint=document.getElementById('mouseCaptureHint');
  let mode='select',selected=null,gesture=null,location=null;
- let retainingLock=false,hadLock=false,hasCaptured=false,requesting=null;
+ let retainingLock=false,hadLock=false,hasCaptured=false,restoreAfterRelease=false,requesting=null;
  const nextMode=()=>mode==='cast'?'select':'cast';
  const locked=()=>document.pointerLockElement===canvas;
  const captureError=document.getElementById('captureError');
@@ -43,6 +58,12 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
    if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(()=>{if(requesting===attempt)failedLock();});
    else failedLock();
   }catch{failedLock();}
+ }
+ function restore(){
+  if(!hasCaptured||document.hidden||!document.hasFocus?.())return;
+  // Browser unlock is asynchronous. A quick return can arrive before it completes.
+  if(locked()&&!hadLock)restoreAfterRelease=true;
+  else capture(true);
  }
  function syncMode(){
   controls.hidden=toggle.hidden=followView;
@@ -85,7 +106,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  }
  function track(event){location={x:event.clientX,y:event.clientY};aim(location.x,location.y);}
  function suspend(keepLook=false){
-  cancel();requesting=null;retainingLock=keepLook&&locked();
+  cancel();requesting=null;restoreAfterRelease=false;retainingLock=keepLook&&locked();
   if(!retainingLock)releasePointer();
   location=null;hover.hidden=true;syncCapture();
  }
@@ -131,7 +152,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
   if(!dx&&!dy)return;
   if(retainingLock){wheelMove(dx,dy);return;}
   if(!enabled())return;
-  look(dx,dy);redraw();
+  look(dx,dy);
  },{signal});
  document.addEventListener?.('pointerlockchange',()=>{
   if(locked()){
@@ -141,6 +162,8 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
    else hasCaptured=hadLock=true;
   }else if(hadLock){
    hadLock=false;retainingLock=false;onUnlock();
+  }else if(restoreAfterRelease){
+   restoreAfterRelease=false;restore();
   }
   syncCapture();redraw();
  },{signal});
@@ -150,10 +173,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
  return {
   get mode(){return followView?'cast':mode;},get selected(){return selected;},get over(){return followView?locked():!!location;},
   get locked(){return locked();},
-  capture,
-  restore(){
-   if(hasCaptured&&!document.hidden&&document.hasFocus?.())capture(true);
-  },
+  capture,restore,
   setFollowView(active){
    if(followView===active)return;
    suspend();if(captureError)captureError.hidden=true;followView=active;syncMode();
@@ -169,7 +189,7 @@ export function setupPointer({canvas,enabled,point,pick,cast,pan,recenter,redraw
     if(event.key==='Enter'){
      event.preventDefault();capture();return true;
     }
-    if(hasCaptured&&/^[wasd]$/i.test(event.key))capture(true);
+    if(isWalkKey(event.key.toLowerCase()))capture(true);
     return false;
    }
    if(!event.shiftKey&&!event.altKey&&event.key?.toLowerCase()==='q'){event.preventDefault();switchClick();return true;}

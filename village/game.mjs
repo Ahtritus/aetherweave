@@ -27,7 +27,7 @@ import {setupWorkshop,vesselProps,vessels,workshopWords} from './spell-workshop.
 import {activeRun as run} from './run-session.mjs';
 import {bookGate,bookLandmarks,bookResidents,bookWaystone,bookWorkPoints,dressBookApproaches} from './book-town.mjs';
 import {setupAgeOpening} from './age-opening.mjs';
-import {setupPointer} from './pointer.mjs';
+import {setupPointer,tabThroughPause} from './pointer.mjs';
 import {doorwayMarker,enteredBuilding,insideFootprint,setupInteriors} from './interiors.mjs';
 import {chimneySmoke} from './chimney-smoke.mjs';
 import {paintMapBase} from './map-art.mjs';
@@ -1325,7 +1325,7 @@ document.addEventListener('keydown',event=>{
   return;
  }
  if(aiming&&runeInput!==null){if(!event.repeat)runeKeydown(event);return;}
- if(event.repeat||event.defaultPrevented)return;
+ if(event.defaultPrevented||tabThroughPause(event,$('resume'))||event.repeat)return;
  if(key==='escape'){event.preventDefault();if(aiming)pause();else returnFromPanel();return;}
  if(key==='f1'){event.preventDefault();$('helpButton').click();return;}
  if(key==='tab'&&aiming&&mouse.locked){

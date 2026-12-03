@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as T from 'three';
 import {createAmbience,localSound} from './ambience.mjs';
 import {doorwayMarker,enteredBuilding,setupInteriors} from './interiors.mjs';
-import {pointerAction,pointerModes,setupPointer} from './pointer.mjs';
+import {pointerAction,pointerModes,setupPointer,tabThroughPause} from './pointer.mjs';
 import {castNotice,setupFieldHud} from './field-hud.mjs';
 
 test('only a short primary click performs the selected action',()=>{
@@ -76,6 +76,10 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  assert.equal(casts.length,1);
  mouse.leaveExplore();assert.equal(mouse.mode,'select');assert.equal(attrs.get('selectaria-pressed'),'true');
  mouse.setFollowView(true);assert.equal(modeToggle.hidden,true);
+ canvas.parentElement={};
+ assert.equal(mouse.key({key:'ArrowUp',target:canvas.parentElement}),false);
+ assert.equal(mouse.locked,true);
+ mouse.suspend();
  send('pointermove',0,30,8);send('pointermove',0,35,11);
  assert.deepEqual(turns,[]);assert.deepEqual(points.at(-1),[500,400]);
  send('pointerdown',0,35,11);send('pointerup',0,35,11);assert.equal(casts.length,1);
@@ -110,8 +114,25 @@ test('the field input listeners separate pan, selection, cast and interrupted ge
  canvas.parentElement={};
  assert.equal(mouse.key({key:'Enter',target:canvas.parentElement,preventDefault(){}}),true);
  assert.equal(mouse.locked,true);assert.equal(casts.length,3);
- mouse.suspend();mouse.restore();assert.equal(mouse.locked,true);
+ doc.exitPointerLock=()=>{};
+ mouse.suspend();mouse.restore();
+ assert.equal(mouse.locked,true);
+ lock(null);assert.equal(mouse.locked,true);assert.equal(unlocks,3);
+ doc.exitPointerLock=()=>lock(null);
  mouse.setFollowView(false);assert.equal(mouse.mode,'select');
+});
+
+test('Tab stays on visible pause controls when moving in either direction',t=>{
+ const doc={};
+ const control=(visible=true)=>({tabIndex:0,getClientRects:()=>visible?[{}]:[]});
+ const pause=control(),tools=control(),hidden=control(false);
+ pause.focus=()=>{doc.activeElement=pause;};tools.focus=()=>{doc.activeElement=tools;};
+ Object.assign(doc,{activeElement:pause,querySelectorAll:()=>[tools,hidden,pause]});
+ globalThis.document=doc;t.after(()=>{delete globalThis.document;});
+ const tab=shiftKey=>tabThroughPause({key:'Tab',shiftKey,preventDefault(){}},pause);
+ assert.equal(tab(false),true);assert.equal(doc.activeElement,tools);
+ assert.equal(tab(true),true);assert.equal(doc.activeElement,pause);
+ pause.hidden=true;assert.equal(tab(false),false);
 });
 
 test('door guidance routes around the footprint and ends at its real entrance',()=>{
