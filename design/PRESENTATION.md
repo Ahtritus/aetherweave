@@ -68,6 +68,8 @@ Build manifestations and recipe icons from the traits of the compiled expression
 
 Pull the projectile's brush trail from its actual flight path and let it fade into the impact. With reduced motion, keep the projectile and its contact cue visible and skip the trailing ribbon.
 
+At the frost trough, the wet film takes on a crystalline edge as it forms. At the stone mould, the mineral charge flows through the glowing channel and sets into dull stone. Use each trial's measured progress to drive the change, and keep the finished repairs visible in the world after reload.
+
 Bring the prologue score in gently and leave more room for location ambience in town. Fade more slowly between safe scenes, then bring combat music in quickly when a threat engages. Lower the score during close readings and menus.
 
 | Working or cue | Shape, motion and sound |
