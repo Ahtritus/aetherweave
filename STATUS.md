@@ -4,6 +4,8 @@
 
 ## 4 December · M00.14 manga game edition
 
+Implementation commit `79823fb` on `feature/manga-prologue`.
+
 The normal prologue, caravan road and Book I town use the Stillwater tree prototypes, curved planted ground cover, illustrative materials and layered traveller on local branch `feature/manga-prologue`. Buildings have overlapping slates. Tree wind and its shadow pass use matching vertex deformation. Nearby people use the portrait rig, while distant people retain neutral sprite sheets. Shared tree assets, building batches, bounded architecture distance and a slower shadow cadence constrain draw cost. The `art=painted` query restores the previous presentation. Prologue navigation links both editions and `manga.html`, and the release build includes all three entry points. Main's Pages workflow still follows main. This feature has not been published.
 
 The shared effects renderer adds resource glyphs, concentric divisions and counter-rotating polygon constructions at a working's origin. The existing pressure strands and local refraction remain attached to the affected object. Projectile seals follow the shot resource and direction. Named starter workings and player-authored expressions share this path. Source files include `book-ink.mjs`, `geometric-seal.mjs`, `art.mjs`, `sprites.mjs`, `road.mjs`, `game.mjs` and the Stillwater modules.
