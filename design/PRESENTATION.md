@@ -16,6 +16,8 @@ Reality is drawn in ink. Magic is painted in colour. Ordinary fire, water, sky, 
 
 Free Aether gives active glyphs, enchanted objects and manipulated matter localized colour. Magic can light nearby ordinary surfaces. Its colour recedes with its influence. Persistent colour requires a continuing source, including Aether-rich ground. Match filled cel shapes, dimensional particles and rotating glyphs to the same ink silhouettes. See the [forge prototype](INK-PROTOTYPE.md) for pass ordering and acceptance.
 
+Stillwater uses captured relative mouse look after a scene click, matching the main game. Escape releases the cursor. Subsequent scene clicks cast. Elemental hits receive a brief surface contact mark, outward wave and element-specific sparks or droplets through the shared collision-event renderer.
+
 The manga edition now owns the rendering of the ordinary Book I launch, caravan road and town on `feature/manga-prologue`. The `art=painted` query retains the earlier presentation for comparison. Both editions use the same chapter and saved-state contracts. Resource glyphs, concentric measurement marks and rotating polygon constructions accompany authored casts. Their transforms follow the compiled working's origin and direction, and their lifetime follows its visual event.
 
 The December manga panels and casting animation set the visual target for Stillwater. Frame a close, readable traveller against a pale road leading through dark timber, foliage and layered ridges. Break up broad forms with leaf silhouettes, cloth folds, missing masonry, irregular paving and material-specific pen marks. Use deeper blacks at the edge of the frame and lighter values toward distant landmarks.

@@ -326,7 +326,7 @@ export function woods(scene,rows){
  if(mangaEdition){
   const trees=grove(scene,inkRamp,{footprints:false,nearDistance:13});
   for(const {x,z,h} of rows)trees.plant(x,z,h,.72);
-  return {canopyBounds:[],updateDetail(){}};
+  return {canopyBounds:rows.map(({x,z,h})=>new T.Box3(new T.Vector3(x-.3,0,z-.3),new T.Vector3(x+.3,h*.6,z+.3))),updateDetail:trees.updateDetail};
  }
 
  const leaves=paintedMaterial(0xffffff,'foliage').clone();leaves.flatShading=false;

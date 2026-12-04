@@ -27,6 +27,8 @@ Each ID describes one verifiable delivery. Work in listed order unless a recorde
 
 - [ ] M00.15 Profile the manga town while walking, casting, entering rooms and returning outside. Reduce architectural and shadow draw cost and verify the moving route against the existing 33.4 ms budget on target hardware.
 
+- [ ] M00.16 Give Stillwater captured mouse look with Esc release, add elemental contact splashes through the shared renderer, and deploy and verify the manga, painted and study routes online.
+
 ## M01 · Push a loose object using three Aethari words
 
 **Entry point:** existing local game and compiler. **Dependencies:** M00. **Outcome:** a tuned, reusable Push with identical named and composed casts.

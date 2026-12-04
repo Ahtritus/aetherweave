@@ -1,3 +1,4 @@
+import {contactSplash} from './contact-splash.mjs';
 import {geometricSeal} from './geometric-seal.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 
@@ -349,10 +350,11 @@ export function createSpellEffects(scene,{inkFire=false,motionReduced=reducedMot
     const contact=new T.Group();
     const particles=impactVisual(e);
     const ink=impactBrush(spellColors[e.resource]||white,e.brushScale||1);
-    contact.add(particles,ink.group);contact.userData.ink=ink;
+    const splash=contactSplash(e);
+    contact.add(particles,ink.group,splash.group);contact.userData.ink=ink;contact.userData.splash=splash;
     return contact;
    }),span=(e.until-(e.start??e.until-.35)),f=T.MathUtils.clamp(1-(e.until-field.time)/span,0,1),r=e.radius||1;
-   const g=contact.children[0];contact.userData.ink.update(f);
+   const g=contact.children[0];contact.userData.ink.update(f);contact.userData.splash.update(f,reduced);
    contact.position.set(e.x,Math.max(.08,e.y||0),e.z);contact.rotation.y=Math.atan2(e.dx||0,e.dz??1);
    if(e.resource==='FORCE'){g.children.forEach((m,i)=>{m.scale.setScalar(Math.max(.01,(f*1.8-i*.18))*r);m.material.opacity=(1-f)*(.8-i*.15);});}
    else if(e.resource==='WATER')g.children.forEach((m,i)=>{

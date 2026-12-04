@@ -369,9 +369,15 @@ export function grove(scene,ramp,{footprints=true,nearDistance}={}){
   }
   const result={near,far,shadow:treePrint(data,'sun')};models.set(i,result);return result;
  }
+ const planted=[],chunks=[];let built=false;
  let index=0;
  function plant(x,z,h,width=1){
-  const proto=prototype(index++%4), scale=h/4.9;
+  const variant=index++%4,proto=prototype(variant),scale=h/4.9;
+  if(!footprints){
+   const pose=new T.Object3D();pose.position.set(x,0,z);pose.scale.set(scale*width,scale,scale*width);pose.updateMatrix();
+   planted.push({x,z,variant,matrix:pose.matrix.clone(),near:null,close:false});
+   return;
+  }
   const lod=new T.LOD();lod.position.set(x,0,z);lod.scale.set(scale*width,scale,scale*width);
   lod.addLevel(proto.near.clone(),0);
   lod.addLevel(proto.far.clone(),nearDistance??10.5*scale,.16);
@@ -379,7 +385,54 @@ export function grove(scene,ramp,{footprints=true,nearDistance}={}){
   const size=12*scale*32;
   if(footprints)ctx.drawImage(proto.shadow,(x+32)*32-.42*size,(z+32)*32-.58*size,size,size);
  }
- return {plant,texture(){
+ function updateDetail(camera,quality=1){
+  if(footprints)return;
+  if(!built){
+   const cells=new Map();
+   for(const row of planted){
+    const key=[Math.floor(row.x/24),Math.floor(row.z/24),row.variant].join('/');
+    if(!cells.has(key))cells.set(key,[]);cells.get(key).push(row);
+   }
+   for(const rows of cells.values()){
+    const template=prototype(rows[0].variant),meshes=[];
+    for(const sheet of template.far.children){
+     const mesh=new T.InstancedMesh(sheet.geometry,sheet.material,rows.length);
+     rows.forEach((row,i)=>{
+      sheet.updateMatrix();const matrix=new T.Matrix4().multiplyMatrices(row.matrix,sheet.matrix);
+      mesh.setMatrixAt(i,matrix);
+     });
+     mesh.computeBoundingSphere();scene.add(mesh);meshes.push(mesh);
+    }
+    const chunk={rows,meshes};chunks.push(chunk);
+   }
+   built=true;
+  }
+  const zero=new T.Matrix4().makeScale(0,0,0);
+  for(const chunk of chunks){
+   let dirty=false;
+   chunk.rows.forEach((row,i)=>{
+    const distance=Math.hypot(camera.x-row.x,camera.z-row.z);
+    const close=distance<(nearDistance??13)*Math.max(.65,quality)+(row.close?2:0);
+    if(close===row.close)return;
+    row.close=close;dirty=true;
+    const template=prototype(row.variant);
+    if(close&&!row.near){
+     row.near=template.near.clone();row.near.matrix.copy(row.matrix);
+     row.near.matrixAutoUpdate=false;row.near.updateMatrixWorld(true);scene.add(row.near);
+    }
+    if(row.near){
+     if(close&&!row.near.parent)scene.add(row.near);
+     else if(!close)row.near.removeFromParent();
+    }
+    chunk.meshes.forEach((mesh,j)=>{
+     const matrix=close?zero:new T.Matrix4().multiplyMatrices(row.matrix,template.far.children[j].matrix);
+     mesh.setMatrixAt(i,matrix);
+    });
+   });
+   if(dirty)for(const mesh of chunk.meshes)mesh.instanceMatrix.needsUpdate=true;
+  }
+ }
+ return {plant,updateDetail,texture(){
   const map=new T.CanvasTexture(shadow);map.flipY=false;map.anisotropy=4;return map;
  }};
 }

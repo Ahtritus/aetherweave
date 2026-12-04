@@ -129,7 +129,7 @@ function start() {
   latent.textContent=active?'Hide latent Aether':'Show latent Aether';
   canvas.focus({preventScroll:true});
  });
- let spell = 0, pending, lastCast=-2, drag, messageUntil=0;
+ let spell = 0, pending, lastCast=-2, touchLook, messageUntil=0;
 
  function fit() {
   const { clientWidth: width, clientHeight: height } = get('view');
@@ -160,9 +160,16 @@ function start() {
   canvas.focus({preventScroll:true});
  }));
  function nearKeeper() { return avatar.position.distanceToSquared(keeper.position)<2.5**2; }
+ function captureLook(){
+  message.hidden=true;
+  canvas.focus({preventScroll:true});
+  try{canvas.requestPointerLock?.()?.catch(()=>{message.textContent='Click the scene to start mouse look.';message.hidden=false;});}
+  catch{message.textContent='Click the scene to start mouse look.';message.hidden=false;}
+ }
+ function releaseLook(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
  function converse() {
   if(!nearKeeper()||!dialogue.hidden)return;
-  pressed.clear();
+  releaseLook();pressed.clear();
   touchKeys.clear();
   talk.hidden = true;
   dialogue.hidden = false;
@@ -170,7 +177,7 @@ function start() {
  }
  function dismiss(){
   dialogue.hidden = true;
-  canvas.focus({preventScroll:true});
+  captureLook();
  }
  talk.addEventListener('click',converse);
  close.addEventListener('click',dismiss);
@@ -205,28 +212,38 @@ function start() {
  get('cast').addEventListener('click',prepare);
  canvas.addEventListener('contextmenu',event=>event.preventDefault());
  canvas.addEventListener('pointerdown',event=>{
-  if(event.button!==2&&event.pointerType!=='touch')return;
-  drag=event.pointerId;
-  canvas.setPointerCapture(drag);
+  if(event.pointerType!=='touch')return;
+  touchLook=event.pointerId;canvas.setPointerCapture(touchLook);
  });
  canvas.addEventListener('pointermove',event=>{
-  if(event.pointerId===drag)follow.orbit(event.movementX,event.movementY);
+  if(event.pointerType==='touch'&&event.pointerId===touchLook)follow.orbit(event.movementX,event.movementY);
  });
  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,event=>{
-  if(drag===event.pointerId)drag=undefined;
+  if(touchLook===event.pointerId)touchLook=undefined;
+ });
+ document.addEventListener('pointermove',event=>{
+  if(document.pointerLockElement!==canvas||!dialogue.hidden)return;
+  follow.orbit(event.movementX,event.movementY);
+ });
+ document.addEventListener('pointerlockchange',()=>{
+  if(document.pointerLockElement!==canvas)pressed.clear();
  });
  canvas.addEventListener('click',event=>{
-  if(event.pointerType!=='touch')prepare();
+  if(event.pointerType==='touch')return;
+  if(document.pointerLockElement!==canvas){captureLook();return;}
+  prepare();
  });
  addEventListener('keydown',event=>{
   if(!dialogue.hidden){
    if(event.code==='Escape')dismiss();
    return;
   }
+  if(event.code==='Escape'){releaseLook();pressed.clear();return;}
   if(event.target instanceof HTMLSelectElement||event.ctrlKey||event.altKey||event.metaKey)return;
   if(event.code==='ShiftLeft'||event.code==='ShiftRight'||movementKeys.includes(event.code)||['KeyQ','KeyE'].includes(event.code)){
    event.preventDefault();
    pressed.add(event.code);
+   if(document.pointerLockElement!==canvas&&event.isTrusted)captureLook();
    return;
   }
   if(event.repeat)return;
@@ -236,14 +253,14 @@ function start() {
   if(event.code==='KeyF')converse();
   if(event.code==='Enter'&&!(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,select'))){
    event.preventDefault();
-   prepare();
+   if(document.pointerLockElement===canvas)prepare();else captureLook();
   }
  });
  addEventListener('keyup',event=>pressed.delete(event.code));
  addEventListener('blur',()=>{
   pressed.clear();
   touchKeys.clear();
-  drag=undefined;
+  touchLook=undefined;releaseLook();
  });
  for(const button of document.querySelectorAll('[data-move]')){
   button.addEventListener('pointerdown',event=>{

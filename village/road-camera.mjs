@@ -14,7 +14,7 @@ const streetDistance=4.2;
 const corridorPitch=.24,corridorDistance=5.1;
 const angleDifference=(to,from)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 
-export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlines,street=false,aimed=false}={}){
+export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlines,street=false,aimed=false,boomDistance,boomPitch}={}){
  const camera=new T.PerspectiveCamera(aimed?57:49,1,.12,aimed?150:100);
  const pivot=new T.Vector3(),forward=new T.Vector3(),arm=new T.Vector3(),focus=new T.Vector3();
  const ray=new T.Ray(),boxHit=new T.Vector3();
@@ -22,7 +22,10 @@ export function createFollowCamera(obstacles=[],{initialHeading=Math.PI,sightlin
  let heading,pitch,distance,clearance,lift,side;
  let targetHeading,targetPitch;
  function recenter(){
-  heading=initialHeading;pitch=aimed?.48:initialPitch;distance=aimed?6.2:initialDistance;clearance=distance;lift=side=0;
+  heading=initialHeading;
+  pitch=boomPitch??(aimed?.48:initialPitch);
+  distance=boomDistance??(aimed?6.2:initialDistance);
+  clearance=distance;lift=side=0;
   targetHeading=heading;targetPitch=pitch;
  }
  function bodyClear(distance){

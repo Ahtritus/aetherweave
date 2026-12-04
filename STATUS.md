@@ -2,6 +2,14 @@
 
 **Updated 4 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
 
+## 4 December · M00.15 performance improvement and M00.16 release
+
+The CPU profile identified repeated tree hierarchy updates and traversal as major town costs. The manga woodland now batches far silhouettes by spatial cell and prototype. Only nearby trees instantiate full branches and leaves, and their groups leave the scene when distant. Known ordinary materials skip repeated ancestry checks. The final town fixture averaged 33.6 FPS with 49.9 ms p95 at a 742 × 418 automatic buffer in a 1280 × 720 viewport, compared with 12.4 FPS previously. The inn doorway still opens correctly. The complete moving-town budget under M00.15 remains open.
+
+Stillwater captures mouse look on the first scene click, then mouse movement turns continuously. Further clicks or Enter cast, Escape releases the cursor, and clicking recaptures it. Touch retains drag look. Fire impacts expand a flame burst, sparks, shock ring and dark contact mark. Water impacts send out a wave, droplets and wet ink marks. These belong to the shared field renderer and use actual collision events.
+
+Assisted Chromium 153.0.8010.12 on Vega 8 / ANGLE D3D11, 1280 × 720, fresh study seed 71, port 8128. Verified the first click creates no shot, free mouse movement changes the heading, W moves, HEAT and WATER each produce contact events and visible bursts, and Escape releases and a click recaptures. [Fire contact](screenshots/manga-prologue/release-heat-impact.jpg) · [Water contact](screenshots/manga-prologue/release-water-impact.jpg) · [Control check](screenshots/manga-prologue/release-check.cjs). All 166 tests, the build and diff checks passed. Publishing is in progress under the user's deployment instruction.
+
 ## 4 December · M00.14 manga game edition
 
 Implementation commit `79823fb` on `feature/manga-prologue`.

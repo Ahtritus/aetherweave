@@ -58,6 +58,7 @@ export function bookInk(renderer){
  const skies=new WeakMap();
  return {update(scene,camera,time,day=1){
   scene.traverse(object=>{
+   if(known.has(object)&&!object.isLight)return;
    if(object.userData.aether)return;
    for(let p=object.parent;p;p=p.parent)if(p.userData.aether)return;
    if(object.isLight){
