@@ -1,3 +1,6 @@
+import {inkCharacter} from './manga-world.mjs';
+import {mangaEdition} from './book-ink.mjs';
+import {clothBreeze} from './stillwater-plants.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {createCharacterRig} from './character-rig.mjs';
 
@@ -56,10 +59,11 @@ export function actorSprite(group, actor) {
  const sprite=new T.Sprite(new T.SpriteMaterial({map,alphaTest:.5,depthWrite:true,toneMapped:false}));
  sprite.center.set(.5,0);sprite.scale.set(1.27,1.90,1);group.add(sprite);
  const featured=hero||id==='halden'||id==='chaplain';
- const profile={color:coat.getHex(),skin,hair,hooded:mage||id==='chaplain',staff:mage,book:hero,guard,
+ const profile={portrait:mangaEdition,mantle:mangaEdition&&hero,color:coat.getHex(),skin,hair,hooded:!mangaEdition&&(mage||id==='chaplain'),staff:mage,book:hero,guard,
   height:hero?1:.91+(hash%19)*.008,girth:hero?1:.86+((hash>>>8)%29)*.01};
  let model,detailed=false;
- const shadow=new T.Mesh(new T.CircleGeometry(.37,12),new T.MeshBasicMaterial({color:0x393440,transparent:true,opacity:.36,depthWrite:false}));
+ if(mangaEdition){const image=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<image.data.length;i+=4){const tone=.2126*image.data[i]+.7152*image.data[i+1]+.0722*image.data[i+2];image.data[i]=image.data[i+1]=image.data[i+2]=tone;}ctx.putImageData(image,0,0);map.needsUpdate=true;}
+ const shadow=new T.Mesh(new T.CircleGeometry(.37,12),new T.MeshBasicMaterial({color:mangaEdition?0x303030:0x393440,transparent:true,opacity:.36,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.11;group.add(shadow);
  const portrait=document.createElement('canvas');portrait.width=width*scale;portrait.height=height*scale;
  portrait.getContext('2d').drawImage(canvas,0,0,portrait.width,portrait.height,0,0,portrait.width,portrait.height);
@@ -70,13 +74,13 @@ export function actorSprite(group, actor) {
  },update(camera,heading,walking,time,daylight=1,detail=1){
   shadow.visible=group.position.y<.12;
   const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z;
-  const radius=10+detail*9+(detailed?2:0);
+  const radius=(mangaEdition?8+detail*4:10+detail*9)+(detailed?2:0);
   detailed=featured||Math.hypot(dx,dz)<radius;
-  if(detailed&&!model)model=createCharacterRig(group,profile);
+  if(detailed&&!model){model=createCharacterRig(group,profile);if(mangaEdition){inkCharacter(group,hero);group.traverse(part=>{if(part.isMesh)part.castShadow=false;});}}
   sprite.visible=!detailed;
   if(model)model.visible=detailed;
-  if(detailed){model.update(heading,walking,time);return;}
-  sprite.material.color.setRGB(.20+.80*daylight,.27+.73*daylight,.40+.60*daylight);
+  if(detailed){model.update(heading,walking,time,0,mangaEdition?clothBreeze(time,group.position.x,group.position.z):0);return;}
+  if(mangaEdition)sprite.material.color.setScalar(.25+.75*daylight);else sprite.material.color.setRGB(.20+.80*daylight,.27+.73*daylight,.40+.60*daylight);
   const back=dx*Math.sin(heading)+dz*Math.cos(heading)<0;
   const cycle=Math.floor(time*9)%4;
   const frame=walking?[0,1,0,2][cycle]:0;

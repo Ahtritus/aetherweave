@@ -1,3 +1,5 @@
+import {mangaEdition,bookInk,batchBuilding} from './book-ink.mjs';
+import {movePlants} from './stillwater-plants.mjs';
 import {highRiver,lowerSluice,millrace,tideDial} from './high-river.mjs';
 import {beginSluice,cancelSluiceDefense,fillWaterskin,keeperLedger,resolveSluiceBolt,sluiceObjective,sluiceOutcome,sluiceSite,sluiceWarning,startSluiceDefense,stepSluiceDefense} from './sluice.mjs';
 import {advanceRiver,reportRiver,tideObjective,guildObjective,trackedQuest,drawAether,restAtInn,waitAtInnUntilNight} from './adventure.mjs';
@@ -56,6 +58,7 @@ const buildings=townLayout(progress.seed,{book:bookOne}),rng=random(progress.see
 let renderer,needsRender=true;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(error){$('loading').querySelector('p').textContent='This adventure needs WebGL 2. Enable hardware acceleration, then reload.';throw error;}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;$('view').append(renderer.domElement);
 const presentation=createPresentation(renderer);
+const inkEdition=bookInk(renderer);
 const skyFill=new T.HemisphereLight(0xc4d9ee,0x746949,1);
 const sun=new T.DirectionalLight(0xffdfb3,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3.5;sun.shadow.normalBias=.04;scene.add(sun,sun.target,skyFill);terrain(scene,rng);
 const boxes=[],registry=[],pickables=[],visuals=new Map(),npcVisuals=[];
@@ -89,6 +92,7 @@ const townSounds=[{id:'mill-water',kind:'water',x:millSite.x+2,z:millSite.z},{id
  {id:'wheelwright',kind:'work',x:8,z:4}];
 const arrivingSign=bookOne?bookWaystone(scene,barrier):null;
 const animateCanal=waterfront(scene,barrier);
+for(const {shell,roomFrame} of shells){batchBuilding(shell);batchBuilding(roomFrame);}
 instanceScenery(scene);
 const animateSluice=lowerSluice(scene);
 const {cart,restock}=dressSquare(scene,barrier,seed,{keepMillSiteClear:bookOne});
@@ -1443,7 +1447,7 @@ field.onShotEnd=(shot,outcome)=>{
  else if(outcome==='ward')say('Water Wall stopped the spore bolt.');
 };
 const effectsLayer=new T.Group();scene.add(effectsLayer);
-const spellEffects=createSpellEffects(effectsLayer);
+const spellEffects=createSpellEffects(effectsLayer,{inkFire:mangaEdition});
 const dodge=createDodge(player,walkMotor,spellEffects,sound,()=>presentation.reducedMotion);
 const grassDetail=meadowGrass(scene,random(progress.seed+729),spellEffects.groundWaves,(x,z)=>blocked(x,z,clearPaths,.16)||buildings.some(b=>insideFootprint(b,{x,z},.44))||Math.abs(x)>19&&Math.abs(z)<2.5||Math.abs(z)>18&&Math.abs(x)<2.5);
 const dayMist=new T.Color(0x526456),nightMist=new T.Color(0x131f32);
@@ -1642,6 +1646,10 @@ function frame(now){
  if(!paused||!wasPaused||needsRender||wheel.slowdown){
   if(!inside){updateWind(scene,anim,presentation.reducedMotion);grove.updateDetail(camera.position,presentation.detail);grassDetail(camera.position,presentation.detail);}
   const profileArea=inside?.b.name??(player.x>48?'Greywood':'Alderwick')+(skyLight<.2?' at night':' by day');
+  if(mangaEdition)for(const {g,b} of shells){
+   g.visible=!!inside?inside.b.id===b.id:Math.hypot(b.x-camera.position.x,b.z-camera.position.z)<42+Math.hypot(b.w,b.d);
+  }
+  movePlants(presentation.reducedMotion?0:anim);inkEdition.update(inside?interiors.scene:scene,camera,anim,inside?1:skyLight);
   presentation.render(inside?interiors.scene:scene,camera,inside?0:rush,dodge.direction,viewHeading(),paused?undefined:now,profileArea,field);
  }
  wasPaused=paused;needsRender=false;

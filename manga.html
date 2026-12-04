@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Aetherweave · Stillwater</title>
+ <link rel="stylesheet" href="./village/manga.css">
+</head>
+<body>
+ <main id="stage" aria-label="Stillwater, a playable Aetherweave art study">
+  <div id="view"></div>
+  <header>
+   <a href="/">Aetherweave</a>
+   <h1>Stillwater</h1>
+  </header>
+  <button id="latent" type="button" aria-pressed="false">Show latent Aether</button>
+  <details id="display">
+   <summary>Display</summary>
+   <label for="resolution">Render resolution</label>
+   <select id="resolution">
+    <option value="auto">Auto</option>
+    <option value="1440">1440p</option>
+    <option value="1080">1080p</option>
+   </select>
+   <label for="vegetation">Ground cover</label>
+   <select id="vegetation"><option value="1">Dense</option><option value=".55">Medium</option><option value=".28">Light</option></select>
+   <output id="frame-rate">Measuring frames…</output>
+  </details>
+  <p class="reticle" aria-hidden="true"></p>
+  <p id="message" role="status" hidden></p>
+  <button id="talk" type="button" hidden><kbd>F</kbd> Talk to the keeper</button>
+  <section id="dialogue" aria-label="Pond keeper" hidden>
+   <h2>Pond keeper</h2>
+   <p>Watch the water after you cast. It remembers the colour for a breath.</p>
+   <button type="button" id="close">Continue</button>
+  </section>
+  <footer>
+   <div class="guide" aria-label="Controls">
+    <span><kbd>WASD</kbd> Walk · Shift to run</span>
+    <span><kbd>Right drag</kbd> Look</span>
+    <span><kbd>Click</kbd> or <kbd>Enter</kbd> Cast</span>
+   </div>
+   <div class="spells" role="group" aria-label="Ready spell">
+    <button type="button" data-spell="0" aria-pressed="true"><kbd>1</kbd><span><strong>Firebolt</strong><small>Vael Draev Tov</small></span></button>
+    <button type="button" data-spell="1" aria-pressed="false"><kbd>2</kbd><span><strong>Waterbolt</strong><small>Nyr Draev Tov</small></span></button>
+   </div>
+  </footer>
+  <div class="touch" aria-label="Touch controls">
+   <button type="button" data-move="KeyW" aria-label="Walk forward">↑</button>
+   <button type="button" data-move="KeyA" aria-label="Walk left">←</button>
+   <button type="button" data-move="KeyS" aria-label="Walk back">↓</button>
+   <button type="button" data-move="KeyD" aria-label="Walk right">→</button>
+   <button type="button" id="cast">Cast</button>
+  </div>
+ </main>
+ <script src="./compiler.js"></script>
+ <script src="./engine.js"></script>
+ <script src="./field.js"></script>
+ <script type="module" src="./village/manga.mjs"></script>
+</body>
+</html>

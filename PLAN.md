@@ -12,6 +12,21 @@ Each ID describes one verifiable delivery. Work in listed order unless a recorde
 - [x] M00.2 Identify the existing game entry point and test suite. Preserve the prototype plan as history. Establish one active checklist and handoff.
 - [x] M00.3 Specify the [procedural engine](design/SPELL-ENGINE.md), property-based world interactions, layered manifestation artwork, data-driven Grimoire and cross-component acceptance checks.
 
+- [x] M00.4 Reconcile the bible, distinguish provisional continuity and document rendering options and a bounded gameplay study.
+- [ ] M00.5 Capture Edric’s yard and approve its ink materials and moving humanoid in Follow view. See [prototype steps 1–2](design/INK-PROTOTYPE.md).
+- [ ] M00.6 After M00.5, verify the composed fireball lifecycle, wall occlusion, local lighting, return to neutral and frame-time comparison through the normal launch. Record the step 4 evidence before wider rollout.
+- [x] M00.7 Provide an independent local manga sandbox. Walk around a grayscale pond and trees with an articulated traveller, meet a villager and cast two coloured expressions that fade back to neutral. Verify the local route and keep Book I’s forge study open.
+- [x] M00.8 Revise Stillwater against the manga reference panels and casting animation. Verify the closer traveller, varied ink materials and three Aether states in the playable clearing.
+- [x] M00.9 Replace Stillwater’s blocky forms with brush-painted surfaces, organic silhouettes and finer character detail. Provide a fixed 1440p mode and measure frame rate while moving and casting against the 100 FPS target.
+- [x] M00.10 Replace the near-bank tree and ground cover in the Stillwater study. Check anchored leaves, exposed roots, travelling wind, path clearance, reduced motion, adjustable density, equivalent camera captures and hardware render timings.
+- [x] M00.11 Detail one stretch of paving, the adjoining rock bank and cottage. Check relief, masonry, roof construction and transitions in matched-camera captures and measure each pass.
+- [x] M00.12 Refine the traveller, surface-specific ink, water and atmospheric depth. Check character silhouette and hand pose, a Firebolt in flight, the return to neutral and performance in motion before extending the slice.
+- [ ] M00.13 Check the new Stillwater scene in unprompted play, compare the portrait to a skinned character study and profile the fixed 1440p moving route against the 10 ms target before extending the world.
+
+- [x] M00.14 Bring the approved Stillwater rendering into the normal prologue, road and Book I town on a separate feature branch. Keep the painted route and Stillwater accessible together, verify authored Push and arrival, and add expression-driven geometric seals. Record performance limits and publication state.
+
+- [ ] M00.15 Profile the manga town while walking, casting, entering rooms and returning outside. Reduce architectural and shadow draw cost and verify the moving route against the existing 33.4 ms budget on target hardware.
+
 ## M01 · Push a loose object using three Aethari words
 
 **Entry point:** existing local game and compiler. **Dependencies:** M00. **Outcome:** a tuned, reusable Push with identical named and composed casts.

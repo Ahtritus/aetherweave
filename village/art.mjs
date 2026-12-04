@@ -1,3 +1,6 @@
+import {cottageSlates} from './stillwater-masonry.mjs';
+import {mangaEdition,drawnMaterial,inkRamp} from './book-ink.mjs';
+import {grove,fieldMeadow} from './stillwater-plants.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {paintSurface,surfaceSeed} from './brush-profiles.mjs';
 import {foliageBand,grassWind,movingLeaves,windFor} from './vegetation.mjs';
@@ -9,6 +12,7 @@ const sphere=new T.SphereGeometry(1,24,16),cyl=new T.CylinderGeometry(.88,1,1,20
 
 export function paintedMaterial(color,kind='brush'){
  const key=color+':'+kind;if(mats.has(key))return mats.get(key);
+ if(mangaEdition&&kind!=='roof'){const ink=drawnMaterial(color,kind);mats.set(key,ink);return ink;}
  let tex=textures.get(kind);
  if(!tex&&typeof document!=='undefined'){
   const noise=random(surfaceSeed(kind));
@@ -46,7 +50,7 @@ export function paintedMaterial(color,kind='brush'){
   paintSurface(c,kind);
   tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.anisotropy=4;textures.set(kind,tex);
  }
- const m=new T.MeshStandardMaterial({color,map:tex||null,bumpMap:tex||null,bumpScale:kind==='stone'||kind==='cobble'?.075:.028,roughness:.95});mats.set(key,m);return m;
+ const m=new T.MeshStandardMaterial({name:kind,color,map:tex||null,bumpMap:tex||null,bumpScale:kind==='stone'||kind==='cobble'?.075:.028,roughness:.95});mats.set(key,m);return m;
 }
 export function piece(g,geo,color,x,y,z,w,h,d){const m=new T.Mesh(geo,paintedMaterial(color));m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
 export const box=(g,c,x,y,z,w,h,d)=>piece(g,cube,c,x,y,z,w,h,d);
@@ -95,9 +99,9 @@ function placeWindows(shell,windows){
 }
 function banner(g,x,y,z,color){
  const shape=new T.Shape();shape.moveTo(-.43,0);shape.lineTo(.43,0);shape.lineTo(.37,-1.2);shape.lineTo(0,-1.55);shape.lineTo(-.37,-1.2);shape.closePath();
- const flag=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:1}));flag.position.set(x,y,z);g.add(flag);
+ const flag=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:1}));flag.position.set(x,y,z);flag.name='hanging-banner';g.add(flag);
  beam(g,[x-.55,y+.08,z],[x+.55,y+.08,z],.045,0xc3a354);
- const emblem=new T.Mesh(new T.CircleGeometry(.14,4),new T.MeshStandardMaterial({color:0xf4d88d,side:T.DoubleSide}));emblem.position.set(x,y-.57,z+.02);emblem.rotation.z=Math.PI/4;g.add(emblem);
+ const emblem=new T.Mesh(new T.CircleGeometry(.14,4),new T.MeshStandardMaterial({color:0xf4d88d,side:T.DoubleSide}));emblem.position.set(0,-.57,.02);emblem.rotation.z=Math.PI/4;flag.add(emblem);
 }
 export function house(g,b,{book=false,shallow={}}={}){
  const {w,d}=b,h=b.id==='manor'?4.7:3.75,rise=b.id==='guild'?3.9:3.3;
@@ -153,6 +157,11 @@ export function house(g,b,{book=false,shallow={}}={}){
   const mat=paintedMaterial(roofColor,'roof').clone();mat.side=T.DoubleSide;const roof=new T.Mesh(geo,mat);roof.castShadow=true;roof.receiveShadow=true;shell.add(roof);
   for(const z of [-front,front])for(let i=0;i<12;i++)beam(shell,[side*i/12*run,roofY(i/12)+.03,z],[side*(i+1)/12*run,roofY((i+1)/12)+.03,z],.105,0x775336);
  }
+ if(mangaEdition){
+  const roofInk=drawnMaterial(0xb4b4b4,'slate');roofInk.vertexColors=true;roofInk.side=T.DoubleSide;
+  const slates=new T.Mesh(cottageSlates({w,d,h,rise,roof:b.roof}),roofInk);
+  slates.castShadow=slates.receiveShadow=true;shell.add(slates);
+ }
  // Curved gables fill the roof, with exposed decorative trusses.
  for(const z of [-d/2,d/2]){
   const shape=new T.Shape();shape.moveTo(-w/2,0);shape.lineTo(w/2,0);for(let i=12;i>=0;i--)shape.lineTo(i/12*w/2,rise*Math.pow(1-i/12,1.32));for(let i=1;i<=12;i++)shape.lineTo(-i/12*w/2,rise*Math.pow(1-i/12,1.32));shape.closePath();
@@ -193,6 +202,8 @@ export function terrain(scene,r){
  for(let i=0;i<flowers.count;i++){const x=(r()-.5)*85,z=(r()-.5)*70;m.position.set(x,.11,z);m.scale.set(.09,.12,.09);if(Math.abs(x)<3||Math.abs(z)<3||Math.abs(x)<24&&Math.abs(z)<20)m.scale.setScalar(0);m.updateMatrix();flowers.setMatrixAt(i,m.matrix);flowers.setColorAt(i,new T.Color(i%4?0x6b864c:0xc2a2d3));}scene.add(flowers);return land;
 }
 export function meadowGrass(scene,r,groundWaves,keepClear=()=>false,layout){
+ if(mangaEdition)return fieldMeadow(scene,inkRamp,r,keepClear,layout);
+
  const vertices=[],bladeColors=[],indices=[];
  for(let blade=0;blade<5;blade++){
   const x=(r()-.5)*.33,z=(r()-.5)*.28,w=.019+r()*.023,h=.21+r()*.42;
@@ -312,6 +323,12 @@ export function groundStones(scene,rows,seed){
 
 export const leafMarksPerTree=156;
 export function woods(scene,rows){
+ if(mangaEdition){
+  const trees=grove(scene,inkRamp,{footprints:false,nearDistance:13});
+  for(const {x,z,h} of rows)trees.plant(x,z,h,.72);
+  return {canopyBounds:[],updateDetail(){}};
+ }
+
  const leaves=paintedMaterial(0xffffff,'foliage').clone();leaves.flatShading=false;
  movingLeaves(leaves,windFor(scene),false);
  const pineOutline=[[0,-.45],[.61,-.48],[1,-.34],[.79,-.17],[.62,.02],[.38,.27],[.14,.51],[0,.61]].map(([x,y])=>new T.Vector2(x,y));

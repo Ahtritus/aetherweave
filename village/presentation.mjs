@@ -1,3 +1,4 @@
+import {mangaEdition} from './book-ink.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {reducedMotion} from './motion-settings.mjs';
 
@@ -78,11 +79,11 @@ const fragment = `
   float depth=sceneDepth(sampleUv);
   float contact=contactShade(sampleUv,texel*vec2(3.,2.),depth);
   if(fineContact)contact+=contactShade(sampleUv,texel*vec2(-2.,3.),depth);
-  color*=1.-contact*vec3(.12,.101,.08);
+  color*=1.-contact*vec3(${mangaEdition?'.12,.12,.12':'.12,.101,.08'});
   float luminance = dot(color, vec3(.2126, .7152, .0722));
   // Tint reflected light gently while preserving the hue of each material.
   float shade = 1.0 - smoothstep(.024, .30, luminance);
-  color *= mix(vec3(1.033, 1.018, .98), vec3(.88, .96, 1.08), shade);
+  ${mangaEdition?'':'color *= mix(vec3(1.033, 1.018, .98), vec3(.88, .96, 1.08), shade);'}
   color *= 1.-edge*.045;
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
@@ -95,8 +96,8 @@ const detailTiers=[.58,.76,.9,1];
 export function shadowCadence(){
  let currentScene,lastFrame,frames;
  return (scene,now,detail)=>{
-  const interval=detail<.76?66:detail<.9?46:16;
-  const stride=detail<.76?3:detail<.9?2:1;
+  const interval=mangaEdition?(detail<.76?160:80):(detail<.76?66:detail<.9?46:16);
+  const stride=mangaEdition?3:(detail<.76?3:detail<.9?2:1);
   if(scene===currentScene&&Number.isFinite(now)&&lastFrame!==-Infinity){
    frames++;
    if(frames<stride||now-lastFrame<interval)return false;

@@ -2,7 +2,80 @@
 
 **Updated 4 December 2026.** **M01 complete** at `b97f1a5`. **M02 playable route and casting shipped** at `6299f0a`. **M03.1–M03.13 accepted**, with M03.1–M03.3 at `88384a9`, M03.4–M03.6 at `5c021c6`, M03.7–M03.9 at `476e7fd` and M03.10–M03.13 at `2fb1138` and `779c8a7`. M02.4 remains open for an unprompted player.
 
-## Active · M07.12, M07.14–M07.15 and M05.2–M05.3
+## 4 December · M00.14 manga game edition
+
+The normal prologue, caravan road and Book I town use the Stillwater tree prototypes, curved planted ground cover, illustrative materials and layered traveller on local branch `feature/manga-prologue`. Buildings have overlapping slates. Tree wind and its shadow pass use matching vertex deformation. Nearby people use the portrait rig, while distant people retain neutral sprite sheets. Shared tree assets, building batches, bounded architecture distance and a slower shadow cadence constrain draw cost. The `art=painted` query restores the previous presentation. Prologue navigation links both editions and `manga.html`, and the release build includes all three entry points. Main's Pages workflow still follows main. This feature has not been published.
+
+The shared effects renderer adds resource glyphs, concentric divisions and counter-rotating polygon constructions at a working's origin. The existing pressure strands and local refraction remain attached to the affected object. Projectile seals follow the shot resource and direction. Named starter workings and player-authored expressions share this path. Source files include `book-ink.mjs`, `geometric-seal.mjs`, `art.mjs`, `sprites.mjs`, `road.mjs`, `game.mjs` and the Stillwater modules.
+
+Assisted Chromium 153.0.8010.12 on Radeon Vega 8 / ANGLE D3D11, CSS viewport 1280 × 720, fresh public seed 7, port 8128. Advanced through all four prologue plates in each edition, authored Fold the Road (Keth Torr Tov), cast it on the loose beam and observed 10 → 5 ae. A separate seeded arrival fixture launched the actual town module and its Find the Willow Inn objective. Moving the fixture to the inn threshold opened the normal room view and reported `inn`. The fixture and route instrumentation are in [the check script](screenshots/manga-prologue/check.cjs). This was an assisted check.
+
+The settled road profiler measured 43.6 FPS for painted and 41.9 FPS for manga, with p95 36.4 ms for both and a 973 × 547 automatic buffer. The measured manga frame used 464 draws and 309,572 triangles without a shadow refresh. Shadow refresh frames submitted about 645 draws and 478,568 triangles. Fixed-resolution equivalence and GPU timing are still open. The painted town fixture measured 15.6 FPS and p95 108.0 ms at 742 × 418. The manga town remained below the frame budget in the initial pass. The final manga town check measured 12.4 FPS, p95 125.1 ms, 2,034 draws and 702,012 triangles on a frame without a shadow refresh. The inn threshold still opened the room correctly. Town performance remains an explicit limitation of this preview.
+
+[Painted road](screenshots/manga-prologue/painted-road.jpg) · [Manga road](screenshots/manga-prologue/manga-road.jpg) · [Authored Push](screenshots/manga-prologue/manga-push.jpg) · [Town](screenshots/manga-prologue/manga-town.jpg) · [Inn](screenshots/manga-prologue/manga-inn.jpg). All 166 tests, the release build and diff checks passed. The final browser replay passed after the building batch refinement, including the inn doorway. Next action is M00.15, profile the actual moving town route and reduce its remaining rendering cost.
+
+## 4 December · M00.11 and M00.12 Stillwater scene and movement pass
+
+The entire grove uses four seeded branching prototypes. Near trees use instanced folded leaves. Distant views and directional shadow footprints are rasterized from the same wood and leaf placements. Wind displaces the footprint across ground, rocks and paving. The pond refracts a baked view of the clearing in its reflected ripples. The cloud plate drifts above eroded ridges. Dense flowering verges give way to bare patches. Swallows circle, insects hover at the water and the keeper walks a short route and pauses near the traveller.
+
+The path has beveled stones and dirt joints. The cottage has overlapping slates, exposed brick, a plank door with ironwork and coopered barrels. [Masonry](village/stillwater-masonry.mjs) · [Grove](village/stillwater-plants.mjs) · [World and material setup](village/manga-world.mjs)
+
+The traveller has shaped sleeves, elbow articulation, fingers, layered belts, painted eyes and a cape that flexes below the shoulders during turns, walking, running, casting and wind. The study retains its procedural rig. Water now winds around an open channel in three translucent sheets and sheds drops, including during formation at the hand. A separately saved authored expression, Millrace (Nyr Ghar Draev Tov), compiled and produced the same 12-part water head through the field renderer.
+
+Assisted Chromium 153.0.8010.12 on AMD Radeon Vega 8, ANGLE D3D11, port 8128, seed 71, 1280 × 720 CSS and buffer at DPR 1. Dense ground cover and fixed sampling scale. At the opening the previous scene took 480 draws and 379,220 triangles. The final opening took 359 draws and 347,829 triangles, averaged 57.0 FPS, with 33.1 ms p95 and 8.70 ms median GPU time. The four inspection cameras averaged 59.3–60.1 FPS. An unrecorded walking, turning and casting replay averaged 47.5 FPS over 162 frame intervals, with 33.3 ms p95 and 9.71 ms median GPU time. The separate six-second recording includes running, turning and both spells.
+
+| Dense post-walk view, reduced motion | Average FPS | p95 frame time | Median GPU |
+| --- | ---: | ---: | ---: |
+| 1920 × 1080 | 42.1 | 33.4 ms | 13.66 ms |
+| 2560 × 1440 | 33.9 | 33.5 ms | 19.18 ms |
+
+[Opening before](screenshots/stillwater-vegetation/after-game.jpg) · [Opening after](screenshots/stillwater-vegetation/living-game.jpg) · [Movement replay](screenshots/stillwater-vegetation/living-walk.webm) · [Cottage](screenshots/stillwater-vegetation/living-cottage.jpg) · [Portrait](screenshots/stillwater-vegetation/living-portrait.jpg) · [Waterbolt](screenshots/stillwater-vegetation/living-water.jpg) · [Firebolt](screenshots/stillwater-vegetation/living-fire.jpg).
+
+The foliage crop changed under wind and held pixel-identical with reduced motion. A world-image scan outside the HUD, at RGB channel spread greater than 16, found 0 coloured pixels at spawn, 24,963 during Waterbolt, 23,608 during Firebolt, 0 after settling and 577 with latent Aether enabled. All 166 tests, the build, the authored water check and the final browser replay passed. This is an assisted visual check. Faces and hair remain simpler than the reference. Fixed-probe reflections omit moving actors, and tree-shadow motion approximates foliage with a displaced baked footprint. High-resolution performance and player assessment remain open under M00.13.
+
+## 4 December · M00.10 Stillwater vegetation study
+
+The left foreground bank tree in `village/stillwater-plants.mjs` has a curved, fluted trunk, exposed roots, recursive boughs and 2,574 folded leaves supported by twigs. Wood and leaves take two near-tree draws. The old tree serves as its far LOD. A low mound supports the roots within the original pond boundary. Clumps of ribbon blades, flowering weeds, ferns and reeds use spatially culled instances and distance-based thinning. Their distribution follows the actual road polyline and elliptical shore. World-space gusts flex the grass tips, leaves and limbs and drive the traveller's cape and cottage banner. Display exposes three ground-cover densities. Stillwater continues to use the existing character rig, follow camera and field simulation.
+
+Inspection found broad opaque canopy meshes, fringe cards, 112 verge cards and static three-line tufts. The terrain is a flat plane with a pond cutout, and paving is a texture on a strip. Rounded rock variants lack fracture planes. The cottage has modelled trusses and windows, but most construction detail is lost at walking distance. The rig has fitted clothing, hair locks and leg articulation, with rounded hands and uniformly converted cloth ink even on the face. Materials supply toon lighting, surface brushwork and backface outlines on selected meshes. The renderer draws directly to the canvas with a cached sun shadow and ground washes for actors. Water uses procedural bands, and a static sky and two ridge layers provide distant depth. More post-processing alone would leave the missing silhouettes and relief unresolved.
+
+Assisted Chromium 153.0.8010.12, Radeon Vega 8 / ANGLE D3D11, fresh deterministic scene 71 on port 8128, CSS and buffer 1280 × 720, DPR 1, fixed render scale, latent Aether off. The opening used the default follow camera. Inspection cameras and targets are recorded in [the capture script](screenshots/stillwater-vegetation/capture.cjs). The original and tree-only runs sampled 60 frames per view and the final run sampled 150. GPU times use asynchronous WebGL timer queries. These are short stationary measurements.
+
+| Opening view | Draws | Triangles | Median GPU ms | p95 frame ms |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 475 | 166,090 | 8.62 | 18.3 |
+| Branch and leaf geometry only | 440 | 256,174 | 9.51 | 35.0 |
+| Finished tree and dense ground cover | 480 | 379,220 | 9.73 | 33.3 |
+
+[Opening before](screenshots/stillwater-vegetation/before-game.jpg) · [opening after](screenshots/stillwater-vegetation/after-game.jpg) · [tree before](screenshots/stillwater-vegetation/before-tree.jpg) · [tree after](screenshots/stillwater-vegetation/after-tree.jpg) · [ground before](screenshots/stillwater-vegetation/before-ground.jpg) · [ground after](screenshots/stillwater-vegetation/after-ground.jpg) · [Firebolt](screenshots/stillwater-vegetation/after-fire.jpg).
+
+Individual leaves and separated blades are visible from spawn. The road remains clear. The opening averaged 52.7 FPS and both close views averaged 60.0 FPS. A cropped branch changed across frames in ordinary motion and held pixel-identical under reduced motion. Walked from (0.35, 5.10) to (0.09, 3.24), launched Firebolt, turned the camera and recentered. At that position dense cover, reduced motion, 1920 × 1080 averaged 38.9 FPS with 33.6 ms p95 and 17.81 ms median GPU. At 2560 × 1440 it averaged 26.5 FPS with 50.2 ms p95 and 27.97 ms median GPU. The 1440p 10 ms budget remains open. The finished screenshots still show old trees around the clearing. Shadows under swaying vegetation remain cached. This was an assisted replay. All 166 tests passed, as did the build and diff checks.
+
+Next Stillwater action is M00.11, profile the existing path and add irregular slab relief to one stretch. Continue with modular stone and timber details on the single cottage. For M00.12, compare the existing rig in idle, walking and casting poses against a custom skinned traveller before choosing whether to import a character. The vegetation study introduces no external assets. The separate Book I forge baseline remains M00.5.
+
+## 4 December · M00.9 brushwork and frame timing complete
+
+Stillwater uses irregular rounder stone, curved branches, painted foliage, brush textures, and more detailed faces, hair and cloth. Static scenery uses a cached filtered shadow map and batches repeated meshes. The Display menu has Auto, 1440p and 1080p with a live drawing-buffer size, FPS and p95 reading.
+
+Assisted Chromium 153.0.8010.12 on Radeon Vega 8 through ANGLE D3D11, CSS viewport 1280 × 720 at DPR 2, local port 8128, fresh deterministic seed 71. The fixed 1440p buffer was 2560 × 1440. The opening settled at 53 FPS. A short replay moving, turning and casting both spells averaged 33.4 FPS with 33.4 ms p95. At 1920 × 1080 a second route averaged 58.0 FPS with 16.8 ms p95. Both bolts registered impacts at both resolutions and the resting world remained neutral with latent Aether off. With Chromium’s frame cap disabled, play averaged 30.4 FPS at 1440p and 62.6 FPS at 1080p. The 100 FPS target remains unverified on faster hardware. All 166 tests and the build passed. [Full-resolution capture](screenshots/stillwater-brushwork.png). The next ready Book I art check remains M00.5.
+
+## 4 December · M00.8 reference pass complete
+
+Stillwater uses a closer follow camera, a cloaked traveller, broken paving, tree silhouettes, a stone arch and a distant keep. The toggle exposes sparse violet traces in the pond. Casts gather a glyph at the raised hand, then travel and impact through the existing field simulation. Firebolt uses tapered strokes. The presentation spec records the three Aether states.
+
+Assisted headless Chromium 153.0.8010.12 with software WebGL, 1000 × 600, fresh deterministic seed 71, port 8128. Walked to (2.06, 2.41), spoke to the keeper and rotated with right-drag. Both spells registered field impacts. World captures had 0 coloured pixels at rest, 366 with latent Aether, 39,048 during Firebolt and 349 after Firebolt faded while latent Aether stayed enabled. The count used a channel spread above 16 and excluded the HUD. Turning with latent Aether disabled gave 0. No page or shader errors. [Ordinary](screenshots/stillwater-ink.png), [latent](screenshots/stillwater-latent.png) and [active](screenshots/stillwater-cast.png). All 166 tests and the build passed. The next ready Book I art check is the forge baseline at M00.5.
+
+## 4 December · M00.7 local manga sandbox complete
+
+Stillwater opens at [manga.html](http://127.0.0.1:8128/manga.html) with `npm start`. `village/manga-world.mjs` renders the ink materials, trees and pond. `village/manga.mjs` reuses the follow camera, character rig, live compiler, field and spell effects. Firebolt and Waterbolt each carry a local unshadowed point light.
+
+Assisted headless Chromium 153.0.8010.12 with software WebGL, 960 × 540, fresh deterministic landscape seed 71. Walked from (0.35, 5.10) to (−0.12, 2.64), opened the pond keeper’s line with F, closed it with Continue and rotated the follow camera with right-drag. Firebolt and Waterbolt both flew and impacted. The captured flight frames contained 43,845 and 44,288 pixels respectively with a channel spread above 12. Idle and settled captures had zero at that threshold. No page or shader errors. [Firebolt capture](screenshots/stillwater-fire.png). `npm.cmd test` passed all 166 tests and `npm.cmd run build` passed. Next ready art action is the Book I forge baseline at M00.5.
+
+## 4 December · M00.4 design review complete
+
+The revised foundations and provisional Rookford continuity are in GAME-BIBLE.md. The visual rules, architecture options and forge test are in design/PRESENTATION.md and design/INK-PROTOTYPE.md. The Return entry in design/LEXICON.md now covers relationships. PLAN.md tracks the study. Baseline automated run, `npm.cmd test`, passed 166 of 166. This was a documentation review. Depth, light spill and frame timing require browser evidence. Next ready action is M00.5, capture the existing forge yard through the normal launch before changing its materials.
+
+## Previous implementation handoff · M07.12, M07.14–M07.15 and M05.2–M05.3
 
 **4 December · M07.24 isolated swipes.** Captured raw pointer updates now turn the camera as they arrive. The controller also reads coalesced samples when the outer event has zero movement and skips duplicate grouped events. Assisted Chrome, normal road seed 7, 1280 × 720, port 28153: twelve isolated 18-pixel movements alternating direction, six while holding W and six while holding S, each produced one expected turn. All 166 tests and the build passed. Physical trackpad confirmation remains open.
 

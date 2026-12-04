@@ -196,3 +196,7 @@ body:has(#reticle:not([hidden])) #narration h2{font-size:17px;margin:2px 0}
 body:has(#reticle:not([hidden])) #feedback{font-size:13px;line-height:1.35}
 #vitals{background:linear-gradient(90deg,#09131bdd,#0b1a20ac);border-color:#789a97}
 #hotbar button{background:#101922e8}
+
+html[data-edition="manga"] #agePlate,html[data-edition="manga"] .portrait{filter:grayscale(1)}
+#ageOpening>nav{padding: .6rem 1.4rem;font-size:.85rem}
+#ageOpening>nav a{color:inherit}

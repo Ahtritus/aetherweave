@@ -1,3 +1,5 @@
+import {mangaEdition,bookInk} from './book-ink.mjs';
+import {movePlants} from './stillwater-plants.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 import {learnedRecipes,prepareCast,saveRecipe} from './adventure.mjs';
 import {advanceInscription,bridgeBlocked,bridgeSite as site,bridgeWords,drawRoadCharge,finishBridge,observeBridge,repairDuration} from './bridge.mjs';
@@ -45,11 +47,12 @@ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 const canvas=renderer.domElement;
 view.append(canvas);
 const presentation=createPresentation(renderer);
+const inkEdition=bookInk(renderer);
 const sun=new T.DirectionalLight(0xffe0ab,2.8);
 sun.position.set(-14,23,-12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-17,right:17,top:21,bottom:-21,far:75});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3.1;sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;
 scene.add(sun,sun.target,new T.HemisphereLight(0xcde5df,0x696674,1.85));
-const spellEffects=createSpellEffects(scene);
+const spellEffects=createSpellEffects(scene,{inkFire:mangaEdition});
 const siteView=buildBridgeScene(scene,seed,spellEffects.groundWaves);
 const field=Field.create(),player=field.objects.self;
 Object.assign(player,{x:site.start[0],z:site.start[1],name:'You'});
@@ -471,7 +474,7 @@ function frame(now){
  pin(gatePin,site.gate[0],3.07,site.gate[1],progress.bridge.repaired);
  updateWind(scene,field.time,presentation.reducedMotion);siteView.detail(camera.position,presentation.detail);
  const rush=dodge.draw(field.time,!aiming);
- spellEffects.update(field);presentation.render(scene,camera,rush,dodge.direction,heading,dt>0?now:undefined,'Forest road',field);
+ spellEffects.update(field);movePlants(presentation.reducedMotion?0:field.time);inkEdition.update(scene,camera,field.time);presentation.render(scene,camera,rush,dodge.direction,heading,dt>0?now:undefined,'Forest road',field);
  renderDirty=false;
 }
 

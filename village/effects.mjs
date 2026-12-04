@@ -1,3 +1,4 @@
+import {geometricSeal} from './geometric-seal.mjs';
 import * as T from '../node_modules/three/build/three.module.js';
 
 import {pressureWeave} from './pressure-weave.mjs';
@@ -122,12 +123,62 @@ function fireRing(effect){
  return g;
 }
 function release(g){if(g.userData.ink){g.remove(g.userData.ink.group);g.userData.ink.dispose();}g.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();if(![sphere,crystal,ring,flame,plane].includes(o.geometry))o.geometry.dispose();o.material.dispose();}});}
-function shotVisual(s){
+function inkFlame(g,power){
+ const core=mesh(g,flame,0xfff2b9,[.23*power,.23*power,.46*power],[0,0,.09]);
+ core.material.toneMapped=false;
+ for(let i=0;i<8;i++){
+  const positions=[],indices=[];
+  for(let j=0;j<=12;j++){
+   const t=j/12, spread=Math.sin(Math.PI*t)**.77;
+   const y=Math.sin(t*6+i*.32)*(.025+t*.28)+(t+.1)*(i%3-.95)*.16;
+   const z=.40-t*(1.17+(i%4)*.15);
+   const width=(i%2===0?.130:.067)*spread;
+   positions.push(0,y-width,z,0,y+width,z);
+   if(j){const p=j*2;indices.push(p-2,p-1,p,p-1,p+1,p);}
+  }
+  const strip=new T.BufferGeometry();
+  strip.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  strip.setIndex(indices);
+  const stroke=mesh(g,strip,[0xff5b1d,0xffc355,0xff712a,0xffa23d][i%4],[power,power,power],[0,0,0],.91);
+  stroke.rotation.z=i*Math.PI/4;
+  stroke.material.toneMapped=false;
+ }
+}
+// Liquid sheets coil around an open channel. The pale lip and trailing drops
+// inherit the same transform in the hand and in the compiled projectile.
+export function waterCurrent(){
+ const group=new T.Group();
+ for(let k=0;k<3;k++){
+  const pos=[],faces=[];
+  for(let j=0;j<=32;j++){
+   const t=j/32,angle=t*7.7+k*2.094,r=(.09+.17*Math.sin(t*Math.PI))*(1-.20*t);
+   for(const offset of [0,.20+.7*Math.sin(t*Math.PI)]){
+    pos.push(Math.cos(angle+offset)*r,Math.sin(angle+offset)*r,.25-t*(.96+k*.19));
+   }
+   if(j){const n=j*2;faces.push(n-2,n-1,n,n-1,n+1,n);}
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(faces);
+  mesh(group,geo,[0x86edff,0x207ad4,0xcdfaff][k],[1,1,1],[0,0,0],k===1?.52:.87);
+ }
+ for(let i=0;i<9;i++){
+  const a=i*2.4,r=.14+.12*Math.sin(i);
+  mesh(group,sphere,i%3?0x81dfff:0xecffff,[.024+i%3*.012,.033,.077],[r*Math.cos(a),r*Math.sin(a),-.22-i*.15],.82);
+ }
+ return group;
+}
+function shotVisual(s,inkFire){
  const root=new T.Group(),g=new T.Group(),kind=s.owner!=='self'?'SPORE':s.resource;
  root.userData.kind=kind;root.add(g);
  const [width,duration,opacity]=projectileTrails[kind]||projectileTrails.AETHER;
  const trail=spellTrail({color:spellColors[kind]||white,width,duration,opacity});root.add(trail.mesh);
  root.userData.head=g;root.userData.trail=trail;
+ if(inkFire&&s.owner==='self'){
+  const seal=geometricSeal(kind,spellColors[kind]||white);
+  seal.position.set(s.x,s.y??1.1,s.z);
+  seal.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(s.dx,s.dy||0,s.dz).normalize());
+  root.add(seal);root.userData.seal=seal;
+ }
+
  if(kind==='AETHER'){
   const tip=mesh(g,crystal,white,[1.1,1.7,1.1],[0,0,.13]);tip.rotation.x=Math.PI/2;
   for(let i=0;i<3;i++)mesh(g,sphere,i%2?0xb599ff:0x87c9ff,[.085-i*.007,.07-i*.005,.17],[Math.sin(i*1.4)*.07,Math.cos(i*1.4)*.07,-.18-i*.19],.95-i*.085);
@@ -135,8 +186,7 @@ function shotVisual(s){
   for(let i=0;i<3;i++){arc(g,0xc4f6dd,.7+i*.28,0,.85-i*.2);arc(g,0x88d8bb,.7+i*.28,-.55,.4-i*.08);}
   for(let i=0;i<5;i++)mesh(g,sphere,0xe0ffed,[.025,.025,.6],[(i-2)*.28,(i%2-.5)*.35,-.35],.65);
  }else if(kind==='WATER'){
-  for(let i=0;i<6;i++)mesh(g,sphere,i%4===0?0xd7faff:0x51bedc,[.09+(i%3)*.03,.08,.22],[(Math.sin(i*2.4))*.32,Math.cos(i*2.4)*.2,-i*.12],.85);
-  arc(g,0xa0f0ff,.65,-.1,.9);
+  g.add(waterCurrent());
  }else if(kind==='STEAM'){
   for(let i=0;i<5;i++)mesh(g,sphere,i%2?0xbed2c6:0xf0ead5,[.11+i*.014,.11+i*.014,.22],[(Math.sin(i*2.4))*.15,Math.cos(i*2.4)*.13,-i*.15],.65-i*.046);
  }else if(kind==='AIR'){
@@ -148,8 +198,11 @@ function shotVisual(s){
   }
  }else if(kind==='HEAT'){
   const power=Math.min(1.3,Math.max(.65,s.damage/35));g.userData.power=power;
-  mesh(g,flame,0xffe09a,[.29*power,.3*power,.4*power]);
-  for(let i=0;i<7;i++)mesh(g,flame,i%2?0xffa34a:0xe97036,[.2,.22,.3],[(Math.sin(i*2))*.13,Math.cos(i*2)*.12,-.2-i*.13],.95-i*.09);
+  if(inkFire)inkFlame(g,power);
+  else{
+   mesh(g,flame,0xffe09a,[.29*power,.3*power,.4*power]);
+   for(let i=0;i<7;i++)mesh(g,flame,i%2?0xffa34a:0xe97036,[.2,.22,.3],[(Math.sin(i*2))*.13,Math.cos(i*2)*.12,-.2-i*.13],.95-i*.09);
+  }
   for(let i=0;i<7;i++)mesh(g,sphere,0xffc85b,[.025,.025,.05],[Math.sin(i*2.7)*.4,Math.cos(i*2.7)*.3,-.5-i*.19],.8);
  }else{
   for(let i=0;i<6;i++)mesh(g,sphere,i%2?0xd2ee9b:0x87b86d,[.13,.13,.15],[Math.sin(i*2)*.13,Math.cos(i*2)*.13,-i*.15],.8-i*.07);
@@ -193,7 +246,7 @@ function pulseVisual(pulse){
  }
  return g;
 }
-export function createSpellEffects(scene){
+export function createSpellEffects(scene,{inkFire=false,motionReduced=reducedMotion}={}){
  const entries=new Map();
  const pulses=new Set();
  const groundWaves=Array.from({length:3},()=>new T.Vector4());
@@ -202,7 +255,7 @@ export function createSpellEffects(scene){
   uniforms:{strength:{value:0}},vertexShader:waveVertex,fragmentShader:streakFragment,
   transparent:true,depthWrite:false,blending:T.AdditiveBlending
  }));
- streak.visible=false;scene.add(streak);
+ streak.visible=false;streak.userData.aether=true;scene.add(streak);
  function dodgeStreak(from,to,strength){
   const dx=to.x-from.x,dz=to.z-from.z,length=Math.hypot(dx,dz);
   streak.visible=strength>0&&length>.15;
@@ -212,7 +265,7 @@ export function createSpellEffects(scene){
   streak.scale.set(length,1.06,1);
   streak.material.uniforms.strength.value=strength;
  }
- const guide=new T.Group();scene.add(guide);guide.visible=false;
+ const guide=new T.Group();guide.userData.aether=true;scene.add(guide);guide.visible=false;
  const footprint=mesh(guide,plane,0xb1f4ff,[1,.17,1],[0,.10,0],.84);footprint.rotation.x=-Math.PI/2;
  const preview=mesh(guide,plane,0x72e3fc,[1,1,1],[0,1.1,0],.18);
  function wardPose(g,ward){g.position.set(ward.x,0,ward.z);g.rotation.y=Math.atan2(ward.dx,ward.dz);}
@@ -221,7 +274,7 @@ export function createSpellEffects(scene){
   if(!ward)return;
   wardPose(guide,ward);footprint.scale.x=preview.scale.x=ward.width;preview.scale.y=ward.height;
  }
- function get(key,create){if(entries.has(key))return entries.get(key);const g=create();scene.add(g);entries.set(key,g);return g;}
+ function get(key,create){if(entries.has(key))return entries.get(key);const g=create();g.userData.aether=true;scene.add(g);entries.set(key,g);return g;}
  function burst(point,kind,start,duration,radius=1.5){
   pulses.add({x:point.x,y:point.y||0,z:point.z,kind,color:spellColors[kind]||white,start,duration,radius});
  }
@@ -241,7 +294,7 @@ export function createSpellEffects(scene){
   }
  }
  function update(field,currentScene=scene){
-  const active=new Set(),reduced=reducedMotion();
+  const active=new Set(),reduced=motionReduced();
   for(const ward of field.wards){
    active.add(ward);
    const g=get(ward,()=>{
@@ -258,19 +311,34 @@ export function createSpellEffects(scene){
    });
   }
   for(const s of field.shots){
-   active.add(s);const visual=get(s,()=>shotVisual(s)),{head:g,trail}=visual.userData;g.position.set(s.x,s.y??1.1,s.z);
+   active.add(s);const visual=get(s,()=>shotVisual(s,inkFire)),{head:g,trail}=visual.userData;g.position.set(s.x,s.y??1.1,s.z);
    trail.update(s,field.time,reduced);
    g.quaternion.setFromUnitVectors(forward,direction.set(s.dx,s.dy||0,s.dz).normalize());
    const age=s.travel/s.speed;
+   const seal=visual.userData.seal;
+   if(seal){
+    seal.visible=age<.64;
+    seal.scale.setScalar(.36+Math.min(.34,age)*1.7);
+    seal.children.forEach((m,i)=>{m.material.opacity=Math.max(0,1-age/.64)*.88;m.rotation.z=reduced?0:age*(i?-1.4:.9);});
+   }
+
    if(s.resource==='FORCE')g.scale.setScalar(.75+Math.min(1,age*3)*.5);
-   if(s.resource==='HEAT'&&!reduced)g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
+   if(s.resource==='WATER'&&!reduced)g.rotateZ(age*11);
+   if(s.resource==='HEAT'&&!reduced){
+    if(inkFire)g.rotateZ(age*7);
+    else g.children.forEach((m,i)=>{m.rotation.z=field.time*(i%2?4:-3);m.position.y=Math.sin(field.time*18+i)*.08;});
+   }
   }
   for(const e of field.impacts){
    active.add(e);
    if(e.origin){
     const g=get(e,()=>{
-     const weave=pressureWeave(e,reducedMotion());
-     weave.group.userData.animate=weave.update;
+     const weave=pressureWeave(e,motionReduced());
+     if(inkFire){
+      const seal=geometricSeal(e.resource||'FORCE',spellColors[e.resource]||spellColors.FORCE);
+      seal.position.set(-.42,1.48,.62);weave.group.add(seal);
+      weave.group.userData.animate=f=>{weave.update(f);seal.scale.setScalar(.4+f*1.4);seal.children.forEach((m,i)=>{m.material.opacity=(1-f)*.8;m.rotation.z=motionReduced()?0:f*(i?-2:1.2);});};
+     }else weave.group.userData.animate=weave.update;
      return weave.group;
     });
     g.userData.animate(T.MathUtils.clamp((field.time-e.start)/(e.until-e.start),0,1));

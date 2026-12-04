@@ -2,6 +2,7 @@ import {activateRun,createRun} from './run-session.mjs';
 import {soundscape} from './audio.mjs';
 import {bindMotionSettings} from './motion-settings.mjs';
 
+document.documentElement.dataset.edition=new URLSearchParams(location.search).get('art')==='painted'?'painted':'manga';
 const initialBody=document.body.cloneNode(true);
 for(const script of initialBody.querySelectorAll('script'))script.remove();
 

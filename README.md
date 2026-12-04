@@ -13,6 +13,12 @@ npm test
 ~~~
 Open [Aetherweave locally](http://127.0.0.1:8128/). `npm run build` creates the Pages package in `_site`. `npm run preview` serves that package on port 8128. A push to `main` publishes the package to GitHub Pages after tests pass.
 
+The `feature/manga-prologue` branch opens the manga edition through the normal prologue and Book I route. Use [Manga game](http://127.0.0.1:8128/?art=manga), [Painted game](http://127.0.0.1:8128/?art=painted), or the edition links beneath the prologue. Both editions share the compiler, quests, saved data and controls. The release build also includes the independent Stillwater study.
+
+Open [Stillwater](http://127.0.0.1:8128/manga.html) with `npm start` for the local manga sandbox. Walk with WASD or the arrows, hold Shift to run, look with right-drag or Q/E, and press Home to recenter. Use 1 for Firebolt and 2 for Waterbolt. Click the scene or press Enter to cast at the reticle. Use **Show latent Aether** to reveal faint traces around the pond. Approach the pond keeper and press F to talk. In Display, choose Dense, Medium or Light ground cover independently of render resolution.
+
+Open **Display** to choose **Auto**, **1440p** or **1080p** and see the actual drawing-buffer size and measured frame rate. On a 16:9 window, 1440p renders at 2560 × 1440. Auto adjusts resolution during sustained slow frames.
+
 ## Play
 - Move with WASD or arrows. Shift sprints, C dodges, and R drinks a healing tonic.
 - In the follow view, start walking, press Enter, or click the scene to capture mouse look. Sweep the mouse to ease the camera around the traveller, then click or press Enter to cast at the center reticle. Mouse capture supports continuous turns across any number of sweeps. Home recenters. Esc pauses or resumes. Enter also works from the pause screen and restores mouse look when needed. Closing a dialogue or spell panel returns aim when the browser allows it. Tab reaches field controls, Shift+Tab moves back, and Enter selects. F1 opens Help.

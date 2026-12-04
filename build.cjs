@@ -18,7 +18,7 @@ function copy(relative) {
   fs.cpSync(path.join(root, relative), destination, { recursive: true });
 }
 
-for (const file of ['index.html', 'compiler.js', 'engine.js', 'field.js']) copy(file);
+for (const file of ['index.html', 'manga.html', 'compiler.js', 'engine.js', 'field.js']) copy(file);
 for (const file of fs.readdirSync(path.join(root, 'village'))) {
   if (file.endsWith('.css') || file.endsWith('.mjs') && !file.endsWith('.test.mjs') && file !== 'saves.mjs') copy(`village/${file}`);
 }

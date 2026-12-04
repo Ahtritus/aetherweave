@@ -1,0 +1,53 @@
+:root { color: #161616; background: #e6e6e6; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+[hidden] { display: none !important; }
+#stage { position: relative; height: 100dvh; isolation: isolate; overflow: hidden; }
+#view, canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+header { position: absolute; top: 28px; left: 32px; pointer-events: none; }
+header a { color: inherit; font-weight: 600; font-size: 13px; letter-spacing: .13em; pointer-events: auto; text-underline-offset: 4px; }
+h1 { margin: 2px 0 0 -.04em; font: 500 clamp(38px, 5vw, 66px)/.98 Georgia, serif; letter-spacing: -.05em; }
+header { text-shadow: 0 0 15px #f5f5f5, 0 0 25px #f5f5f5, 0 0 35px #fff; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#latent { position: absolute; top: 30px; right: 32px; border: 1px solid #222; padding: 7px 10px; background: #f5f5f5; font-size: 12px; box-shadow: 2px 2px #222; }
+#latent[aria-pressed="true"] { background: #252525; color: #fff; }
+#display { position: absolute; top: 73px; right: 32px; z-index: 1; text-align: right; font-size: 12px; }
+#display summary { cursor: pointer; margin-left: auto; width: fit-content; background: #f5f5f5; padding: 5px 8px; border: 1px solid #333; }
+#display[open] { background: #f5f5f5; padding: 9px; border: 1px solid #333; min-width: 175px; }
+#display[open] summary { margin: 0 0 8px auto; }
+#display select { margin-left: 7px; color: #171717; background: #fff; }
+#frame-rate { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
+kbd { font: 600 11px/1.2 system-ui, sans-serif; white-space: nowrap; }
+.reticle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border: 1px solid #fff; outline: 1px solid #252525; border-radius: 100%; margin: 0; pointer-events: none; }
+footer { position: absolute; bottom: 24px; left: 32px; right: 32px; display: flex; justify-content: space-between; align-items: end; gap: 10px; pointer-events: none; }
+.guide { display: flex; flex-wrap: wrap; gap: 9px 14px; background: #f0f0f0; padding: 9px 12px; font-size: 12px; box-shadow: 2px 2px #1b1b1b; }
+.guide kbd { padding-right: 2px; }
+.spells { display: flex; background: #f6f6f6; border: 1px solid #171717; box-shadow: 3px 3px #171717; pointer-events: auto; }
+.spells button { display: flex; gap: 10px; align-items: center; padding: 9px 15px 10px; border: 0; background: none; text-align: left; }
+.spells button[aria-pressed="true"] { background: #1d1d1d; color: #fff; }
+.spells button kbd { border: 1px solid currentColor; padding: 3px 5px; }
+.spells strong { display: block; font: 600 18px Georgia, serif; white-space: nowrap; }
+.spells small { display: block; margin-top: 2px; font-size: 11px; }
+#talk, #message { position: absolute; left: 50%; bottom: 109px; transform: translateX(-50%); background: #f4f4f4; padding: 8px 12px; border: 1px solid #1a1a1a; margin: 0; font-size: 13px; text-align: center; }
+#message { bottom: 145px; }
+#talk kbd { margin-right: 6px; }
+#dialogue { position: absolute; left: 50%; bottom: 115px; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); background: #f2f2f2; padding: 16px 20px; border: 1px solid #171717; box-shadow: 4px 4px #171717; }
+h2 { font: 600 24px Georgia, serif; margin: 0; }
+#dialogue p { margin: 8px 0 13px; }
+#dialogue button { background: #202020; color: #fff; border: 0; padding: 6px 11px; }
+.touch { display: none; }
+@media (max-width: 710px) {
+ header { top: 16px; left: 16px; }
+ #latent { top: 16px; right: 16px; }
+ #display { top: 59px; right: 16px; }
+ footer { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; }
+ .spells button { padding: 8px 10px; }
+}
+@media (pointer: coarse) {
+ .guide { display: none; }
+ .touch { display: flex; position: absolute; right: 12px; left: 12px; bottom: 82px; gap: 5px; pointer-events: none; }
+ .touch button { pointer-events: auto; background: #efefef; border: 1px solid #242424; min-width: 40px; min-height: 40px; touch-action: none; }
+ #cast { margin-left: auto; padding: 0 14px; }
+ #talk, #message, #dialogue { bottom: 138px; }
+}
