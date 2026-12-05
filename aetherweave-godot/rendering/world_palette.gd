@@ -83,6 +83,10 @@ func channel_saturation(channel: StringName) -> float:
 	var index := PIGMENT_CHANNELS.find(channel)
 	return float(_channel_overrides.get(channel, PIGMENT_PROFILES[preset][index])) if index >= 0 else 0.0
 
+
+func active_aether_saturation() -> float:
+	return channel_saturation(&"active") * _profile.x
+
 func set_channel_saturation(channel: StringName, value: float) -> void:
 	if channel in PIGMENT_CHANNELS:
 		_channel_overrides[channel] = clampf(value, 0.0, 1.0)
@@ -147,7 +151,7 @@ func _apply() -> void:
 		channel_saturation(&"architecture"), channel_saturation(&"terrain"), channel_saturation(&"vegetation")))
 	RenderingServer.global_shader_parameter_set(&"aether_chroma", Vector4(channel_saturation(&"characters"),
 		channel_saturation(&"latent") * _profile.x, channel_saturation(&"enchanted") * _profile.x,
-		channel_saturation(&"active") * _profile.x))
+		active_aether_saturation()))
 	look_changed.emit(look)
 
 static func painted_value(tone: float, swatch: Color, texture: float) -> Color:

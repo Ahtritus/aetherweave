@@ -1,0 +1,60 @@
+{
+  "textures": [
+    {
+      "name": "T_Regular_Male_Normal",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "T_Regular_Male_Dark_BaseColor",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "T_Eye_Normal_png",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "T_Eye_Brown",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "T_Superhero_Male_Normal",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "T_Superhero_Male_Dark",
+      "pixels": [
+        512,
+        512
+      ]
+    }
+  ],
+  "skin_joints": 73,
+  "clips": 13,
+  "active_spell_image_sample": {
+    "forest-active": {
+      "pixel_count": 185850,
+      "maximum_rgb_spread": 207,
+      "mean_rgb_spread": 79.164
+    },
+    "eldritch-active": {
+      "pixel_count": 185850,
+      "maximum_rgb_spread": 18,
+      "mean_rgb_spread": 0.004
+    }
+  }
+}

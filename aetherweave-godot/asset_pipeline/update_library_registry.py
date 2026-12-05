@@ -33,6 +33,8 @@ FAMILIES = (
      "asset_pipeline/build_assets.py", "Aetherweave original", "Stillwater"),
     ("character.humanoid.weaver-pilot.v1", "assets/library/characters/humanoids/weaver_humanoid_pilot.json",
      "asset_pipeline/build_humanoid.py", "CC0-1.0", "Isolated review"),
+    ("character.humanoid.traveller.v1", "assets/library/characters/humanoids/traveller.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Stillwater and Weavers' Field review"),
 )
 
 

@@ -1,5 +1,7 @@
 # Stillwater development handoff
 
+Continue the Traveller and region colour review from the normal game. Use F1 for the new Blender protagonist and B to cycle the material, light and haze grades. The Eldritch grade shares the existing palette fade and reaches native spell lights. The editable Traveller lives in the shared asset source tree. [Current review and commands](evidence/traveller-colour/README.md)
+
 The latest F1 candidate gives the player, Keeper and rival a common skinned Blender foundation with distinct clothing treatments. It keeps the established player and rival movement, field contracts and staff behaviour. The current art review still needs separate facial and costume geometry per role and browser pacing acceptance. [Humanoid role review](evidence/humanoid-roles/README.md)
 
 **Current review, 6 December 2026.** Normal Stillwater uses Full Colour at 100%. F2–F4 select separate daylight, autumn woodland and twilight swatches. F7 compares the artist-authored leaf silhouettes, scanned rocks and foothill faces with the previous Full Colour scenery. The 60% palette and its earlier packages remain available as comparisons. Player review and the browser pacing gate remain open. [Woodland evidence](evidence/woodland-detail/README.md) · [Asset pipeline](ASSET-PIPELINE.md)

@@ -8,6 +8,9 @@ uniform vec4 dye : source_color = vec4(0.0);
 uniform sampler2D detail : source_color, hint_default_white, filter_linear_mipmap;
 uniform sampler2D vein : hint_normal, filter_linear_mipmap;
 uniform float normal_strength = 0.0;
+uniform bool iris = false;
+uniform vec4 aether_dye : source_color = vec4(1.0);
+uniform float aether_glint = 0.0;
 varying vec2 site;
 
 void vertex() {
@@ -23,5 +26,10 @@ void fragment() {
 	NORMAL_MAP = texture(vein, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_strength * (bright_finish ? 0.62 : 1.0);
 	EMISSION = ALBEDO * (bright_finish ? 0.24 : 0.13);
+	if (iris && aether_glint > 0.0) {
+		float value = palette_value(cloth);
+		float mask = smoothstep(0.018, 0.065, value) * (1.0 - smoothstep(0.24, 0.52, value));
+		EMISSION += aether_tint(aether_dye.rgb, aether_chroma.w) * (aether_glint * mask * 0.82);
+	}
 	ROUGHNESS = 0.92;
 }

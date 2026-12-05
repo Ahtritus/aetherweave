@@ -1,0 +1,45 @@
+{
+  "id": "character.humanoid.traveller.v1",
+  "status": "playable-review",
+  "blender": "5.3.0",
+  "source_licenses": [
+    "CC0-1.0"
+  ],
+  "asset": "traveller.glb",
+  "sha256": "486ab9f2a2c2c1d9e6b9b7c4247545b5581c7536ea80d616bf6251087f3faa08",
+  "bytes": 3726292,
+  "triangles": 25788,
+  "materials": 18,
+  "texture_count": 6,
+  "texture_max_edge_budget": 512,
+  "skin_joints": 73,
+  "weight_influences_max": 4,
+  "clips": {
+    "Idle": "Idle_Loop",
+    "Walk": "Walk_Loop",
+    "Run": "Jog_Fwd_Loop",
+    "Sprint": "Sprint_Loop",
+    "JumpAnticipation": "Jump_Start",
+    "Airborne": "Jump_Loop",
+    "Land": "Jump_Land",
+    "Dodge": "Roll",
+    "CastAnticipation": "Spell_Simple_Enter",
+    "CastSustain": "Spell_Simple_Idle_Loop",
+    "CastRelease": "Spell_Simple_Shoot",
+    "Hit": "Hit_Chest",
+    "Death": "Death01"
+  },
+  "sockets": {
+    "SocketStaffGripR": "hand_r",
+    "SocketWeaponGripR": "hand_r",
+    "SocketBookGripL": "hand_l",
+    "SocketEquipment": "pelvis",
+    "SocketCloak": "spine_03",
+    "SocketStaffEmission": "SocketStaffGripR"
+  },
+  "root_motion": "in-place source; pelvis motion retained",
+  "face_morphs": [
+    "Focus"
+  ],
+  "source": "Aetherweave Traveller turnaround with Quaternius CC0 base anatomy and motion"
+}

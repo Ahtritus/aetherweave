@@ -2,7 +2,9 @@ extends Node3D
 ## Optional presentation rig. The CharacterBody drives every animation state.
 
 const ASSET := "res://assets/library/characters/humanoids/weaver_humanoid_pilot.glb"
+const TRAVELLER := "res://assets/library/characters/humanoids/traveller.glb"
 const INK := preload("res://actors/skinned_ink.gdshader")
+const PIGMENTS := preload("res://data/living_ink.gd")
 const LOOPING := ["Idle", "Walk", "Run", "Sprint", "Airborne", "CastSustain"]
 const ROLES := {
 	&"weaver": {"cloth": Color("#536DD7"), "tunic": Color("#455580"), "trim": Color("#E6AC54"), "hair": Color("#49325F"),
@@ -18,12 +20,16 @@ var crown: Node3D
 var animator: AnimationPlayer
 var _skeleton: Skeleton3D
 var _grip_index := -1
+var _face: MeshInstance3D
+var _focus_index := -1
+var _iris: ShaderMaterial
+var _cast_glint := 0.0
 var current: StringName
 var reaction := 0.0
 
 
 func setup(source_staff: Node3D, role: StringName = &"weaver") -> bool:
-	var packed := load(ASSET) as PackedScene
+	var packed := load(TRAVELLER if role == &"weaver" else ASSET) as PackedScene
 	if packed == null:
 		return false
 	var model := packed.instantiate() as Node3D
@@ -57,6 +63,9 @@ func setup(source_staff: Node3D, role: StringName = &"weaver") -> bool:
 func _apply_ink(model: Node3D, role: StringName, profile: Dictionary) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var label := String(part.name)
+		if label == "TravellerFace":
+			_face = part
+			_focus_index = part.find_blend_shape_by_name(&"Focus")
 		if role == &"keeper" and label.begins_with("FieldCloak"):
 			part.hide()
 		for surface in part.mesh.get_surface_count():
@@ -70,7 +79,10 @@ func _apply_ink(model: Node3D, role: StringName, profile: Dictionary) -> void:
 			ink.set_shader_parameter(&"vein", source.normal_texture)
 			ink.set_shader_parameter(&"normal_strength", 0.65 if source.normal_enabled else 0.0)
 			var surface_name := source.resource_name
-			if surface_name.contains("Binding") or surface_name.contains("Hem"):
+			if label == "TravellerEyes":
+				_iris = ink
+				_iris.set_shader_parameter(&"iris", true)
+			elif surface_name.contains("Binding") or surface_name.contains("Hem"):
 				ink.set_shader_parameter(&"dye", profile.trim)
 			elif label.begins_with("Hair"):
 				ink.set_shader_parameter(&"dye", profile.hair)
@@ -86,6 +98,20 @@ func _apply_ink(model: Node3D, role: StringName, profile: Dictionary) -> void:
 func sync_staff(orientation: Basis) -> void:
 	var hand := _skeleton.get_bone_global_pose(_grip_index)
 	staff.global_transform = Transform3D(orientation, _skeleton.to_global(hand.origin))
+
+
+func flash_aether(essence: StringName, strength: float) -> void:
+	if _iris:
+		_iris.set_shader_parameter(&"aether_dye", PIGMENTS.magic(essence))
+		_cast_glint = clampf(strength, 0.26, 1.0)
+		_set_expression(_cast_glint)
+
+
+func _set_expression(amount: float) -> void:
+	if _iris:
+		_iris.set_shader_parameter(&"aether_glint", amount)
+	if _face and _focus_index >= 0:
+		_face.set_blend_shape_value(_focus_index, amount * 0.64)
 
 
 func pose(dt: float, speed: float, grounded: bool, loading: bool, landing: bool,
@@ -119,6 +145,9 @@ func pose(dt: float, speed: float, grounded: bool, loading: bool, landing: bool,
 	_play(clip)
 	animator.speed_scale = 0.85 if quiet else 1.0
 	animator.advance(dt)
+	if _cast_glint > 0.0:
+		_cast_glint = maxf(0.0, _cast_glint - dt * 2.65)
+		_set_expression(_cast_glint)
 
 
 func set_active(enabled: bool) -> void:
@@ -128,6 +157,8 @@ func set_active(enabled: bool) -> void:
 
 func reset_pose() -> void:
 	reaction = 0.0
+	_cast_glint = 0.0
+	_set_expression(0.0)
 	current = &""
 	_play(&"Idle")
 	animator.advance(0.0)

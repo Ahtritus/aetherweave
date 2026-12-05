@@ -27,6 +27,27 @@ func run() -> void:
 		is_equal_approx(palette.saturation, 1.0), "Twilight changes pigments independently of saturation")
 	game.set_atmosphere(0, true)
 	check(game.clearing._grass_ink.get_shader_parameter(&"palette_swatch") == grass, "Daylight restores its pigments")
+	var order := [1, 2, 3, 4]
+	var regional_leaves := []
+	var plan_before_regions: Dictionary = game.plan.duplicate(true)
+	var scene_water: ShaderMaterial = game.clearing.get_node("StillwaterPond").material_override
+	var daylight_water: Color = scene_water.get_shader_parameter(&"palette_swatch")
+	for region in order:
+		game.set_region_grade(region)
+		regional_leaves.append(game.clearing._grass_ink.get_shader_parameter(&"palette_swatch"))
+		check(is_equal_approx(palette.look.x, 1.0), "Regional colour does not need global desaturation")
+	check(regional_leaves.size() == 4 and regional_leaves.all(func(swatch): return regional_leaves.count(swatch) == 1),
+		"Each authored region has a distinct live surface pigment")
+	game.set_region_grade(5, 2.0)
+	palette.advance(1.0)
+	check(is_equal_approx(palette.look.x, 0.5), "Eldritch colour loss fades in")
+	palette.advance(1.0)
+	check(is_zero_approx(palette.look.x) and is_zero_approx(game.field.aether_light_chroma) and
+		is_equal_approx(palette.saturation, 1.0), "Eldritch drains the scene and spell light while leaving the user control at 100 percent")
+	game.set_region_grade(0)
+	check(game.clearing._grass_ink.get_shader_parameter(&"palette_swatch") == grass and
+		scene_water.get_shader_parameter(&"palette_swatch") == daylight_water and
+		is_equal_approx(palette.look.x, 1.0) and game.plan == plan_before_regions, "Returning to Stillwater restores swatches, light response and equipped working")
 	var characters: float = palette.channel_saturation(&"characters")
 	palette.set_channel_saturation(&"vegetation", 0.22)
 	check(is_equal_approx(palette.channel_saturation(&"vegetation"), 0.22) and

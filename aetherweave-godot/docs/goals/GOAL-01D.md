@@ -1,5 +1,7 @@
 # G01-D · Character fidelity and combat feel
 
+The first protagonist rebuild adds the Traveller's fitted garments, facial focus, layered hair and distinct rear silhouette. Use the paired character and atmosphere references for the next review. [Traveller candidate](../evidence/traveller-colour/README.md)
+
 Press **F1** in the review build to compare the Weaver and Keeper in Stillwater or the player and rival in Weavers' Field. The rig plays in-place clips using actor state and fits the staff to the right-hand socket. The player field uses the player staff crown. Rival spell tells retain the established origin and locked aim. [Playable role review](../evidence/humanoid-roles/README.md)
 
 - [x] Share the Blender skin and baked motions across three humanoid roles. Add separate hair, costume pigments and profile proportions.

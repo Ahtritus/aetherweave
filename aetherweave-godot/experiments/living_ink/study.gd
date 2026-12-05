@@ -7,6 +7,7 @@ const MIST = preload("res://experiments/living_ink/mist.gdshader")
 const INK = preload("res://data/living_ink.gd")
 const BANK = preload("res://experiments/living_ink/bank_vegetation.gd")
 const WOODLAND = preload("res://world/woodland_detail.gd")
+const REGION_COLOURS = preload("res://data/region_colours.gd")
 const PROFILES := [
 	{"density": 0.011, "mist": 0.15, "energy": 1.08, "fill": 1.0, "sun": Vector3(-41, -58, 0), "colour": Color("#b8c7cb"), "light": Color("#f5e8cc")},
 	{"density": 0.018, "mist": 0.66, "energy": 0.92, "fill": 1.04, "sun": Vector3(-31, -68, 0), "colour": Color("#a4b4b7"), "light": Color("#f5e8cc")},
@@ -40,6 +41,7 @@ var drift_time := 0.0
 var bank := BANK.new()
 var bank_enabled := true
 var woodland: RefCounted
+var region_grade := REGION_COLOURS.Grade.STILLWATER
 
 
 func _prepare_presentation() -> void:
@@ -70,6 +72,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F4: set_atmosphere(2, true)
 		KEY_F5: set_atmosphere(profile, not atmosphere_enabled)
 		KEY_F7: set_bank_vegetation(not bank_enabled)
+		KEY_B, KEY_F10:
+			set_region_grade((region_grade + 1) % REGION_COLOURS.PROFILES.size(), 1.2)
+			book.show_notice("Colour study · " + REGION_COLOURS.PROFILES[region_grade].name)
 		_: return
 	get_viewport().set_input_as_handled()
 
@@ -106,6 +111,16 @@ func set_atmosphere(index: int, enabled: bool) -> void:
 	print("LIVING_INK_ATMOSPHERE ", profile, " ", atmosphere_enabled)
 
 
+func set_region_grade(index: int, seconds := 0.0) -> void:
+	if index < 0 or index >= REGION_COLOURS.PROFILES.size():
+		return
+	region_grade = index
+	var grade: Dictionary = REGION_COLOURS.PROFILES[region_grade]
+	palette.set_region(grade.look, seconds)
+	palette.set_region_swatches(grade.get("swatches", {}))
+	print("STILLWATER_REGION ", grade.slug)
+
+
 func _apply_atmosphere() -> void:
 	var look: Dictionary = PROFILES[profile]
 	# Reset the base light before applying a profile so switching cannot compound.
@@ -113,8 +128,9 @@ func _apply_atmosphere() -> void:
 	var environment: Environment = clearing._environment
 	var sunlight: DirectionalLight3D = clearing._sun
 	var chroma: float = clearing._palette_chroma
-	if bright_art and palette.preset == palette.Preset.FULL_COLOUR:
-		var grade: Dictionary = BRIGHT_PROFILES[profile]
+	var region: Dictionary = REGION_COLOURS.PROFILES[region_grade]
+	if region.has("key") or (bright_art and palette.preset == palette.Preset.FULL_COLOUR):
+		var grade: Dictionary = BRIGHT_PROFILES[profile].merged(region, true)
 		var lighting: float = palette.look.y
 		sunlight.rotation_degrees = grade.sun
 		sunlight.light_color = clearing._light_tint(0.92, grade.key, chroma * 1.28)

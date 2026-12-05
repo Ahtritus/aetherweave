@@ -18,6 +18,13 @@ python asset_pipeline/update_library_registry.py --check
 
 The oak builder optionally saves a Blend project with `-- --source <file>`. The humanoid builder accepts `-- --editable <file>`. It packs images with a 512 px maximum edge and exports a skinned rig, named in-place clips and attachment bones. [Humanoid source provenance](../asset_pipeline/originals/quaternius_humanoid/provenance.json) · [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
 
+Build the Traveller variant with the same separately pinned anatomy and animation inputs. The Traveller recipe fashions its own hair and skin-weighted garments, crops and sculpts the face, and binds the journal and satchel to the shared equipment bone. The exported facial shape key and separate iris material respond to a cast in Godot.
+
+```powershell
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python asset_pipeline/build_humanoid.py -- --traveller --editable asset_pipeline/source/characters/traveller.blend
+python asset_pipeline/update_library_registry.py
+```
+
 ## Detailed woodland assets
 
 The detailed collection uses the existing Quaternius Standard archive for the complete trees and shrub. Three Poly Haven scans supply the weathered boulder, the stratified boulder and the foothill rock faces. The offline builder welds and simplifies scan geometry, preserves UVs, exports a ground pivot and limits texture edges to 512 px. It checks triangle limits, input hashes and embedded image formats. Godot applies the shared pigment swatches, alpha scissor, wind and native shadows. [Source archive](https://quaternius.itch.io/stylized-nature-megakit) · [Boulder 01](https://polyhaven.com/a/boulder_01) · [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) · [Mountainside](https://polyhaven.com/a/mountainside) · [CC0 terms](https://polyhaven.com/license)

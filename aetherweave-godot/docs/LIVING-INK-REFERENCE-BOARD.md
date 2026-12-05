@@ -14,6 +14,8 @@ The original video and five local stills establish vegetation density, organic f
 
 ## Reattached art references
 
+The supplied Traveller turnaround guides the first Blender protagonist pass. Use its layered charcoal hair, high ivory collar, split slate coat, uneven charcoal cloak, hip book and compact satchel as identity cues. The young face and lean frame support an adventurer who is still learning. The three later variants are progression concepts. The new violet, turquoise and green game screenshots guide regional lighting and value separation. [Traveller and colour review](evidence/traveller-colour/README.md)
+
 The four image attachments guide the current Full Colour review. The mountain meadow shows green blades in the foreground, convincing tree scale below pale rock strata and haze between hills. The autumn path shows overlapping small leaves, open spaces around branches, golden backlight and deep shade below the canopy. The new oak, shrub and cliff plates apply those relationships in the Stillwater layout. [Woodland comparisons](evidence/woodland-detail/README.md)
 
 The mage turnaround shows readable anatomy, layered hair, a tailored collar and cloth that separates at the shoulders and hem. The human and male Blend Swap collections supplement those proportion studies. The shared skinned rig now tests the silhouette and costume colours across three roles. Separate faces and equipment silhouettes remain open. [Humanoid review](evidence/humanoid-roles/README.md) · [Human collection](https://blendswap.com/3d/human) · [Male collection](https://blendswap.com/3d/male)

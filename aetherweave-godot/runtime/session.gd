@@ -60,7 +60,9 @@ func _ready() -> void:
 		palette.set_scene_swatches({&"sky": Color("#6C9EE0"), &"atmospheric_haze": Color("#ABC8EB"),
 			&"cool_shadows": Color("#526FC2"), &"sunlight": Color("#FFDBA3"), &"grass": Color("#559B66"),
 			&"meadow": Color("#4A815D"), &"distant_mountains": Color("#5D78AF")})
-	palette.look_changed.connect(func(look: Vector4): clearing.set_palette_lighting(look, look.x))
+	palette.look_changed.connect(func(look: Vector4):
+		clearing.set_palette_lighting(look, look.x)
+		field.aether_light_chroma = palette.active_aether_saturation())
 	palette.swatches_changed.connect(clearing.set_region_swatches)
 	add_child(palette)
 	add_child(press)
@@ -129,6 +131,10 @@ func _ready() -> void:
 	enemy.state_changed.connect(func(state): 
 		if state==2: sound("swish",-8,0.48))
 	field.notice.connect(book.show_notice)
+	field.cast_started.connect(func(caster, working):
+		if caster == player and player.has_skinned_appearance():
+			var strength := 0.28 + float(working.get("magnitude", 1.0)) * 0.21
+			player._skinned.flash_aether(StringName(working.essence), strength * (0.40 if book.reduced else 1.0)))
 	field.manifested.connect(func(p,kind,_point,_dir):
 		if kind=="impact": clearing.disturb_water(_point)
 		if kind in ["seal", "impact"] and not book.reduced and DisplayServer.get_name() != "headless":
@@ -287,6 +293,7 @@ func _input(event: InputEvent) -> void:
 		var heading: Vector3=-camera.global_basis.z
 		print("WEAVER_STATE ",JSON.stringify({"position":[player.position.x,player.position.y,player.position.z],"aim":[heading.x,heading.y,heading.z],"enemy_screen":[target.x,target.y],"health":player.health,"enemy_health":enemy.health,"reserve":field.reserve,"rings":field.rings.size(),"bolts":field.bolts.size(),"equipped":book.slots[book.current].name,"captured":player.has_aim_capture(),"modal":book.opened,
 			"palette_preset": WorldPalette.PRESET_NAMES[palette.preset], "world_saturation": roundi(palette.saturation * 100.0),
+			"presented_saturation": roundi(palette.look.x * 100.0),
 			"vegetation": clearing.vegetation_counts(), "showcase": showcase, "walls": field.walls.size(),
 			"rival_active": _rival_arrived, "skinned_weaver": player.has_skinned_appearance()}))
 

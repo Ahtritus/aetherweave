@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ORIGINALS = HERE / "originals"
 SOURCE = ORIGINALS / "quaternius_humanoid"
 RUNTIME = HERE.parent / "assets/library/characters/humanoids"
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / ".agents/skills/blender-animation/scripts"))
 import retarget  # noqa: E402
 
@@ -334,7 +335,7 @@ def trim_weights(rig, meshes):
                 group.add([vertex.index], weight / loss, "REPLACE")
 
 
-def export(output, editable):
+def export(output, editable, traveller=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
@@ -342,17 +343,22 @@ def export(output, editable):
     scene.render.fps = 30
     rig, outfit = import_gltf(SOURCE / "Ranger/Male_Ranger.gltf")
     rig.name = "AetherweaveHumanoid"
-    for mesh in outfit:
-        if "Head_Hood" in mesh.name or "Acc_Pauldron" in mesh.name:
-            bpy.data.objects.remove(mesh, do_unlink=True)
     base_rig, body = import_gltf(SOURCE / "Body/Superhero_Male_FullBody.gltf")
     attach_head(rig, base_rig, body, "Portrait", crop=True)
-    hair_rig, hair = import_gltf(SOURCE / "Hair/Hair_SimpleParted.gltf")
-    attach_head(rig, hair_rig, hair, "Hair")
-
     rig_accessories(rig)
-    fit_cloak(rig)
-    fit_mantle(rig)
+    if traveller:
+        import traveller_design
+        rig.data.bones["SocketEquipment"].use_deform = True
+        bpy.context.view_layer.update()
+        traveller_design.build(rig, outfit)
+    else:
+        for mesh in outfit:
+            if "Head_Hood" in mesh.name or "Acc_Pauldron" in mesh.name:
+                bpy.data.objects.remove(mesh, do_unlink=True)
+        hair_rig, hair = import_gltf(SOURCE / "Hair/Hair_SimpleParted.gltf")
+        attach_head(rig, hair_rig, hair, "Hair")
+        fit_cloak(rig)
+        fit_mantle(rig)
     material_pass()
     source_rig, source_meshes = import_gltf(ORIGINALS / "quaternius_ual/UAL1_Standard.glb")
     for mesh in source_meshes:
@@ -373,7 +379,7 @@ def export(output, editable):
         # Simplify them before the armature modifier to retain the skin bindings.
         if mesh.name in {"Male_Ranger_Feet_Boots", "Male_Ranger_Arms_Bracer"}:
             lod = mesh.modifiers.new("Accessory silhouette budget", "DECIMATE")
-            lod.ratio = 0.39 if mesh.name == "Male_Ranger_Feet_Boots" else 0.49
+            lod.ratio = (0.27 if traveller else 0.39) if mesh.name == "Male_Ranger_Feet_Boots" else 0.49
             bpy.context.view_layer.objects.active = mesh
             mesh.modifiers.move(mesh.modifiers.find(lod.name), 0)
             bpy.ops.object.modifier_apply(modifier=lod.name)
@@ -384,11 +390,11 @@ def export(output, editable):
     bpy.context.view_layer.objects.active = rig
 
     output.mkdir(parents=True, exist_ok=True)
-    asset = output / "weaver_humanoid_pilot.glb"
+    asset = output / ("traveller.glb" if traveller else "weaver_humanoid_pilot.glb")
     bpy.ops.export_scene.gltf(
         filepath=str(asset), export_format="GLB", export_animations=True, use_selection=True,
         export_animation_mode="ACTIONS", export_all_influences=False,
-        export_def_bones=False, export_morph=False, export_image_format="AUTO",
+        export_def_bones=False, export_morph=traveller, export_image_format="AUTO",
     )
     data = asset.read_bytes()
     chunk_size = struct.unpack_from("<I", data, 12)[0]
@@ -401,8 +407,11 @@ def export(output, editable):
         raise RuntimeError(f"Unexpected runtime contract: {len(gltf['skins'])} skins, clips {sorted(clips)}")
     if triangles > TRIANGLE_LIMIT:
         raise RuntimeError(f"Triangle budget exceeded: {triangles:,}/{TRIANGLE_LIMIT:,}")
+    morphs = [name for mesh in gltf["meshes"] for name in mesh.get("extras", {}).get("targetNames", [])]
+    if traveller and "Focus" not in morphs:
+        raise RuntimeError("The Traveller facial morph did not export")
     report = {
-        "id": "character.humanoid.weaver-pilot.v1",
+        "id": "character.humanoid.traveller.v1" if traveller else "character.humanoid.weaver-pilot.v1",
         "status": "playable-review",
         "blender": bpy.app.version_string,
         "source_licenses": ["CC0-1.0"],
@@ -419,7 +428,10 @@ def export(output, editable):
         "sockets": SOCKETS,
         "root_motion": "in-place source; pelvis motion retained",
     }
-    (output / "weaver_humanoid_pilot.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if traveller:
+        report["face_morphs"] = morphs
+        report["source"] = "Aetherweave Traveller turnaround with Quaternius CC0 base anatomy and motion"
+    asset.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if editable:
         editable.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.file.pack_all()
@@ -432,5 +444,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=RUNTIME)
     parser.add_argument("--editable", type=Path)
+    parser.add_argument("--traveller", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    export(args.output.resolve(), args.editable.resolve() if args.editable else None)
+    export(args.output.resolve(), args.editable.resolve() if args.editable else None, args.traveller)

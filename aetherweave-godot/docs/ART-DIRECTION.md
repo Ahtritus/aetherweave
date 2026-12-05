@@ -2,6 +2,14 @@
 
 ## Full Colour art review
 
+### Regional colour
+
+Let outdoor materials, distance haze and directional light establish a region. Use a green canopy with yellow-green openings in forest, blue and teal depth with pale reflections around water, warm ash and ember tones for volcanic land, and indigo and violet layers around gravity. Keep path and character values legible under each grade. The Eldritch preview fades scene pigment and active Aether toward grayscale over time. In Stillwater, **B** or **F10** cycles the four authored grades, the drain and the original look. The same world geometry makes differences in colour and depth visible. [Regional review](evidence/traveller-colour/README.md)
+
+### The Traveller
+
+The starting design is a young travelling scholar with a lean frame, a calm face, layered charcoal hair and a slate coat. His rear silhouette comes from the asymmetric cloak and split hem. A strapped hip grimoire, satchel, fingerless gloves and modest staff read as practical equipment. Ivory linen and weathered leather keep the costume quiet. His eyes respond briefly to an accepted working using its compiled essence. Later clothes and marks can reflect player choices and exposure. [Playable model and reference notes](evidence/traveller-colour/README.md)
+
 The current review opens at 100%. The mountain meadow reference guides blue-green daylight and pale ridges. The autumn forest guides warm canopy light against coloured shade. The cavern sheets guide teal and indigo depth and light framed by dark silhouettes. Keep the colour differences in the scenery, light and materials so they read in motion. Full Colour softens surface hatching and uses a lighter outline treatment. The older 60% Living Ink palette is available through P for comparison. [Reference board](LIVING-INK-REFERENCE-BOARD.md) · [Matched review plates](evidence/bright-stillwater/README.md)
 
 ## Aether is Colour

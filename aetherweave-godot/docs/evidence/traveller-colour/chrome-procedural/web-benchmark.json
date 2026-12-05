@@ -1,0 +1,145 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "2C422404A8D71916BA433DC2FFB57B5C75BAE2A51E9CF0957AAECDE0848DFFED",
+  "loadMs": 20089,
+  "captured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Full Colour",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "presented_saturation": 100,
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": false,
+    "skinned_weaver": false,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6280,
+        "batches": 36,
+        "density_enabled": 6280
+      },
+      "ground_cover": {
+        "allocated": 16632,
+        "batches": 192,
+        "density_enabled": 16632
+      }
+    },
+    "walls": 0,
+    "world_saturation": 100
+  },
+  "moved": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      591.133972167969,
+      374.353149414062
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Full Colour",
+    "position": [
+      0,
+      0.000106768682599068,
+      3.5477180480957
+    ],
+    "presented_saturation": 100,
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": false,
+    "skinned_weaver": false,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6280,
+        "batches": 36,
+        "density_enabled": 6280
+      },
+      "ground_cover": {
+        "allocated": 16632,
+        "batches": 192,
+        "density_enabled": 16632
+      }
+    },
+    "walls": 0,
+    "world_saturation": 100
+  },
+  "bench": {
+    "draws_last_frame": 691,
+    "engine_static_bytes": 0,
+    "median_ms": 36.3,
+    "p95_ms": 48.1,
+    "p99_ms": 61.3,
+    "platform": "Web",
+    "renderer": "WebKit WebGL",
+    "samples": 227,
+    "scene_ready_ms": 17556,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6280,
+        "batches": 36,
+        "density_enabled": 6280
+      },
+      "ground_cover": {
+        "allocated": 16632,
+        "batches": 192,
+        "density_enabled": 16632
+      }
+    },
+    "video_bytes_estimated": 79928735,
+    "viewport": "(1280.0, 720.0)"
+  },
+  "regions": [
+    {
+      "name": "forest",
+      "saturation": 100
+    },
+    {
+      "name": "water",
+      "saturation": 100
+    },
+    {
+      "name": "volcanic",
+      "saturation": 100
+    },
+    {
+      "name": "gravity",
+      "saturation": 100
+    },
+    {
+      "name": "eldritch",
+      "saturation": 0
+    },
+    {
+      "name": "stillwater",
+      "saturation": 100
+    }
+  ],
+  "errors": []
+}

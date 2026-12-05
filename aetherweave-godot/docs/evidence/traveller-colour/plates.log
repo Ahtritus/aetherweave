@@ -1,0 +1,31 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 8539 ms
+TRAVELLER_PLATE rear-before · draws=696 · primitives=679050
+LIVING_INK_ATMOSPHERE 1 true
+TRAVELLER_PLATE front-before · draws=133 · primitives=244675
+TRAVELLER_PLATE front-after · draws=145 · primitives=214657
+TRAVELLER_PLATE full-body · draws=169 · primitives=266649
+TRAVELLER_PLATE face-profile · draws=125 · primitives=196518
+LIVING_INK_ATMOSPHERE 0 true
+TRAVELLER_PLATE rear-after · draws=702 · primitives=637284
+STILLWATER_REGION stillwater
+TRAVELLER_PLATE stillwater · draws=702 · primitives=637284
+STILLWATER_REGION forest
+TRAVELLER_PLATE forest · draws=702 · primitives=637284
+STILLWATER_REGION water
+TRAVELLER_PLATE water · draws=702 · primitives=637284
+STILLWATER_REGION volcanic
+TRAVELLER_PLATE volcanic · draws=702 · primitives=637284
+STILLWATER_REGION gravity
+TRAVELLER_PLATE gravity · draws=702 · primitives=637284
+STILLWATER_REGION eldritch
+TRAVELLER_PLATE eldritch · draws=702 · primitives=637284
+STILLWATER_REGION forest
+TRAVELLER_PLATE forest-active · draws=711 · primitives=646976
+STILLWATER_REGION eldritch
+TRAVELLER_PLATE eldritch-active · draws=711 · primitives=646976
+STILLWATER_REGION stillwater
+TRAVELLER_AND_REGIONS_OK

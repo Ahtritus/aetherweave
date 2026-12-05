@@ -1,5 +1,7 @@
 # Stillwater · Full Colour art review · 6 December 2026
 
+The latest review builds the Traveller in Blender against the supplied sheet. F1 shows the layered charcoal hair, fitted tunic, split coat, weighted asymmetric cloak and hip grimoire on the normal game rig. B cycles four regional grades and a reversible Eldritch colour drain. The visual prototype and frame pacing remain under review. [Traveller and regional colour](docs/evidence/traveller-colour/README.md)
+
 The humanoid role review adds a sculpted hair silhouette, fitted mantle and dyed clothing variants on the existing Blender rig. F1 switches both humans in the current scene. Native role checks cover staff sockets, the rival's cast anticipation and the same movement and casting state. Chrome verified the skinned player in both scenes. Stillwater median frame time measured 18.0 to 19.6 ms on Windows and 62.3 to 202.4 ms in Chrome when switching from procedural to skinned. The characters still share a face and basic costume construction. [Role comparisons and benchmarks](docs/evidence/humanoid-roles/README.md)
 
 The woodland review replaces all 24 bank and midground deciduous trees and six outcrops in the normal Full Colour scene. Three textured cliff placements add relief between the forest and distant ridge. F7 gives an immediate same-camera comparison. Source suites and the browser atmosphere and movement route passed. The visual review and browser frame pacing remain open. [Woodland candidate](docs/evidence/woodland-detail/README.md)

@@ -8,6 +8,8 @@ Aetherweave is a third-person, classless fantasy action RPG about discovering th
 
 ## Play the latest checkpoints
 
+**Traveller and regional colour.** Press **F1** to compare the new skinned protagonist. Press **B** or **F10** in Stillwater to cycle Forest, Water, Volcanic, Gravity, Eldritch drain and the original scene. [Windows](builds/traveller-colour/Stillwater-Traveller-Windows.zip) · [Web](builds/traveller-colour/Stillwater-Traveller-Web.zip) · [Visual review and verification](docs/evidence/traveller-colour/README.md)
+
 **Humanoid roles review.** The newest build includes the detailed woodland and extends the Blender rig to the Weaver, Keeper and rival. Press **F1** to compare the character models. Press **F6**, then **F1**, for the rival in Weavers' Field. [Windows](builds/humanoid-roles/Stillwater-Humanoid-Review-Windows.zip) · [Web](builds/humanoid-roles/Stillwater-Humanoid-Review-Web.zip) · [Matched character views](docs/evidence/humanoid-roles/README.md)
 
 **Stillwater woodland review.** Full Colour includes 24 detailed deciduous trees with overlapping leaves, deeper branch silhouettes, two families of scanned boulders and new foothill faces. **F7** compares the scenery against the earlier Full Colour build. **F3** shows the same canopy in autumn light. [Windows](builds/woodland-detail/Stillwater-Woodland-Detail-Windows.zip) · [Web](builds/woodland-detail/Stillwater-Woodland-Detail-Web.zip) · [Matched views](docs/evidence/woodland-detail/README.md)

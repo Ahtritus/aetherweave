@@ -23,6 +23,7 @@ const bankVegetation=process.argv.includes('--bank-vegetation');
 const integratedVegetation=process.argv.includes('--integrated-vegetation');
 const sceneSwitch=process.argv.includes('--scene-switch');
 const brightDefault=process.argv.includes('--bright');
+const regionCheck=process.argv.includes('--regions');
 const defaultPreset=brightDefault?'Full Colour':'Living Ink';
 const defaultSaturation=brightDefault?100:60;
 const warmStudy=study&&process.argv.includes('--warm');
@@ -194,7 +195,7 @@ try {
     }
     await writeFile(path.join(evidence,'web-scene-switch.json'),JSON.stringify({ ...browserInfo,packSha256,field,stillwater,errors },null,2));
     console.log('Browser F6 round trip passed');
-  }else if(atmosphere||baselineBench){
+  }else if(atmosphere||baselineBench||regionCheck){
     if(atmosphere){
       await wait(()=>messages.includes('LIVING_INK_STUDY_READY'),'No Living Ink study startup');
       for(const [num, label, marker] of [
@@ -204,6 +205,25 @@ try {
         await tap(fn,fn,num);
         await wait(()=>messages.includes('LIVING_INK_ATMOSPHERE '+marker),'Atmosphere control failed');
         await screenshot('web-'+label);
+      }
+    }
+    const regions=[];
+    if(regionCheck){
+      for(const name of ['forest','water','volcanic','gravity','eldritch','stillwater']){
+        await tap('b','KeyB',66);
+        await wait(()=>messages.includes('STILLWATER_REGION '+name),'Regional colour did not select '+name);
+        const saturation=name==='eldritch'?0:100;
+        let scene=await state();
+        const deadline=Date.now()+12000;
+        while(scene.presented_saturation!==saturation&&Date.now()<deadline){
+          await delay(350);
+          scene=await state();
+        }
+        if(scene.world_saturation!==100||scene.presented_saturation!==saturation||
+            scene.equipped!==captured.equipped||scene.health!==captured.health||scene.reserve!==captured.reserve){
+          throw Error('Regional colour changed unexpected state: '+JSON.stringify({name,scene}));
+        }
+        regions.push({name,saturation:scene.presented_saturation});
       }
     }
     let bank;
@@ -234,7 +254,7 @@ try {
     await tap('F9','F9',120);
     await wait(()=>messages.some(x=>x.includes('WEAVER_BENCH ')),'Atmosphere benchmark did not finish');
     const bench=JSON.parse(messages.find(x=>x.includes('WEAVER_BENCH ')).split('WEAVER_BENCH ')[1]);
-    const report={...browserInfo,packSha256,loadMs,captured,moved,bench,bank,errors};
+    const report={...browserInfo,packSha256,loadMs,captured,moved,bench,bank,regions,errors};
     await writeFile(path.join(evidence,atmosphere?'web-atmosphere.json':'web-benchmark.json'),JSON.stringify(report,null,2));
     console.log(JSON.stringify(report));
     if(errors.length)process.exitCode=1;

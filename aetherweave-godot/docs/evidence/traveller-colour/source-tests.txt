@@ -1,0 +1,38 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+magic_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Aethari compiler and permissions match the legacy fixtures.
+actor_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Actor checks passed (capture, reticle ray, interrupt, cover, damage, dodge, retry)
+field_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Field checks passed (legacy Push, projectiles, cover, heat and water, swept rings, interruption, and caster reserves).
+book_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Grimoire author, compile, invalid edit, save, equip and reload passed.
+encounter_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6255 ms
+Integrated normal scene passed: reticle-assisted Firebolts, beast defeat, reserve and retry. Physical approach tested: false
+palette_tests · exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 5613 ms
+LIVING_INK_ATMOSPHERE 2 true
+LIVING_INK_ATMOSPHERE 0 true
+STILLWATER_REGION forest
+STILLWATER_REGION water
+STILLWATER_REGION volcanic
+STILLWATER_REGION gravity
+STILLWATER_REGION eldritch
+STILLWATER_REGION stillwater
+Stillwater palette presets, live controls and presentation overrides passed

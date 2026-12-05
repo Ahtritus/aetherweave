@@ -16,6 +16,7 @@ var particles: CPUParticles3D
 var reduced := false
 var veil: ShaderMaterial
 var halo: OmniLight3D
+var _halo_pigment := Color.WHITE
 var strength_scale := 1.0
 var contact_root: Node3D
 var full_particle_count := 0
@@ -114,11 +115,17 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 	if not OS.has_feature("web") and phase in ["bolt","impact","ring","wall","push"]:
 		halo=OmniLight3D.new()
 		halo.visible=not reduced
-		halo.light_color=Color.WHITE.lerp(palette, 0.64)
+		_halo_pigment = Color.WHITE.lerp(palette, 0.64)
+		halo.light_color = _halo_pigment
 		halo.light_energy=0.0 if phase=="ring" else 1.2
 		halo.omni_range=3.0
 		halo.position.y=0.45
 		add_child(halo)
+
+func set_light_chroma(amount: float) -> void:
+	if halo:
+		var value := _halo_pigment.get_luminance()
+		halo.light_color = Color(value, value, value).lerp(_halo_pigment, amount)
 
 func follow_caster(caster: Node3D) -> void:
 	if caster.has_method("casting_origin"):

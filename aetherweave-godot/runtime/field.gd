@@ -3,6 +3,7 @@ extends Node3D
 
 signal notice(message: String)
 signal manifested(plan: Dictionary, kind: String, where: Vector3, direction: Vector3)
+signal cast_started(caster: CharacterBody3D, plan: Dictionary)
 signal reserve_changed(value: float)
 
 const FX = preload("res://presentation/manifestation.gd")
@@ -21,6 +22,14 @@ var reduced := false:
 		reduced=value
 		for fx in get_children():
 			if fx.has_method("set_reduced"): fx.set_reduced(value)
+var aether_light_chroma := 1.0:
+	set(value):
+		if is_equal_approx(aether_light_chroma, value):
+			return
+		aether_light_chroma = value
+		for fx in get_children():
+			if fx is FX:
+				fx.set_light_chroma(value)
 var bolts: Array[Dictionary] = []
 var rings: Array[Dictionary] = []
 var formations: Array[Dictionary] = []
@@ -131,6 +140,7 @@ func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary) -> bool:
 		seal.call("follow_caster", caster)
 	if plan.form != "bolt":
 		_commit(account, plan.cost)
+	cast_started.emit(caster, plan)
 	return true
 
 
@@ -310,6 +320,7 @@ func visual(plan: Dictionary, kind: String, point: Vector3, direction: Vector3) 
 	effect.global_position = point
 	if effect.has_method("setup"):
 		effect.call("setup", plan, kind, direction, reduced)
+		effect.set_light_chroma(aether_light_chroma)
 	elif kind not in ["ring", "bolt", "wall"]:
 		effect.queue_free()
 	manifested.emit(plan, kind, point, direction)

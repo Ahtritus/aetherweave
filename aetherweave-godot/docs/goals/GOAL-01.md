@@ -1,5 +1,14 @@
 # Goal 01 · The First Weaver
 
+## Traveller and regional colour review
+
+- [x] Build an editable, skinned Blender Traveller from the supplied review reference. Retain the shared humanoid skeleton and hand, cloak and equipment attachments.
+- [x] Use Forest, Water, Volcanic and Gravity swatches, with an Eldritch drain that also reaches active magic. Preview each under the same camera in Stillwater.
+- [x] Render the playable protagonist from front, profile and the normal rear gameplay camera. Verify the staff, animation and gameplay contracts and record native and browser results.
+- [ ] Obtain player art review and reach the platform frame-pacing targets.
+
+The supplied turnaround describes a proposed young travelling scholar. Keep progression costumes and exposure-driven changes as separate concepts until their own review. [Playable assets and evidence](../evidence/traveller-colour/README.md)
+
 The active art checkpoint includes detailed woodland in the normal Stillwater scene and a playable Blender skin for three human roles. The player art gate and frame-pacing targets remain open. [Woodland review](../evidence/woodland-detail/README.md) · [Humanoid roles](../evidence/humanoid-roles/README.md)
 
 ## Character motion pass
