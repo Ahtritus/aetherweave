@@ -84,3 +84,11 @@ Find the matched plates and remaining art debt in [the Living Manga review](../e
 - [x] Vivid Aethari seals, nested curves and projected four-dimensional geometry distinguish spell formation, contact and sustain. Local optical distortion respects reduced effects and stays in the current Compatibility render path. [Spell plates](../evidence/living-manga/characters/magic-comparison.jpg)
 - [x] Compare matched portraits, beast and spell captures with the accepted Living Ink pack. Verify the assisted Chrome encounter, Edge controls and persistence, six source suites, native fullscreen and capture-free timing. Sustained performance targets remain open. [Verification evidence](../evidence/living-manga/characters/README.md#verification)
 - [ ] Player review of the characters, close-range counterplay and spell readability in the revised build.
+# Woodland detail review
+
+- [x] Compare artist-authored deciduous foliage with the previous crown on the same camera and lighting.
+- [x] Process and reuse CC0 Quaternius and Poly Haven sources in the normal Stillwater scene.
+- [x] Run the six source suites and verify the exported Web atmosphere, movement and F7 controls.
+- [ ] Confirm browser pacing against the 30 FPS target and obtain player artistic acceptance.
+
+[Woodland evidence](../evidence/woodland-detail/README.md)

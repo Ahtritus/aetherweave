@@ -1,5 +1,7 @@
 # Goal 01 · The First Weaver
 
+The active art checkpoint includes detailed woodland in the normal Stillwater scene and a playable Blender skin for three human roles. The player art gate and frame-pacing targets remain open. [Woodland review](../evidence/woodland-detail/README.md) · [Humanoid roles](../evidence/humanoid-roles/README.md)
+
 ## Character motion pass
 
 Review the human jump, changing direction, cloak response, Hollowfang gait and lunge, and rival footwork in motion. Preserve collision, cast permissions, and the existing art identity. Compare the same playable route and verify motion on the Compatibility renderer.

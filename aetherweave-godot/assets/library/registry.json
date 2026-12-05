@@ -24,6 +24,17 @@
       "sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9"
     },
     {
+      "id": "vegetation.tree.woodland-detail.v1",
+      "asset": "assets/library/vegetation/trees/woodland_detail.glb",
+      "audit": "assets/library/vegetation/trees/woodland_detail.json",
+      "builder": "asset_pipeline/build_detail_library.py",
+      "provenance": "https://quaternius.itch.io/stylized-nature-megakit",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 3097192,
+      "sha256": "436707f2d4637bcf0fd7b0e06dd491aef9062b0968dbaffb3d9ca7b198c1e112"
+    },
+    {
       "id": "vegetation.grass.bank.v1",
       "asset": "assets/library/vegetation/grass/bank_grass.glb",
       "audit": "assets/library/vegetation/grass/bank_grass.json",
@@ -68,6 +79,39 @@
       "sha256": "2416eb69ffa6b3459712ed29607db61a2f82d121f9af9ebf504e7028cf95a229"
     },
     {
+      "id": "geology.rock.weathered-boulder.v1",
+      "asset": "assets/library/geology/rocks/weathered_boulder.glb",
+      "audit": "assets/library/geology/rocks/weathered_boulder.json",
+      "builder": "asset_pipeline/build_detail_library.py",
+      "provenance": "https://polyhaven.com/a/boulder_01",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 1274636,
+      "sha256": "c739cfbc0b23800c2d3cda5d65bb8ce52e895ce18d78e1f95e578e0c77115c7c"
+    },
+    {
+      "id": "geology.rock.stratified-boulder.v1",
+      "asset": "assets/library/geology/rocks/stratified_boulder.glb",
+      "audit": "assets/library/geology/rocks/stratified_boulder.json",
+      "builder": "asset_pipeline/build_detail_library.py",
+      "provenance": "https://polyhaven.com/a/namaqualand_boulder_02",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 1218100,
+      "sha256": "3ccce24c0446844940d6ba81920b4da85a34cf5a6a2374645eeb05db18c2966f"
+    },
+    {
+      "id": "geology.cliff.mountain-face.v1",
+      "asset": "assets/library/geology/cliffs/mountain_face.glb",
+      "audit": "assets/library/geology/cliffs/mountain_face.json",
+      "builder": "asset_pipeline/build_detail_library.py",
+      "provenance": "https://polyhaven.com/a/mountainside",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 1354528,
+      "sha256": "0dd55244422c0bf91bf5bb70554899570185f3cb35fa9a75e1e77e509e2f9b9c"
+    },
+    {
       "id": "geology.mountain.scenic-ridge.v1",
       "asset": "assets/generated/living_ink/stillwater_ridge.glb",
       "audit": "assets/generated/living_ink/ridge_manifest.json",
@@ -86,8 +130,8 @@
       "provenance": "CC0-1.0",
       "license": "CC0-1.0",
       "usage": "Isolated review",
-      "bytes": 5854564,
-      "sha256": "81b1f45759fb35db1802ba4a5ee76a0e68617872e3639bbb9e69e5ba1fe3a8c6"
+      "bytes": 5739140,
+      "sha256": "68812ed5a728c75321ee9caf03347e7a3278844c7c560419ef1a4602976d32c1"
     }
   ]
 }

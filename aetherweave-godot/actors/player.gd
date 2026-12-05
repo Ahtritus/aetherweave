@@ -291,7 +291,7 @@ func toggle_skinned_appearance() -> bool:
 			return false
 		_skinned = candidate
 	else:
-		_skinned.visible = not _skinned.visible
+		_skinned.set_active(not _skinned.visible)
 	_rig.visible = not _skinned.visible
 	return has_skinned_appearance()
 
@@ -370,6 +370,6 @@ func reset_at(spawn: Vector3) -> void:
 	_jump_load = 0.0
 	sustained_pose = false
 	if _skinned:
-		_skinned.reaction = 0.0
+		_skinned.reset_pose()
 	_rig.reset_motion()
 	recenter()

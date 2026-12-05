@@ -80,6 +80,16 @@ def attach_head(rig, source_rig, meshes, prefix, crop=False):
         if not mesh.data.polygons:
             bpy.data.objects.remove(mesh, do_unlink=True)
             continue
+        if prefix == "Hair":
+            # Give the crown a layered silhouette that reads from the normal rear camera.
+            # The roots remain fixed where the hair meets the ears and neck.
+            inverse_world = world.inverted()
+            for vertex in mesh.data.vertices:
+                point = world @ vertex.co
+                upper = min(1.0, max(0.0, (point.z - source_head.z - 0.035) / 0.15))
+                point.z += upper * (0.027 + 0.014 * math.sin((point.x - source_head.x) * 26.0))
+                point.x += upper * 0.019
+                vertex.co = inverse_world @ point
         mesh.name = f"{prefix}{index + 1}"
         mesh.parent_type = "OBJECT"
         mesh.parent = rig
@@ -166,8 +176,8 @@ def fit_cloak(rig):
     cape = bpy.data.objects.new("FieldCloak", base)
     bpy.context.collection.objects.link(cape)
     cape.parent = rig
-    cape.data.materials.append(cloth_material("LivingInk_Cloak", (0.039, 0.062, 0.099)))
-    cape.data.materials.append(cloth_material("LivingInk_CloakHem", (0.14, 0.112, 0.063)))
+    cape.data.materials.append(cloth_material("LivingInk_Cloak", (0.065, 0.115, 0.26)))
+    cape.data.materials.append(cloth_material("LivingInk_CloakHem", (0.54, 0.32, 0.10)))
     for name in ("spine_03", "CloakUpper", "CloakLower"):
         cape.vertex_groups.new(name=name)
     for vertex in base.vertices:
@@ -183,6 +193,54 @@ def fit_cloak(rig):
     cape.select_set(True)
     bpy.ops.object.modifier_apply(modifier=shell.name)
     skin = cape.modifiers.new("Shared skeleton", "ARMATURE")
+    skin.object = rig
+
+
+def fit_mantle(rig):
+    """Shape a shoulder mantle with a raised collar and a narrow folded binding."""
+    top = rig.data.bones["CloakUpper"].head_local
+    sectors = 28
+    profiles = [(0.115, 0.091, 0.14), (0.123, 0.095, 0.115), (0.141, 0.108, 0.057),
+                (0.200, 0.126, 0.005), (0.251, 0.148, -0.079), (0.246, 0.147, -0.102)]
+    verts, faces = [], []
+    for row, (wide, deep, lift) in enumerate(profiles):
+        for sector in range(sectors + 1):
+            bearing = -math.pi + 0.34 + (math.tau - 0.68) * sector / sectors
+            fold = math.cos(5.0 * bearing + 0.4) * row * 0.0025
+            verts.append((top.x + wide * math.sin(bearing),
+                          top.y - 0.065 + (deep + fold) * math.cos(bearing),
+                          top.z + lift + row * 0.012 * math.cos(bearing)))
+            if row and sector:
+                index = len(verts) - 1
+                faces.append((index - sectors - 2, index - 1, index, index - sectors - 1))
+    mesh = bpy.data.meshes.new("TravelMantle")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    mantle = bpy.data.objects.new("TravelMantle", mesh)
+    bpy.context.collection.objects.link(mantle)
+    mantle.parent = rig
+    mesh.materials.append(cloth_material("LivingInk_Mantle", (0.085, 0.14, 0.31)))
+    mesh.materials.append(cloth_material("LivingInk_MantleBinding", (0.62, 0.37, 0.13)))
+    uv = mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        face.use_smooth = True
+        band, panel = divmod(face.index, sectors)
+        face.material_index = int(band in (0, len(profiles) - 2) or panel in (0, sectors - 1))
+        for loop in face.loop_indices:
+            row, sector = divmod(mesh.loops[loop].vertex_index, sectors + 1)
+            uv.data[loop].uv = (sector / sectors, row / (len(profiles) - 1))
+    shoulder = mantle.vertex_groups.new(name="spine_03")
+    shoulder.add(list(range(len(verts))), 1.0, "REPLACE")
+    bpy.context.view_layer.objects.active = mantle
+    mantle.select_set(True)
+    subdivision = mantle.modifiers.new("Tailored folds", "SUBSURF")
+    subdivision.levels = 1
+    # Smooth the silhouette within the same character budget by preserving coarse hem topology.
+    subdivision.subdivision_type = "CATMULL_CLARK"
+    bpy.ops.object.modifier_apply(modifier=subdivision.name)
+    for material in mesh.materials:
+        material.use_backface_culling = False
+    skin = mantle.modifiers.new("Shared skeleton", "ARMATURE")
     skin.object = rig
 
 
@@ -294,6 +352,7 @@ def export(output, editable):
 
     rig_accessories(rig)
     fit_cloak(rig)
+    fit_mantle(rig)
     material_pass()
     source_rig, source_meshes = import_gltf(ORIGINALS / "quaternius_ual/UAL1_Standard.glb")
     for mesh in source_meshes:
@@ -314,7 +373,7 @@ def export(output, editable):
         # Simplify them before the armature modifier to retain the skin bindings.
         if mesh.name in {"Male_Ranger_Feet_Boots", "Male_Ranger_Arms_Bracer"}:
             lod = mesh.modifiers.new("Accessory silhouette budget", "DECIMATE")
-            lod.ratio = 0.52 if mesh.name == "Male_Ranger_Feet_Boots" else 0.63
+            lod.ratio = 0.39 if mesh.name == "Male_Ranger_Feet_Boots" else 0.49
             bpy.context.view_layer.objects.active = mesh
             mesh.modifiers.move(mesh.modifiers.find(lod.name), 0)
             bpy.ops.object.modifier_apply(modifier=lod.name)
@@ -344,7 +403,7 @@ def export(output, editable):
         raise RuntimeError(f"Triangle budget exceeded: {triangles:,}/{TRIANGLE_LIMIT:,}")
     report = {
         "id": "character.humanoid.weaver-pilot.v1",
-        "status": "isolated-review",
+        "status": "playable-review",
         "blender": bpy.app.version_string,
         "source_licenses": ["CC0-1.0"],
         "asset": asset.name,

@@ -1,6 +1,10 @@
 # G01-D · Character fidelity and combat feel
 
-Press **F1** in the new review build to switch the player between the skinned Weaver and the procedural reference in the normal scene. The skinned rig plays in-place clips from actor state and places the existing staff at the visible right-hand grip. The field uses its crown for formation and collision checks. The rival still uses the motion checkpoint rig. [Playable review](../evidence/skinned-weaver-playable/README.md)
+Press **F1** in the review build to compare the Weaver and Keeper in Stillwater or the player and rival in Weavers' Field. The rig plays in-place clips using actor state and fits the staff to the right-hand socket. The player field uses the player staff crown. Rival spell tells retain the established origin and locked aim. [Playable role review](../evidence/humanoid-roles/README.md)
+
+- [x] Share the Blender skin and baked motions across three humanoid roles. Add separate hair, costume pigments and profile proportions.
+- [x] Render fixed-camera comparisons and verify that switching appearances preserves health, reserve and position.
+- [ ] Sculpt distinct faces, improve role-specific garments and review final animation blending and skinning cost with the player.
 
 - [ ] Review full-body motion, face, hands, clothing, hair, cloak separation, attachment alignment and movement at the current game camera.
 - [ ] Build an AnimationTree prototype for idle, locomotion, sprint, jump anticipation, flight, landing, dodge, casting, hit, stagger and death. Use in-place clips and keep movement, hit and cast timing in the actor and field systems.

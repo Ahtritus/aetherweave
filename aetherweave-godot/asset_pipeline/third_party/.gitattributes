@@ -1,0 +1,4 @@
+# Preserve the publisher checksums across Windows and Unix checkouts.
+polyhaven/**/*.gltf -text whitespace=cr-at-eol
+quaternius_woodland_detail/*.gltf -text whitespace=cr-at-eol
+quaternius_woodland_detail/License_Standard.txt -text whitespace=cr-at-eol,-blank-at-eol

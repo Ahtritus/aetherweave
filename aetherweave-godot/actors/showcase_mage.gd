@@ -8,6 +8,7 @@ const Compiler = preload("res://core/magic/compiler.gd")
 const Traveller = preload("res://actors/traveller_rig.gd")
 const Geometry = preload("res://world/ink_geometry.gd")
 const LivingInk = preload("res://data/living_ink.gd")
+const SkinnedWeaver = preload("res://actors/skinned_weaver.gd")
 const CAST_RANGE := 11.5
 const CAST_WINDUP := 0.72
 const STRIDE_ACCELERATION := 6.8
@@ -20,6 +21,7 @@ var target: CharacterBody3D
 var field: Node3D
 var active := false
 var _rig := Traveller.new()
+var _skinned: SkinnedWeaver
 var _shape := CollisionShape3D.new()
 var _home := Vector3.ZERO
 var _cooldown := 1.6
@@ -81,7 +83,11 @@ func activate() -> void:
 	_cooldown = 1.25
 
 func _physics_process(delta: float) -> void:
-	if health <= 0.0 or not active:
+	if health <= 0.0:
+		if _skinned and _skinned.visible and (_skinned.current != &"Death" or _skinned.animator.is_playing()):
+			_update_skinned(delta)
+		return
+	if not active:
 		return
 	var before := global_position
 	var direction := Vector3.ZERO
@@ -137,6 +143,31 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor(): velocity.y -= _gravity*delta
 	move_and_slide()
 	_rig.animate_actor(delta, global_position - before, facing, _cast_pose, 0.0, reduced_motion, aim)
+	if _skinned and _skinned.visible:
+		_update_skinned(delta)
+
+
+func set_skinned_appearance(enabled: bool) -> void:
+	if not _skinned and enabled:
+		var candidate := SkinnedWeaver.new()
+		add_child(candidate)
+		if not candidate.setup(_rig._staff, &"rival"):
+			candidate.queue_free()
+			return
+		_skinned = candidate
+	if _skinned:
+		_skinned.set_active(enabled)
+		_rig.visible = not enabled
+		if enabled:
+			_update_skinned(0.0)
+
+
+func _update_skinned(delta: float) -> void:
+	_skinned.rotation.y = _rig.rotation.y
+	_skinned.pose(delta, _stride_velocity.length(), true, false, false, false,
+		_cast_pose > 0.66, false, health > 0.0, reduced_motion, _windup > 0.0)
+	# The staff orientation and launch point follow the same tell used by the original rig.
+	_skinned.sync_staff(_rig._staff.global_basis)
 
 
 func _duel_step(direction: Vector3, distance: float, delta: float) -> Vector3:
@@ -189,6 +220,8 @@ func take_damage(amount: float) -> bool:
 	if amount <= 0.0 or health <= 0.0: return false
 	var dealt := minf(health,amount)
 	health -= dealt
+	if _skinned:
+		_skinned.reaction = 0.29
 	damaged.emit(dealt)
 	if health <= 0.0:
 		active = false
@@ -199,6 +232,8 @@ func take_damage(amount: float) -> bool:
 		_tell.hide()
 		_rig.rotation.z = -1.20
 		_rig.position.y = 0.20
+		if _skinned and _skinned.visible:
+			_update_skinned(0.0)
 		defeated.emit()
 	return true
 
@@ -245,5 +280,7 @@ func reset_at(spawn: Vector3) -> void:
 	_cooldown=1.6
 	_rig.rotation=Vector3.ZERO
 	_rig.position=Vector3.ZERO
+	if _skinned:
+		_skinned.reset_pose()
 	_tell.hide()
 	_shape.set_deferred("disabled",true)

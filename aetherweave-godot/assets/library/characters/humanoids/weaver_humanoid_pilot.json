@@ -1,15 +1,15 @@
 {
   "id": "character.humanoid.weaver-pilot.v1",
-  "status": "isolated-review",
+  "status": "playable-review",
   "blender": "5.3.0",
   "source_licenses": [
     "CC0-1.0"
   ],
   "asset": "weaver_humanoid_pilot.glb",
-  "sha256": "81b1f45759fb35db1802ba4a5ee76a0e68617872e3639bbb9e69e5ba1fe3a8c6",
-  "bytes": 5854564,
-  "triangles": 25338,
-  "materials": 9,
+  "sha256": "68812ed5a728c75321ee9caf03347e7a3278844c7c560419ef1a4602976d32c1",
+  "bytes": 5739140,
+  "triangles": 24757,
+  "materials": 11,
   "texture_count": 11,
   "texture_max_edge_budget": 512,
   "skin_joints": 73,

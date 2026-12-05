@@ -1,0 +1,23 @@
+{
+  "file": "stratified_boulder.glb",
+  "source": "https://polyhaven.com/a/namaqualand_boulder_02",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "sha256": "3ccce24c0446844940d6ba81920b4da85a34cf5a6a2374645eeb05db18c2966f",
+  "meshes": {
+    "StratifiedBoulder": {
+      "triangles": 4787,
+      "surfaces": 1
+    }
+  },
+  "textures": 2,
+  "texture_edge_limit": 512,
+  "archive_sha256": null,
+  "inputs": {
+    "asset_pipeline/third_party/polyhaven/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf": "3c41b5946cd5b208673ec481a3969047665688b2fab1de99b57a7b4eedde099b",
+    "asset_pipeline/third_party/polyhaven/namaqualand_boulder_02/namaqualand_boulder_02.bin": "0f6daa7ec9b1a92207c0b09b737ff1eec904aebc1c1eada778afa6e5eacd55c0",
+    "asset_pipeline/third_party/polyhaven/namaqualand_boulder_02/textures/namaqualand_boulder_02_nor_gl_1k.jpg": "2407a9915ea0cf42b164d42f548618145da892b948327fff67bef6123790a5d7",
+    "asset_pipeline/third_party/polyhaven/namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_1k.jpg": "e567620fa04906e023e3d3b49860dd32db39b368d72ecfc10ad005945fd4034d",
+    "asset_pipeline/third_party/polyhaven/namaqualand_boulder_02/textures/namaqualand_boulder_02_arm_1k.jpg": "e67643f5de3e2bfdd07fae1137eff0b9d86745a8c60ccac7e64b62e85ae9cee0"
+  }
+}

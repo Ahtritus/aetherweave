@@ -1,0 +1,27 @@
+{
+  "include": {
+    "namaqualand_boulder_02.bin": {
+      "size": 2297768,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_02/namaqualand_boulder_02.bin",
+      "md5": "aa8f2212633a07a7e9a805e90977f4fd"
+    },
+    "textures/namaqualand_boulder_02_nor_gl_1k.jpg": {
+      "size": 1031460,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_1k.jpg",
+      "md5": "afe526a6ff3161fd748834455f24fba4"
+    },
+    "textures/namaqualand_boulder_02_arm_1k.jpg": {
+      "size": 796910,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_arm_1k.jpg",
+      "md5": "e55ce7ca61d88db276528e7097a21a47"
+    },
+    "textures/namaqualand_boulder_02_diff_1k.jpg": {
+      "size": 1010348,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_diff_1k.jpg",
+      "md5": "155c01a1e90b8e2a52b287ada98c52d0"
+    }
+  },
+  "size": 2818,
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
+  "md5": "0730814e31f50e85defd7b8833a02070"
+}

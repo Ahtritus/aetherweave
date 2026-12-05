@@ -6,6 +6,7 @@ const RIDGE_WASH = preload("res://experiments/living_ink/scenic_ridge.gdshader")
 const MIST = preload("res://experiments/living_ink/mist.gdshader")
 const INK = preload("res://data/living_ink.gd")
 const BANK = preload("res://experiments/living_ink/bank_vegetation.gd")
+const WOODLAND = preload("res://world/woodland_detail.gd")
 const PROFILES := [
 	{"density": 0.011, "mist": 0.15, "energy": 1.08, "fill": 1.0, "sun": Vector3(-41, -58, 0), "colour": Color("#b8c7cb"), "light": Color("#f5e8cc")},
 	{"density": 0.018, "mist": 0.66, "energy": 0.92, "fill": 1.04, "sun": Vector3(-31, -68, 0), "colour": Color("#a4b4b7"), "light": Color("#f5e8cc")},
@@ -38,12 +39,16 @@ var pulse := 0.0
 var drift_time := 0.0
 var bank := BANK.new()
 var bank_enabled := true
+var woodland: RefCounted
 
 
 func _prepare_presentation() -> void:
 	_build_scenery()
 	_build_mist()
 	bank.setup(clearing, environment_candidate)
+	if environment_candidate and bright_art:
+		woodland = WOODLAND.new()
+		woodland.setup(clearing)
 	palette.look_changed.connect(func(_look): _apply_atmosphere())
 	palette.swatches_changed.connect(func(swatches):
 		for material in ridge_inks:
@@ -76,6 +81,8 @@ func _process(delta: float) -> void:
 		mist_ink.set_shader_parameter("drift_time", drift_time)
 	if bank.ink_material and not book.reduced:
 		bank.ink_material.set_shader_parameter("elapsed", clearing._time)
+		if woodland and bank_enabled:
+			woodland.update_wind(clearing._time)
 	if pulse > 0.0:
 		pulse = maxf(0.0, pulse - delta * 0.45)
 		mist_ink.set_shader_parameter("pulse", pulse)
@@ -83,7 +90,10 @@ func _process(delta: float) -> void:
 
 func set_bank_vegetation(enabled: bool) -> void:
 	bank_enabled = enabled
-	bank.set_enabled(enabled)
+	if woodland:
+		woodland.set_enabled(enabled)
+	else:
+		bank.set_enabled(enabled)
 	print("LIVING_INK_BANK ", enabled, " ", JSON.stringify(clearing.vegetation_counts()))
 
 

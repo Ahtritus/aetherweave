@@ -1,0 +1,23 @@
+{
+  "file": "weathered_boulder.glb",
+  "source": "https://polyhaven.com/a/boulder_01",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "sha256": "c739cfbc0b23800c2d3cda5d65bb8ce52e895ce18d78e1f95e578e0c77115c7c",
+  "meshes": {
+    "WeatheredBoulder": {
+      "triangles": 4788,
+      "surfaces": 1
+    }
+  },
+  "textures": 2,
+  "texture_edge_limit": 512,
+  "archive_sha256": null,
+  "inputs": {
+    "asset_pipeline/third_party/polyhaven/boulder_01/boulder_01_1k.gltf": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92",
+    "asset_pipeline/third_party/polyhaven/boulder_01/boulder_01.bin": "7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7",
+    "asset_pipeline/third_party/polyhaven/boulder_01/textures/boulder_01_nor_gl_1k.jpg": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa",
+    "asset_pipeline/third_party/polyhaven/boulder_01/textures/boulder_01_diff_1k.jpg": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8",
+    "asset_pipeline/third_party/polyhaven/boulder_01/textures/boulder_01_arm_1k.jpg": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87"
+  }
+}

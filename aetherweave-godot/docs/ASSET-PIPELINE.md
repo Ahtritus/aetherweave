@@ -16,7 +16,22 @@ python asset_pipeline/update_library_registry.py
 python asset_pipeline/update_library_registry.py --check
 ```
 
-The oak builder optionally saves a Blend project with `-- --source <file>`. The humanoid builder accepts `-- --editable <file>`. The environment imports have no image textures. The humanoid packs images with a 512 px maximum edge and exports a skinned rig, named in-place clips and attachment bones. It ships separately from the environmental packages. [Humanoid source provenance](../asset_pipeline/originals/quaternius_humanoid/provenance.json) · [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+The oak builder optionally saves a Blend project with `-- --source <file>`. The humanoid builder accepts `-- --editable <file>`. It packs images with a 512 px maximum edge and exports a skinned rig, named in-place clips and attachment bones. [Humanoid source provenance](../asset_pipeline/originals/quaternius_humanoid/provenance.json) · [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+
+## Detailed woodland assets
+
+The detailed collection uses the existing Quaternius Standard archive for the complete trees and shrub. Three Poly Haven scans supply the weathered boulder, the stratified boulder and the foothill rock faces. The offline builder welds and simplifies scan geometry, preserves UVs, exports a ground pivot and limits texture edges to 512 px. It checks triangle limits, input hashes and embedded image formats. Godot applies the shared pigment swatches, alpha scissor, wind and native shadows. [Source archive](https://quaternius.itch.io/stylized-nature-megakit) · [Boulder 01](https://polyhaven.com/a/boulder_01) · [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) · [Mountainside](https://polyhaven.com/a/mountainside) · [CC0 terms](https://polyhaven.com/license)
+
+```powershell
+python asset_pipeline/acquire_polyhaven.py boulder_01
+python asset_pipeline/acquire_polyhaven.py namaqualand_boulder_02
+python asset_pipeline/acquire_polyhaven.py mountainside
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python asset_pipeline/build_detail_library.py
+python asset_pipeline/update_library_registry.py
+python asset_pipeline/update_library_registry.py --check
+```
+
+The builder works offline from the tracked originals. Pass `-- --archive <file>` to re-extract the verified Quaternius members from a local Standard archive. The public Blend Swap listings identify CC0 grass, woodland and humanoid candidates. Their file downloads require sign-in. Poly Haven's mature Fir Tree 01 glTF uses a 478 MB source geometry buffer even at the 1K texture setting. Its silhouette and needles are a useful future comparison for the existing shared conifer. [Simple Realistic Grass](https://blendswap.com/blend/23565) · [Grass and trees system](https://blendswap.com/blend/16674) · [Fir Tree 01](https://polyhaven.com/a/fir_tree_01)
 
 After Godot editor import, run the library preview script with a writable destination and a rendered viewport. Use the Stillwater comparison harness for matched in-world evidence and the humanoid review script for the skinned candidate. [Asset preview script](../tools/library-plates.gd) · [Environment review](evidence/living-ink-environment/README.md)
 

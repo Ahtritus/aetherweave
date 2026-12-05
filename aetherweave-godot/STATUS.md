@@ -1,5 +1,9 @@
 # Stillwater · Full Colour art review · 6 December 2026
 
+The humanoid role review adds a sculpted hair silhouette, fitted mantle and dyed clothing variants on the existing Blender rig. F1 switches both humans in the current scene. Native role checks cover staff sockets, the rival's cast anticipation and the same movement and casting state. The characters still share a face and basic costume construction. [Role comparisons](docs/evidence/humanoid-roles/README.md)
+
+The woodland review replaces all 24 bank and midground deciduous trees and six outcrops in the normal Full Colour scene. Three textured cliff placements add relief between the forest and distant ridge. F7 gives an immediate same-camera comparison. Source suites and the browser atmosphere and movement route passed. The visual review and browser frame pacing remain open. [Woodland candidate](docs/evidence/woodland-detail/README.md)
+
 The current art review opens in Full Colour at 100%, with distinct daylight, woodland and twilight swatches. Reduced hatching, softer surface transitions, directional shadow colour and curved hair sweeps address the previous flat illustration look. Living Ink remains selectable. [Bright Stillwater evidence](docs/evidence/bright-stillwater/README.md)
 
 The playable skinned Weaver review build adds **F1** for the deforming Blender rig in the normal game. The appearance uses in-place motion and the shared Living Ink pigment controls. The existing staff follows its hand socket and supplies the field's grip and crown. There is a first pass on elemental particles and coloured native spell lighting. [Builds and matched native views](docs/evidence/skinned-weaver-playable/README.md)

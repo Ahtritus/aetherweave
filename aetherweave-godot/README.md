@@ -8,6 +8,10 @@ Aetherweave is a third-person, classless fantasy action RPG about discovering th
 
 ## Play the latest checkpoints
 
+**Humanoid roles review.** The newest build includes the detailed woodland and extends the Blender rig to the Weaver, Keeper and rival. Press **F1** to compare the character models. Press **F6**, then **F1**, for the rival in Weavers' Field. [Windows](builds/humanoid-roles/Stillwater-Humanoid-Review-Windows.zip) · [Web](builds/humanoid-roles/Stillwater-Humanoid-Review-Web.zip) · [Matched character views](docs/evidence/humanoid-roles/README.md)
+
+**Stillwater woodland review.** Full Colour includes 24 detailed deciduous trees with overlapping leaves, deeper branch silhouettes, two families of scanned boulders and new foothill faces. **F7** compares the scenery against the earlier Full Colour build. **F3** shows the same canopy in autumn light. [Windows](builds/woodland-detail/Stillwater-Woodland-Detail-Windows.zip) · [Web](builds/woodland-detail/Stillwater-Woodland-Detail-Web.zip) · [Matched views](docs/evidence/woodland-detail/README.md)
+
 **Bright Stillwater art review.** The normal launch opens in Full Colour at 100%. **F2** selects blue-green daylight, **F3** amber woodland, and **F4** indigo twilight. Press **P** to compare Living Ink. **F1** compares character rigs. [Windows](builds/bright-stillwater/Stillwater-Full-Colour-Windows.zip) · [Web](builds/bright-stillwater/Stillwater-Full-Colour-Web.zip) · [Matched views and verification](docs/evidence/bright-stillwater/README.md)
 
 **Playable skinned Weaver.** Press **F1** in Stillwater or Weavers' Field to compare the Blender rig and the procedural Weaver. The selected rig uses the same movement and field systems. [Windows](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Windows.zip) · [Web](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Web.zip) · [Review](docs/evidence/skinned-weaver-playable/README.md)

@@ -28,7 +28,7 @@ func _run() -> void:
 		package.pack(session)
 		session.free()
 		change_scene_to_packed(package)
-	elif "--environment" in args and "--bank-baseline" not in args:
+	elif ("--environment" in args or "--woodland-detail" in args) and "--bank-baseline" not in args:
 		change_scene_to_file("res://scenes/stillwater.tscn")
 	else:
 		change_scene_to_file("res://experiments/living_ink/study.tscn")
@@ -55,6 +55,10 @@ func _run() -> void:
 		return
 	if "--vegetation" in args:
 		await _capture_vegetation(directory, scene, camera)
+		quit()
+		return
+	if "--woodland-detail" in args:
+		await _capture_woodland(directory, scene, camera)
 		quit()
 		return
 	await _plate(directory, "daylight")
@@ -122,6 +126,25 @@ func _capture_vegetation(directory: String, scene: Node3D, camera: Camera3D) -> 
 		await _plate(directory, view + "-before")
 		scene.set_bank_vegetation(true)
 		await _plate(directory, view + "-after")
+
+
+func _capture_woodland(directory: String, scene: Node3D, camera: Camera3D) -> void:
+	var views := [
+		["daylight", EYE, TARGET, 0],
+		["oak-close", Vector3(-1.90, 2.65, 4.90), Vector3(-4.10, 3.75, 1.30), 1],
+		["oak-medium", Vector3(2.35, 1.78, 7.1), Vector3(-4.15, 3.0, 0.85), 0],
+		["pond", Vector3(-1.13, 1.21, 5.75), Vector3(-5.15, 1.59, -1.0), 0],
+		["boulder", Vector3(4.45, 0.98, 6.95), Vector3(6.32, 0.68, 3.98), 0],
+		["foothills", Vector3(2.55, 3.18, 11.7), Vector3(-4.0, 7.5, -54.0), 0],
+	]
+	for row in views:
+		camera.position = row[1]
+		camera.look_at(row[2])
+		scene.set_atmosphere(row[3], true)
+		scene.set_bank_vegetation(false)
+		await _plate(directory, row[0] + "-before")
+		scene.set_bank_vegetation(true)
+		await _plate(directory, row[0] + "-after")
 
 
 func _plate(directory: String, label: String) -> void:

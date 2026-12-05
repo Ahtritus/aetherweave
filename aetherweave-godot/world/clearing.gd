@@ -127,6 +127,12 @@ func set_region_swatches(overrides: Dictionary) -> void:
 		if material is ShaderMaterial and not updated.has(material):
 			LivingInk.apply_swatches(material, overrides)
 			updated[material] = true
+		if node is MeshInstance3D and node.mesh:
+			for surface in node.mesh.get_surface_count():
+				var finish: Material = node.get_surface_override_material(surface)
+				if finish is ShaderMaterial and not updated.has(finish):
+					LivingInk.apply_swatches(finish, overrides)
+					updated[finish] = true
 	set_palette_lighting(_palette_look, _palette_chroma)
 
 
@@ -293,16 +299,18 @@ func _rocks() -> void:
 	for index in outcrops.size():
 		var site: Vector3 = outcrops[index]
 		var rise := 0.0 if environment_candidate else site.y * 0.27
-		_placed_rock(meshes[index % meshes.size()], shale, Vector3(site.x, rise, site.z), site.y)
+		var outcrop := _placed_rock(meshes[index % meshes.size()], shale, Vector3(site.x, rise, site.z), site.y)
+		outcrop.name = "BankOutcrop%d" % index
 		Geometry.collision(_terrain, Vector3(site.y * 1.46, site.y * 0.94, site.y * 1.25),
 			Vector3(site.x, site.y * 0.32, site.z))
 
 
-func _placed_rock(mesh: Mesh, material: Material, position: Vector3, radius: float) -> void:
+func _placed_rock(mesh: Mesh, material: Material, position: Vector3, radius: float) -> MeshInstance3D:
 	var rock := Geometry.node(self, mesh, material, position)
 	rock.rotation.y = _random.randf_range(0.0, TAU)
 	rock.rotation.z = _random.randf_range(-0.25, 0.25)
 	rock.scale = Vector3(radius * 1.1, radius * 0.66, radius * 0.85)
+	return rock
 
 
 func _rock_mesh(seed: int) -> ArrayMesh:

@@ -9,6 +9,7 @@ const Compiler = preload("res://core/magic/compiler.gd")
 const Bench = preload("res://runtime/benchmark.gd")
 const Manifestation = preload("res://presentation/manifestation.gd")
 const WorldPalette = preload("res://rendering/world_palette.gd")
+const SkinnedWeaver = preload("res://actors/skinned_weaver.gd")
 const Lexicon = preload("res://data/aethari.gd")
 const AUDIO := {"heat":preload("res://assets/audio/magical_1.ogg"),"water":preload("res://assets/audio/magical_3.ogg"),"force":preload("res://assets/audio/magical_4.ogg"),"hit":preload("res://assets/audio/chop.ogg"),"book":preload("res://assets/audio/bookFlip1.ogg"),"step":preload("res://assets/audio/footstep00.ogg"),"swish":preload("res://assets/audio/cloth3.ogg")}
 const SPAWN := Vector3(0,0.05,5)
@@ -33,6 +34,7 @@ var clearing: Node3D
 var palette := WorldPalette.new()
 var press := preload("res://rendering/press.gd").new()
 var keeper := preload("res://actors/traveller_rig.gd").new()
+var _skinned_keeper: SkinnedWeaver
 var _warm_effect_material: Material
 var _pack: Array[CharacterBody3D] = []
 var _rival: CharacterBody3D
@@ -266,8 +268,8 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if book.opened and event.keycode != KEY_F8: return
 	if event.keycode == KEY_F1:
-		var skinned: bool = player.toggle_skinned_appearance()
-		book.show_notice("Skinned Weaver" if skinned else "Procedural Weaver")
+		var skinned := toggle_humanoid_review()
+		book.show_notice("Skinned characters" if skinned else "Procedural characters")
 		get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_F6:
@@ -288,11 +290,33 @@ func _input(event: InputEvent) -> void:
 			"vegetation": clearing.vegetation_counts(), "showcase": showcase, "walls": field.walls.size(),
 			"rival_active": _rival_arrived, "skinned_weaver": player.has_skinned_appearance()}))
 
+
+func toggle_humanoid_review() -> bool:
+	var enabled: bool = player.toggle_skinned_appearance()
+	if showcase:
+		_rival.set_skinned_appearance(enabled)
+	elif enabled and not _skinned_keeper:
+		var candidate := SkinnedWeaver.new()
+		add_child(candidate)
+		candidate.transform = keeper.transform
+		if candidate.setup(keeper._staff, &"keeper"):
+			_skinned_keeper = candidate
+		else:
+			candidate.queue_free()
+	if _skinned_keeper:
+		_skinned_keeper.set_active(enabled)
+		keeper.visible = not enabled
+	return enabled
+
+
 func _process(dt: float) -> void:
 	if player.has_skinned_appearance():
 		player.sustained_pose = field.rings.any(func(ring: Dictionary): return ring.caster == player)
 	if not showcase:
 		keeper.animate_actor(dt, Vector3.ZERO, Vector3.ZERO, 0.0, 0.0, book.reduced)
+		if _skinned_keeper and _skinned_keeper.visible:
+			_skinned_keeper.pose(dt, 0.0, true, false, false, false, false, false, true, book.reduced)
+			_skinned_keeper.sync_staff(keeper._staff.global_basis)
 	elif not _showcase_started and player.has_aim_capture():
 		start_showcase()
 	var states:=["","Duskfang · stalking","Duskfang · preparing to lunge","Duskfang · lunge","Duskfang · exposed","Duskfang · retreating","Duskfang · defeated"]

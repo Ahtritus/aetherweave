@@ -1,0 +1,23 @@
+{
+  "file": "mountain_face.glb",
+  "source": "https://polyhaven.com/a/mountainside",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "sha256": "0dd55244422c0bf91bf5bb70554899570185f3cb35fa9a75e1e77e509e2f9b9c",
+  "meshes": {
+    "MountainFace": {
+      "triangles": 8820,
+      "surfaces": 1
+    }
+  },
+  "textures": 2,
+  "texture_edge_limit": 512,
+  "archive_sha256": null,
+  "inputs": {
+    "asset_pipeline/third_party/polyhaven/mountainside/mountainside_1k.gltf": "73241a50748582e6a13b2462afbd57d18a1bae5ffef777b3119d064709604fcd",
+    "asset_pipeline/third_party/polyhaven/mountainside/mountainside.bin": "08e4ca60e050045de8224d12d23af84f9406bc558943038114d81e184158d953",
+    "asset_pipeline/third_party/polyhaven/mountainside/textures/mountainside_nor_gl_1k.jpg": "1eec8a8f32a2e61fb3ca431ddb1f364ea49cfead59369da3e7466cf7ddcb49e9",
+    "asset_pipeline/third_party/polyhaven/mountainside/textures/mountainside_diff_1k.jpg": "e4613465418060de6b5f536820d04e0e945a88d87168f3fa4ce9da662ebc1696",
+    "asset_pipeline/third_party/polyhaven/mountainside/textures/mountainside_arm_1k.jpg": "8e81fdefb8c3a64e763d266c3c4025cc4c04287b81f250dc777025a64caf5f75"
+  }
+}

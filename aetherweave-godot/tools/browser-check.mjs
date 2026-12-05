@@ -15,6 +15,7 @@ const combat=process.argv.includes('--combat');
 const film=process.argv.includes('--record');
 const approach=combat&&process.argv.includes('--approach');
 const controlsOnly=process.argv.includes('--controls-only');
+const screenshotsEnabled=!process.argv.includes('--no-screenshots');
 const paletteCheck=process.argv.includes('--palette');
 const atmosphere=process.argv.includes('--atmosphere');
 const baselineBench=process.argv.includes('--benchmark-only');
@@ -55,8 +56,22 @@ try {
   socket=new WebSocket(targets.find(x=>x.type==='page').webSocketDebuggerUrl);
   await new Promise((ok,fail)=>{socket.onopen=ok;socket.onerror=fail});
   let id=0; const pending=new Map(), messages=[], errors=[], states=[], filmFrames=[];
+  socket.onclose=()=>{
+    for(const request of pending.values()){
+      clearTimeout(request.timeout);
+      request.reject(Error('Chrome closed during '+request.method));
+    }
+    pending.clear();
+  };
   socket.onmessage=({data})=>{const m=JSON.parse(data);
-    if(m.id){let p=pending.get(m.id);if(!p)return;pending.delete(m.id);if(m.error)p[1](Error(m.error.message));else p[0](m.result);return;}
+    if(m.id){
+      const request=pending.get(m.id);
+      if(!request)return;
+      pending.delete(m.id);
+      clearTimeout(request.timeout);
+      if(m.error)request.reject(Error(m.error.message));else request.resolve(m.result);
+      return;
+    }
     if(m.method==='Runtime.consoleAPICalled'){
       const msg=m.params.args.map(x=>x.value??x.description).join(' ');
       messages.push(msg);
@@ -67,15 +82,31 @@ try {
     if(m.method==='Runtime.exceptionThrown')errors.push(JSON.stringify(m.params.exceptionDetails));
     if(m.method==='Page.screencastFrame'){
       filmFrames.push({time:m.params.metadata.timestamp,data:Buffer.from(m.params.data,'base64')});
-      void call('Page.screencastFrameAck',{sessionId:m.params.sessionId});
+      void call('Page.screencastFrameAck',{sessionId:m.params.sessionId}).catch(error=>errors.push(error.message));
     }
   };
-  const call=(method,params={})=>new Promise((ok,fail)=>{let i=++id;pending.set(i,[ok,fail]);socket.send(JSON.stringify({method,params,id:i}));});
+  const call=(method,params={})=>new Promise((resolve,reject)=>{
+    if(socket.readyState!==WebSocket.OPEN){
+      reject(Error('Chrome is unavailable for '+method));
+      return;
+    }
+    const requestId=++id;
+    const timeout=setTimeout(()=>{
+      pending.delete(requestId);
+      reject(Error('Chrome did not answer '+method+' within 60 seconds'));
+    },60000);
+    pending.set(requestId,{method,timeout,resolve,reject});
+    socket.send(JSON.stringify({method,params,id:requestId}));
+  });
   const wait=async(predicate,why,ms=120000)=>{const end=Date.now()+ms;while(Date.now()<end){if(predicate())return;await delay(120);}throw Error(why+' '+JSON.stringify(messages.slice(-12)));};
   const key=async(key,code,num,type)=>call('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:num,nativeVirtualKeyCode:num});
   const tap=async(k,c,n)=>{await key(k,c,n,'keyDown');await delay(55);await key(k,c,n,'keyUp');await delay(220)};
   const click=async(x=640,y=360)=>{for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mousePressed'?1:0,clickCount:1});await delay(250)};
-  const screenshot=async name=>{const r=await call('Page.captureScreenshot',{format:'png'});await writeFile(path.join(evidence,name+'.png'),Buffer.from(r.data,'base64'));};
+  const screenshot=async name=>{
+    if(!screenshotsEnabled)return;
+    const r=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(path.join(evidence,name+'.png'),Buffer.from(r.data,'base64'));
+  };
   const state=async()=>{let count=states.length;await tap('F8','F8',119);await wait(()=>states.length>count,'No state snapshot',12000);return states.at(-1)};
   await call('Page.bringToFront');await call('Runtime.enable');await call('Page.enable');
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
@@ -136,11 +167,13 @@ try {
   await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:640,y:360});let captured=await capture();
   if(!captured.captured||captured.reserve!==60)throw Error('Capture-only first click failed: '+JSON.stringify({captured,messages:messages.slice(-12),dom:await call('Runtime.evaluate',{expression:'JSON.stringify([window.weaverPointer,document.hasFocus(),navigator.userActivation.hasBeenActive,[...document.querySelectorAll("canvas")].map(c=>c.id),document.pointerLockElement?.tagName,document.elementFromPoint(640,360)?.id])'})}));
   if(process.argv.includes('--skinned')){
+    const skinStarted=performance.now();
     await tap('F1','F1',112);
     captured=await state();
     if(!captured.skinned_weaver||!captured.captured||captured.reserve!==60){
       throw Error('Skinned Weaver did not activate with pointer capture and reserve intact');
     }
+    console.log('Skinned controls ready in',Math.round(performance.now()-skinStarted),'ms');
   }
   if(sceneSwitch){
     const switchScene=async expected=>{

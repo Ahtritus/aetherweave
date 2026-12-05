@@ -1,0 +1,35 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 9585 ms
+LIVING_INK_ATMOSPHERE 0 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE daylight-before · draws=560 · primitives=986730
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE daylight-after · draws=556 · primitives=652639
+LIVING_INK_ATMOSPHERE 1 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE oak-close-before · draws=216 · primitives=630930
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE oak-close-after · draws=208 · primitives=351008
+LIVING_INK_ATMOSPHERE 0 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE oak-medium-before · draws=403 · primitives=838483
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE oak-medium-after · draws=393 · primitives=479064
+LIVING_INK_ATMOSPHERE 0 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE pond-before · draws=335 · primitives=609883
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE pond-after · draws=336 · primitives=422865
+LIVING_INK_ATMOSPHERE 0 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE boulder-before · draws=434 · primitives=701320
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE boulder-after · draws=421 · primitives=465136
+LIVING_INK_ATMOSPHERE 0 true
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE foothills-before · draws=666 · primitives=986000
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6280,"batches":36,"density_enabled":6280},"ground_cover":{"allocated":16632,"batches":192,"density_enabled":16632}}
+LIVING_INK_PLATE foothills-after · draws=660 · primitives=645401
