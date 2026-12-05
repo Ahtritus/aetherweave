@@ -8,6 +8,8 @@ Aetherweave is a third-person, classless fantasy action RPG about discovering th
 
 ## Play the latest checkpoints
 
+**Playable skinned Weaver.** Press **F1** in Stillwater or Weavers' Field to compare the Blender rig and the procedural Weaver. The selected rig uses the same movement and field systems. [Windows](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Windows.zip) · [Web](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Web.zip) · [Review](docs/evidence/skinned-weaver-playable/README.md)
+
 **Living Ink environment.** Stillwater opens at 60% with layered Blender oak crowns, a sloped pond bank, shallow water, native cast shadows and shared grass, pines, reeds and river stones. **F2–F5** control atmosphere, **F7** compares the two oak treatments, **P** opens the palette and **F6** switches scenes. [Windows](builds/living-ink-environment/Stillwater-Living-Ink-Environment-Windows.zip) · [Web](builds/living-ink-environment/Stillwater-Living-Ink-Environment-Web.zip) · [Comparisons and verification](docs/evidence/living-ink-environment/README.md) · [Asset library](assets/library/README.md)
 
 **Character motion.** Play Stillwater or press **F6** to try the revised Weaver jump and cloak, Duskfang gallop and lunge, and rival mage footwork. [Windows](builds/character-motion/Character-Motion-Windows.zip) · [Web](builds/character-motion/Character-Motion-Web.zip) · [Recording and verification](docs/evidence/character-motion/README.md)

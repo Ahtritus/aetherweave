@@ -48,7 +48,7 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 			particles.lifetime=0.8
 		"seal":
 			life = 0.31
-			inscribe(palette, 0.59 * strength_scale, false, true)
+			inscribe(palette, 0.59 * strength_scale, false, not reduced and strength_scale >= 1.4)
 			sparks(12, 1.0, false)
 		"bolt":
 			life = 4
@@ -114,7 +114,7 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 	if not OS.has_feature("web") and phase in ["bolt","impact","ring","wall","push"]:
 		halo=OmniLight3D.new()
 		halo.visible=not reduced
-		halo.light_color=Color.WHITE
+		halo.light_color=Color.WHITE.lerp(palette, 0.64)
 		halo.light_energy=0.0 if phase=="ring" else 1.2
 		halo.omni_range=3.0
 		halo.position.y=0.45
@@ -291,6 +291,13 @@ func sparks(amount: int, speed: float, continuous: bool) -> void:
 		particles.direction=Vector3.FORWARD
 		particles.spread=58 if phase=="impact" else 25
 	particles.gravity = Vector3.DOWN*3.0 if plan.essence=="water" else Vector3.UP*1.4
+	match str(plan.essence):
+		"heat":
+			particles.gravity = Vector3.UP * 2.8
+		"cold":
+			particles.gravity = Vector3.DOWN * 4.2
+		"force":
+			particles.gravity = Vector3.ZERO
 	particles.initial_velocity_min = speed*0.35
 	particles.initial_velocity_max = speed
 	particles.scale_amount_min = 0.4

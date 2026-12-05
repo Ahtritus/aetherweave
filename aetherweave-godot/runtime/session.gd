@@ -259,6 +259,11 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed: live_audio=true
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if book.opened and event.keycode != KEY_F8: return
+	if event.keycode == KEY_F1:
+		var skinned: bool = player.toggle_skinned_appearance()
+		book.show_notice("Skinned Weaver" if skinned else "Procedural Weaver")
+		get_viewport().set_input_as_handled()
+		return
 	if event.keycode == KEY_F6:
 		player.release_look()
 		get_tree().change_scene_to_file("res://scenes/stillwater.tscn" if showcase else "res://scenes/showcase.tscn")
@@ -275,9 +280,11 @@ func _input(event: InputEvent) -> void:
 		print("WEAVER_STATE ",JSON.stringify({"position":[player.position.x,player.position.y,player.position.z],"aim":[heading.x,heading.y,heading.z],"enemy_screen":[target.x,target.y],"health":player.health,"enemy_health":enemy.health,"reserve":field.reserve,"rings":field.rings.size(),"bolts":field.bolts.size(),"equipped":book.slots[book.current].name,"captured":player.has_aim_capture(),"modal":book.opened,
 			"palette_preset": WorldPalette.PRESET_NAMES[palette.preset], "world_saturation": roundi(palette.saturation * 100.0),
 			"vegetation": clearing.vegetation_counts(), "showcase": showcase, "walls": field.walls.size(),
-			"rival_active": _rival_arrived}))
+			"rival_active": _rival_arrived, "skinned_weaver": player.has_skinned_appearance()}))
 
 func _process(dt: float) -> void:
+	if player.has_skinned_appearance():
+		player.sustained_pose = field.rings.any(func(ring: Dictionary): return ring.caster == player)
 	if not showcase:
 		keeper.animate_actor(dt, Vector3.ZERO, Vector3.ZERO, 0.0, 0.0, book.reduced)
 	elif not _showcase_started and player.has_aim_capture():

@@ -1,6 +1,6 @@
 # G01-D · Character fidelity and combat feel
 
-Use the isolated skinned Weaver pilot as an evaluation fixture. The normal player and rival use the motion checkpoint rigs for the environmental release. The pilot has a deforming mesh, cloak weights, right-hand staff, weapon and left-hand book attachment conventions, an equipment point and a staff emission origin. Compare it with the existing silhouette at the normal camera before promoting any rig. [Asset library](../../assets/library/README.md)
+Press **F1** in the new review build to switch the player between the skinned Weaver and the procedural reference in the normal scene. The skinned rig plays in-place clips from actor state and places the existing staff at the visible right-hand grip. The field uses its crown for formation and collision checks. The rival still uses the motion checkpoint rig. [Playable review](../evidence/skinned-weaver-playable/README.md)
 
 - [ ] Review full-body motion, face, hands, clothing, hair, cloak separation, attachment alignment and movement at the current game camera.
 - [ ] Build an AnimationTree prototype for idle, locomotion, sprint, jump anticipation, flight, landing, dodge, casting, hit, stagger and death. Use in-place clips and keep movement, hit and cast timing in the actor and field systems.

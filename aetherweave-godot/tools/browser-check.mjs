@@ -130,8 +130,15 @@ try {
   if(film){
     await call('Page.startScreencast',{format:'jpeg',quality:88,maxWidth:1280,maxHeight:720,everyNthFrame:2});
   }
-  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:640,y:360});const captured=await capture();
+  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:640,y:360});let captured=await capture();
   if(!captured.captured||captured.reserve!==60)throw Error('Capture-only first click failed: '+JSON.stringify({captured,messages:messages.slice(-12),dom:await call('Runtime.evaluate',{expression:'JSON.stringify([window.weaverPointer,document.hasFocus(),navigator.userActivation.hasBeenActive,[...document.querySelectorAll("canvas")].map(c=>c.id),document.pointerLockElement?.tagName,document.elementFromPoint(640,360)?.id])'})}));
+  if(process.argv.includes('--skinned')){
+    await tap('F1','F1',112);
+    captured=await state();
+    if(!captured.skinned_weaver||!captured.captured||captured.reserve!==60){
+      throw Error('Skinned Weaver did not activate with pointer capture and reserve intact');
+    }
+  }
   if(sceneSwitch){
     const switchScene=async expected=>{
       const readyBefore=messages.filter(m=>m.startsWith('STILLWATER_READY ')).length;

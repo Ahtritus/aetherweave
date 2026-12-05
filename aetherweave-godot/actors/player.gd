@@ -42,6 +42,8 @@ var _jump_load := 0.0
 
 @onready var _camera: Camera3D = $FollowCamera
 var _rig := preload("res://actors/traveller_rig.gd").new()
+var _skinned: Node3D
+var sustained_pose := false
 var _web_pointer
 
 
@@ -168,6 +170,11 @@ func _physics_process(delta: float) -> void:
 	var airborne := Vector3(takeoff, clampf(vertical_speed / 5.35, -1.0, 1.0), 1.0) if not is_on_floor() else Vector3.ZERO
 	_rig.animate_actor(delta, global_position - before, facing, _cast_pose, dodge_weight, reduced_motion,
 		-_camera.global_basis.z, airborne, maxf(_landing, spring_load))
+	if has_skinned_appearance():
+		_skinned.rotation.y = _rig.rotation.y
+		_skinned.pose(delta, velocity.slide(Vector3.UP).length(), is_on_floor(), _jump_load > 0.0,
+			_landing > 0.05, dodge_weight > 0.0, _cast_pose > 0.0, sustained_pose, health > 0.0, reduced_motion)
+		_skinned.sync_staff(_rig._staff.global_basis)
 	_update_camera(delta)
 
 
@@ -261,10 +268,32 @@ func aim_ray() -> Dictionary:
 
 
 func casting_origin() -> Vector3:
+	if has_skinned_appearance():
+		return _skinned.crown.global_position
 	return _rig.casting_origin()
 
 func casting_anchor() -> Vector3:
+	if has_skinned_appearance():
+		return _skinned.staff.global_position
 	return _rig.casting_anchor()
+
+
+func has_skinned_appearance() -> bool:
+	return _skinned != null and _skinned.visible
+
+
+func toggle_skinned_appearance() -> bool:
+	if _skinned == null:
+		var candidate := preload("res://actors/skinned_weaver.gd").new()
+		add_child(candidate)
+		if not candidate.setup(_rig._staff):
+			candidate.queue_free()
+			return false
+		_skinned = candidate
+	else:
+		_skinned.visible = not _skinned.visible
+	_rig.visible = not _skinned.visible
+	return has_skinned_appearance()
 
 func play_cast() -> void:
 	_cast_pose = 1.0
@@ -307,6 +336,8 @@ func take_damage(amount: float) -> bool:
 		return false
 	var dealt := minf(health, amount)
 	health -= dealt
+	if has_skinned_appearance():
+		_skinned.reaction = 0.24
 	damaged.emit(dealt)
 	if health <= 0.0:
 		release_look()
@@ -337,5 +368,8 @@ func reset_at(spawn: Vector3) -> void:
 	_jump_age = 0.0
 	_landing = 0.0
 	_jump_load = 0.0
+	sustained_pose = false
+	if _skinned:
+		_skinned.reaction = 0.0
 	_rig.reset_motion()
 	recenter()
