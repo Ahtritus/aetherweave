@@ -1,6 +1,6 @@
 # Stillwater · Full Colour art review · 6 December 2026
 
-The humanoid role review adds a sculpted hair silhouette, fitted mantle and dyed clothing variants on the existing Blender rig. F1 switches both humans in the current scene. Native role checks cover staff sockets, the rival's cast anticipation and the same movement and casting state. The characters still share a face and basic costume construction. [Role comparisons](docs/evidence/humanoid-roles/README.md)
+The humanoid role review adds a sculpted hair silhouette, fitted mantle and dyed clothing variants on the existing Blender rig. F1 switches both humans in the current scene. Native role checks cover staff sockets, the rival's cast anticipation and the same movement and casting state. Chrome verified the skinned player in both scenes. Stillwater median frame time measured 18.0 to 19.6 ms on Windows and 62.3 to 202.4 ms in Chrome when switching from procedural to skinned. The characters still share a face and basic costume construction. [Role comparisons and benchmarks](docs/evidence/humanoid-roles/README.md)
 
 The woodland review replaces all 24 bank and midground deciduous trees and six outcrops in the normal Full Colour scene. Three textured cliff placements add relief between the forest and distant ridge. F7 gives an immediate same-camera comparison. Source suites and the browser atmosphere and movement route passed. The visual review and browser frame pacing remain open. [Woodland candidate](docs/evidence/woodland-detail/README.md)
 
