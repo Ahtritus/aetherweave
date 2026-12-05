@@ -48,6 +48,10 @@ void fragment(){
 	ink*=1.0-smoothstep(.25,.49,chroma);
 	vec3 paper=.92*pow(src,vec3(1.16))+.012;
 	vec3 plate=mix(paper,src,smoothstep(.25,.49,chroma));
+	if (bright_finish) {
+		plate = src;
+		ink *= 0.27 * smoothstep(.035, .16, hi - mid);
+	}
 	vec3 nib_colour=mix(vec3(luma(outline_colour)),outline_colour,world_palette.x);
 	vec3 illustrated = mix(plate, nib_colour, clamp(ink, 0.0, .80));
 	if (world_palette.x == 0.0 && world_palette.y == 0.0 && all(equal(aether_chroma.yzw, vec3(0.0)))) {

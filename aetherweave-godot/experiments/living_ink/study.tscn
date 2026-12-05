@@ -4,3 +4,4 @@
 
 [node name="LivingInkStudy" type="Node3D"]
 script = ExtResource("1")
+bright_art = false

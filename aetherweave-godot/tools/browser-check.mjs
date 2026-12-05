@@ -21,6 +21,9 @@ const baselineBench=process.argv.includes('--benchmark-only');
 const bankVegetation=process.argv.includes('--bank-vegetation');
 const integratedVegetation=process.argv.includes('--integrated-vegetation');
 const sceneSwitch=process.argv.includes('--scene-switch');
+const brightDefault=process.argv.includes('--bright');
+const defaultPreset=brightDefault?'Full Colour':'Living Ink';
+const defaultSaturation=brightDefault?100:60;
 const warmStudy=study&&process.argv.includes('--warm');
 const traceGl=study&&process.argv.includes('--trace-gl');
 const profile=path.join(project,'.tools','web-check-'+process.pid);
@@ -153,7 +156,7 @@ try {
     const field=await switchScene(true);
     if(field.equipped!=='Fireball')throw Error('Weavers\' Field loadout is missing');
     const stillwater=await switchScene(false);
-    if(stillwater.palette_preset!=='Living Ink'||stillwater.world_saturation!==60||errors.length){
+    if(stillwater.palette_preset!==defaultPreset||stillwater.world_saturation!==defaultSaturation||errors.length){
       throw Error('Stillwater review settings did not survive the round trip: '+JSON.stringify({stillwater,errors}));
     }
     await writeFile(path.join(evidence,'web-scene-switch.json'),JSON.stringify({ ...browserInfo,packSha256,field,stillwater,errors },null,2));
@@ -430,12 +433,21 @@ try {
   if(paletteCheck){
     await tap('p','KeyP',80);
     const opened=await state();
-    if(!opened.modal||opened.captured||opened.palette_preset!=='Living Ink'||opened.world_saturation!==60){
+    if(!opened.modal||opened.captured||opened.palette_preset!==defaultPreset||opened.world_saturation!==defaultSaturation){
       throw Error('Palette inspector did not open at the experimental default: '+JSON.stringify(opened));
     }
     await tap('Enter','Enter',13);
-    await tap('ArrowDown','ArrowDown',40);
+    await tap(brightDefault?'ArrowUp':'ArrowDown',brightDefault?'ArrowUp':'ArrowDown',brightDefault?38:40);
     await tap('Enter','Enter',13);
+    if(brightDefault){
+      const comparison=await state();
+      if(comparison.palette_preset!=='Living Ink'||comparison.world_saturation!==60){
+        throw Error('Living Ink comparison was not selected: '+JSON.stringify(comparison));
+      }
+      await tap('Enter','Enter',13);
+      await tap('ArrowDown','ArrowDown',40);
+      await tap('Enter','Enter',13);
+    }
     const full=await state();
     if(full.palette_preset!=='Full Colour'||full.world_saturation!==100){
       throw Error('Full Colour was not selected: '+JSON.stringify(full));

@@ -22,9 +22,11 @@ const NEUTRAL := Vector4(1.0, 1.0, 0.0, 0.0)
 var preset := Preset.LIVING_INK
 var saturation: float = PRESET_SATURATION[Preset.LIVING_INK]
 var look := Vector4(PRESET_SATURATION[Preset.LIVING_INK], 1.0, 0.0, 0.0)
+var bright_art := false
 var local_drain := Vector4.ZERO
 var _channel_overrides := {}
 var _regional_swatches := {}
+var _scene_swatches := {}
 
 var _region := NEUTRAL
 var _weather := {}
@@ -41,7 +43,7 @@ var _elapsed := 0.0
 func _ready() -> void:
 	set_process(false)
 	RenderingServer.global_shader_parameter_set(&"world_drain", local_drain)
-	_apply()
+	select_preset(Preset.FULL_COLOUR if bright_art else Preset.LIVING_INK)
 
 func select_preset(index: int) -> void:
 	if index < 0 or index >= PRESET_NAMES.size():
@@ -61,7 +63,16 @@ func set_region(profile: Vector4, seconds := 0.0) -> void:
 
 func set_region_swatches(overrides: Dictionary) -> void:
 	_regional_swatches = overrides.duplicate()
+	_emit_swatches()
+
+func set_scene_swatches(overrides: Dictionary) -> void:
+	_scene_swatches = overrides
+	_emit_swatches()
+
+func _emit_swatches() -> void:
 	var swatches := LivingInk.FULL_COLOUR_OVERRIDES.duplicate() if preset == Preset.FULL_COLOUR else {}
+	if bright_art and preset == Preset.FULL_COLOUR:
+		swatches.merge(_scene_swatches, true)
 	if preset == Preset.ATMOSPHERIC_COLOUR:
 		for role: StringName in LivingInk.FULL_COLOUR_OVERRIDES:
 			swatches[role] = LivingInk.material(role).lerp(LivingInk.FULL_COLOUR_OVERRIDES[role], 0.30)
@@ -131,6 +142,7 @@ func _apply() -> void:
 	look.x *= saturation
 	var distortion := look.w * saturation
 	RenderingServer.global_shader_parameter_set(&"world_palette", Vector2(look.x, distortion))
+	RenderingServer.global_shader_parameter_set(&"bright_finish", bright_art and preset == Preset.FULL_COLOUR)
 	RenderingServer.global_shader_parameter_set(&"material_chroma", Vector4(channel_saturation(&"inert"),
 		channel_saturation(&"architecture"), channel_saturation(&"terrain"), channel_saturation(&"vegetation")))
 	RenderingServer.global_shader_parameter_set(&"aether_chroma", Vector4(channel_saturation(&"characters"),

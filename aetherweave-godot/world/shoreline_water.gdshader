@@ -82,6 +82,11 @@ void fragment() {
 	float fade = 1.0 - smoothstep(0.055, 0.23, length(fwidth(p)));
 	water = mix(water, ripple_colour, 0.14 * marks * fade);
 	water = mix(water, highlight_colour, fade * (0.19 * lapping + 0.47 * wake));
+	if (bright_finish) {
+		float curl = wave_phase * 1.42 + sin(p.x * 0.56 + p.y * 0.48 - elapsed * 0.44) * .34;
+		float glint = nib(curl, .018) * smoothstep(.56,.79,patches) * fade;
+		water = mix(water, ripple_colour, glint * (.11 + .12 * reflections));
+	}
 	ALBEDO = palette_pigment(water, p);
 	if (latent) {
 		float shimmer = (1.0 - smoothstep(.03, .33, length(basin - vec2(.4, .35)))) * (.16 + .16 * drift);

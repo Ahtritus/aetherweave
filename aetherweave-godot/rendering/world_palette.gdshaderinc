@@ -2,6 +2,7 @@ global uniform vec2 world_palette;
 global uniform vec4 world_drain;
 global uniform vec4 material_chroma;
 global uniform vec4 aether_chroma;
+global uniform bool bright_finish;
 
 float palette_value(vec3 ink) {
 	return dot(ink, vec3(0.2126, 0.7152, 0.0722));

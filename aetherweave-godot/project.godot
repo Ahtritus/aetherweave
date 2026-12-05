@@ -17,6 +17,11 @@ anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 
 [shader_globals]
+bright_finish={
+"type": "bool",
+"value": false
+}
+
 field_surface={
 "type": "sampler2D",
 "value": "res://rendering/empty_surface.tres"

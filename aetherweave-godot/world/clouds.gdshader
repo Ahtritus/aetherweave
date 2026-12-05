@@ -32,5 +32,9 @@ void sky(){
 	float cloud_value=.79+.11*smoothstep(.43,.75,h)+.025*lining;
 	vec3 clear_sky=palette_paint(blue_value,mix(haze_colour,palette_swatch,height),1.15);
 	vec3 cloud=palette_paint(cloud_value,cloud_colour,.73);
+	if (bright_finish) {
+		clear_sky = palette_layer(mix(haze_colour, palette_swatch, height), vec2(0.0), 1.0);
+		cloud = palette_layer(cloud_colour * (0.86 + 0.13 * mass), vec2(0.0), 1.0);
+	}
 	COLOR=mix(clear_sky,cloud,mass*smoothstep(-.08,.20,EYEDIR.y));
 }

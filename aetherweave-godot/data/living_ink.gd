@@ -43,7 +43,7 @@ const MATERIALS := {
 const FULL_COLOUR_OVERRIDES := {
 	&"meadow": Color("#468B45"),
 	&"grass": Color("#72B94F"),
-	&"sunlit_grass": Color("#A7D16C"),
+	&"sunlit_grass": Color("#A3C96C"),
 	&"grass_shadows": Color("#285B40"),
 	&"canopy_shadows": Color("#173D35"),
 	&"canopy": Color("#28634A"),
@@ -52,7 +52,7 @@ const FULL_COLOUR_OVERRIDES := {
 	&"leaf_highlights": Color("#A8D68A"),
 	&"bark": Color("#594637"),
 	&"soil": Color("#897358"),
-	&"dirt_path": Color("#CEB68A"),
+	&"dirt_path": Color("#C9B7A3"),
 	&"dry_ground": Color("#B3A082"),
 	&"moss": Color("#54824B"),
 	&"stone": Color("#777974"),
@@ -62,9 +62,14 @@ const FULL_COLOUR_OVERRIDES := {
 	&"water_surface": Color("#51A4B3"),
 	&"water_ripples": Color("#8CCDD1"),
 	&"water_highlights": Color("#D5EEE6"),
-	&"sky": Color("#8FC4DB"),
-	&"distant_mountains": Color("#6F8EAA"),
-	&"atmospheric_haze": Color("#C4DFE8"),
+	&"sky": Color("#51ACE9"),
+	&"clouds": Color("#F9F0DF"),
+	&"distant_mountains": Color("#6E91C3"),
+	&"atmospheric_haze": Color("#B9DFEF"),
+	&"cool_shadows": Color("#6079B7"),
+	&"sunlight": Color("#FFE1A9"),
+	&"character_cloak": Color("#364A8A"),
+	&"character_tunic": Color("#6C94BA"),
 	&"cottage_plaster": Color("#E3D6BD"),
 	&"timber": Color("#69503A"),
 	&"roof": Color("#785047"),
@@ -84,7 +89,11 @@ static func material(role: StringName, overrides: Dictionary = {}) -> Color:
 	return overrides.get(role, MATERIALS.get(role, Color.GRAY))
 
 static func magic(essence: StringName) -> Color:
-	return MAGIC.get(&"fire" if essence == &"heat" else essence, MAGIC[&"free_aether"])
+	if essence == &"heat":
+		essence = &"fire"
+	elif essence == &"cold":
+		essence = &"ice"
+	return MAGIC.get(essence, MAGIC[&"free_aether"])
 
 static func activity_material(colour: Color, activity := 3) -> ShaderMaterial:
 	var ink := ShaderMaterial.new()

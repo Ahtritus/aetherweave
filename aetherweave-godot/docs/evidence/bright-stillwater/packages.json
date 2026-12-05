@@ -1,0 +1,12 @@
+{
+  "windows": {
+    "pack_sha256": "9b5e780387960547f9a00a0d36959e2726bad9f1ebf56ca0bd76c93486b03ce5",
+    "zip_bytes": 43069366,
+    "zip_sha256": "91a1081c3e4de2ad07b9dcd4cfd59295a2da778021fcab6918f0b31a0430958a"
+  },
+  "web": {
+    "pack_sha256": "9b5e780387960547f9a00a0d36959e2726bad9f1ebf56ca0bd76c93486b03ce5",
+    "zip_bytes": 15249901,
+    "zip_sha256": "ce452d4a5eb358ec04b1fbe4e72bbf6a62ee4c29a40c7e779a9119fad4d62d8b"
+  }
+}

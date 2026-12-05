@@ -54,6 +54,6 @@ void fragment() {
 void light() {
 	float incidence = crown ? dot(NORMAL, LIGHT) : abs(dot(NORMAL, LIGHT));
 	float glow = .34 + .66 * smoothstep(-.19, .80, incidence);
-	float transmitted = spray_leaf * smoothstep(.07, .9, -incidence) * .08;
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * (glow * .36 + transmitted);
+	float transmitted = spray_leaf * smoothstep(.07, .9, -incidence) * (bright_finish ? .20 : .08);
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * (glow * (bright_finish ? .53 : .36) + transmitted);
 }

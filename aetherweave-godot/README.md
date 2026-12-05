@@ -8,6 +8,8 @@ Aetherweave is a third-person, classless fantasy action RPG about discovering th
 
 ## Play the latest checkpoints
 
+**Bright Stillwater art review.** The normal launch opens in Full Colour at 100%. **F2** selects blue-green daylight, **F3** amber woodland, and **F4** indigo twilight. Press **P** to compare Living Ink. **F1** compares character rigs. [Windows](builds/bright-stillwater/Stillwater-Full-Colour-Windows.zip) · [Web](builds/bright-stillwater/Stillwater-Full-Colour-Web.zip) · [Matched views and verification](docs/evidence/bright-stillwater/README.md)
+
 **Playable skinned Weaver.** Press **F1** in Stillwater or Weavers' Field to compare the Blender rig and the procedural Weaver. The selected rig uses the same movement and field systems. [Windows](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Windows.zip) · [Web](builds/skinned-weaver-playable/Stillwater-Skinned-Weaver-Web.zip) · [Review](docs/evidence/skinned-weaver-playable/README.md)
 
 **Living Ink environment.** Stillwater opens at 60% with layered Blender oak crowns, a sloped pond bank, shallow water, native cast shadows and shared grass, pines, reeds and river stones. **F2–F5** control atmosphere, **F7** compares the two oak treatments, **P** opens the palette and **F6** switches scenes. [Windows](builds/living-ink-environment/Stillwater-Living-Ink-Environment-Windows.zip) · [Web](builds/living-ink-environment/Stillwater-Living-Ink-Environment-Web.zip) · [Comparisons and verification](docs/evidence/living-ink-environment/README.md) · [Asset library](assets/library/README.md)

@@ -20,7 +20,13 @@ func run() -> void:
 		quit(1)
 		return
 	var palette = game.palette
-	check(palette.preset == 1 and is_equal_approx(palette.saturation, 0.60), "Living Ink launch value")
+	check(palette.preset == 2 and is_equal_approx(palette.saturation, 1.0), "Full Colour launch value")
+	var grass: Color = game.clearing._grass_ink.get_shader_parameter(&"palette_swatch")
+	game.set_atmosphere(2, true)
+	check(game.clearing._grass_ink.get_shader_parameter(&"palette_swatch") != grass and
+		is_equal_approx(palette.saturation, 1.0), "Twilight changes pigments independently of saturation")
+	game.set_atmosphere(0, true)
+	check(game.clearing._grass_ink.get_shader_parameter(&"palette_swatch") == grass, "Daylight restores its pigments")
 	var characters: float = palette.channel_saturation(&"characters")
 	palette.set_channel_saturation(&"vegetation", 0.22)
 	check(is_equal_approx(palette.channel_saturation(&"vegetation"), 0.22) and

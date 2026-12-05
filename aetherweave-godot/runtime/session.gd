@@ -18,6 +18,7 @@ const FIELD_DENS := [Vector3(-3.5, 0.05, -9.0), Vector3(4.0, 0.05, -12.0)]
 const RIVAL_SPAWN := Vector3(0, 0.05, -13.5)
 @export var showcase := false
 @export var environment_candidate := false
+@export var bright_art := true
 var player = Traveller.instantiate()
 var enemy = Beast.instantiate()
 var field := Field.new()
@@ -52,6 +53,11 @@ func _ready() -> void:
 	clearing = preload("res://world/showcase_field.gd").new() if showcase else World.new()
 	clearing.environment_candidate = environment_candidate and not showcase
 	add_child(clearing)
+	palette.bright_art = bright_art
+	if showcase and bright_art:
+		palette.set_scene_swatches({&"sky": Color("#6C9EE0"), &"atmospheric_haze": Color("#ABC8EB"),
+			&"cool_shadows": Color("#526FC2"), &"sunlight": Color("#FFDBA3"), &"grass": Color("#559B66"),
+			&"meadow": Color("#4A815D"), &"distant_mountains": Color("#5D78AF")})
 	palette.look_changed.connect(func(look: Vector4): clearing.set_palette_lighting(look, look.x))
 	palette.swatches_changed.connect(clearing.set_region_swatches)
 	add_child(palette)

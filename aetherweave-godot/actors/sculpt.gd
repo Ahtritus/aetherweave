@@ -105,8 +105,22 @@ static func _section_value(sections: Array, index: int, channel: int, t: float) 
 	return clampf(value, minf(values[1], values[2]), maxf(values[1], values[2]))
 
 
-static func sweep(parent: Node3D, material: Material, sections: Array, width_guide := Vector3.RIGHT, sides := 10) -> MeshInstance3D:
+static func sweep(parent: Node3D, material: Material, sections: Array, width_guide := Vector3.RIGHT, sides := 10,
+		segments_per_span := 1) -> MeshInstance3D:
 	# Each section contains its center, half-width and half-depth.
+	if segments_per_span > 1:
+		var curved: Array = []
+		for i in sections.size() - 1:
+			var from: Vector3 = sections[i][0]
+			var to: Vector3 = sections[i + 1][0]
+			var previous: Vector3 = sections[maxi(0, i - 1)][0]
+			var following: Vector3 = sections[mini(sections.size() - 1, i + 2)][0]
+			for step in segments_per_span:
+				var t := float(step) / segments_per_span
+				curved.append([from.cubic_interpolate(to, previous, following, t),
+					_section_value(sections, i, 1, t), _section_value(sections, i, 2, t)])
+		curved.append(sections.back())
+		sections = curved
 	return grid(parent, material, sections.size(), sides, func(row: int, col: int) -> Vector3:
 		var section: Array = sections[row]
 		var center: Vector3 = section[0]

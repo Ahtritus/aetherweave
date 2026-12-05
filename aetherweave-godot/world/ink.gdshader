@@ -48,8 +48,9 @@ void fragment(){
 	float timber=ink_noise(vec2(uv.x*26.0+sin(uv.y*2.4)*1.8,uv.y*2.6));
 	float grainline=nib(uv.x*17.3+timber*1.25+sin(uv.y*1.4)*.45,.085);
 	float pigment=clamp(tone*COLOR.r,.016,.97);
-	pigment=pow(pigment,1.50)*(.80+.22*wash);
-	pigment*=1.0-brush_strength*(.73*strokes+.28*stipple+.85*bark*grainline);
+	pigment=pow(pigment,bright_finish ? 1.10 : 1.50)*(.80+.22*wash);
+	float marks_strength = bright_finish ? 0.29 : 1.0;
+	pigment*=1.0-marks_strength*brush_strength*(.73*strokes+.28*stipple+.85*bark*grainline);
 	float penumbra=smoothstep(.48,.88,shade);
 	float sunwash=(1.0-penumbra)*smoothstep(.08,.82,sun)*smoothstep(.64,1.0,wash);
 	float chroma_depth=1.0;
@@ -82,5 +83,8 @@ void fragment(){
 void light(){
 	float facing_light=dot(NORMAL,LIGHT);
 	float band=.21+.44*smoothstep(-.03,.21,facing_light)+.31*smoothstep(.43,.70,facing_light);
+	if (bright_finish) {
+		band = .16 + .67 * smoothstep(-.10, .37, facing_light) + .16 * smoothstep(.52,.89,facing_light);
+	}
 	DIFFUSE_LIGHT+=LIGHT_COLOR*band*ATTENUATION*.58;
 }

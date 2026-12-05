@@ -145,7 +145,7 @@ static func _make_hair(head: Node3D, scalp: Material, hair: Material, light: Mat
 			[Vector3(a * 0.126 + skew * 0.36, 0.137 - a * a * 0.017, -0.123 + a * a * 0.042), 0.023, 0.012],
 			[Vector3(a * 0.136 + skew, reach + 0.045, -0.133 + a * a * 0.051), 0.015, 0.009],
 			[Vector3(a * 0.138 + skew * 1.16, reach, -0.126 + a * a * 0.047), 0.001, 0.001],
-		], Vector3.RIGHT, 12)
+		], Vector3.RIGHT, 12, 2)
 	for i in range(15):
 		var a := lerpf(0.86, TAU - 0.86, float(i) / 14.0)
 		var radial := Vector3(sin(a), 0.0, -cos(a))
@@ -158,7 +158,7 @@ static func _make_hair(head: Node3D, scalp: Material, hair: Material, light: Mat
 			[radial * 0.148 + Vector3(0.0, 0.063, 0.03), 0.021, 0.009],
 			[radial * 0.141 + Vector3(0.0, 0.002, 0.03), 0.016, 0.008],
 			[radial * 0.104 + edge * 0.024 + Vector3(0.0, tip, 0.03), 0.001, 0.001],
-		], edge, 8)
+		], edge, 8, 2)
 
 
 static func _make_beard(head: Node3D, hair: Material, light: Material) -> void:

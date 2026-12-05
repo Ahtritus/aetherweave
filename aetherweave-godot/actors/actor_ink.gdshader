@@ -32,7 +32,7 @@ void fragment() {
 		float guard_hair = hatch_line(strand, .091) * (.60 + .40 * sin(point.z * 67.0 + point.y * 48.0));
 		ink += (guard_hair * .21 + .065 * wash) * smoothstep(.42, .93, COLOR.a);
 	}
-	ALBEDO = palette_layer(COLOR.rgb, world_site, aether_chroma.x) * (1.0 - ink);
+	ALBEDO = palette_layer(COLOR.rgb, world_site, aether_chroma.x) * (1.0 - ink * (bright_finish ? 0.34 : 1.0));
 	ALBEDO *= 1.0 - .24 * body_exposure.x - .19 * body_exposure.y;
 	// Keep the eyes, nose bridge and cheek planes legible in the oak's deep shade.
 	float plane=dot(normalize(NORMAL),normalize(vec3(-.37,.66,.66)));
@@ -40,4 +40,13 @@ void fragment() {
 	float ember = pow(.5 + .5 * sin(point.x * 76.0 + TIME * 8.0) * cos(point.y * 81.0 - TIME * 14.0), 13.0);
 	EMISSION=ALBEDO*face_fill + aether_tint(vec3(.95, .23, .065), aether_chroma.w) * body_exposure.y * ember;
 	ROUGHNESS = .96 - .51 * body_exposure.x;
+}
+
+void light() {
+	if (bright_finish) {
+		float contour = smoothstep(-0.16, 0.38, dot(normalize(NORMAL), LIGHT));
+		DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * (0.11 + 0.52 * contour);
+	} else {
+		DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * max(0.0, dot(normalize(NORMAL), LIGHT)) / PI;
+	}
 }

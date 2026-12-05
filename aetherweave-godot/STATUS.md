@@ -1,4 +1,6 @@
-# Stillwater · Living Ink environment · 6 December 2026
+# Stillwater · Full Colour art review · 6 December 2026
+
+The current art review opens in Full Colour at 100%, with distinct daylight, woodland and twilight swatches. Reduced hatching, softer surface transitions, directional shadow colour and curved hair sweeps address the previous flat illustration look. Living Ink remains selectable. [Bright Stillwater evidence](docs/evidence/bright-stillwater/README.md)
 
 The playable skinned Weaver review build adds **F1** for the deforming Blender rig in the normal game. The appearance uses in-place motion and the shared Living Ink pigment controls. The existing staff follows its hand socket and supplies the field's grip and crown. There is a first pass on elemental particles and coloured native spell lighting. [Builds and matched native views](docs/evidence/skinned-weaver-playable/README.md)
 

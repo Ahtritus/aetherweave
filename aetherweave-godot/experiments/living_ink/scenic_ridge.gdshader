@@ -23,5 +23,11 @@ void fragment() {
 	float base_haze = 1.0 - smoothstep(1.0, 15.0, site.y);
 	vec3 stone = palette_swatch * (0.71 + 0.27 * lit + 0.12 * strata);
 	vec3 shade = mix(stone, haze_colour, clamp(0.34 + distance_wash + 0.14 * base_haze, 0.0, 0.9));
+	if (bright_finish) {
+		float summit = smoothstep(14.0, 34.0, site.y + 4.0 * (strata - 0.5));
+		vec3 face = mix(palette_swatch * .61, palette_swatch * 1.12, lit);
+		vec3 peak = mix(face, haze_colour * (0.79 + 0.24 * lit), summit * 0.72);
+		shade = mix(peak, haze_colour, clamp(.16 + 0.72 * distance_wash + .26 * base_haze, 0.0, .84));
+	}
 	ALBEDO = palette_pigment(shade, site.xz);
 }

@@ -57,5 +57,6 @@ void fragment() {
 
 void light() {
 	float incidence = ground ? 1.0 : mix(.53, 1.0, abs(dot(NORMAL, LIGHT)));
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * incidence * .36;
+	float key = bright_finish ? .54 : .36;
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * incidence * key;
 }

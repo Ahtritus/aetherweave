@@ -1,0 +1,18 @@
+{
+  "previous daylight": {
+    "mean_rgb_spread": 8.9,
+    "mean_luminance": 119.1
+  },
+  "full colour daylight": {
+    "mean_rgb_spread": 50.3,
+    "mean_luminance": 151.0
+  },
+  "amber woodland": {
+    "mean_rgb_spread": 53.4,
+    "mean_luminance": 154.6
+  },
+  "indigo twilight": {
+    "mean_rgb_spread": 56.4,
+    "mean_luminance": 125.5
+  }
+}

@@ -1,12 +1,16 @@
 # Aetherweave Living Ink
 
+## Full Colour art review
+
+The current review opens at 100%. The mountain meadow reference guides blue-green daylight and pale ridges. The autumn forest guides warm canopy light against coloured shade. The cavern sheets guide teal and indigo depth and light framed by dark silhouettes. Keep the colour differences in the scenery, light and materials so they read in motion. Full Colour softens surface hatching and uses a lighter outline treatment. The older 60% Living Ink palette is available through P for comparison. [Reference board](LIVING-INK-REFERENCE-BOARD.md) · [Matched review plates](evidence/bright-stillwater/README.md)
+
 ## Aether is Colour
 
 Stillwater is an ink illustration in 3D. Bound Aether leaves stone and timber close to charcoal. Circulating Aether gives leaves, grass and skin restrained pigments. Free Aether shows through violet traces on the pond. Channelled Aether brightens the Weaver's staff crown during casting, and active spells carry the most vivid colour. This is visual direction for the established lore.
 
 The supplied woodland reel guides density, wind, terrain composition and distance. Team Cherry's areas guide distinct colour fields and coloured shade. Vector illustration guides silhouette economy and the separation of large values. [Hollow Knight reference](https://www.hollowknight.com/) · [Silksong reference](https://hollowknightsilksong.com/)
 
-Living Ink launches at 60%. Atmospheric Colour strengthens distance and natural pigments. Full Colour offers the richer Living Painted World swatches. Pure Ink keeps the ordinary scene monochrome, with active spells in colour. A region depleted of Aether can drain all channels, including spell colour. The inspector keeps the world saturation slider and offers independent pigment controls for inert matter, architecture, terrain, vegetation, characters, latent Aether, enchanted equipment and active magic. [Matched renders](evidence/aether-is-colour/README.md)
+Living Ink is the 60% comparison preset in the current build. Atmospheric Colour strengthens distance and natural pigments. Full Colour uses the brighter scene swatches and shading described above. Pure Ink keeps the ordinary scene monochrome, with active spells in colour. A region depleted of Aether can drain all channels, including spell colour. The inspector keeps the world saturation slider and offers independent pigment controls for inert matter, architecture, terrain, vegetation, characters, latent Aether, enchanted equipment and active magic. [Earlier matched renders](evidence/aether-is-colour/README.md)
 
 The Living Ink swatches start with charcoal `#454B4D`, stone `#77766D`, earth `#A39B88`, trail `#C1B7A1`, parchment `#E1DDCF`, forest `#465D52`, grass `#657B68` and leaf highlight `#B0B9A3`. Water runs from `#344B58` through `#56717E` and `#718C96`. Sky and haze use `#B8C7CB` and `#DCE2E1`. The channel strengths are tuned controls layered over these swatches.
 

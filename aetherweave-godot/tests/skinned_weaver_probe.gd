@@ -48,12 +48,23 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(args[0].get_base_dir().path_join("twilight-skinned.png"))
 		game.set_atmosphere(0, true)
+		if "--portraits" in args:
+			var camera := Camera3D.new()
+			game.add_child(camera)
+			var origin: Vector3 = player.global_position
+			camera.position = origin + Vector3(-0.48, 1.70, -1.38)
+			camera.look_at(origin + Vector3(0, 1.54, 0))
+			camera.fov = 32.0
+			camera.make_current()
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(args[0].get_base_dir().path_join("portrait-skinned.png"))
 	if player.toggle_skinned_appearance() or not player._rig.visible:
 		_fail("The comparison toggle did not restore the procedural Weaver")
 		return
 	if not args.is_empty():
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(args[0].get_base_dir().path_join("stillwater-procedural.png"))
+		var filename := "portrait-procedural.png" if "--portraits" in args else "stillwater-procedural.png"
+		root.get_texture().get_image().save_png(args[0].get_base_dir().path_join(filename))
 	print("SKINNED_WEAVER_PLAYABLE_OK ", grip, " ", crown)
 	quit()
 
