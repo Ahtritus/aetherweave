@@ -11,3 +11,9 @@ The skinned cloth and opaque surfaces use the existing Living Ink pigment and lo
 Formation has fewer intersecting lines at ordinary intensity. Particles rise with heat, fall with water and ice, and keep their direction with Force. Native spell lights carry the essence tint. Browser Compatibility uses existing coloured geometry, particles and mist.
 
 The rig uses clip transitions with AnimationPlayer. Foot placement, staff alignment during rapid turns, casting blends for sustained workings, and the character's costume silhouette remain candidates for art and feel review. The movement controller and AI still require their own play review before accepting G01-D. [G01-C](../../goals/GOAL-01C.md) · [G01-D](../../goals/GOAL-01D.md)
+
+## Matched frame timing
+
+At 1280 × 720, separate capture-free Windows source runs on GTX 1650 measured 33.36 ms median and 35.07 ms p95 with the procedural rig, and 33.30 ms median and 35.48 ms p95 with the skinned rig. The engine estimated 50.4 MB and 72.6 MB of video allocations, respectively. [Procedural log](native-procedural.log) · [Skinned log](native-skinned.log)
+
+One sequential cold Chrome pass per appearance on Vega 8 measured 20.1 moving callbacks/s with the procedural rig and 11.0 with the skinned rig. The medians were 49.9 and 83.3 ms, and the p95 values were 83.3 and 116.9 ms. The same Web pack and movement route were used. F1 activation preceded the skinned motion sample. The run establishes a pacing regression for this sample and leaves its CPU and GPU contributions unresolved. [Procedural timing](timing-procedural/web-study.json) · [Skinned timing](timing-skinned/web-study.json)

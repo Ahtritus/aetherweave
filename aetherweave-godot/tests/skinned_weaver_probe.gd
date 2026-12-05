@@ -9,6 +9,16 @@ func _run() -> void:
 	await scene_changed
 	var game = current_scene
 	var player = game.player
+	var args := OS.get_cmdline_user_args()
+	if "--skin-benchmark" in args:
+		if "--procedural" not in args and not player.toggle_skinned_appearance():
+			_fail("The native benchmark could not activate the skin")
+			return
+		game.bench.start(game)
+		while game.bench.running:
+			await process_frame
+		quit()
+		return
 	if not player.toggle_skinned_appearance():
 		_fail("The normal Stillwater scene could not activate the Blender rig")
 		return
@@ -25,7 +35,6 @@ func _run() -> void:
 	if player._skinned.current != &"CastRelease":
 		_fail("Casting did not drive the skinned clip: %s" % player._skinned.current)
 		return
-	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png(args[0]) != OK:
