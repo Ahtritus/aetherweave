@@ -1,0 +1,62 @@
+[
+  {
+    "path": "compiler.js",
+    "expected": "2a51941362a9b697b4de5fbe61b9abc6c876a71add9cfaed3eefa300fcde56ec",
+    "actual": "2a51941362a9b697b4de5fbe61b9abc6c876a71add9cfaed3eefa300fcde56ec",
+    "match": true
+  },
+  {
+    "path": "engine.js",
+    "expected": "7d0d631c7c0c1206e09eaf002e5f2353cb90341d9cd8ff7da56f25aeb8161f8c",
+    "actual": "7d0d631c7c0c1206e09eaf002e5f2353cb90341d9cd8ff7da56f25aeb8161f8c",
+    "match": true
+  },
+  {
+    "path": "field.js",
+    "expected": "5cd97e81094fcef2560b2c6811f212ea8f2711ca952c68eeef85c176b02b1f47",
+    "actual": "5cd97e81094fcef2560b2c6811f212ea8f2711ca952c68eeef85c176b02b1f47",
+    "match": true
+  },
+  {
+    "path": "village/live-magic.mjs",
+    "expected": "8e885450e1f2449ffe88598c3d54c3a649d9ffbb744af93b911f7c359e8c7223",
+    "actual": "8e885450e1f2449ffe88598c3d54c3a649d9ffbb744af93b911f7c359e8c7223",
+    "match": true
+  },
+  {
+    "path": "village/adventure.mjs",
+    "expected": "addad959c06279101f17ecfb0d0b0f172ff6b0da5816b32dea9d12470f93a874",
+    "actual": "addad959c06279101f17ecfb0d0b0f172ff6b0da5816b32dea9d12470f93a874",
+    "match": true
+  },
+  {
+    "path": "village/aethari.test.mjs",
+    "expected": "10b1f2c8b29de92550914aa017cb2b22cb50149c6944ed1213d2a40a29e48385",
+    "actual": "10b1f2c8b29de92550914aa017cb2b22cb50149c6944ed1213d2a40a29e48385",
+    "match": true
+  },
+  {
+    "path": "village/magnitude.test.mjs",
+    "expected": "96b0d8d32086ff2feded8eab9c535aa475912f905ae201d3394f8ab701afe13c",
+    "actual": "96b0d8d32086ff2feded8eab9c535aa475912f905ae201d3394f8ab701afe13c",
+    "match": true
+  },
+  {
+    "path": "village/m04-casting.test.mjs",
+    "expected": "64ceca7bf684a18d7cafa297012b11d202b76c748800fb555f0279168764b92d",
+    "actual": "64ceca7bf684a18d7cafa297012b11d202b76c748800fb555f0279168764b92d",
+    "match": true
+  },
+  {
+    "path": "village/ring.test.mjs",
+    "expected": "04158b4b4a8dd2a2138f99db5a5d408264f49fc2180fc29837f9c5a4d4ce8598",
+    "actual": "04158b4b4a8dd2a2138f99db5a5d408264f49fc2180fc29837f9c5a4d4ce8598",
+    "match": true
+  },
+  {
+    "path": "village/book-jobs.test.mjs",
+    "expected": "d022fbfdf0838d811cfea896d81daf05fd5ee87a6b5d21a9e48b70bd61391d7c",
+    "actual": "d022fbfdf0838d811cfea896d81daf05fd5ee87a6b5d21a9e48b70bd61391d7c",
+    "match": true
+  }
+]

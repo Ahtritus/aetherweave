@@ -1,0 +1,46 @@
+{
+  "file": "river_stone.glb",
+  "source": "https://quaternius.itch.io/stylized-nature-megakit",
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9",
+  "originals": {
+    "Rock_Medium_1.fbx": "428d46fcd894115070ba323212e443249bb98d6a21fa3be933891124d0480787",
+    "Rock_Medium_2.fbx": "178576f884fdcc3a5c3cd824dbdceb54c8b96c791d06a69045d6553bf65cc526"
+  },
+  "sha256": "2416eb69ffa6b3459712ed29607db61a2f82d121f9af9ebf504e7028cf95a229",
+  "texture_bytes": 0,
+  "models": {
+    "RiverStoneRound": {
+      "triangles": 612,
+      "bounds_metres": [
+        [
+          -0.8970795273780823,
+          0.0024292480666190386,
+          -0.829720675945282
+        ],
+        [
+          0.8885056972503662,
+          1.2654244899749756,
+          0.8278902769088745
+        ]
+      ]
+    },
+    "RiverStoneSplit": {
+      "triangles": 612,
+      "bounds_metres": [
+        [
+          -0.895721971988678,
+          0.0008177929557859898,
+          -0.7281888723373413
+        ],
+        [
+          0.8992292284965515,
+          1.1185024976730347,
+          0.7315829396247864
+        ]
+      ]
+    }
+  }
+}

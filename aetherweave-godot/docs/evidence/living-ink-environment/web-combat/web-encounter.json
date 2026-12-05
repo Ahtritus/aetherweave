@@ -1,0 +1,585 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "B80AC1A02B131F3BA092027B209F544A6EA958E021EB9C1878769BD6D005C635",
+  "movement": {
+    "captured": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    "approached": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        624.471618652344,
+        407.879211425781
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        0,
+        0.000106768682599068,
+        0.893067300319672
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    "dodged": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873064517975,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        274.833801269531,
+        469.079681396484
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    }
+  },
+  "trace": [
+    {
+      "aim": [
+        -0.102430641651154,
+        -0.242853239178658,
+        -0.964639961719513
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        499.470031738281,
+        530.816284179688
+      ],
+      "equipped": "Firebolt",
+      "health": 88,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 57.48,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.230399787425995,
+        -0.435154050588608,
+        -0.870377421379089
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        514.490051269531,
+        532.955688476562
+      ],
+      "equipped": "Firebolt",
+      "health": 80,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 54.96,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.245168998837471,
+        -0.685437500476837,
+        -0.685614764690399
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 32.7764090782676,
+      "enemy_screen": [
+        516.105529785156,
+        468.250213623047
+      ],
+      "equipped": "Firebolt",
+      "health": 80,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 52.44,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.199565455317497,
+        -0.849619507789612,
+        -0.488180637359619
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 31.9886719213692,
+      "enemy_screen": [
+        518.893859863281,
+        417.762664794922
+      ],
+      "equipped": "Firebolt",
+      "health": 72,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 49.92,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.200490161776543,
+        -0.89626544713974,
+        -0.39561602473259
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 31.9886719213692,
+      "enemy_screen": [
+        530.870300292969,
+        407.780212402344
+      ],
+      "equipped": "Firebolt",
+      "health": 64,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 49.92,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.251857280731201,
+        -0.89626544713974,
+        -0.365070164203644
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 31.9886719213692,
+      "enemy_screen": [
+        543.417114257812,
+        403.417694091797
+      ],
+      "equipped": "Firebolt",
+      "health": 56,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 47.4,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.293533563613892,
+        -0.89626532793045,
+        -0.332485407590866
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 31.9886719213692,
+      "enemy_screen": [
+        554.817321777344,
+        400.87109375
+      ],
+      "equipped": "Firebolt",
+      "health": 48,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 44.88,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.326883614063263,
+        -0.89626544713974,
+        -0.299758970737457
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 31.9886719213692,
+      "enemy_screen": [
+        565.004760742188,
+        399.667572021484
+      ],
+      "equipped": "Firebolt",
+      "health": 48,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 42.36,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.353308409452438,
+        -0.89626544713974,
+        -0.268107265233994
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 3.28867192136924,
+      "enemy_screen": [
+        574.024108886719,
+        399.399475097656
+      ],
+      "equipped": "Firebolt",
+      "health": 40,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 39.84,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    },
+    {
+      "aim": [
+        -0.374117314815521,
+        -0.89626532793045,
+        -0.238211497664452
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 0,
+      "enemy_screen": [
+        581.941772460938,
+        399.830657958984
+      ],
+      "equipped": "Firebolt",
+      "health": 32,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.44516277313232,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 37.32,
+      "rings": 0,
+      "rival_active": false,
+      "showcase": false,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6280,
+          "batches": 36,
+          "density_enabled": 6280
+        },
+        "ground_cover": {
+          "allocated": 16632,
+          "batches": 192,
+          "density_enabled": 16632
+        }
+      },
+      "walls": 0,
+      "world_saturation": 60
+    }
+  ],
+  "retried": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955322265625,
+      367.191070556641
+    ],
+    "equipped": "Ember Crown",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.00068359449505806,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": false,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6280,
+        "batches": 36,
+        "density_enabled": 6280
+      },
+      "ground_cover": {
+        "allocated": 16632,
+        "batches": 192,
+        "density_enabled": 16632
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "errors": []
+}

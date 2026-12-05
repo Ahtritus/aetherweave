@@ -1,0 +1,25 @@
+{
+  "Windows": {
+    "archive": "Weavers-Field-Windows.zip",
+    "sha256": "5fe859fd12dd60634e3bd68a93af6f85f5d5a3314891f74119a1cb0b7fe9d3a2",
+    "entries": [
+      "Aetherweave.exe",
+      "Aetherweave.pck"
+    ]
+  },
+  "Web": {
+    "archive": "Weavers-Field-Web.zip",
+    "sha256": "297321e24ec789fb64f94013bf1175b5bb67e73d021cc2784a760c8f456f5803",
+    "entries": [
+      "index.apple-touch-icon.png",
+      "index.audio.position.worklet.js",
+      "index.audio.worklet.js",
+      "index.html",
+      "index.icon.png",
+      "index.js",
+      "index.pck",
+      "index.png",
+      "index.wasm"
+    ]
+  }
+}

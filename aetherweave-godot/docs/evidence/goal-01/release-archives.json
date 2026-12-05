@@ -1,0 +1,71 @@
+[
+  {
+    "archive": "builds\\goal-01\\Stillwater-Windows.zip",
+    "bytes": 37639801,
+    "sha256": "9A90E705ACC194C4AA148E962B8BEAA259F4E8D8DC4DEE117E3E06D55E00E8E3",
+    "members": [
+      {
+        "path": "Aetherweave.exe",
+        "bytes": 104659456,
+        "sha256": "91724F15024A3A545E28CCD83134403D31CE2323A38E51C95E4DFA282F732AB6"
+      },
+      {
+        "path": "Aetherweave.pck",
+        "bytes": 445212,
+        "sha256": "F66E1FA19548DA901B927E99346B450BE8A1B0BBC745BA525CDCE945AD68AE5A"
+      }
+    ]
+  },
+  {
+    "archive": "builds\\goal-01\\Stillwater-Web.zip",
+    "bytes": 10084862,
+    "sha256": "B4FF9D78B41F91D37D1692CD9FDDF292D9870BD5BB8EE9D4B9A0A174B903834E",
+    "members": [
+      {
+        "path": "index.apple-touch-icon.png",
+        "bytes": 11952,
+        "sha256": "9B374ECBC8558F480421E646F38AAA8A69D5B1D65FF7B48D0735DA214C46773A"
+      },
+      {
+        "path": "index.audio.position.worklet.js",
+        "bytes": 2973,
+        "sha256": "BE33985BC7160D6BF9646F259CD86B259CD67B02CCB297EE5C44F8AC84327BC8"
+      },
+      {
+        "path": "index.audio.worklet.js",
+        "bytes": 7298,
+        "sha256": "5B476A9C9CE642C0EE4256436D1BC31D9C38F868ACA0F9A8E2A57C18D2DEC2A3"
+      },
+      {
+        "path": "index.html",
+        "bytes": 5462,
+        "sha256": "309FE55CEF3C6444A1D4ED02B28D5A7054818B43293A3E6528375B6D2BBEBEFF"
+      },
+      {
+        "path": "index.icon.png",
+        "bytes": 5702,
+        "sha256": "08808DD5397E9A502CB3624944151F87A9705B5B66B5C365C5CA4C6AB51525F5"
+      },
+      {
+        "path": "index.js",
+        "bytes": 315759,
+        "sha256": "E3F56EE40E6F84371053DB06692CFAC15E2C8659547B11C6B2DFA1996DABD981"
+      },
+      {
+        "path": "index.pck",
+        "bytes": 445212,
+        "sha256": "F66E1FA19548DA901B927E99346B450BE8A1B0BBC745BA525CDCE945AD68AE5A"
+      },
+      {
+        "path": "index.png",
+        "bytes": 21443,
+        "sha256": "3CB4495C0B98DFBE4B663CBF2B6836473572339BEB66D902367893162A70BE0E"
+      },
+      {
+        "path": "index.wasm",
+        "bytes": 37700666,
+        "sha256": "26B61CE95247012AB3DCA3FF51E96D1CDBFF44EE91A8C20A83E150AFCA83F1B6"
+      }
+    ]
+  }
+]

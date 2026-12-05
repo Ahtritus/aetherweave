@@ -1,0 +1,13 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+STILLWATER_READY 8525 ms
+SHOWCASE_FILM beasts=[0.0, 0.0] rival=0.0 player=9.2 rival_entered=true
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\sutir\Documents\claude-work\aetherweave\aetherweave-godot\.tools\spell-showcase.avi
+677 frames at 30 FPS (movie length: 00:00:22:17), recorded in 00:01:32 (23% of real-time speed).
+CPU render time: 4.21 seconds (average: 6.22 ms/frame)
+GPU render time: 3.54 seconds (average: 5.23 ms/frame)
+Encoding time: 26.58 seconds (average: 39.26 ms/frame)
+--------------------------------------------------------------------------------

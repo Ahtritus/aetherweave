@@ -1,0 +1,3 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+HUMANOID_IMPORT_OK {"clips":["Airborne","CastAnticipation","CastRelease","CastSustain","Death","Dodge","Hit","Idle","JumpAnticipation","Land","Run","Sprint","Walk"],"cloak_rotation_rad":0.19991497695446,"hand_travel_m":0.7444748878479,"joints":73,"skinned_meshes":12}

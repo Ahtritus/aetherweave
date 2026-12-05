@@ -1,0 +1,25 @@
+{
+  "draws_last_frame": 675.0,
+  "engine_static_bytes": 0.0,
+  "median_ms": 16.996,
+  "p95_ms": 29.669,
+  "p99_ms": 4033.319,
+  "platform": "Windows",
+  "renderer": "NVIDIA GeForce GTX 1650",
+  "samples": 120,
+  "scene_ready_ms": 6565,
+  "vegetation": {
+    "canopy_cover": {
+      "allocated": 6248,
+      "batches": 28,
+      "density_enabled": 6248
+    },
+    "ground_cover": {
+      "allocated": 16496,
+      "batches": 178,
+      "density_enabled": 16496
+    }
+  },
+  "video_bytes_estimated": 49295301.0,
+  "viewport": "(1280.0, 720.0)"
+}

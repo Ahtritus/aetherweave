@@ -1,0 +1,46 @@
+{
+  "file": "bank_grass.glb",
+  "source": "https://quaternius.itch.io/stylized-nature-megakit",
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9",
+  "originals": {
+    "Grass_Common_Short.fbx": "d1d5466c089b41b5a7c9981f5ee2f3b234b0171f39499b3829bfd04cf44da78c",
+    "Grass_Wispy_Tall.fbx": "c92a2ec9c24abc1d96a656508df2c37405569f6ceee7dde73cfc05d858d769a4"
+  },
+  "sha256": "a8e1d08b554e5b3132000e08a31982a8a1ca9536e5752f619258eefd28d18011",
+  "texture_bytes": 0,
+  "models": {
+    "BankGrassBroad": {
+      "triangles": 155,
+      "bounds_metres": [
+        [
+          -0.05985952913761139,
+          0,
+          -0.06907873600721359
+        ],
+        [
+          0.05985952913761139,
+          0.25,
+          0.06907873600721359
+        ]
+      ]
+    },
+    "BankGrassFine": {
+      "triangles": 334,
+      "bounds_metres": [
+        [
+          -0.23502779006958008,
+          0.0025254306383430958,
+          -0.2436964064836502
+        ],
+        [
+          0.22918294370174408,
+          0.5169020295143127,
+          0.23997730016708374
+        ]
+      ]
+    }
+  }
+}

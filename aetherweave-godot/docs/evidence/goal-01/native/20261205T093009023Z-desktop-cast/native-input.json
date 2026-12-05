@@ -1,0 +1,244 @@
+{
+  "pack_sha256": "F66E1FA19548DA901B927E99346B450BE8A1B0BBC745BA525CDCE945AD68AE5A",
+  "driver": "Windows desktop tool native input",
+  "display_mode": "windowed",
+  "requested_size": "1280x720",
+  "checks": {
+    "first_click_captures_without_casting": true,
+    "slot_switch": true,
+    "left_click_casts": true,
+    "backspace_releases": true,
+    "esc_releases_capture": true,
+    "recapture_without_casting": true,
+    "cast_after_recapture": true,
+    "second_backspace_releases": true
+  },
+  "route_limits": "This run verifies pointer capture and spell controls from the spawn point. It does not exercise held movement, lateral dodge, combat, or authored Grimoire persistence.",
+  "observations": [
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "spawn"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "first click"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "equip slot 5"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 51.965,
+      "rings": 1,
+      "step": "left-click cast"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 47.5350000000005,
+      "rings": 0,
+      "step": "Backspace release"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 48.3683333333337,
+      "rings": 0,
+      "step": "Esc release"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "recapture click"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 50.1275000000002,
+      "rings": 1,
+      "step": "second left-click cast"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 49.1333333333337,
+      "rings": 0,
+      "step": "second Backspace release"
+    }
+  ]
+}

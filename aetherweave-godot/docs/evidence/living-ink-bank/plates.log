@@ -1,0 +1,17 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+STILLWATER_READY 117996 ms
+LIVING_INK_STUDY_READY
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16496,"batches":178,"density_enabled":16496}}
+LIVING_INK_PLATE opening-before · draws=533 · primitives=949612
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16539,"batches":187,"density_enabled":16539}}
+LIVING_INK_PLATE opening-after · draws=541 · primitives=996616
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16496,"batches":178,"density_enabled":16496}}
+LIVING_INK_PLATE pond-bank-before · draws=317 · primitives=627864
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16539,"batches":187,"density_enabled":16539}}
+LIVING_INK_PLATE pond-bank-after · draws=326 · primitives=675960
+LIVING_INK_BANK false {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16496,"batches":178,"density_enabled":16496}}
+LIVING_INK_PLATE verge-before · draws=369 · primitives=839871
+LIVING_INK_BANK true {"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16539,"batches":187,"density_enabled":16539}}
+LIVING_INK_PLATE verge-after · draws=378 · primitives=887967

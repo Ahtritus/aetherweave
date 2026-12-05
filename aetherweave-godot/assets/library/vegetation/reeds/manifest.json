@@ -1,0 +1,40 @@
+{
+  "file": "shoreline_reeds.glb",
+  "seed": 718171,
+  "blender": "5.3.0",
+  "species": {
+    "MarshReed": {
+      "triangles": 120,
+      "bounds_metres": [
+        [
+          -0.40961605310440063,
+          0,
+          -0.22747068107128143
+        ],
+        [
+          0.20402762293815613,
+          0.742394745349884,
+          0.404668390750885
+        ]
+      ]
+    },
+    "ShoreSedge": {
+      "triangles": 96,
+      "bounds_metres": [
+        [
+          -0.24609431624412537,
+          0,
+          -0.22196906805038452
+        ],
+        [
+          0.19161993265151978,
+          0.5206193923950195,
+          0.24160990118980408
+        ]
+      ]
+    }
+  },
+  "materials": "Shared Godot meadow ink. No GLB textures or material dependencies.",
+  "provenance": "Aetherweave original",
+  "sha256": "c7a2011cb1b3256452bc36843c3487e2e8d1ab8f1b9301827544859412bed608"
+}

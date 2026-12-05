@@ -1,0 +1,13 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+STILLWATER_READY 77111 ms
+MOTION_STUDY_READY player=85.478932054784 rival_shots=2
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\sutir\Documents\claude-work\aetherweave\aetherweave-godot\.tools\character-motion.avi
+315 frames at 30 FPS (movie length: 00:00:10:15), recorded in 00:01:55 (8% of real-time speed).
+CPU render time: 4.44 seconds (average: 14.11 ms/frame)
+GPU render time: 5.00 seconds (average: 15.86 ms/frame)
+Encoding time: 10.87 seconds (average: 34.51 ms/frame)
+--------------------------------------------------------------------------------

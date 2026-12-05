@@ -1,0 +1,44 @@
+{
+  "file": "stillwater_oak.glb",
+  "seed": 71921,
+  "blender": "5.3.0",
+  "bytes": 41196,
+  "pivot": "Branch clump center at local origin",
+  "meshes": {
+    "OakCrownMid": {
+      "triangles": 156,
+      "vertices": 195,
+      "bounds_metres": [
+        [
+          -1.1115821599960327,
+          -0.725445032119751,
+          -0.9619112014770508
+        ],
+        [
+          1.076180100440979,
+          1.0304604768753052,
+          0.8919876217842102
+        ]
+      ]
+    },
+    "OakCrownNear": {
+      "triangles": 576,
+      "vertices": 672,
+      "bounds_metres": [
+        [
+          -0.9869990348815918,
+          -0.762108564376831,
+          -0.9559590220451355
+        ],
+        [
+          0.990598738193512,
+          1.0067837238311768,
+          0.9370715618133545
+        ]
+      ]
+    }
+  },
+  "sha256": "10f94fcb3ecf2247a892bc73a07c136d8cc5a99a0965259b7e7dffd6187d5252",
+  "provenance": "Aetherweave original",
+  "source": "asset_pipeline/build_tree_family.py"
+}

@@ -1,0 +1,246 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "F66E1FA19548DA901B927E99346B450BE8A1B0BBC745BA525CDCE945AD68AE5A",
+  "loadMs": 24297,
+  "captured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "released": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "recaptured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "moved": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      602.9794921875,
+      391.223663330078
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      1.99710428714752
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "cast": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      625.206848144531,
+      436.443389892578
+    ],
+    "equipped": "Ember Crown",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      1.99604427814484
+    ],
+    "reserve": 51.79,
+    "rings": 1
+  },
+  "ringReleased": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 39.1519999750544,
+    "enemy_screen": [
+      583.44140625,
+      501.106323242188
+    ],
+    "equipped": "Ember Crown",
+    "health": 76,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      1.99604427814484
+    ],
+    "reserve": 49.0275000000003,
+    "rings": 0
+  },
+  "authored": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 39.1519999750544,
+    "enemy_screen": [
+      583.44140625,
+      501.106323242188
+    ],
+    "equipped": "Rain needle",
+    "health": 64,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      1.99604427814484
+    ],
+    "reserve": 50.7275000000002,
+    "rings": 0
+  },
+  "authoredCast": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 7.95199997505443,
+    "enemy_screen": [
+      607.336730957031,
+      446.816467285156
+    ],
+    "equipped": "Rain needle",
+    "health": 52,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      1.99604427814484
+    ],
+    "reserve": 48.4208333333334,
+    "rings": 0
+  },
+  "restored": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Rain needle",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "errors": [],
+  "messages": [
+    "Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org",
+    "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "STILLWATER_EFFECT_WARMUP 5241 ms; last draw calls 16",
+    "STILLWATER_READY 16531 ms",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[602.9794921875,391.223663330078],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99710428714752],\"reserve\":60.0,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[625.206848144531,436.443389892578],\"equipped\":\"Ember Crown\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99604427814484],\"reserve\":51.79,\"rings\":1}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":39.1519999750544,\"enemy_screen\":[583.44140625,501.106323242188],\"equipped\":\"Ember Crown\",\"health\":76.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99604427814484],\"reserve\":49.0275000000003,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":39.1519999750544,\"enemy_screen\":[583.44140625,501.106323242188],\"equipped\":\"Rain needle\",\"health\":64.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99604427814484],\"reserve\":50.7275000000002,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":39.1519999750544,\"enemy_screen\":[583.44140625,501.106323242188],\"equipped\":\"Rain needle\",\"health\":52.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99604427814484],\"reserve\":52.3608333333335,\"rings\":0}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":7.95199997505443,\"enemy_screen\":[607.336730957031,446.816467285156],\"equipped\":\"Rain needle\",\"health\":52.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,1.99604427814484],\"reserve\":48.4208333333334,\"rings\":0}",
+    "Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org",
+    "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "STILLWATER_EFFECT_WARMUP 871 ms; last draw calls 16",
+    "STILLWATER_READY 5127 ms",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":false,\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0}"
+  ]
+}

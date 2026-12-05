@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "vegetation.tree.oak-crown.v1",
+      "asset": "assets/library/vegetation/trees/stillwater_oak.glb",
+      "audit": "assets/library/vegetation/trees/stillwater_oak_manifest.json",
+      "builder": "asset_pipeline/build_tree_family.py",
+      "provenance": "asset_pipeline/build_tree_family.py",
+      "license": "Aetherweave original",
+      "usage": "Stillwater",
+      "bytes": 41196,
+      "sha256": "10f94fcb3ecf2247a892bc73a07c136d8cc5a99a0965259b7e7dffd6187d5252"
+    },
+    {
+      "id": "vegetation.tree.ridge-pine.v1",
+      "asset": "assets/library/vegetation/trees/ridge_pine.glb",
+      "audit": "assets/library/vegetation/trees/ridge_pine.json",
+      "builder": "asset_pipeline/build_nature_library.py",
+      "provenance": "https://quaternius.itch.io/stylized-nature-megakit",
+      "license": "CC0-1.0",
+      "usage": "Stillwater and Weavers' Field",
+      "bytes": 75316,
+      "sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9"
+    },
+    {
+      "id": "vegetation.grass.bank.v1",
+      "asset": "assets/library/vegetation/grass/bank_grass.glb",
+      "audit": "assets/library/vegetation/grass/bank_grass.json",
+      "builder": "asset_pipeline/build_nature_library.py",
+      "provenance": "https://quaternius.itch.io/stylized-nature-megakit",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 25568,
+      "sha256": "a8e1d08b554e5b3132000e08a31982a8a1ca9536e5752f619258eefd28d18011"
+    },
+    {
+      "id": "vegetation.reeds.shoreline.v1",
+      "asset": "assets/library/vegetation/reeds/shoreline_reeds.glb",
+      "audit": "assets/library/vegetation/reeds/manifest.json",
+      "builder": "asset_pipeline/build_shoreline_plants.py",
+      "provenance": "Aetherweave original",
+      "license": "Aetherweave original",
+      "usage": "Stillwater",
+      "bytes": 9008,
+      "sha256": "c7a2011cb1b3256452bc36843c3487e2e8d1ab8f1b9301827544859412bed608"
+    },
+    {
+      "id": "vegetation.understory.bank.v1",
+      "asset": "assets/generated/living_ink/bank_understory.glb",
+      "audit": "assets/generated/living_ink/understory_manifest.json",
+      "builder": "asset_pipeline/build_understory.py",
+      "provenance": "Aetherweave original",
+      "license": "Aetherweave original",
+      "usage": "Stillwater",
+      "bytes": 40812,
+      "sha256": "b0b17e06a2e4fd07486522d3f0c1bfb6aa6fc6201fe9d115b78faba78e14d12a"
+    },
+    {
+      "id": "geology.rock.river-stone.v1",
+      "asset": "assets/library/geology/rocks/river_stone.glb",
+      "audit": "assets/library/geology/rocks/river_stone.json",
+      "builder": "asset_pipeline/build_nature_library.py",
+      "provenance": "https://quaternius.itch.io/stylized-nature-megakit",
+      "license": "CC0-1.0",
+      "usage": "Stillwater",
+      "bytes": 40376,
+      "sha256": "2416eb69ffa6b3459712ed29607db61a2f82d121f9af9ebf504e7028cf95a229"
+    },
+    {
+      "id": "geology.mountain.scenic-ridge.v1",
+      "asset": "assets/generated/living_ink/stillwater_ridge.glb",
+      "audit": "assets/generated/living_ink/ridge_manifest.json",
+      "builder": "asset_pipeline/build_assets.py",
+      "provenance": "asset_pipeline/presets/stillwater_ridge.json",
+      "license": "Aetherweave original",
+      "usage": "Stillwater",
+      "bytes": 92324,
+      "sha256": "549a5632fbd6b43db2b98d1cc10bbe810cefe90c48d1e6a522c5bec091e3bc9b"
+    },
+    {
+      "id": "character.humanoid.weaver-pilot.v1",
+      "asset": "assets/library/characters/humanoids/weaver_humanoid_pilot.glb",
+      "audit": "assets/library/characters/humanoids/weaver_humanoid_pilot.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "CC0-1.0",
+      "license": "CC0-1.0",
+      "usage": "Isolated review",
+      "bytes": 5854564,
+      "sha256": "81b1f45759fb35db1802ba4a5ee76a0e68617872e3639bbb9e69e5ba1fe3a8c6"
+    }
+  ]
+}

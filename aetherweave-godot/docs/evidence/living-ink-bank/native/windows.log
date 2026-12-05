@@ -1,0 +1,6 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+STILLWATER_READY 19390 ms
+LIVING_INK_STUDY_READY
+WEAVER_BENCH {"draws_last_frame":699.0,"engine_static_bytes":0.0,"median_ms":18.876,"p95_ms":25.635,"p99_ms":48.522,"platform":"Windows","renderer":"NVIDIA GeForce GTX 1650","samples":380,"scene_ready_ms":19390,"vegetation":{"canopy_cover":{"allocated":6248,"batches":28,"density_enabled":6248},"ground_cover":{"allocated":16539,"batches":187,"density_enabled":16539}},"video_bytes_estimated":58737813.0,"viewport":"(1280.0, 720.0)"}

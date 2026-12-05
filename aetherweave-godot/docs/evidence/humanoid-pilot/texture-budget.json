@@ -1,0 +1,94 @@
+{
+  "images": [
+    {
+      "name": "T_Hair_1_Normal",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 437986
+    },
+    {
+      "name": "T_Hair_1_BaseColor",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 270677
+    },
+    {
+      "name": "T_Ranger_Normal",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 357780
+    },
+    {
+      "name": "T_Ranger_BaseColor",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 298860
+    },
+    {
+      "name": "T_Regular_Male_Normal",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 375420
+    },
+    {
+      "name": "T_Regular_Male_Dark_BaseColor",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 204194
+    },
+    {
+      "name": "T_Hair_1_Normal_png",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 437986
+    },
+    {
+      "name": "T_Eye_Normal_png",
+      "size": [
+        256,
+        256
+      ],
+      "packed_bytes": 15099
+    },
+    {
+      "name": "T_Eye_Brown",
+      "size": [
+        256,
+        256
+      ],
+      "packed_bytes": 35958
+    },
+    {
+      "name": "T_Superhero_Male_Normal",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 409083
+    },
+    {
+      "name": "T_Superhero_Male_Dark",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 214456
+    }
+  ],
+  "packed_bytes": 3057499,
+  "rgba8_base_level_bytes": 9961472
+}

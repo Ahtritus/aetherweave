@@ -1,0 +1,89 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "B80AC1A02B131F3BA092027B209F544A6EA958E021EB9C1878769BD6D005C635",
+  "field": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873511552811,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      450.486297607422,
+      345.91943359375
+    ],
+    "equipped": "Fireball",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      -0.00980913825333118,
+      9
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": true,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 188,
+        "batches": 11,
+        "density_enabled": 188
+      },
+      "ground_cover": {
+        "allocated": 35840,
+        "batches": 128,
+        "density_enabled": 35840
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "stillwater": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": false,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6280,
+        "batches": 36,
+        "density_enabled": 6280
+      },
+      "ground_cover": {
+        "allocated": 16632,
+        "batches": 192,
+        "density_enabled": 16632
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "errors": []
+}

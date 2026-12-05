@@ -1,0 +1,25 @@
+{
+  "Windows": {
+    "archive": "Stillwater-Aether-is-Colour-Windows.zip",
+    "sha256": "6a54a857d5e515f50f4d0154a0c2b658e12ba8c896f1cdc9e8f0364bb7d7d617",
+    "verified_entries": [
+      "Aetherweave.exe",
+      "Aetherweave.pck"
+    ]
+  },
+  "Web": {
+    "archive": "Stillwater-Aether-is-Colour-Web.zip",
+    "sha256": "cd317adad441f25987db4c109399fc0c33e7ef17836172b00116740cfd72c63c",
+    "verified_entries": [
+      "index.apple-touch-icon.png",
+      "index.audio.position.worklet.js",
+      "index.audio.worklet.js",
+      "index.html",
+      "index.icon.png",
+      "index.js",
+      "index.pck",
+      "index.png",
+      "index.wasm"
+    ]
+  }
+}

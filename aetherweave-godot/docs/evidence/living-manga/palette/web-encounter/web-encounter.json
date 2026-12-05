@@ -1,0 +1,193 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "3D81B07E120523D02269BF2E89B0D8978DBB793D643F2019532523DD46A46281",
+  "movement": {
+    "captured": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "world_saturation": 12
+    },
+    "approached": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        621.591003417969,
+        406.405334472656
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        0,
+        0.000106768682599068,
+        0.92277854681015
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "world_saturation": 12
+    },
+    "dodged": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873064517975,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        276.366760253906,
+        456.132507324219
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.36439752578735,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "world_saturation": 12
+    }
+  },
+  "trace": [
+    {
+      "aim": [
+        -0.103867046535015,
+        -0.224253565073013,
+        -0.968979895114899
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        506.327575683594,
+        525.974914550781
+      ],
+      "equipped": "Firebolt",
+      "health": 88,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.36439752578735,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 57.48,
+      "rings": 0,
+      "world_saturation": 12
+    },
+    {
+      "aim": [
+        -0.229736834764481,
+        -0.412409633398056,
+        -0.881555080413818
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 13.3333333333333,
+      "enemy_screen": [
+        522.073364257812,
+        531.783752441406
+      ],
+      "equipped": "Firebolt",
+      "health": 88,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.36439752578735,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 54.96,
+      "rings": 0,
+      "world_saturation": 12
+    },
+    {
+      "aim": [
+        -0.248468816280365,
+        -0.659362316131592,
+        -0.709580659866333
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 0,
+      "enemy_screen": [
+        524.018981933594,
+        473.599975585938
+      ],
+      "equipped": "Firebolt",
+      "health": 88,
+      "modal": false,
+      "palette_preset": "Living Ink",
+      "position": [
+        4.36439752578735,
+        0.000106768682599068,
+        0.871044397354126
+      ],
+      "reserve": 52.44,
+      "rings": 0,
+      "world_saturation": 12
+    }
+  ],
+  "retried": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955322265625,
+      367.191070556641
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.00068359449505806,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "world_saturation": 12
+  },
+  "errors": []
+}

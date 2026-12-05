@@ -1,0 +1,78 @@
+# Aetherweave Living Ink
+
+## Aether is Colour
+
+Stillwater is an ink illustration in 3D. Bound Aether leaves stone and timber close to charcoal. Circulating Aether gives leaves, grass and skin restrained pigments. Free Aether shows through violet traces on the pond. Channelled Aether brightens the Weaver's staff crown during casting, and active spells carry the most vivid colour. This is visual direction for the established lore.
+
+The supplied woodland reel guides density, wind, terrain composition and distance. Team Cherry's areas guide distinct colour fields and coloured shade. Vector illustration guides silhouette economy and the separation of large values. [Hollow Knight reference](https://www.hollowknight.com/) · [Silksong reference](https://hollowknightsilksong.com/)
+
+Living Ink launches at 60%. Atmospheric Colour strengthens distance and natural pigments. Full Colour offers the richer Living Painted World swatches. Pure Ink keeps the ordinary scene monochrome, with active spells in colour. A region depleted of Aether can drain all channels, including spell colour. The inspector keeps the world saturation slider and offers independent pigment controls for inert matter, architecture, terrain, vegetation, characters, latent Aether, enchanted equipment and active magic. [Matched renders](evidence/aether-is-colour/README.md)
+
+The Living Ink swatches start with charcoal `#454B4D`, stone `#77766D`, earth `#A39B88`, trail `#C1B7A1`, parchment `#E1DDCF`, forest `#465D52`, grass `#657B68` and leaf highlight `#B0B9A3`. Water runs from `#344B58` through `#56717E` and `#718C96`. Sky and haze use `#B8C7CB` and `#DCE2E1`. The channel strengths are tuned controls layered over these swatches.
+
+## Living Painted World reference palette
+
+Stillwater uses continuous green meadow, dark teal tree interiors, waxy highlights, warm dirt and cool blue distance. Wind runs through the blades, branch tips and leaf edges. Keep ink and screentone visible on the traveller, keeper, masonry and interactive objects. Soft haze separates the wooded slopes from the trail and preserves a clear route to the arch. [Living Painted World comparisons](evidence/living-painted-world/README.md)
+
+The previous build compared 50% and 70%. The richer table below is retained as a reference for Full Colour. [Previous matched captures](evidence/living-manga/art-refinement/README.md)
+
+## Stillwater materials
+
+| Role | sRGB | Role | sRGB |
+|---|---|---|---|
+| Grass | `#72B94F` | Sunlit grass | `#A7D16C` |
+| Grass shadows | `#285B40` | Meadow | `#468B45` |
+| Canopy shadows | `#173D35` | Canopy | `#28634A` |
+| Leaves | `#408E50` | Sunlit leaves | `#79B963` |
+| Leaf highlights | `#A8D68A` | Bark | `#594637` |
+| Soil | `#897358` | Dirt path | `#CEB68A` |
+| Moss | `#54824B` | Stone | `#777974` |
+| Cobblestone | `#A39B88` | River | `#2C7487` |
+| Deep water | `#194656` | Water surface | `#51A4B3` |
+| Water ripples | `#8CCDD1` | Water highlights | `#D5EEE6` |
+| Sky | `#8FC4DB` | Clouds | `#E8E6DC` |
+| Distant mountains | `#6F8EAA` | Atmospheric haze | `#C4DFE8` |
+| Sunlight | `#FFF1D0` | Cool shadows | `#344E60` |
+| Cottage plaster | `#E3D6BD` | Timber | `#69503A` |
+| Roof | `#785047` | Character cloak | `#34465C` |
+| Character tunic | `#657B91` | Leather | `#634A36` |
+| Ink outlines | `#17191B` | Skin, retained from the portrait study | `#C59272` |
+
+Near grass catches a lighter green above its dark roots. Canopies combine lighter foliage with dense green shade and distinct bark. Dry earth takes warm light, with pockets of moss. The path uses pale cobblestone against that ground. Water grades from deep slate through teal to pale broken highlights, while the sky uses soft clouds over a blue field. Keep the distance cooler and quieter than the foreground.
+
+## Magic
+
+| Essence | sRGB | Essence | sRGB |
+|---|---|---|---|
+| Fire | `#FF6518` | Water | `#16C8FF` |
+| Air | `#A5E8DC` | Earth | `#C88B38` |
+| Metal | `#A8C3DA` | Lightning | `#FFE32B` |
+| Ice | `#83DEFF` | Light | `#FFE9A0` |
+| Shadow | `#6235A2` | Wood | `#85B83D` |
+| Life | `#45F58A` | Force | `#6FA8FF` |
+| Gravity | `#A65CFF` | Space | `#526BFF` |
+| Time | `#E8BD68` | Mechanical | `#E69A45` |
+| Movement | `#28D8DB` | Mind | `#F274CA` |
+| Free Aether | `#A5A1FF` | | |
+
+Active magic should be vivid, luminous and easy to separate from the world in every preset. Firebolt carries the strongest accent in the Stillwater study. Geometry, timing and silhouettes carry gameplay information alongside colour. Latent Free Aether shows up as restrained traces at local sources. The full magic palette reserves visual identities for future Essences. Stillwater uses the current Fire, Water and Force spell rules.
+
+## Characters and manifestation
+
+The Weavers' Field tests elemental silhouettes in combat. Give liquid thin curling edges and moving foam ridges, fire a hot core and a fragmented wake, and ice large facets with an icy wake. Let formation carry the repeating geometry. Make force visible as expanding pressure fronts. The dodge distorts the edge of the frame and keeps the reticle and central silhouette readable. [Showcase plates and fight](evidence/spell-showcase/README.md)
+
+The Weaver is a field practitioner with a split-crown staff, a bound journal, leather fastenings and a weathered short cloak. A staff gesture gathers the formation around the crown, then the compiled working leaves on the reticle’s aim line. The keeper’s plain pole, apron, tools and older face mark a different life in the same landscape. Use face shape, posture and dress to distinguish characters at ordinary play distance.
+
+Duskfang is the Stillwater Hollowfang. Give it the tight waist, deep ribs, weight-bearing forelegs and raised hocks of a wolf. Fur follows the cheek, shoulders, back and tail. Load the shoulders before a lunge and give the close snap a distinct jaw-led tell. Hold a recognizable recovery pose after a miss or interruption.
+
+Draw precise seals at formation using Essence-specific symmetry, nested curls and Aethari strokes. During manifestation, let projectiles read through their energy silhouettes and let rings read through their circulating elemental mantle. Small runes near a ring's perimeter support the active effect and fade alongside the remaining energy and particles at release. The visual onset and release use their own envelopes. The field simulation still supplies the compiled plan and governs collision and duration. [Magic phase comparison](evidence/living-painted-world/magic-comparison.jpg)
+
+## Regions, weather and eldritch colour
+
+Ordinary regions use muted, painterly colour and warm or cool light suited to the place and time. Ruins can approach monochrome while holding traces of surviving magic. An anomaly can drain local material colour, cool the light and let occasional incompatible hues emerge. A player walking into a quiet part of the forest can see the disturbance in the environment before a scripted warning would appear. The Unwritten can extend that principle to contradictory surfaces and shadows.
+
+The resolver accepts regional swatch replacements and a regional profile for saturation, lighting, temperature and distortion. Daylight and weather supply partial profiles, followed by narrative overrides and weighted Aetheric Exposure. Profiles can blend over time. A world-space radius can drain nearby terrain, water and actors. Campaign regions, weather and exposure can call these controls when their systems arrive. The inspector’s drain preview is a reversible test of the presentation layer.
+
+## Godot colour handling
+
+`data/living_ink.gd` is the source of truth for the sRGB swatches. Shader uniforms that carry authored colours use `source_color`. Godot Compatibility writes spatial shader output in sRGB. The ink shader paints chroma around the existing value ramps, with stronger pigment in selected materials and softer washes in the distance. Godot handles sRGB colours on light and material properties. Evaluate the rendered result because lighting, fog and contour ink all affect the final pixels. Active spell geometry and particles use the magic palette independently of the world’s saturation. [Godot shader colour inputs](https://docs.godotengine.org/en/4.6/tutorials/shaders/shader_reference/shading_language.html#using-source-color) · [Compatibility spatial output](https://docs.godotengine.org/en/4.6/tutorials/shaders/shader_reference/spatial_shader.html)

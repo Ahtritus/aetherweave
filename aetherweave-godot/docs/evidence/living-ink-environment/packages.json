@@ -1,0 +1,27 @@
+{
+  "Windows": {
+    "members": {
+      "Aetherweave.exe": 104659456,
+      "Aetherweave.pck": 901600
+    },
+    "archive_bytes": 37282608,
+    "archive_sha256": "0c34bc5873752587087d8b66570825c92be39a013e42838fe7cc8b75f6809de3",
+    "pack_sha256": "b80ac1a02b131f3ba092027b209f544a6ea958e021eb9c1878769bd6d005c635"
+  },
+  "Web": {
+    "members": {
+      "index.apple-touch-icon.png": 11952,
+      "index.audio.position.worklet.js": 2973,
+      "index.audio.worklet.js": 7298,
+      "index.html": 5462,
+      "index.icon.png": 5702,
+      "index.js": 315759,
+      "index.pck": 901600,
+      "index.png": 21443,
+      "index.wasm": 37700666
+    },
+    "archive_bytes": 10519202,
+    "archive_sha256": "43a4bffbf1d1b68bfc667f494694ec917612ea9b1f080eacbd8317730b6ad66e",
+    "pack_sha256": "b80ac1a02b131f3ba092027b209f544a6ea958e021eb9c1878769bd6d005c635"
+  }
+}

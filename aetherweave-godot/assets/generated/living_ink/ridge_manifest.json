@@ -1,0 +1,21 @@
+{
+  "triangles": 4928,
+  "bounds_metres": [
+    [
+      -77,
+      0,
+      -23
+    ],
+    [
+      77,
+      29.02287483215332,
+      23
+    ]
+  ],
+  "sha256": "549a5632fbd6b43db2b98d1cc10bbe810cefe90c48d1e6a522c5bec091e3bc9b",
+  "file": "stillwater_ridge.glb",
+  "blender": "5.3.0",
+  "seed": 71375,
+  "source": "asset_pipeline/presets/stillwater_ridge.json",
+  "provenance": "Aetherweave original"
+}

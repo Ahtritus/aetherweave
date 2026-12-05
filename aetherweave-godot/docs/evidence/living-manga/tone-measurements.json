@@ -1,0 +1,50 @@
+{
+  "trail": {
+    "before": {
+      "mean_luma_0_255": 143.7,
+      "pixels_at_or_above_245_percent": 4.372,
+      "pixels_at_or_below_45_percent": 0.0
+    },
+    "after": {
+      "mean_luma_0_255": 124.56,
+      "pixels_at_or_above_245_percent": 0.0,
+      "pixels_at_or_below_45_percent": 3.108
+    }
+  },
+  "pond": {
+    "before": {
+      "mean_luma_0_255": 138.68,
+      "pixels_at_or_above_245_percent": 2.183,
+      "pixels_at_or_below_45_percent": 0.0
+    },
+    "after": {
+      "mean_luma_0_255": 113.09,
+      "pixels_at_or_above_245_percent": 0.0,
+      "pixels_at_or_below_45_percent": 5.069
+    }
+  },
+  "portrait": {
+    "before": {
+      "mean_luma_0_255": 176.42,
+      "pixels_at_or_above_245_percent": 5.61,
+      "pixels_at_or_below_45_percent": 0.0
+    },
+    "after": {
+      "mean_luma_0_255": 130.29,
+      "pixels_at_or_above_245_percent": 0.0,
+      "pixels_at_or_below_45_percent": 7.193
+    }
+  },
+  "cottage": {
+    "before": {
+      "mean_luma_0_255": 156.49,
+      "pixels_at_or_above_245_percent": 3.555,
+      "pixels_at_or_below_45_percent": 0.0
+    },
+    "after": {
+      "mean_luma_0_255": 127.96,
+      "pixels_at_or_above_245_percent": 0.0,
+      "pixels_at_or_below_45_percent": 2.912
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "trace": [
+    {
+      "aim": [
+        0.055436659604311,
+        -0.0963529720902443,
+        -0.99380224943161
+      ],
+      "bolts": 1,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        619.177917480469,
+        362.995697021484
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 57.48,
+      "rings": 0
+    },
+    {
+      "aim": [
+        0.0293371919542551,
+        -0.100781254470348,
+        -0.994476020336151
+      ],
+      "bolts": 1,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        631.78955078125,
+        361.201446533203
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 54.96,
+      "rings": 0
+    },
+    {
+      "aim": [
+        0.0186008438467979,
+        -0.102995119988918,
+        -0.994507968425751
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 0,
+      "enemy_screen": [
+        640.856750488281,
+        365.145233154297
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 52.44,
+      "rings": 0
+    }
+  ],
+  "errors": []
+}

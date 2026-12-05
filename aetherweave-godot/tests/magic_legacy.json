@@ -1,0 +1,896 @@
+{
+  "schema_version": 1,
+  "source": {
+    "reference_commit": "6004e922580caca6fb218a3583f6fcda69e5d00a",
+    "hashes_sha256": {
+      "compiler.js": "2a51941362a9b697b4de5fbe61b9abc6c876a71add9cfaed3eefa300fcde56ec",
+      "engine.js": "7d0d631c7c0c1206e09eaf002e5f2353cb90341d9cd8ff7da56f25aeb8161f8c",
+      "field.js": "5cd97e81094fcef2560b2c6811f212ea8f2711ca952c68eeef85c176b02b1f47",
+      "village/live-magic.mjs": "8e885450e1f2449ffe88598c3d54c3a649d9ffbb744af93b911f7c359e8c7223",
+      "village/adventure.mjs": "addad959c06279101f17ecfb0d0b0f172ff6b0da5816b32dea9d12470f93a874",
+      "village/aethari.test.mjs": "10b1f2c8b29de92550914aa017cb2b22cb50149c6944ed1213d2a40a29e48385",
+      "village/magnitude.test.mjs": "96b0d8d32086ff2feded8eab9c535aa475912f905ae201d3394f8ab701afe13c",
+      "village/m04-casting.test.mjs": "64ceca7bf684a18d7cafa297012b11d202b76c748800fb555f0279168764b92d",
+      "village/ring.test.mjs": "04158b4b4a8dd2a2138f99db5a5d408264f49fc2180fc29837f9c5a4d4ce8598",
+      "village/book-jobs.test.mjs": "d022fbfdf0838d811cfea896d81daf05fd5ee87a6b5d21a9e48b70bd61391d7c"
+    }
+  },
+  "units": {
+    "range": "m",
+    "speed": "m/s",
+    "impulse": "N·s",
+    "cost": "ae",
+    "upkeep": "ae/s",
+    "duration": "s",
+    "bolt_strength": "J"
+  },
+  "epsilon": 0.000001,
+  "plans": [
+    {
+      "id": "least-push",
+      "phrase": "Keth Min Min Torr Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 3,
+        "cost": 2,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "min",
+            "min",
+            "torr",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 0.25
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "lesser-push",
+      "phrase": "Keth Min Torr Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 6,
+        "cost": 3,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "min",
+            "torr",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 0.5
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "push",
+      "phrase": "Keth Torr Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 12,
+        "cost": 5,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "torr",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "greater-push",
+      "phrase": "Keth Ghar Torr Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 24,
+        "cost": 9,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "ghar",
+            "torr",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 2
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "greatest-push",
+      "phrase": "Keth Ghar Ghar Torr Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 48,
+        "cost": 17,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "ghar",
+            "ghar",
+            "torr",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 4
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "implied-push",
+      "phrase": "Keth Torr",
+      "aim_eligible": true,
+      "expected": {
+        "form": "impulse",
+        "range": 6,
+        "impulse": 12,
+        "cost": 5,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "keth",
+            "torr"
+          ],
+          "inferredWordIds": [
+            "tov"
+          ],
+          "translation": "Push the selected object away.",
+          "form": null,
+          "anchor": null,
+          "recipient": {
+            "selection": "aim",
+            "kind": "object",
+            "requiredProperties": [
+              "movable",
+              "mass",
+              "transform"
+            ]
+          },
+          "filter": null,
+          "operations": [
+            {
+              "id": "impulse",
+              "essenceId": "keth",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "direction": "away",
+              "origin": "caster"
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "firebolt",
+      "phrase": "Vael Draev Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "bolt",
+        "range": 12,
+        "cost": 2.52,
+        "speed": 18.461538461538463,
+        "damage": 27.599999999999998,
+        "push": 0.6666666666666666,
+        "radius": 2.8,
+        "strength": 24,
+        "duration": 0.35,
+        "seek": false,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "draev",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Launch a short bolt of fire.",
+          "recipient": {
+            "selection": "aim",
+            "kind": "object"
+          },
+          "operations": [
+            {
+              "id": "bolt",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "seek": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "waterbolt",
+      "phrase": "Nyr Draev Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "bolt",
+        "range": 12,
+        "cost": 2.52,
+        "speed": 18.461538461538463,
+        "damage": 15.600000000000001,
+        "push": 4.666666666666667,
+        "radius": 1.7,
+        "strength": 24,
+        "duration": 0.35,
+        "seek": false,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "nyr",
+            "draev",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Launch a short bolt of water.",
+          "recipient": {
+            "selection": "aim",
+            "kind": "object"
+          },
+          "operations": [
+            {
+              "id": "bolt",
+              "resource": "WATER",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "seek": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "lesser-waterbolt",
+      "phrase": "Nyr Min Draev Tov",
+      "aim_eligible": false,
+      "expected": {
+        "form": "bolt",
+        "range": 12,
+        "cost": 1.26,
+        "speed": 18.461538461538463,
+        "damage": 7.800000000000001,
+        "push": 2.3333333333333335,
+        "radius": 1.7,
+        "strength": 12,
+        "duration": 0.35,
+        "seek": false,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "nyr",
+            "min",
+            "draev",
+            "tov"
+          ],
+          "inferredWordIds": [],
+          "translation": "Launch a short bolt of water.",
+          "recipient": {
+            "selection": "aim",
+            "kind": "object"
+          },
+          "operations": [
+            {
+              "id": "bolt",
+              "resource": "WATER",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 0.5
+              },
+              "seek": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "seeking-firebolt",
+      "phrase": "Vael Draev Tov Kyren",
+      "aim_eligible": false,
+      "expected": {
+        "form": "bolt",
+        "range": 12,
+        "cost": 4.32,
+        "speed": 18.461538461538463,
+        "damage": 27.599999999999998,
+        "push": 0.6666666666666666,
+        "radius": 2.8,
+        "strength": 24,
+        "duration": 0.35,
+        "seek": true,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "draev",
+            "tov",
+            "kyren"
+          ],
+          "inferredWordIds": [],
+          "translation": "Launch a short seeking bolt of fire.",
+          "recipient": {
+            "selection": "aim",
+            "kind": "object"
+          },
+          "operations": [
+            {
+              "id": "bolt",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "seek": true
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "stationary-ring",
+      "phrase": "Vael Cyr Thren",
+      "aim_eligible": false,
+      "expected": {
+        "form": "ring",
+        "range": 0,
+        "radius": 2.6,
+        "inner_radius": 2.31,
+        "outer_radius": 2.89,
+        "height": 1.6,
+        "bound": false,
+        "upkeep": 0,
+        "duration": 6,
+        "cost": 7,
+        "strength": 1400,
+        "damage": 6,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "cyr",
+            "thren"
+          ],
+          "inferredWordIds": [],
+          "translation": "Revolve a ring of fire around your casting position.",
+          "form": {
+            "id": "cyr",
+            "magnitude": {
+              "scope": "form",
+              "multiplier": 1
+            }
+          },
+          "anchor": "cast-point",
+          "recipient": null,
+          "filter": null,
+          "operations": [
+            {
+              "id": "revolve",
+              "essenceId": "vael",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "sustained": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "inferred-ring",
+      "phrase": "Vael Thren",
+      "aim_eligible": false,
+      "expected": {
+        "form": "ring",
+        "range": 0,
+        "radius": 2.6,
+        "inner_radius": 2.31,
+        "outer_radius": 2.89,
+        "height": 1.6,
+        "bound": false,
+        "upkeep": 0,
+        "duration": 6,
+        "cost": 7,
+        "strength": 1400,
+        "damage": 6,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "thren"
+          ],
+          "inferredWordIds": [
+            "cyr"
+          ],
+          "translation": "Revolve a ring of fire around your casting position.",
+          "form": {
+            "id": "cyr",
+            "magnitude": {
+              "scope": "form",
+              "multiplier": 1
+            }
+          },
+          "anchor": "cast-point",
+          "recipient": null,
+          "filter": null,
+          "operations": [
+            {
+              "id": "revolve",
+              "essenceId": "vael",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "sustained": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "bound-ring",
+      "phrase": "Vael Cyr Thren Kaer Sae",
+      "aim_eligible": false,
+      "expected": {
+        "form": "ring",
+        "range": 0,
+        "radius": 2.6,
+        "inner_radius": 2.31,
+        "outer_radius": 2.89,
+        "height": 1.6,
+        "bound": true,
+        "upkeep": 0,
+        "duration": 6,
+        "cost": 8,
+        "strength": 1400,
+        "damage": 6,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "cyr",
+            "thren",
+            "kaer",
+            "sae"
+          ],
+          "inferredWordIds": [],
+          "translation": "Revolve a ring of fire that follows you.",
+          "form": {
+            "id": "cyr",
+            "magnitude": {
+              "scope": "form",
+              "multiplier": 1
+            }
+          },
+          "anchor": "self",
+          "recipient": null,
+          "filter": null,
+          "operations": [
+            {
+              "id": "revolve",
+              "essenceId": "vael",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "sustained": false
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "sustained-ring",
+      "phrase": "Vael Cyr Thren Kaer Sae Aev",
+      "aim_eligible": false,
+      "expected": {
+        "form": "ring",
+        "range": 0,
+        "radius": 2.6,
+        "inner_radius": 2.31,
+        "outer_radius": 2.89,
+        "height": 1.6,
+        "bound": true,
+        "upkeep": 1.05,
+        "duration": 6,
+        "cost": 8,
+        "strength": 1400,
+        "damage": 6,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "cyr",
+            "thren",
+            "kaer",
+            "sae",
+            "aev"
+          ],
+          "inferredWordIds": [],
+          "translation": "Revolve a ring of fire that follows you.",
+          "form": {
+            "id": "cyr",
+            "magnitude": {
+              "scope": "form",
+              "multiplier": 1
+            }
+          },
+          "anchor": "self",
+          "recipient": null,
+          "filter": null,
+          "operations": [
+            {
+              "id": "revolve",
+              "essenceId": "vael",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 1
+              },
+              "sustained": true
+            }
+          ],
+          "children": []
+        }
+      }
+    },
+    {
+      "id": "sustained-large-ring",
+      "phrase": "Vael Ghar ( Ghar Cyr ) Kaer Sae Thren Aev",
+      "aim_eligible": false,
+      "expected": {
+        "form": "ring",
+        "range": 0,
+        "radius": 5.2,
+        "inner_radius": 4.91,
+        "outer_radius": 5.49,
+        "height": 1.6,
+        "bound": true,
+        "upkeep": 1.55,
+        "duration": 6,
+        "cost": 11,
+        "strength": 2800,
+        "damage": 12,
+        "definition": {
+          "schemaVersion": 1,
+          "wordIds": [
+            "vael",
+            "ghar",
+            "ghar",
+            "cyr",
+            "kaer",
+            "sae",
+            "thren",
+            "aev"
+          ],
+          "inferredWordIds": [],
+          "translation": "Revolve a ring of fire that follows you.",
+          "form": {
+            "id": "cyr",
+            "magnitude": {
+              "scope": "form",
+              "multiplier": 2
+            }
+          },
+          "anchor": "self",
+          "recipient": null,
+          "filter": null,
+          "operations": [
+            {
+              "id": "revolve",
+              "essenceId": "vael",
+              "resource": "HEAT",
+              "magnitude": {
+                "scope": "essence",
+                "multiplier": 2
+              },
+              "sustained": true
+            }
+          ],
+          "children": []
+        }
+      }
+    }
+  ],
+  "invalid_plans": [
+    {
+      "phrase": "Keth Torr",
+      "code": "missing-word",
+      "word_index": 2
+    },
+    {
+      "phrase": "Keth Tov Torr",
+      "code": "misplaced-word",
+      "word_index": 1
+    },
+    {
+      "phrase": "Keth Horr Tov",
+      "code": "unknown-word",
+      "word_index": 1
+    },
+    {
+      "phrase": "Keth Torr Tov Tov",
+      "code": "misplaced-word",
+      "word_index": 3
+    },
+    {
+      "phrase": "Keth Min Ghar Torr Tov",
+      "code": "conflicting-magnitude",
+      "word_index": 2
+    },
+    {
+      "phrase": "Keth Ghar Ghar Ghar Torr Tov",
+      "code": "conflicting-magnitude",
+      "word_index": 3
+    },
+    {
+      "phrase": "Vael Cyr Thren Aev",
+      "code": "incompatible-word",
+      "word_index": 3
+    }
+  ],
+  "pushes": [
+    {
+      "id": "exact-range",
+      "x": 6,
+      "reserve": 5,
+      "expected": {
+        "accepted": true,
+        "reserve": 0,
+        "vx": 3,
+        "impacts": 1
+      }
+    },
+    {
+      "id": "out-of-range",
+      "x": 6.001,
+      "reserve": 5,
+      "expected": {
+        "accepted": false,
+        "reserve": 5,
+        "vx": 0,
+        "impacts": 0
+      }
+    },
+    {
+      "id": "insufficient-aether",
+      "x": 6,
+      "reserve": 4.99,
+      "expected": {
+        "accepted": false,
+        "reserve": 4.99,
+        "vx": 0,
+        "impacts": 0
+      }
+    },
+    {
+      "id": "fixed",
+      "x": 6,
+      "reserve": 5,
+      "fixed": true,
+      "expected": {
+        "accepted": false,
+        "reserve": 5,
+        "vx": 0,
+        "impacts": 0
+      }
+    },
+    {
+      "id": "cover",
+      "x": 6,
+      "reserve": 5,
+      "blocked": true,
+      "expected": {
+        "accepted": false,
+        "reserve": 5,
+        "vx": 0,
+        "impacts": 0
+      }
+    },
+    {
+      "id": "missing",
+      "x": 6,
+      "reserve": 5,
+      "missing": true,
+      "expected": {
+        "accepted": false,
+        "reserve": 5,
+        "vx": 0,
+        "impacts": 0
+      }
+    }
+  ],
+  "knowledge": {
+    "phrase": "Keth Torr Tov",
+    "recipe": "bridge_push",
+    "attuned": [
+      "keth",
+      "torr",
+      "tov"
+    ],
+    "identical_plans": true
+  },
+  "properties": {
+    "fire": {
+      "spent": 2.520000000000003,
+      "temperature": 291.14495100988137,
+      "burning": true,
+      "moisture": 0
+    },
+    "quench": {
+      "spent": 2.520000000000003,
+      "temperature": 18,
+      "burning": false,
+      "moisture": 0.6978999999999995
+    },
+    "miss": {
+      "spent": 2.520000000000003,
+      "temperature": 18,
+      "burning": false,
+      "moisture": 0.6950999999999989
+    }
+  }
+}

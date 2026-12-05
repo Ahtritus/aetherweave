@@ -1,0 +1,20 @@
+{
+  "geology/rocks/river_stone.glb": {
+    "library_sha256": "2416eb69ffa6b3459712ed29607db61a2f82d121f9af9ebf504e7028cf95a229",
+    "repeat_sha256": "1c7c2bf2a1436aea5509025581537f76f60fbe295cd51dd4107e80a6ef7833c5",
+    "mesh_and_geometry_exact": true,
+    "max_uv_delta": 1.1920928955078125e-07
+  },
+  "vegetation/grass/bank_grass.glb": {
+    "library_sha256": "a8e1d08b554e5b3132000e08a31982a8a1ca9536e5752f619258eefd28d18011",
+    "repeat_sha256": "a8e1d08b554e5b3132000e08a31982a8a1ca9536e5752f619258eefd28d18011",
+    "mesh_and_geometry_exact": true,
+    "max_uv_delta": 0.0
+  },
+  "vegetation/trees/ridge_pine.glb": {
+    "library_sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9",
+    "repeat_sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9",
+    "mesh_and_geometry_exact": true,
+    "max_uv_delta": 0.0
+  }
+}

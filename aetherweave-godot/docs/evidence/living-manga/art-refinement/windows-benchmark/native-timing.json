@@ -1,0 +1,22 @@
+{
+  "draws_last_frame": 702.0,
+  "engine_static_bytes": 0.0,
+  "median_ms": 16.664,
+  "p95_ms": 17.335,
+  "p99_ms": 17.962,
+  "platform": "Windows",
+  "renderer": "NVIDIA GeForce GTX 1650",
+  "samples": 541,
+  "scene_ready_ms": 5197,
+  "video_bytes_estimated": 89499035.0,
+  "viewport": "(1280.0, 720.0)",
+  "physical_framebuffer": "1920x1080",
+  "display_mode": "fullscreen",
+  "timing_pass": "warm repeat without PNG readback",
+  "framebuffer_verification": {
+    "native-clearing.png": "1920x1080",
+    "native-crown.png": "1920x1080"
+  },
+  "peak_working_set_bytes": 291422208,
+  "pack_sha256": "D74EEE4C6C023E0340C7C73E4F1AC633B587FD14FA6AE397F78B70F58358363F"
+}

@@ -1,0 +1,201 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "packSha256": "F66E1FA19548DA901B927E99346B450BE8A1B0BBC745BA525CDCE945AD68AE5A",
+  "movement": {
+    "captured": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0
+    },
+    "approached": {
+      "aim": [
+        0.119832657277584,
+        -0.0863873064517975,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        631.454528808594,
+        410.131713867188
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        0,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 60,
+      "rings": 0
+    },
+    "dodged": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873064517975,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        191.906860351562,
+        448.204406738281
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        4.40148735046387,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 60,
+      "rings": 0
+    }
+  },
+  "trace": [
+    {
+      "aim": [
+        -0.104663535952568,
+        -0.213289946317673,
+        -0.971366584300995
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        349.320098876953,
+        449.132934570312
+      ],
+      "equipped": "Firebolt",
+      "health": 100,
+      "modal": false,
+      "position": [
+        4.40148735046387,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 57.48,
+      "rings": 0
+    },
+    {
+      "aim": [
+        -0.305938094854355,
+        -0.340076565742493,
+        -0.88924115896225
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42,
+      "enemy_screen": [
+        519.161193847656,
+        534.283081054688
+      ],
+      "equipped": "Firebolt",
+      "health": 88,
+      "modal": false,
+      "position": [
+        4.40148735046387,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 57.48,
+      "rings": 0
+    },
+    {
+      "aim": [
+        -0.34965792298317,
+        -0.566609859466553,
+        -0.746118366718292
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 12.7666666666667,
+      "enemy_screen": [
+        526.389953613281,
+        501.135223388672
+      ],
+      "equipped": "Firebolt",
+      "health": 76,
+      "modal": false,
+      "position": [
+        4.40148735046387,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 55.4933333333333,
+      "rings": 0
+    },
+    {
+      "aim": [
+        -0.271175056695938,
+        -0.802967429161072,
+        -0.530761122703552
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 0,
+      "enemy_screen": [
+        522.8876953125,
+        423.859008789062
+      ],
+      "equipped": "Firebolt",
+      "health": 76,
+      "modal": false,
+      "position": [
+        4.40148735046387,
+        0.000106768682599068,
+        0.996044397354126
+      ],
+      "reserve": 52.9733333333333,
+      "rings": 0
+    }
+  ],
+  "retried": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955322265625,
+      367.191070556641
+    ],
+    "equipped": "Ember Crown",
+    "health": 100,
+    "modal": false,
+    "position": [
+      0,
+      0.00068359449505806,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0
+  },
+  "errors": []
+}

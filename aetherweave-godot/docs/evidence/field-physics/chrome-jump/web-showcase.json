@@ -1,0 +1,179 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "28B324CEF9F0397D1A112B5ECA75F5656AD94191CA825DB8F40CF051ADD4791C",
+  "slots": [
+    "Fireball",
+    "Water Slash",
+    "Fire Circle",
+    "Water Wall",
+    "Force Push",
+    "Ice Spear"
+  ],
+  "captured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873511552811,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      452.648345947266,
+      349.586242675781
+    ],
+    "equipped": "Fireball",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      -0.00980913825333118,
+      9
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": true,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 156,
+        "batches": 3,
+        "density_enabled": 156
+      },
+      "ground_cover": {
+        "allocated": 35840,
+        "batches": 128,
+        "density_enabled": 35840
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "jumped": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      456.559661865234,
+      391.747497558594
+    ],
+    "equipped": "Fireball",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.991462588310242,
+      9
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": true,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 156,
+        "batches": 3,
+        "density_enabled": 156
+      },
+      "ground_cover": {
+        "allocated": 35840,
+        "batches": 128,
+        "density_enabled": 35840
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "ward": {
+    "aim": [
+      0.119832679629326,
+      -0.0863873511552811,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      493.46142578125,
+      510.801147460938
+    ],
+    "equipped": "Water Wall",
+    "health": 80,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      4.65756225585938,
+      -0.00962725654244423,
+      9
+    ],
+    "reserve": 53.5,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": true,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 156,
+        "batches": 3,
+        "density_enabled": 156
+      },
+      "ground_cover": {
+        "allocated": 35840,
+        "batches": 128,
+        "density_enabled": 35840
+      }
+    },
+    "walls": 1,
+    "world_saturation": 60
+  },
+  "dodged": {
+    "aim": [
+      0.119832679629326,
+      -0.0863873511552811,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      200.919723510742,
+      397.194732666016
+    ],
+    "equipped": "Fire Disc",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      4.23756217956543,
+      -0.00962725654244423,
+      9
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "rival_active": false,
+    "showcase": true,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 156,
+        "batches": 3,
+        "density_enabled": 156
+      },
+      "ground_cover": {
+        "allocated": 35840,
+        "batches": 128,
+        "density_enabled": 35840
+      }
+    },
+    "walls": 0,
+    "world_saturation": 60
+  },
+  "errors": []
+}

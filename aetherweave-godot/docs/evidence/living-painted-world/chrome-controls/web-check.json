@@ -1,0 +1,530 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "browserExecutable": "chrome.exe",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "packSha256": "7B94958BC0E4E00462F24264D0329A8A93031140E7CD856A7C6FF81ECE139F85",
+  "loadMs": 16553,
+  "captured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "released": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "recaptured": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "moved": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      593.911193847656,
+      383.481628417969
+    ],
+    "equipped": "Firebolt",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      2.36027860641479
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "cast": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 42,
+    "enemy_screen": [
+      625.7646484375,
+      427.790466308594
+    ],
+    "equipped": "Ember Crown",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      2.30854439735413
+    ],
+    "reserve": 51.545,
+    "rings": 1,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "ringReleased": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": true,
+    "enemy_health": 39.6520000652686,
+    "enemy_screen": [
+      581.902038574219,
+      501.001983642578
+    ],
+    "equipped": "Ember Crown",
+    "health": 88,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      2.30854439735413
+    ],
+    "reserve": 49.9350000000002,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "authored": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 39.1186667319353,
+    "enemy_screen": [
+      581.902038574219,
+      501.001983642578
+    ],
+    "equipped": "Rain needle",
+    "health": 80,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      2.30854439735413
+    ],
+    "reserve": 51.1350000000001,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "authoredCast": {
+    "aim": [
+      0.119832657277584,
+      -0.0863873064517975,
+      -0.989028513431549
+    ],
+    "bolts": 1,
+    "captured": true,
+    "enemy_health": 39.1186667319353,
+    "enemy_screen": [
+      581.902038574219,
+      501.001983642578
+    ],
+    "equipped": "Rain needle",
+    "health": 72,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      2.30854439735413
+    ],
+    "reserve": 50.8949999999999,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "restored": {
+    "aim": [
+      0.119832672178745,
+      -0.0863873139023781,
+      -0.989028513431549
+    ],
+    "bolts": 0,
+    "captured": false,
+    "enemy_health": 42,
+    "enemy_screen": [
+      587.955139160156,
+      367.164581298828
+    ],
+    "equipped": "Rain needle",
+    "health": 100,
+    "modal": false,
+    "palette_preset": "Living Ink",
+    "position": [
+      0,
+      0.000106768682599068,
+      5
+    ],
+    "reserve": 60,
+    "rings": 0,
+    "vegetation": {
+      "canopy_cover": {
+        "allocated": 6248,
+        "batches": 28,
+        "density_enabled": 6248
+      },
+      "ground_cover": {
+        "allocated": 16496,
+        "batches": 178,
+        "density_enabled": 16496
+      }
+    },
+    "world_saturation": 70
+  },
+  "palette": {
+    "opened": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Rain needle",
+      "health": 100,
+      "modal": true,
+      "palette_preset": "Living Ink",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6248,
+          "batches": 28,
+          "density_enabled": 6248
+        },
+        "ground_cover": {
+          "allocated": 16496,
+          "batches": 178,
+          "density_enabled": 16496
+        }
+      },
+      "world_saturation": 70
+    },
+    "full": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Rain needle",
+      "health": 100,
+      "modal": true,
+      "palette_preset": "Full Colour",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6248,
+          "batches": 28,
+          "density_enabled": 6248
+        },
+        "ground_cover": {
+          "allocated": 16496,
+          "batches": 178,
+          "density_enabled": 16496
+        }
+      },
+      "world_saturation": 100
+    },
+    "adjusted": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Rain needle",
+      "health": 100,
+      "modal": true,
+      "palette_preset": "Full Colour",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6248,
+          "batches": 28,
+          "density_enabled": 6248
+        },
+        "ground_cover": {
+          "allocated": 16496,
+          "batches": 178,
+          "density_enabled": 16496
+        }
+      },
+      "world_saturation": 99
+    },
+    "closed": {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Rain needle",
+      "health": 100,
+      "modal": false,
+      "palette_preset": "Full Colour",
+      "position": [
+        0,
+        0.000106768682599068,
+        5
+      ],
+      "reserve": 60,
+      "rings": 0,
+      "vegetation": {
+        "canopy_cover": {
+          "allocated": 6248,
+          "batches": 28,
+          "density_enabled": 6248
+        },
+        "ground_cover": {
+          "allocated": 16496,
+          "batches": 178,
+          "density_enabled": 16496
+        }
+      },
+      "world_saturation": 99
+    }
+  },
+  "errors": [],
+  "messages": [
+    "Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org",
+    "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "STILLWATER_EFFECT_WARMUP 4832 ms; last draw calls 13",
+    "STILLWATER_READY 13616 ms",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[593.911193847656,383.481628417969],\"equipped\":\"Firebolt\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.36027860641479],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":42.0,\"enemy_screen\":[625.7646484375,427.790466308594],\"equipped\":\"Ember Crown\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.30854439735413],\"reserve\":51.545,\"rings\":1,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":39.6520000652686,\"enemy_screen\":[581.902038574219,501.001983642578],\"equipped\":\"Ember Crown\",\"health\":88.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.30854439735413],\"reserve\":49.9350000000002,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":39.1186667319353,\"enemy_screen\":[581.902038574219,501.001983642578],\"equipped\":\"Rain needle\",\"health\":80.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.30854439735413],\"reserve\":51.1350000000001,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":0,\"captured\":true,\"enemy_health\":39.1186667319353,\"enemy_screen\":[581.902038574219,501.001983642578],\"equipped\":\"Rain needle\",\"health\":72.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.30854439735413],\"reserve\":54.5016666666666,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832657277584,-0.0863873064517975,-0.989028513431549],\"bolts\":1,\"captured\":true,\"enemy_health\":39.1186667319353,\"enemy_screen\":[581.902038574219,501.001983642578],\"equipped\":\"Rain needle\",\"health\":72.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,2.30854439735413],\"reserve\":50.8949999999999,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org",
+    "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "STILLWATER_EFFECT_WARMUP 1117 ms; last draw calls 13",
+    "STILLWATER_READY 8269 ms",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":true,\"palette_preset\":\"Living Ink\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":70}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":true,\"palette_preset\":\"Full Colour\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":100}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":true,\"palette_preset\":\"Full Colour\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":99}",
+    "WEAVER_STATE {\"aim\":[0.119832672178745,-0.0863873139023781,-0.989028513431549],\"bolts\":0,\"captured\":false,\"enemy_health\":42.0,\"enemy_screen\":[587.955139160156,367.164581298828],\"equipped\":\"Rain needle\",\"health\":100.0,\"modal\":false,\"palette_preset\":\"Full Colour\",\"position\":[0.0,0.000106768682599068,5.0],\"reserve\":60.0,\"rings\":0,\"vegetation\":{\"canopy_cover\":{\"allocated\":6248,\"batches\":28,\"density_enabled\":6248},\"ground_cover\":{\"allocated\":16496,\"batches\":178,\"density_enabled\":16496}},\"world_saturation\":99}"
+  ]
+}

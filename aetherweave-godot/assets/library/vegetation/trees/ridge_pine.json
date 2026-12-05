@@ -1,0 +1,46 @@
+{
+  "file": "ridge_pine.glb",
+  "source": "https://quaternius.itch.io/stylized-nature-megakit",
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "blender": "5.3.0",
+  "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9",
+  "originals": {
+    "Pine_1.fbx": "298ce6f57d0c8f5419a5f3d1011762937392061fe73f2c05c6956da6c50a97f8",
+    "Pine_2.fbx": "1ec8ee0339965d4249aa30ccba497356c10bcabd73d3e92163e32c3110f8025a"
+  },
+  "sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9",
+  "texture_bytes": 0,
+  "models": {
+    "RidgePineNarrow": {
+      "triangles": 603,
+      "bounds_metres": [
+        [
+          -1.5543164014816284,
+          -0.001751443836838007,
+          -1.426601767539978
+        ],
+        [
+          1.5543164014816284,
+          4.592129707336426,
+          1.426601767539978
+        ]
+      ]
+    },
+    "RidgePineWide": {
+      "triangles": 604,
+      "bounds_metres": [
+        [
+          -1.630773901939392,
+          -0.0015862840227782726,
+          -1.486466884613037
+        ],
+        [
+          1.630773901939392,
+          4.181758403778076,
+          1.486466884613037
+        ]
+      ]
+    }
+  }
+}

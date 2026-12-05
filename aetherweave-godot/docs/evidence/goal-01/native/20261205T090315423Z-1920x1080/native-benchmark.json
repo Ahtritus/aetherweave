@@ -1,0 +1,13 @@
+{
+  "draws_last_frame": 659.0,
+  "engine_static_bytes": 0.0,
+  "median_ms": 16.617,
+  "p95_ms": 18.59,
+  "p99_ms": 4892.855,
+  "platform": "Windows",
+  "renderer": "NVIDIA GeForce GTX 1650",
+  "samples": 120,
+  "scene_ready_ms": 8974,
+  "video_bytes_estimated": 82975911.0,
+  "viewport": "(1280.0, 720.0)"
+}

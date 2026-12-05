@@ -1,0 +1,29 @@
+[
+  {
+    "platform": "Windows",
+    "file": "Stillwater-Living-Painted-World-Windows.zip",
+    "bytes": 37672459,
+    "sha256": "81C0BF189AD410D2ADFD2114F1AE99490D2F65FE4FC0D482FC19BE21C111CCFF",
+    "verified_entries": [
+      "Aetherweave.exe",
+      "Aetherweave.pck"
+    ]
+  },
+  {
+    "platform": "Web",
+    "file": "Stillwater-Living-Painted-World-Web.zip",
+    "bytes": 10117520,
+    "sha256": "4C2E63C8837EAD7E5159BF081396742E88727E30E18F94217888A3AC375A6D2F",
+    "verified_entries": [
+      "index.apple-touch-icon.png",
+      "index.audio.position.worklet.js",
+      "index.audio.worklet.js",
+      "index.html",
+      "index.icon.png",
+      "index.js",
+      "index.pck",
+      "index.png",
+      "index.wasm"
+    ]
+  }
+]

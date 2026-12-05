@@ -1,0 +1,35 @@
+FBX version: 7400
+FBX version: 7400
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+01:44:58 | INFO: Starting glTF 2.0 export
+01:44:58 | INFO: Extracting primitive: RiverStoneRound
+01:44:58 | INFO: Primitives created: 1
+01:44:58 | INFO: Extracting primitive: RiverStoneSplit
+01:44:58 | INFO: Primitives created: 1
+01:44:58 | INFO: Finished glTF 2.0 export in 0.03641700744628906 s
+
+LIVING_INK_NATURE {"file": "river_stone.glb", "source": "https://quaternius.itch.io/stylized-nature-megakit", "author": "Quaternius", "license": "CC0-1.0", "blender": "5.3.0", "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9", "originals": {"Rock_Medium_1.fbx": "428d46fcd894115070ba323212e443249bb98d6a21fa3be933891124d0480787", "Rock_Medium_2.fbx": "178576f884fdcc3a5c3cd824dbdceb54c8b96c791d06a69045d6553bf65cc526"}, "sha256": "1c7c2bf2a1436aea5509025581537f76f60fbe295cd51dd4107e80a6ef7833c5", "texture_bytes": 0, "models": {"RiverStoneRound": {"triangles": 612, "bounds_metres": [[-0.8970795273780823, 0.0024292480666190386, -0.829720675945282], [0.8885056972503662, 1.2654244899749756, 0.8278902769088745]]}, "RiverStoneSplit": {"triangles": 612, "bounds_metres": [[-0.895721971988678, 0.0008177929557859898, -0.7281888723373413], [0.8992292284965515, 1.1185024976730347, 0.7315829396247864]]}}}
+FBX version: 7400
+FBX version: 7400
+01:44:59 | INFO: Starting glTF 2.0 export
+01:44:59 | INFO: Extracting primitive: RidgePineNarrow
+01:44:59 | INFO: Primitives created: 1
+01:44:59 | INFO: Extracting primitive: RidgePineWide
+01:44:59 | INFO: Primitives created: 1
+01:44:59 | INFO: Finished glTF 2.0 export in 0.05702781677246094 s
+
+LIVING_INK_NATURE {"file": "ridge_pine.glb", "source": "https://quaternius.itch.io/stylized-nature-megakit", "author": "Quaternius", "license": "CC0-1.0", "blender": "5.3.0", "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9", "originals": {"Pine_1.fbx": "298ce6f57d0c8f5419a5f3d1011762937392061fe73f2c05c6956da6c50a97f8", "Pine_2.fbx": "1ec8ee0339965d4249aa30ccba497356c10bcabd73d3e92163e32c3110f8025a"}, "sha256": "0bcbc3958071e648e0750b12e499a07e9dafbfd5e12454b6c9fdbabc644eb9f9", "texture_bytes": 0, "models": {"RidgePineNarrow": {"triangles": 603, "bounds_metres": [[-1.5543164014816284, -0.001751443836838007, -1.426601767539978], [1.5543164014816284, 4.592129707336426, 1.426601767539978]]}, "RidgePineWide": {"triangles": 604, "bounds_metres": [[-1.630773901939392, -0.0015862840227782726, -1.486466884613037], [1.630773901939392, 4.181758403778076, 1.486466884613037]]}}}
+FBX version: 7400
+FBX version: 7400
+01:44:59 | INFO: Starting glTF 2.0 export
+01:44:59 | INFO: Extracting primitive: BankGrassBroad
+01:44:59 | INFO: Primitives created: 1
+01:44:59 | INFO: Extracting primitive: BankGrassFine
+01:44:59 | INFO: Primitives created: 1
+01:44:59 | INFO: Finished glTF 2.0 export in 0.023325204849243164 s
+
+LIVING_INK_NATURE {"file": "bank_grass.glb", "source": "https://quaternius.itch.io/stylized-nature-megakit", "author": "Quaternius", "license": "CC0-1.0", "blender": "5.3.0", "archive_sha256": "298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9", "originals": {"Grass_Common_Short.fbx": "d1d5466c089b41b5a7c9981f5ee2f3b234b0171f39499b3829bfd04cf44da78c", "Grass_Wispy_Tall.fbx": "c92a2ec9c24abc1d96a656508df2c37405569f6ceee7dde73cfc05d858d769a4"}, "sha256": "a8e1d08b554e5b3132000e08a31982a8a1ca9536e5752f619258eefd28d18011", "texture_bytes": 0, "models": {"BankGrassBroad": {"triangles": 155, "bounds_metres": [[-0.05985952913761139, 0, -0.06907873600721359], [0.05985952913761139, 0.25, 0.06907873600721359]]}, "BankGrassFine": {"triangles": 334, "bounds_metres": [[-0.23502779006958008, 0.0025254306383430958, -0.2436964064836502], [0.22918294370174408, 0.5169020295143127, 0.23997730016708374]]}}}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,243 @@
+{
+  "pack_sha256": "04FC90E6AC7BFFFED38E936BBF7CCC72A90AD089E813AA289570740EC1B24513",
+  "driver": "Windows desktop tool native input",
+  "display_mode": "windowed",
+  "requested_size": "1280x720",
+  "checks": {
+    "first_click_captures_without_casting": true,
+    "slot_switch": true,
+    "esc_releases_capture": true,
+    "recapture_without_casting": true,
+    "walk_displacement_observed": false,
+    "lateral_dodge_displacement_observed": false,
+    "enter_cast_observed": false
+  },
+  "route_limits": "Held movement and lateral dodge were not proven. Enter did not form a ring, so this route did not test Backspace against an active ring. Mouse aim was not measured.",
+  "observations": [
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "spawn"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "first click"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "short W taps"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Firebolt",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "D+C chord"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "equip slot 5"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "Enter cast attempt"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "Backspace release attempt"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": false,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "Esc release"
+    },
+    {
+      "aim": [
+        0.119832672178745,
+        -0.0863873139023781,
+        -0.989028513431549
+      ],
+      "bolts": 0,
+      "captured": true,
+      "enemy_health": 42.0,
+      "enemy_screen": [
+        587.955139160156,
+        367.164581298828
+      ],
+      "equipped": "Ember Crown",
+      "health": 100.0,
+      "modal": false,
+      "position": [
+        0.0,
+        0.000106768682599068,
+        5.0
+      ],
+      "reserve": 60.0,
+      "rings": 0,
+      "step": "recapture click"
+    }
+  ]
+}

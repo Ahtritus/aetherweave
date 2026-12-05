@@ -1,0 +1,22 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 555.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+STILLWATER_READY 77145 ms
+LIVING_INK_STUDY_READY
+LIVING_INK_PLATE daylight · draws=533 · primitives=949612
+LIVING_INK_ATMOSPHERE 1 false
+LIVING_INK_PLATE woodland-off · draws=516 · primitives=922620
+LIVING_INK_ATMOSPHERE 1 true
+LIVING_INK_PLATE woodland · draws=519 · primitives=922626
+LIVING_INK_ATMOSPHERE 2 true
+LIVING_INK_PLATE twilight · draws=555 · primitives=966072
+LIVING_INK_ATMOSPHERE 1 true
+LIVING_INK_PLATE pure-ink-quiet · draws=576 · primitives=911490
+LIVING_INK_PLATE living-ink-quiet · draws=576 · primitives=911490
+LIVING_INK_PLATE atmospheric-colour-quiet · draws=576 · primitives=911490
+LIVING_INK_PLATE full-colour-quiet · draws=576 · primitives=911490
+LIVING_INK_PLATE pure-ink-spell · draws=580 · primitives=915344
+LIVING_INK_PLATE living-ink-spell · draws=580 · primitives=915344
+LIVING_INK_PLATE atmospheric-colour-spell · draws=580 · primitives=915344
+LIVING_INK_PLATE full-colour-spell · draws=580 · primitives=915344
+LIVING_INK_PLATES_READY C:\Users\sutir\Documents\claude-work\aetherweave\aetherweave-godot\docs\evidence\living-ink-atmosphere

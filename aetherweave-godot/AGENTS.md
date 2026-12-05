@@ -1,0 +1,3 @@
+# Engineering rules
+
+Work inside this Godot project. Treat the sibling Three.js source, Git history and deployment as read-only. README and docs/ define design intent. Use docs/PLAN.md and STATUS.md for handoff. Separate permission, compilation, physics, presentation and durable authored expressions. Every cast uses the same compiled plan regardless of name or caster. Use SI world units, y up and a fixed physics tick. Own distinct directories during parallel work. A working script, headless test, native export, browser interaction, visual review and participant acceptance are distinct evidence. Update docs/goals/GOAL-01.md before expanding scope.
