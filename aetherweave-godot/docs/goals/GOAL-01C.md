@@ -1,6 +1,6 @@
 # G01-C · Manifestation of Aether
 
-Start after the G01-B environment review. Use Weavers' Field to compare the existing seven slots by phase against compiled, authored equivalents. Then repeat the Stillwater combat and sustained-working route. [Environment gate](GOAL-01B.md#living-ink-environment-and-asset-library)
+The Traveller and regional colour direction has positive player feedback. Use the current Stillwater lighting and Eldritch drain as comparison conditions and keep the platform pacing gate open. Use Weavers' Field to compare the existing seven slots by phase against compiled, authored equivalents. Then repeat the Stillwater combat and sustained-working route. [Environment gate](GOAL-01B.md#living-ink-environment-and-asset-library)
 
 | Phase | Observation |
 | --- | --- |

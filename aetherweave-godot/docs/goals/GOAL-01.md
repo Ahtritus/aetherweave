@@ -5,7 +5,8 @@
 - [x] Build an editable, skinned Blender Traveller from the supplied review reference. Retain the shared humanoid skeleton and hand, cloak and equipment attachments.
 - [x] Use Forest, Water, Volcanic and Gravity swatches, with an Eldritch drain that also reaches active magic. Preview each under the same camera in Stillwater.
 - [x] Render the playable protagonist from front, profile and the normal rear gameplay camera. Verify the staff, animation and gameplay contracts and record native and browser results.
-- [ ] Obtain player art review and reach the platform frame-pacing targets.
+- [x] Record positive player feedback on the Traveller and regional colour direction.
+- [ ] Reach the platform frame-pacing targets and review deformation before making the skin the default.
 
 The supplied turnaround describes a proposed young travelling scholar. Keep progression costumes and exposure-driven changes as separate concepts until their own review. [Playable assets and evidence](../evidence/traveller-colour/README.md)
 

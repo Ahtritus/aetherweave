@@ -2,6 +2,10 @@
 
 **Baseline: 4 December 2026 — proposed fresh implementation.** Verified Godot items are checked. See STATUS.md for the evidence and the narrower Goal 1 acceptance record. Legacy M00–M10 and 166 reported passing tests are historical evidence, not Godot completion. Read [README](README.md), [GAME-BIBLE](GAME-BIBLE.md) and [STORY](STORY.md). Keep actual progress in STATUS.md and workflow in AGENTS.md.
 
+## Current sequence
+
+The Traveller and regional colour checkpoint has positive player feedback. Profile the skinned actors first, then advance G01-C spell phase readability and G01-D motion and role differentiation. See the [current handoff](HANDOFF.md) for controls, measurements and the resume point.
+
 ## Working method
 
 Work in small verified increments, generally in order unless explicit dependencies permit parallel work. Record one active ID and a precise expected observation before coding. Use actual normal play paths; fixtures and developer scenes help isolate failures but do not prove a release route. Do not add a second compiler, special-case a named spell, or make game logic depend on graphics preset. Use existing legacy tests as behavioural reference. Preserve old code, assets, branches, saves and deployments. Record discovered incompatibilities; don't change expected outputs to hide regressions. All timings, performance budgets, counts and rewards are draft targets until measured. For a blocked check, record the exact environment/tool/asset blocker, smallest restart action, partial verification and next independent item; do not tick it.
