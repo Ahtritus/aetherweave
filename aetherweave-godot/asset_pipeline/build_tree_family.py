@@ -21,7 +21,7 @@ SPRAYS = (
     ((0.30, -0.05, 0.10), (0.65, 0.66, 0.62)),
     ((-0.14, 0.31, 0.29), (0.60, 0.58, 0.65)),
 )
-TIERS = {"OakCrownNear": (23, 9, 576), "OakCrownMid": (9, 4, 156)}
+TIERS = {"OakCrownNear": (18, 6, 576), "OakCrownMid": (6, 3, 162)}
 
 
 def make_crown(collection, name, outer_count, inner_count):
@@ -45,7 +45,7 @@ def make_crown(collection, name, outer_count, inner_count):
                 radial_extent = Vector(tuple(value * radius for value, radius in zip(radial, radii)))
                 site = center + radial_extent * reach
                 length = rng.uniform(0.31, 0.60) * (1.42 if middle_distance else 1.0)
-                width = length * rng.uniform(0.29, 0.48) * (1.10 if middle_distance else 1.0)
+                width = length * rng.uniform(0.34, 0.52) * (1.13 if middle_distance else 1.0)
                 wash = rng.uniform(0.55, 0.74) if layer else rng.uniform(0.77, 1.0)
 
                 # An opaque blade, with a cambered central vein and its own silhouette.
@@ -53,14 +53,16 @@ def make_crown(collection, name, outer_count, inner_count):
                 along *= length
                 across = normal.cross(along.normalized()) * width
                 rise = normal * length
-                outline = [(-0.54, 0.0, -0.04, 0.0),
-                           (-0.26, -0.71, -0.17, 0.26),
-                           (0.20, -1.0, -0.08, 0.70),
-                           (0.52, 0.0, 0.13, 1.0),
-                           (0.17, 0.91, -0.10, 0.67),
-                           (-0.27, 0.65, -0.15, 0.25)]
+                outline = [(-0.52, 0.0, -0.04, 0.0),
+                           (-0.35, -0.66, -0.10, 0.18),
+                           (-0.04, -1.0, -0.12, 0.48),
+                           (0.34, -0.73, -0.01, 0.83),
+                           (0.51, 0.0, 0.10, 1.0),
+                           (0.31, 0.71, -0.02, 0.80),
+                           (-0.06, 0.95, -0.12, 0.47),
+                           (-0.37, 0.61, -0.10, 0.16)]
                 if middle_distance:
-                    outline = [outline[0], (0.01, -1.0, -0.13, 0.51), outline[3], (0.01, 0.94, -0.12, 0.51)]
+                    outline = [outline[i] for i in (0, 1, 3, 4, 5, 7)]
                 fold = len(vertices)
                 vertices.append(site + along * 0.01 + rise * 0.09)
                 uvs.append((3.0, 0.49))

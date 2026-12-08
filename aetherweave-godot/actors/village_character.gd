@@ -1,5 +1,7 @@
 extends Node3D
 
+const CharacterMaterial := preload("res://actors/character_material.gd")
+
 var appearance: PackedScene
 var _animation: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -10,6 +12,7 @@ func _ready() -> void:
 	var model := appearance.instantiate() as Node3D
 	model.rotation.y = PI
 	add_child(model)
+	CharacterMaterial.paint_authored_model(model)
 	_animation = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	for clip in [&"Idle", &"Walk", &"Run"]:

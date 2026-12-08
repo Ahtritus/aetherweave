@@ -21,6 +21,7 @@ const SHIFT_PAIR_MS := 340
 enum Menu { CLOSED, GRIMOIRE, PREPARED, PALETTE, QUICK_WEAVE }
 var save_path := PATH
 var showcase := false
+var menu_shortcut := false
 var emberhart_trial := false
 var checkpoint_enabled := false
 var checkpoint_status: Label
@@ -102,6 +103,7 @@ func _ready() -> void:
 	var route := "F  Inspect     F6  Field"
 	if emberhart_trial: route = "F  Retreat / retry     F6  Field"
 	elif showcase: route = "F7  Spar     F4  Emberhart     F6  Stillwater"
+	if menu_shortcut: route += "     F8  Menu"
 	var controls := label("WASD  Move     Space  Jump     C  Dodge     LMB  Cast     1–8  Equip     K  Prepared     V  Weave     G  Grimoire     P  Palette     " + route,13,PAPER,false)
 	at(panels,controls,Vector2(30,-37),true)
 	panels.controls_width=text_width(controls)

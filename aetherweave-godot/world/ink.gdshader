@@ -16,6 +16,7 @@ uniform float moisture=0.0;
 uniform bool burning=false;
 uniform bool soil=false;
 uniform bool vegetation=false;
+uniform bool washed_plaster=false;
 uniform int pigment_channel = 0;
 varying vec3 surface;
 varying vec3 place;
@@ -50,6 +51,15 @@ void fragment(){
 	float pigment=clamp(tone*COLOR.r,.016,.97);
 	pigment=pow(pigment,bright_finish ? 1.10 : 1.50)*(.80+.22*wash);
 	float marks_strength = bright_finish ? 0.29 : 1.0;
+	if (washed_plaster) {
+		float broad_wash = ink_noise(uv * vec2(2.4, 1.45) + vec2(7.8, 13.1));
+		float dry_brush = ink_noise(uv * vec2(8.4, 29.0) + broad_wash * 2.6);
+		float rain = ink_noise(uv * vec2(14.3, .92) + vec2(2.1, 4.6));
+		float damp_edge = (1.0 - smoothstep(-.10, .60, surface.y + 1.31)) * rain;
+		float broken = smoothstep(.49, .74, broad_wash * .78 + dry_brush * .22);
+		strokes *= broken * .65;
+		pigment *= .87 + .11 * broad_wash + .07 * dry_brush - .19 * damp_edge;
+	}
 	pigment*=1.0-marks_strength*brush_strength*(.73*strokes+.28*stipple+.85*bark*grainline);
 	float penumbra=smoothstep(.48,.88,shade);
 	float sunwash=(1.0-penumbra)*smoothstep(.08,.82,sun)*smoothstep(.64,1.0,wash);

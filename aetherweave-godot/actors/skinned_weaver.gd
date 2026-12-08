@@ -3,7 +3,7 @@ extends Node3D
 
 const ASSET := "res://assets/library/characters/humanoids/weaver_humanoid_pilot.glb"
 const TRAVELLER := "res://assets/library/characters/humanoids/traveller.glb"
-const INK := preload("res://actors/skinned_ink.gdshader")
+const CharacterMaterial := preload("res://actors/character_material.gd")
 const VertexSkin := preload("res://actors/traveller_vertex_skin.gd")
 const PIGMENTS := preload("res://data/living_ink.gd")
 const LOOPING := ["Idle", "Walk", "Run", "Sprint", "Airborne", "CastSustain"]
@@ -51,6 +51,8 @@ func setup(source_staff: Node3D, role: StringName = &"weaver", appearance: Packe
 		return false
 	if appearance == null:
 		_apply_ink(model, role, profile)
+	else:
+		CharacterMaterial.paint_authored_model(model)
 	if appearance == null and role == &"weaver" and OS.has_feature("web") and not JavaScriptBridge.eval(
 			"new URLSearchParams(location.search).has('study') && new URLSearchParams(location.search).has('engine-skin')", true):
 		var candidate := VertexSkin.new()
@@ -84,12 +86,7 @@ func _apply_ink(model: Node3D, role: StringName, profile: Dictionary) -> void:
 			var source := part.get_active_material(surface) as StandardMaterial3D
 			if source == null or source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				continue
-			var ink := ShaderMaterial.new()
-			ink.shader = INK
-			ink.set_shader_parameter(&"pigment", source.albedo_color)
-			ink.set_shader_parameter(&"detail", source.albedo_texture)
-			ink.set_shader_parameter(&"vein", source.normal_texture)
-			ink.set_shader_parameter(&"normal_strength", 0.65 if source.normal_enabled else 0.0)
+			var ink := CharacterMaterial.from_source(source)
 			var surface_name := source.resource_name
 			if label == "TravellerEyes":
 				_iris = ink

@@ -138,6 +138,9 @@ func run() -> void:
 	if field.name != &"WeaversField" or not field._playground or field.book.save_path == path:
 		fail("Developer Playground must load the existing Field with its separate save")
 		return
+	if not field.clearing.illustrated_detail or not is_equal_approx(field.palette.active_aether_saturation(), 1.0):
+		fail("The Developer Playground must load illustrated scenery and keep active magic saturated")
+		return
 	await capture_frame(capture_dir, "playground.png")
 	field.player.capture_look()
 	field._repeat_waves = true
@@ -153,6 +156,23 @@ func run() -> void:
 		return
 	if FileAccess.get_sha256(path) != save:
 		fail("The Playground must leave the journey checkpoint intact")
+		return
+	field.book.set_open(true)
+	var menu_key := InputEventKey.new()
+	menu_key.keycode = KEY_F8
+	menu_key.pressed = true
+	root.push_input(menu_key)
+	await scene_changed
+	if current_scene.name != &"MainMenu" or has_meta(&"developer_playground"):
+		fail("F8 must return from an open Playground Grimoire to the main menu")
+		return
+	var loaded = route_script.new(path)
+	if not loaded.open(true):
+		fail("The journey checkpoint must still load after leaving the Playground")
+		return
+	current_scene._begin_journey(loaded, true)
+	if current_scene.name != &"VillagePrologue" or not current_scene.route.climb_reward_earned():
+		fail("The main menu must open the saved story from the Playground")
 		return
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path + ".bak")

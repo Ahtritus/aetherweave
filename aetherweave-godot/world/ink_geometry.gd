@@ -4,6 +4,20 @@ const INK = preload("res://world/ink.gdshader")
 const LivingInk = preload("res://data/living_ink.gd")
 
 
+static func meadow_ink(ground: bool, worn_ground := false) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://world/meadow.gdshader")
+	material.set_shader_parameter(&"ground", ground)
+	material.set_shader_parameter(&"worn_ground", worn_ground)
+	material.set_shader_parameter(&"wind_strength", 0.20 if not ground else 0.0)
+	LivingInk.bind_swatches(material, {
+		&"palette_swatch": &"meadow" if ground else &"grass", &"palette_shadow": &"grass_shadows",
+		&"palette_highlight": &"sunlit_grass", &"moss_colour": &"moss", &"flower_colour": &"meadow_flowers",
+		&"earth_colour": &"soil",
+	})
+	return material
+
+
 class Batch:
 	var surface := SurfaceTool.new()
 	var triangle_count := 0

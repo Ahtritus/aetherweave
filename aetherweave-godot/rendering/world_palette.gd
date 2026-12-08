@@ -57,6 +57,11 @@ func set_world_saturation(value: float) -> void:
 	saturation = clampf(value, 0.0, 1.0)
 	_apply()
 
+
+func use_illustrated_world() -> void:
+	select_preset(Preset.LIVING_INK)
+	set_world_saturation(0.55)
+
 func set_region(profile: Vector4, seconds := 0.0) -> void:
 	_region = profile
 	_resolve(seconds)

@@ -10,9 +10,11 @@ uniform vec3 palette_shadow : source_color;
 uniform vec3 palette_highlight : source_color;
 uniform vec3 moss_colour : source_color;
 uniform vec3 flower_colour : source_color;
+uniform vec3 earth_colour : source_color;
 uniform float elapsed = 0.0;
 uniform float wind_strength = 0.0;
 uniform bool ground = false;
+uniform bool worn_ground = false;
 varying vec3 site;
 
 void vertex() {
@@ -39,6 +41,11 @@ void fragment() {
 		pigment = mix(pigment, palette_highlight, wash * wash * .24);
 		float bristle = ink_noise(position * vec2(4.8, 2.3) + sweep);
 		pigment *= .91 + .11 * smoothstep(.29, .73, bristle);
+		if (worn_ground) {
+			float wear = ink_noise(position * vec2(.58, .78) + vec2(9.0, -2.4));
+			float exposed = smoothstep(.53, .79, .72 * wear + .28 * bristle);
+			pigment = mix(pigment, earth_colour * (.69 + .18 * bristle), exposed * .72);
+		}
 	} else {
 		float blade = smoothstep(.03, .93, UV.y);
 		pigment = mix(palette_shadow, palette_swatch, .33 + .67 * blade);

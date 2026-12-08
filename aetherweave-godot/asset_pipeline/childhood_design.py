@@ -75,11 +75,36 @@ def _shirt_and_vest(rig, colours, prefix="Village"):
     sash.patch(3, 32, band, lambda _r, _c: 0)
     sash.make(rig, 0.010)
 
+    details = TailoredMesh(prefix + "VestMending", [colours["seams"], colours["dark_thread"]])
+    for x in (-0.078, 0.078):
+        for index in range(7):
+            center_x = x + (-0.003 if x < 0 else 0.003) * index
+            z = 1.23 + index * 0.026
+
+            def stitch(u, v):
+                return (center_x + (u - 0.5) * 0.016, 0.163 + 0.023 * (z - 1.24),
+                        z + (u - 0.5) * 0.011 + (v - 0.5) * 0.006), blend("spine_02", "spine_03", 0.37)
+
+            details.patch(1, 1, stitch, lambda _r, _c: index % 5 == 0)
+    details.make(rig, 0.003)
+
+    tail = TailoredMesh(prefix + "SashKnotAndTails", [colours["sash"], colours["sash_edge"]])
+    for side in (-1.0, 1.0):
+        def ribbon(u, v):
+            width = 0.073 * (1.0 - 0.48 * v)
+            return (-0.123 + side * 0.053 * v + (u - 0.5) * width,
+                    0.146 + 0.029 * math.sin(math.pi * v) + 0.009 * math.cos(u * math.pi * 2),
+                    1.138 - (0.23 + side * 0.045) * v), blend("pelvis", "thigh_r", 0.15 * v)
+
+        tail.patch(8, 6, ribbon, lambda r, c: int(r == 7 or c in (0, 5)))
+    tail.make(rig, 0.006)
+
 
 def build(rig, outfit):
     colours = {name: pigment("Village_" + name, colour) for name, colour in {
         "linen": "D8C4A6", "vest": "776747", "seams": "A58A61", "sash": "8D5041",
         "trousers": "584C43", "boots": "624B34", "patch": "9B815E", "wrap": "C4AD91",
+        "dark_thread": "655440", "sash_edge": "B17761",
     }.items()}
     for part in outfit:
         if part.name == "Male_Ranger_Arms":

@@ -133,10 +133,11 @@ static func canopy_ink(crown: bool) -> ShaderMaterial:
 
 
 static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMaterial, crown_ink: ShaderMaterial,
-		sites := PLANTING) -> ShaderMaterial:
+		sites := PLANTING, painted_crowns := false, base_height := Callable()) -> ShaderMaterial:
 	var tree_ink := Geometry.ink(0.43, 0.45, 1.0, 0.07, &"bark")
 	var detailed_leaves: Array[ArrayMesh] = [_leaf(0), _leaf(1)]
-	var crown_meshes := [_crown_mesh(12, 8, 45), _crown_mesh(9, 6, 14)]
+	var crown_meshes := [refined_crown_mesh(), refined_crown_mesh(true)] if painted_crowns \
+		else [_crown_mesh(12, 8, 45), _crown_mesh(9, 6, 14)]
 	var models: Array[TreePrototype] = [
 		TreePrototype.new(71, true), TreePrototype.new(109, true),
 		TreePrototype.new(137, false), TreePrototype.new(173, false)]
@@ -150,6 +151,8 @@ static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMateri
 		var tree := Node3D.new()
 		tree.name = "BankOak%d" % index
 		tree.position = Vector3(site.x, 0, site.z)
+		if base_height.is_valid():
+			tree.position.y = base_height.call(Vector2(site.x, site.z))
 		tree.scale = Vector3.ONE * site.y / 4.9
 		tree.rotation.y = index * 2.396
 		parent.add_child(tree)
@@ -160,7 +163,7 @@ static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMateri
 			_plant_leaves(tree, model, detailed_leaves, leaf_ink)
 		if index == 2:
 			_root_bank(tree)
-		if absf(site.x) < 18.0 and site.z > -15.0:
+		if collider and absf(site.x) < 18.0 and site.z > -15.0:
 			Geometry.collision(collider, Vector3(0.53, 2.30, 0.53) * site.y / 4.9,
 				tree.position + Vector3.UP * 1.15)
 	return tree_ink

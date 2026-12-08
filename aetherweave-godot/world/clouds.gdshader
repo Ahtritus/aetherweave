@@ -3,6 +3,7 @@ shader_type sky;
 uniform vec3 palette_swatch : source_color = vec3(0.5);
 uniform vec3 cloud_colour : source_color = vec3(0.5);
 uniform vec3 haze_colour : source_color = vec3(0.5);
+uniform bool aether_sky = false;
 float noise_hash(vec2 p){
 	vec3 v=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
 	v+=dot(v,v.yzx+19.19);
@@ -30,6 +31,10 @@ void sky(){
 	float height=smoothstep(-.08,.48,EYEDIR.y);
 	float blue_value=mix(.81,.65,height);
 	float cloud_value=.79+.11*smoothstep(.43,.75,h)+.025*lining;
+	if (aether_sky) {
+		float wash = value_noise(p * vec2(.62, .42) + vec2(17.0, 8.0));
+		cloud_value += (wash - .55) * .13 + .041 * lining;
+	}
 	vec3 clear_sky=palette_paint(blue_value,mix(haze_colour,palette_swatch,height),1.15);
 	vec3 cloud=palette_paint(cloud_value,cloud_colour,.73);
 	if (bright_finish) {
@@ -37,4 +42,11 @@ void sky(){
 		cloud = palette_layer(cloud_colour * (0.86 + 0.13 * mass), vec2(0.0), 1.0);
 	}
 	COLOR=mix(clear_sky,cloud,mass*smoothstep(-.08,.20,EYEDIR.y));
+	if (aether_sky) {
+		float angle = acos(clamp(dot(EYEDIR, normalize(vec3(-.39, .44, -.80))), -1.0, 1.0));
+		float core = 1.0 - smoothstep(.019, .027, angle);
+		float aureole = exp(-angle * 16.0) * .40;
+		float rim = (1.0 - smoothstep(.005, .014, abs(angle - .071))) * .098;
+		COLOR += ((core + aureole) * vec3(.94, .79, .64) + rim * vec3(.46, .75, .78)) * (1.0 - mass * .87);
+	}
 }

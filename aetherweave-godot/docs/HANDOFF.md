@@ -2,14 +2,16 @@
 
 Use [Status](../STATUS.md) for the active milestone, exact next action and verification. The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md) and [roadmap](PLAN.md) govern the rebase. The logs below preserve earlier handoffs and commands for their corresponding builds.
 
-## Next session · village hillside baseline · 8 December 2026
+## Next session · illustrated village and Playground · 8 December 2026
 
-The owner accepted this as a starting base and requested another refinement pass. The active branch is `codex/godot-g01b`. Start with [project context](../CONTEXT.md), [status](../STATUS.md) and the [campaign specification](STORY.md).
+The illustrated preview supersedes the hillside build for visual review. Open `builds/village-illustrated/windows/Aetherweave.exe` with its adjacent PCK. F8 returns from the Playground to the main menu, including from the open Grimoire. Choose Continue Journey to re-enter the campaign checkpoint. Compare the village and Field in the shared initial Living Ink grade. [Illustrated art direction](ART-DIRECTION.md#village-and-playground-refinement)
 
-- **Play the current build.** Open `builds/village-hill/windows/Aetherweave.exe` with its adjacent PCK. On a fresh checkout, run `tools/build.ps1 -WindowsOnly` using the pinned Godot executable. Choose New Journey for the complete route. F interacts, WASD moves, Space jumps and the mouse looks. The village cinematics advance with F or Enter and skip with Escape. [Build commands](../README.md)
+The owner accepted the hillside route as a starting base. The illustrated pass builds on it. The active branch is `codex/godot-g01b`. Start with [project context](../CONTEXT.md), [status](../STATUS.md) and the [campaign specification](STORY.md).
+
+- **Play the current build.** On a fresh checkout, run `tools/build.ps1 -WindowsOnly -OutputDirectory builds/village-illustrated -Godot $Godot` with the pinned executable defined below. Choose New Journey for the complete route. F interacts, WASD moves, Space jumps and the mouse looks. The village cinematics advance with F or Enter and skip with Escape. [Build commands](../README.md)
 - **What to check first.** Play from home through the mill, forest wisp, uphill carry, cure and old stone without jumping directly between checkpoints. Try crossing the village obstacle both ways, taking a wide swing around the forest, and reloading once before the climb and once after the cure. Check story-camera silhouettes, carry contact and follow-camera clearance. Record pacing and any missed prompts.
 - **Current implementation.** The forest encounter reveals the boy's Aether perception. The climb passes a marked bend and ends at the witch's cottage. The former witch model now plays the aunt. The hill witch has a separate court gown and pointed hat rig. Finishing or skipping the cure commits one Strength and one Stamina point. The saved values currently support later attribute work. [Village route](../core/campaign/village_route.gd) · [Hill geometry](../world/village_hill.gd) · [Asset pipeline](ASSET-PIPELINE.md)
-- **Verification and open work.** All 17 Godot suites passed. The Windows executable passed startup, and the rendered game-pack check verified live uphill movement at the bend, staged quest interactions and reward reload. Full manual pacing, polished carry animation, character acting and the first full attendant day remain open. Web work remains deferred.
+- **Verification and open work.** All 17 Godot suites passed. The rendered Windows game-pack check covered movement up the bend, staged quest interactions, F8 from the open Grimoire and a return to the saved campaign. Review the village at walking speed for surface repetition and character silhouettes, and capture frame timings in both modes. Full manual pacing, polished carry animation, character acting and the first full attendant day remain open. Web work remains deferred. [Rendered evidence](evidence/village-illustrated/README.md)
 
 ## Historical checkpoints
 

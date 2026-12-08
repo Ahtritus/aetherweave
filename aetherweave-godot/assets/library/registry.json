@@ -9,8 +9,8 @@
       "provenance": "asset_pipeline/build_tree_family.py",
       "license": "Aetherweave original",
       "usage": "Stillwater",
-      "bytes": 41196,
-      "sha256": "10f94fcb3ecf2247a892bc73a07c136d8cc5a99a0965259b7e7dffd6187d5252"
+      "bytes": 40036,
+      "sha256": "01cb9e6a6b7f94842341382bb0490ce68f5b013d6a3ca7842aa625994188bb5e"
     },
     {
       "id": "vegetation.tree.ridge-pine.v1",
@@ -152,8 +152,8 @@
       "provenance": "Childhood Weaver turnaround with Quaternius CC0 base anatomy and motion",
       "license": "Aetherweave original with CC0-1.0 inputs",
       "usage": "Village prologue",
-      "bytes": 3550796,
-      "sha256": "7380d10065c5380e20d93d20e27ab31afa3c5af5701aa3e2a6de88406c607789"
+      "bytes": 3582544,
+      "sha256": "65286ac952d487006622a5584099a922b685ade25962e4d61b8ccad5d7c2bef6"
     },
     {
       "id": "character.humanoid.village-sister.v1",

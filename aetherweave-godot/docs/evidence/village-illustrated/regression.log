@@ -1,0 +1,98 @@
+magic_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Aethari compiler and permissions match the legacy fixtures.
+actor_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Actor checks passed (capture, reticle ray, interrupt, cover, damage, dodge, retry)
+field_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Field checks passed (Push, projectiles, cover, heat and water, swept rings, Light, and caster reserves).
+book_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Grimoire author, compile, invalid edit, save, equip and reload passed.
+prepared_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6442 ms
+Prepared picker passed keyboard equip, cancellation and Grimoire handoff in Stillwater.
+quick_weave_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6748 ms
+Quick Weave search, modifiers, author permission, cast commit, session recents, inscription and disk reload passed.
+encounter_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6187 ms
+Integrated normal scene passed: reticle-assisted Firebolts, beast defeat, reserve and retry. Physical approach tested: false
+palette_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6685 ms
+LIVING_INK_ATMOSPHERE 2 true
+LIVING_INK_ATMOSPHERE 0 true
+STILLWATER_REGION forest
+STILLWATER_REGION water
+STILLWATER_REGION volcanic
+STILLWATER_REGION gravity
+STILLWATER_REGION eldritch
+STILLWATER_REGION stillwater
+Stillwater palette presets, live controls and presentation overrides passed
+checkpoint_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6800 ms
+LIVING_INK_STUDY_READY
+STILLWATER_READY 9529 ms
+Campaign checkpoint round trip, recovery, reward receipts and Stillwater restoration passed.
+spar_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+STILLWATER_READY 5053 ms
+Friendly spar win, loss, retreat, rematch and separate caster reserve passed.
+emberhart_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+STILLWATER_READY 3830 ms
+Emberhart phase progression, interrupt, ward, quench, victory, retreat and retry passed.
+sporewisp_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+STILLWATER_READY 4719 ms
+Sporewisp tell, cover, interruption, miss, hit, retreat, prepared and authored victory, and defeat retry passed.
+duel_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+STILLWATER_READY 8328 ms
+Rival ward, flank, depleted dodge and recovery, Push interruption, concurrent bolt contacts, and hostile retry passed.
+ring_spell_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 6312 ms
+Stillwater authored Fire and Water Ring, bound travel, pond quench and conjured wet ground passed.
+feedback_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+LIVING_INK_STUDY_READY
+STILLWATER_READY 4424 ms
+REDUCED_FEEDBACK_BUDGET particles=48 lights=0
+Impact dynamics, reduced dodge, FX budgets, event IDs, retry and actual bolt contacts passed.
+production_entry_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+STILLWATER_READY 9958 ms
+Production menu, village movement, ordered interactions, checkpoint resume and bounded repeat waves passed.
+age_of_embers_tests exit 0
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+The four opening plates, synchronized captions, completion, skip and village entry passed.

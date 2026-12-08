@@ -9,7 +9,6 @@ const WATER = preload("res://world/pond.gdshader")
 const SHORELINE_WATER = preload("res://world/shoreline_water.gdshader")
 const Shoreline = preload("res://world/shoreline.gd")
 const LibraryScenery = preload("res://world/library_scenery.gd")
-const MEADOW = preload("res://world/meadow.gdshader")
 const POND := Vector2(-6.8, -2.8)
 const SHORE := Vector2(7.3, 5.5)
 
@@ -267,15 +266,7 @@ func meadow_height(p: Vector2) -> float:
 	return bank + relief
 
 func _meadow_ink(ground: bool) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = MEADOW
-	material.set_shader_parameter(&"ground", ground)
-	material.set_shader_parameter(&"wind_strength", 0.20 if not ground else 0.0)
-	LivingInk.bind_swatches(material, {
-		&"palette_swatch": &"meadow" if ground else &"grass", &"palette_shadow": &"grass_shadows",
-		&"palette_highlight": &"sunlit_grass", &"moss_colour": &"moss", &"flower_colour": &"meadow_flowers",
-	})
-	return material
+	return Geometry.meadow_ink(ground)
 
 
 func _trail_ink() -> ShaderMaterial:

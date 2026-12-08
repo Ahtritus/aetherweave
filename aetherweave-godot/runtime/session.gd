@@ -76,7 +76,9 @@ func _ready() -> void:
 		get_tree().set_meta(&"showcase_entered", true)
 	clearing = preload("res://world/showcase_field.gd").new() if showcase else World.new()
 	clearing.environment_candidate = environment_candidate and not showcase
-	if showcase: clearing.ranged_cover = not emberhart_trial
+	if showcase:
+		clearing.ranged_cover = not emberhart_trial
+		clearing.illustrated_detail = _playground
 	add_child(clearing)
 	palette.bright_art = bright_art
 	if showcase and bright_art:
@@ -89,8 +91,7 @@ func _ready() -> void:
 	palette.swatches_changed.connect(clearing.set_region_swatches)
 	add_child(palette)
 	if _playground:
-		palette.select_preset(WorldPalette.Preset.LIVING_INK)
-		palette.set_world_saturation(0.55)
+		palette.use_illustrated_world()
 	add_child(press)
 	if OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		set_process(false)
@@ -137,6 +138,7 @@ func _ready() -> void:
 	field.natural_water_contact = clearing.is_natural_water_contact
 	field.register_caster(player,true)
 	book.showcase = showcase
+	book.menu_shortcut = _playground
 	book.emberhart_trial = emberhart_trial
 	if not showcase and (checkpoint_study != null or CheckpointStudy.requested()):
 		if checkpoint_study == null: checkpoint_study = CheckpointStudy.new(self)
@@ -423,7 +425,7 @@ func _clear_combat_feedback() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed: live_audio=true
 	if not event is InputEventKey or not event.pressed or event.echo: return
-	if _playground and event.keycode == KEY_F12:
+	if _playground and (event.keycode == KEY_F12 or (event.keycode == KEY_F8 and not event.shift_pressed)):
 		player.release_look()
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

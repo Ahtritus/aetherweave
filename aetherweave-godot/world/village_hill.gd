@@ -23,7 +23,7 @@ static func build(parent: Node3D, swatches: Dictionary) -> Node3D:
 		for z in range(-53, -25):
 			surface.quad(_ground(x, z), _ground(x, z + 1), _ground(x + 1, z + 1), _ground(x + 1, z),
 				0.87 + 0.045 * sin(x * 0.57 + z * 0.39))
-	var meadow := Geometry.ink(0.54, 0.23, 0.0, 0.0, &"grass", &"grass_shadows")
+	var meadow := Geometry.meadow_ink(true, true)
 	Geometry.LivingInk.apply_swatches(meadow, swatches)
 	var slope := Geometry.node(hill, surface.build(), meadow, Vector3.ZERO, false)
 	slope.create_trimesh_collision()

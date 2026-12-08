@@ -7,7 +7,7 @@ const Geometry = preload("res://world/ink_geometry.gd")
 const Grove = preload("res://world/grove.gd")
 
 
-static func cottage_yards(parent: Node3D, lane: Curve3D) -> void:
+static func cottage_yards(parent: Node3D, lane: Curve3D, swatches: Dictionary) -> void:
 	var earth := Geometry.ink(0.45, 0.24, 0.0, 0.0, &"soil", &"grass_shadows")
 	var timber := Geometry.ink(0.42, 0.40, 1.0, 0.0, &"timber")
 	var end_grain := Geometry.ink(0.69, 0.35, 1.0, 0.0, &"dry_ground")
@@ -56,7 +56,7 @@ static func cottage_yards(parent: Node3D, lane: Curve3D) -> void:
 		var stack := Vector3(4.8 + 0.44 * index, 0.26, -6.83 + 0.08 * index)
 		Geometry.node(parent, sack, linen, stack).rotation.z = -0.15 + 0.20 * index
 		Geometry.cylinder(parent, stack + Vector3(0, 0.28, 0), 0.06, 0.05, 0.10, linen, 7)
-	_verges(parent, lane)
+	_verges(parent, lane, swatches)
 
 
 static func remedy_yard(parent: Node3D, site: Vector3) -> void:
@@ -99,26 +99,39 @@ static func _footpath(parent: Node3D, points: Array, earth: Material) -> void:
 	Geometry.node(parent, strip.build(), earth, Vector3.ZERO, false)
 
 
-static func _verges(parent: Node3D, lane: Curve3D) -> void:
+static func _verges(parent: Node3D, lane: Curve3D, swatches: Dictionary) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 684
 	var tuft := Grove._tuft(random, 0)
-	var leaf := Geometry.ink(0.56, 0.12, 0.0, 0.14, &"grass", &"grass_shadows", &"sunlit_grass")
+	var flowers := Grove._tuft(random, 2, 3, 5)
+	var leaf := Geometry.meadow_ink(false)
+	Geometry.LivingInk.apply_swatches(leaf, swatches)
 	for stretch in 9:
 		var placements: Array[Transform3D] = []
 		var tones := PackedFloat32Array()
-		for index in 100:
+		var blossoms: Array[Transform3D] = []
+		var blossom_tones := PackedFloat32Array()
+		for index in 145:
 			var t := (stretch + random.randf()) * lane.get_baked_length() / 9.0
 			var site := lane.sample_baked(t)
 			var side := -1.0 if index % 2 == 0 else 1.0
 			site.x += side * (1.61 + pow(random.randf(), 1.8) * 2.3)
 			if (absf(site.z - 5.0) < 1.2 and side < 0) or (absf(site.z + 6.15) < 0.65 and side > 0):
 				continue
-			var size := random.randf_range(0.52, 1.05)
+			var patch := sin(site.z * 1.27 + side * 3.48) + 0.65 * cos(site.x * 2.35 + site.z * 0.6)
+			if patch < -0.53:
+				continue
+			var size := random.randf_range(0.34, 1.13) * lerpf(0.71, 1.25, smoothstep(-0.5, 1.5, patch))
 			var basis := Basis(Vector3.UP, random.randf_range(0.0, TAU)).scaled_local(Vector3.ONE * size)
-			placements.append(Transform3D(basis, site))
-			tones.append(random.randf_range(0.66, 1.02))
+			if index % 11 == 0 and patch > 0.27:
+				blossoms.append(Transform3D(basis.scaled(Vector3.ONE * 0.64), site))
+				blossom_tones.append(random.randf_range(0.76, 1.0))
+			else:
+				placements.append(Transform3D(basis, site))
+				tones.append(random.randf_range(0.66, 1.04))
 		Geometry.instances(parent, tuft, leaf, placements, tones, false)
+		if not blossoms.is_empty():
+			Geometry.instances(parent, flowers, leaf, blossoms, blossom_tones, false)
 
 
 static func light_door(parent: Node3D, cottage: Vector3) -> void:
@@ -127,9 +140,9 @@ static func light_door(parent: Node3D, cottage: Vector3) -> void:
 	parent.add_child(fixture)
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, -0.10, 0.43)
-	light.light_color = Color("#ffb668")
-	light.light_energy = 0.9
-	light.omni_range = 2.8
+	light.light_color = Color("#e8bf90")
+	light.light_energy = 0.48
+	light.omni_range = 2.1
 	fixture.add_child(light)
 
 
@@ -186,7 +199,7 @@ static func plant_canopy(parent: Node3D, collider: StaticBody3D, swatches: Dicti
 		Vector3(-10.3, 7.5, 2.1), Vector3(8.8, 8.1, -0.7), Vector3(3.1, 7.6, 6.0),
 		Vector3(-3.9, 8.05, -3.75), Vector3(6.9, 8.2, -16.7), Vector3(-8.8, 7.1, -13.0),
 		Vector3(-11.8, 8.5, -20.2), Vector3(1.3, 7.1, -25.8), Vector3(10.4, 8.0, -25.0),
-	])
+	], true)
 	Geometry.LivingInk.apply_swatches(bark, swatches)
 
 

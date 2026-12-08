@@ -138,7 +138,7 @@ static func _arc(stones: Object, center: Vector3, inner: float, outer: float, th
 			stones.quad(front + inner * edge, front + width * edge, rear + width * edge, rear + inner * edge, tone * 0.60)
 
 
-static func cottage(parent: Node3D, collider: StaticBody3D, site := COTTAGE_POSITION) -> void:
+static func cottage(parent: Node3D, collider: StaticBody3D, site := COTTAGE_POSITION, village_variant := -1) -> void:
 	var house := Node3D.new()
 	house.name = "PondCottage"
 	house.position = site
@@ -149,10 +149,13 @@ static func cottage(parent: Node3D, collider: StaticBody3D, site := COTTAGE_POSI
 	var dark := Geometry.ink(0.16, 0.30, 0.90, 0.0, &"timber")
 	var glass := Geometry.ink(0.21, 0.13, 0.0, 0.0, &"sky")
 	var trim := Geometry.ink(0.47, 0.29, 1.0, 0.0, &"timber")
+	if village_variant >= 0:
+		plaster.set_shader_parameter(&"tone", [0.64, 0.57, 0.61, 0.55][village_variant])
+		plaster.set_shader_parameter(&"washed_plaster", true)
 	var random := RandomNumberGenerator.new()
-	random.seed = 191
+	random.seed = 191 + maxi(village_variant, 0) * 11
 	var wood_random := RandomNumberGenerator.new()
-	wood_random.seed = 7191
+	wood_random.seed = 7191 + maxi(village_variant, 0) * 7
 	Geometry.box(house, Vector3(4.10, 2.63, 3.89), Vector3(0, 1.315, 0), plaster)
 	Geometry.box(house, Vector3(4.16, 0.28, 3.95), Vector3(0, 0.16, 0), ashlar)
 	Geometry.collision(collider, Vector3(4.16, 2.63, 3.95), site + Vector3.UP * 1.315)

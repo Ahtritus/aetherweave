@@ -15,13 +15,13 @@ const Masonry = preload("res://world/masonry.gd")
 const Scenery = preload("res://world/library_scenery.gd")
 const Palette = preload("res://rendering/world_palette.gd")
 const VILLAGE_SWATCHES := {
-	&"sky": Color("#82bdcb"), &"atmospheric_haze": Color("#aec7c5"),
-	&"grass": Color("#6c8358"), &"grass_shadows": Color("#234c49"),
-	&"dirt_path": Color("#bb946e"), &"cobblestone": Color("#a5a098"),
-	&"cottage_plaster": Color("#c8b69a"), &"timber": Color("#573d2c"), &"roof": Color("#455252"),
-	&"canopy_shadows": Color("#173b42"), &"canopy": Color("#235952"),
-	&"leaves": Color("#3b7564"), &"sunlit_leaves": Color("#8f9b55"),
-	&"leaf_highlights": Color("#bac18a"), &"bark": Color("#4e4034"),
+	&"sky": Color("#9dabaf"), &"atmospheric_haze": Color("#c1cecb"), &"clouds": Color("#dbdfda"),
+	&"meadow": Color("#788a76"), &"grass": Color("#748876"), &"grass_shadows": Color("#3a4e46"),
+	&"dirt_path": Color("#a9957b"), &"cobblestone": Color("#a8a59a"), &"soil": Color("#918274"),
+	&"cottage_plaster": Color("#bdb9a6"), &"timber": Color("#56483b"), &"roof": Color("#4b5656"),
+	&"canopy_shadows": Color("#2b4340"), &"canopy": Color("#48635a"),
+	&"leaves": Color("#678371"), &"sunlit_leaves": Color("#95a589"),
+	&"leaf_highlights": Color("#b7c0a6"), &"bark": Color("#524941"),
 }
 const INTERACTION_RANGE := 2.6
 const PLACES := {
@@ -73,7 +73,7 @@ func _ready() -> void:
 		return
 	var palette := Palette.new()
 	add_child(palette)
-	palette.set_world_saturation(0.74)
+	palette.use_illustrated_world()
 	_build_village()
 	_build_hud()
 	_player = Player.instantiate()
@@ -354,6 +354,7 @@ func _build_village() -> void:
 	environment.environment = Environment.new()
 	var atmosphere := ShaderMaterial.new()
 	atmosphere.shader = preload("res://world/clouds.gdshader")
+	atmosphere.set_shader_parameter(&"aether_sky", true)
 	Geometry.LivingInk.bind_swatches(atmosphere, {&"palette_swatch": &"sky", &"cloud_colour": &"clouds",
 		&"haze_colour": &"atmospheric_haze"})
 	Geometry.LivingInk.apply_swatches(atmosphere, VILLAGE_SWATCHES)
@@ -363,17 +364,17 @@ func _build_village() -> void:
 	environment.environment.background_mode = Environment.BG_SKY
 	environment.environment.sky = sky
 	environment.environment.fog_enabled = true
-	environment.environment.fog_density = 0.008
-	environment.environment.fog_light_color = Color("#9aafb0")
+	environment.environment.fog_density = 0.010
+	environment.environment.fog_light_color = Color("#a9b7b7")
 	environment.environment.fog_sky_affect = 0.0
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("#9dbfc6")
-	environment.environment.ambient_light_energy = 0.33
+	environment.environment.ambient_light_color = Color("#a7b3b4")
+	environment.environment.ambient_light_energy = 0.43
 	add_child(environment)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -37, 0)
-	sun.light_color = Color("#ffe5b3")
-	sun.light_energy = 0.47
+	sun.light_color = Color("#e3dbcf")
+	sun.light_energy = 0.44
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 32.0
 	sun.shadow_bias = 0.085
@@ -382,8 +383,7 @@ func _build_village() -> void:
 	_block(Vector3(0, -0.27, -7), Vector3(30, 0.5, 40), "", true)
 	var meadow := PlaneMesh.new()
 	meadow.size = Vector2(130, 130)
-	Geometry.node(self, meadow, Geometry.ink(0.56, 0.20, 0.0, 0.0, &"grass", &"grass_shadows"),
-		Vector3(0, -0.0205, -18), false)
+	Geometry.node(self, meadow, Geometry.meadow_ink(true, true), Vector3(0, -0.0205, -18), false)
 	var lane := Curve3D.new()
 	for point in [Vector3(0.6, 0, 12), Vector3(0.15, 0, 4), Vector3(0, 0, -4),
 		Vector3(0.55, 0, -11), Vector3(-0.65, 0, -19), Vector3(-1.50, 0, -24)]:
@@ -398,8 +398,9 @@ func _build_village() -> void:
 		var yard := StaticBody3D.new()
 		yard.position = cottage_sites[index]
 		yard.rotation.y = [0.13, -0.13, 0.22, -0.28][index]
+		yard.scale = Vector3.ONE * [1.0, 1.12, 0.96, 0.83][index]
 		add_child(yard)
-		Masonry.cottage(yard, yard, Vector3.ZERO)
+		Masonry.cottage(yard, yard, Vector3.ZERO, index)
 		Dressing.light_door(yard, Vector3.ZERO)
 		if index in [0, 2]:
 			Dressing.light_hearth(yard)
@@ -413,7 +414,7 @@ func _build_village() -> void:
 				ink.set_shader_parameter(&"brush_strength", brush * 0.67)
 			painted[ink] = true
 	Dressing.dress_lane(self)
-	Dressing.cottage_yards(self, lane)
+	Dressing.cottage_yards(self, lane, VILLAGE_SWATCHES)
 	Dressing.remedy_yard(self, Hill.Cottage + Vector3(2.65, 0, 1.9))
 	var tree_ground := StaticBody3D.new()
 	add_child(tree_ground)

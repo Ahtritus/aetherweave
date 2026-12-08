@@ -10,6 +10,12 @@ The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md#39-visual-identity--app
 
 Use matched geometry, rigs, camera, lighting where feasible, spell and movement route, resolution and preset. Review close and gameplay distance, foliage in motion, shadows, reduced effects and overlapping telegraphs. Record matched moving footage and frame pacing on Windows and Web. Owner selection follows footage review. Author youthful silhouettes for childhood around eight, adolescence and later adulthood as their slices become eligible. Keep the adult Weaver and the slate-cloaked Traveller available as development and later production assets. [Preliminary Windows comparison](evidence/aw03-v/README.md) · [Reference register](REFERENCES.md) · [Asset pipeline](ASSET-PIPELINE.md)
 
+## Village and Playground refinement
+
+Both modes start with the Playground's Living Ink profile at 55% world saturation. Keep active spell pigment at full strength. Preserve the village's cottage, canopy and character detail through shading and texture rather than increasing mesh counts across the scene. The shared Blender leaf crowns use rounder contours at their existing near and mid tiers. The Playground uses the same branched silhouettes and the shared rock library.
+
+The village uses pale plaster with broken brush marks, damp staining and exposed masonry, plus varied cottage scales and facing. Neutral daylight and softer lamps preserve shadow depth without bleaching the walls. Cluster grass and meadow flowers at the verges and the edges of the fight lane. Use patches of exposed soil and cooler distance haze to separate the planes. The sun halo is painted into the sky shader so its colour and brightness stay independent of ground lighting. Treat the moon and stars as separate night-sky studies when that scene exists.
+
 ## Historical art and palette reviews
 
 The following dated study notes preserve known controls, settings, asset names and comparison evidence. Their proposed literal relationship between ordinary colour and Aether is superseded. Keep drain as a local presentation capability for unusual phenomena, subject to its own review.
