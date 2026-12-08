@@ -15,6 +15,11 @@ const BANK_STEPS := [-1.0, 0.0, 0.21, 0.52, 1.0]
 const REED_BEDS := {"MarshReed": [0.54, 1.86, 3.70, 5.39], "ShoreSedge": [1.15, 2.83, 4.42, 5.96]}
 
 
+static func contains_water(radial: Vector2) -> bool:
+	var edge := _waterline(radial.angle())
+	return radial.length_squared() <= edge * edge
+
+
 static func bank_height(radial: Vector2) -> float:
 	var reach := radial.length()
 	if reach >= DRY_EDGE:

@@ -138,10 +138,10 @@ static func _arc(stones: Object, center: Vector3, inner: float, outer: float, th
 			stones.quad(front + inner * edge, front + width * edge, rear + width * edge, rear + inner * edge, tone * 0.60)
 
 
-static func cottage(parent: Node3D, collider: StaticBody3D) -> void:
+static func cottage(parent: Node3D, collider: StaticBody3D, site := COTTAGE_POSITION) -> void:
 	var house := Node3D.new()
 	house.name = "PondCottage"
-	house.position = COTTAGE_POSITION
+	house.position = site
 	parent.add_child(house)
 	var plaster := Geometry.ink(0.77, 0.26, 0.0, 0.0, &"cottage_plaster")
 	var ashlar := Geometry.ink(0.52, 0.32, 0.0, 0.0, &"stone")
@@ -155,14 +155,14 @@ static func cottage(parent: Node3D, collider: StaticBody3D) -> void:
 	wood_random.seed = 7191
 	Geometry.box(house, Vector3(4.10, 2.63, 3.89), Vector3(0, 1.315, 0), plaster)
 	Geometry.box(house, Vector3(4.16, 0.28, 3.95), Vector3(0, 0.16, 0), ashlar)
-	Geometry.collision(collider, Vector3(4.16, 2.63, 3.95), COTTAGE_POSITION + Vector3.UP * 1.315)
+	Geometry.collision(collider, Vector3(4.16, 2.63, 3.95), site + Vector3.UP * 1.315)
 	var roof_collision := CollisionShape3D.new()
 	var prism := ConvexPolygonShape3D.new()
 	prism.points = PackedVector3Array([
 		Vector3(-2.58, 2.70, -2.40), Vector3(2.58, 2.70, -2.40), Vector3(0, 5.08, -2.40),
 		Vector3(-2.58, 2.70, 2.40), Vector3(2.58, 2.70, 2.40), Vector3(0, 5.08, 2.40)])
 	roof_collision.shape = prism
-	roof_collision.position = COTTAGE_POSITION
+	roof_collision.position = site
 	collider.add_child(roof_collision)
 	var gables := Geometry.Batch.new()
 	for side: float in [-1.0, 1.0]:

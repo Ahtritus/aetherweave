@@ -9,6 +9,8 @@ var _remaining := 0.0
 var _duration := 0.0
 var _dodge_remaining := 0.0
 var _dodge_direction := Vector3.ZERO
+var _priority := 0
+var _reduced := false
 
 func _ready() -> void:
 	layer=-1
@@ -21,22 +23,29 @@ func _ready() -> void:
 	print_pass.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	set_process(false)
 
-func pulse(point: Vector3, phase: String, magnitude: float) -> void:
-	_point = point
+func pulse(point: Vector3, phase: String, magnitude: float, heavy := false) -> void:
+	if _reduced: return
 	var impact := phase == "impact"
-	_radius = (0.77 if impact else 0.48) * sqrt(magnitude)
-	_strength = (0.028 if impact else 0.017) * sqrt(magnitude)
+	var priority := 2 if impact and (heavy or magnitude >= 2.0) else (1 if impact else 0)
+	if _remaining > 0.0 and priority < _priority: return
+	_priority = priority
+	_point = point
+	var scale := sqrt(clampf(magnitude, 0.25, 4.0))
+	_radius = (0.77 if impact else 0.48) * scale
+	_strength = minf(0.034, (0.028 if impact else 0.017) * scale)
 	_duration = 0.39 if impact else 0.26
 	_remaining = _duration
 	set_process(true)
 
 func clear_fold() -> void:
 	_remaining = 0.0
+	_priority = 0
 	_material.set_shader_parameter(&"aether_fold", Vector4.ZERO)
 	if _dodge_remaining <= 0.0:
 		set_process(false)
 
 func dodge(_point: Vector3, direction: Vector3) -> void:
+	if _reduced: return
 	_dodge_direction = direction
 	_dodge_remaining = 0.34
 	set_process(true)
@@ -46,6 +55,12 @@ func clear_dodge() -> void:
 	_material.set_shader_parameter(&"dodge_rush", Vector3.ZERO)
 	if _remaining <= 0.0:
 		set_process(false)
+
+func set_reduced(value: bool) -> void:
+	_reduced = value
+	if _reduced:
+		clear_fold()
+		clear_dodge()
 
 func _process(delta: float) -> void:
 	_remaining = maxf(0.0, _remaining - delta)

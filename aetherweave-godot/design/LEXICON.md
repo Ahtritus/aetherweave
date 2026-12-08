@@ -1,6 +1,6 @@
 # Lexicon of Aethari
 
-Design reference, first edition. [Game bible](../GAME-BIBLE.md) · [Grammar and research](MAGIC.md) · [Milestone plan](../PLAN.md)
+Design reference, first edition. [Master Bible v2.1](../docs/Aetherweave_Master_Bible_v2.1.md) · [Grammar and research](MAGIC.md) · [Milestone plan](../docs/PLAN.md)
 
 Aethari is the modern scholarly name for the First Tongue. A glyph, its spoken word and its translated concept share one identity. These lists specify vocabulary and meanings across the full game. The regional list below defines the first chapter's target. Each implementation milestone enables only expressions with working world interactions. Compound parent order has no significance. The first group gives parent words in Aethari and the second gives their translations.
 
@@ -219,7 +219,7 @@ These ten words can appear in the story. Rethael can be recognized and its surro
 | Designations | Sae, Iren, Tov, Locus, Aren, Vek |
 | Logic | Torin, Kyrath |
 
-The three bridge words are included in these 35. The optional gardener and mill can demonstrate Life, Grow and Rotate through inherited expressions ahead of formal study. Rethael is a story encounter. The compound list determines the actual catalog size as the edition evolves.
+The first three Words are included in these 35. The journal carries Keth and Torr, and the wilderness tablet supplies Tov before the caravan crossing. The optional gardener and mill can demonstrate Life, Grow and Rotate through inherited expressions ahead of formal study. Rethael is a story encounter. The compound list determines the actual catalog size as the edition evolves. [Campaign acquisition](MAGIC.md#book-i-acquisition-and-repertoire)
 
 ## Writing and speech
 

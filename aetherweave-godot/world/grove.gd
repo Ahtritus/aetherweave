@@ -132,7 +132,8 @@ static func canopy_ink(crown: bool) -> ShaderMaterial:
 	return ink
 
 
-static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMaterial, crown_ink: ShaderMaterial) -> ShaderMaterial:
+static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMaterial, crown_ink: ShaderMaterial,
+		sites := PLANTING) -> ShaderMaterial:
 	var tree_ink := Geometry.ink(0.43, 0.45, 1.0, 0.07, &"bark")
 	var detailed_leaves: Array[ArrayMesh] = [_leaf(0), _leaf(1)]
 	var crown_meshes := [_crown_mesh(12, 8, 45), _crown_mesh(9, 6, 14)]
@@ -142,8 +143,8 @@ static func plant(parent: Node3D, collider: StaticBody3D, leaf_ink: ShaderMateri
 	var trunks: Array[ArrayMesh] = []
 	for model in models:
 		trunks.append(model.wood.build())
-	for index in PLANTING.size():
-		var site: Vector3 = PLANTING[index]
+	for index in sites.size():
+		var site: Vector3 = sites[index]
 		var landmark := index in [2, 3]
 		var prototype := index % 2 if landmark else 2 + index % 2
 		var tree := Node3D.new()

@@ -35,6 +35,18 @@ FAMILIES = (
      "asset_pipeline/build_humanoid.py", "CC0-1.0", "Isolated review"),
     ("character.humanoid.traveller.v1", "assets/library/characters/humanoids/traveller.json",
      "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Stillwater and Weavers' Field review"),
+    ("character.humanoid.childhood-weaver.v1", "assets/library/characters/humanoids/childhood_weaver.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
+    ("character.humanoid.village-sister.v1", "assets/library/characters/humanoids/village_sister.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
+    ("character.humanoid.village-aunt.v1", "assets/library/characters/humanoids/village_aunt.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
+    ("character.humanoid.village-witch.v1", "assets/library/characters/humanoids/village_witch.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
+    ("character.humanoid.village-hill-witch.v1", "assets/library/characters/humanoids/village_hill_witch.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
+    ("character.humanoid.village-miller.v1", "assets/library/characters/humanoids/village_miller.json",
+     "asset_pipeline/build_humanoid.py", "Aetherweave original with CC0-1.0 inputs", "Village prologue"),
 )
 
 

@@ -15,13 +15,18 @@ const RECOVERY_TIME := 0.32
 const MAX_PROJECTILES := 32
 const MAX_RINGS := 12
 const RINGS_PER_CASTER := 3
+const PARTICLE_BUDGET := 180
+const REDUCED_PARTICLE_BUDGET := 48
+const LIGHT_BUDGET := 3
+const ACCENT_BUDGET := 14
+const ACCENT_PHASES := ["impact", "aftermath", "push"]
 const STATUS_KEYS := ["wet", "burning", "temperature", "moisture", "embers", "wet_seconds", "burning_seconds"]
 
 var reduced := false:
 	set(value):
-		reduced=value
-		for fx in get_children():
-			if fx.has_method("set_reduced"): fx.set_reduced(value)
+		if reduced == value: return
+		reduced = value
+		_rebalance_presentation()
 var aether_light_chroma := 1.0:
 	set(value):
 		if is_equal_approx(aether_light_chroma, value):
@@ -32,8 +37,10 @@ var aether_light_chroma := 1.0:
 				fx.set_light_chroma(value)
 var bolts: Array[Dictionary] = []
 var rings: Array[Dictionary] = []
+var lights: Array[Dictionary] = []
 var formations: Array[Dictionary] = []
 var walls: Array[Dictionary] = []
+var natural_water_contact: Callable
 const SurfaceReaction = preload("res://runtime/surface_reaction.gd")
 var surface := SurfaceReaction.new()
 
@@ -55,6 +62,7 @@ var _primary := {"reserve": 60.0, "capacity": 60.0, "cooldown": 0.0, "regen_dela
 var _primary_id := 0
 var _accounts: Dictionary = {}
 var _statuses: Dictionary = {}
+var _effect_sequence := 0
 
 func _ready() -> void:
 	surface.bind()
@@ -85,6 +93,11 @@ func register_caster(caster: CharacterBody3D, primary: bool = false, starting_re
 func reserve_for(caster: CharacterBody3D) -> float:
 	return _account(caster).reserve
 
+func limit_reserve(caster: CharacterBody3D, maximum: float) -> void:
+	var account := _account(caster)
+	account.capacity = maximum
+	account.reserve = minf(account.reserve, maximum)
+
 
 func ray(start: Vector3, end: Vector3, actor: CollisionObject3D, mask: int = QUERY_MASK) -> Dictionary:
 	if start.is_equal_approx(end):
@@ -97,7 +110,7 @@ func ray(start: Vector3, end: Vector3, actor: CollisionObject3D, mask: int = QUE
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary) -> bool:
+func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary, committed := Callable()) -> bool:
 	if not plan.get("ok", false) or not _alive(caster):
 		return false
 	var account := _account(caster)
@@ -107,13 +120,21 @@ func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary) -> bool:
 				end_ring(ring)
 				notice.emit("Sustained working released")
 				return true
+	if plan.form == "light" and plan.upkeep > 0.0:
+		for working in lights:
+			if working.caster == caster and working.plan.upkeep > 0.0:
+				_end_light(working)
+				notice.emit("Bound light released")
+				return true
 	if account.cooldown > 0.0:
 		return false
 	if account.reserve < float(plan.cost):
 		return _reject("Insufficient Aether")
-	var found: Dictionary = _aim_point(aim, caster) if plan.form != "ring" else {}
+	var aimed: bool = plan.form not in ["ring", "light"]
+	var found: Dictionary = _aim_point(aim, caster) if aimed else {}
 	var hand := _casting_origin(caster)
-	if plan.form != "ring" and _staff_blocked(caster, hand):
+	var formation := {}
+	if aimed and _staff_blocked(caster, hand):
 		return _reject("Staff crown blocked by cover")
 	match plan.form:
 		"impulse":
@@ -122,10 +143,14 @@ func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary) -> bool:
 		"bolt":
 			if found.is_empty():
 				return false
-			if not _start_formation(plan, caster, account, hand, found):
+			formation = _start_formation(plan, caster, account, hand, found)
+			if formation.is_empty():
 				return false
 		"ring":
 			if not _start_ring(plan, caster):
+				return false
+		"light":
+			if not _start_light(plan, caster):
 				return false
 		"wall":
 			if found.is_empty() or not _start_wall(plan, caster, hand, found.position):
@@ -135,11 +160,16 @@ func cast(plan: Dictionary, caster: CharacterBody3D, aim: Dictionary) -> bool:
 	if caster.has_method("play_cast"):
 		caster.call("play_cast")
 	var direction: Vector3 = hand.direction_to(found.position) if found.has("position") else Vector3.FORWARD
-	var seal := visual(plan, "seal", hand, direction)
+	var seal := visual(plan, "seal", hand, direction, FORMATION_TIME if not formation.is_empty() else 0.0)
 	if seal.has_method("follow_caster"):
 		seal.call("follow_caster", caster)
+	if not formation.is_empty():
+		formation.seal = seal
+		formation.committed = committed
 	if plan.form != "bolt":
 		_commit(account, plan.cost)
+		if committed.is_valid():
+			committed.call()
 	cast_started.emit(caster, plan)
 	return true
 
@@ -254,21 +284,25 @@ func _start_wall(plan: Dictionary, caster: CharacterBody3D, hand: Vector3, where
 	return true
 
 
-func _start_formation(plan: Dictionary, caster: CharacterBody3D, account: Dictionary, hand: Vector3, found: Dictionary) -> bool:
+func _start_formation(plan: Dictionary, caster: CharacterBody3D, account: Dictionary, hand: Vector3, found: Dictionary) -> Dictionary:
 	if formations.size() + bolts.size() >= MAX_PROJECTILES:
-		return _reject("Wait for a working to clear")
+		_reject("Wait for a working to clear")
+		return {}
 	var where: Vector3 = found.position
 	if hand.distance_squared_to(where) < 0.000001:
-		return _reject("Point your spell where you want it to go")
+		_reject("Point your spell where you want it to go")
+		return {}
 	var seeker: Node3D = found.get("collider") if plan.seek else null
 	if plan.seek and not _can_seek(caster, hand, seeker, where, plan.range):
-		return _reject("Seek requires a visible target in range")
+		_reject("Seek requires a visible target in range")
+		return {}
 	account.cooldown = FORMATION_TIME
-	formations.append({
+	var formation := {
 		"plan": plan.duplicate(true), "caster": caster, "timer": FORMATION_TIME,
 		"point": where, "direction": hand.direction_to(where), "seeker": seeker,
-	})
-	return true
+	}
+	formations.append(formation)
+	return formation
 
 
 func _can_seek(caster: CharacterBody3D, hand: Vector3, seeker: Node3D, point: Vector3, reach: float) -> bool:
@@ -281,6 +315,7 @@ func _on_damage(_amount: float, id: int) -> void:
 	for formation in formations.duplicate():
 		if is_instance_valid(formation.caster) and formation.caster.get_instance_id() == id:
 			formations.erase(formation)
+			_end_formation_seal(formation, false)
 			notice.emit("Working interrupted")
 
 
@@ -310,21 +345,76 @@ func _same_ring(left: Dictionary, right: Dictionary) -> bool:
 		and left.get("bound") == right.get("bound") and left.get("upkeep") == right.get("upkeep")
 
 
-func visual(plan: Dictionary, kind: String, point: Vector3, direction: Vector3) -> Node3D:
+func _start_light(plan: Dictionary, caster: CharacterBody3D) -> bool:
+	if lights.size() >= LIGHT_BUDGET:
+		return _reject("Let an active light end before casting another")
+	var fx := visual(plan, "light", _light_position(caster), Vector3.ZERO)
+	lights.append({"plan": plan.duplicate(true), "fx": fx, "caster": caster, "remaining": plan.duration})
+	_rebalance_presentation()
+	return true
+
+
+func _light_position(caster: CharacterBody3D) -> Vector3:
+	return caster.global_position + Vector3(0.38, 1.45, 0.0)
+
+
+func _end_light(working: Dictionary) -> void:
+	if is_instance_valid(working.fx):
+		working.fx.queue_free()
+	lights.erase(working)
+	_rebalance_presentation()
+
+
+func visual(plan: Dictionary, kind: String, point: Vector3, direction: Vector3, formation_time := 0.0) -> Node3D:
 	var effect: Node3D
+	var budget := {}
 	if DisplayServer.get_name() == "headless":
 		effect = Node3D.new()
 	else:
-		effect = FX.new()
+		budget = presentation_budget()
+		var capped: bool = kind in ACCENT_PHASES and int(budget.accents) >= ACCENT_BUDGET
+		effect = Node3D.new() if capped else FX.new()
+	_effect_sequence += 1
+	effect.set_meta(&"manifestation_id", _effect_sequence)
 	add_child(effect)
 	effect.global_position = point
-	if effect.has_method("setup"):
-		effect.call("setup", plan, kind, direction, reduced)
+	if effect is FX:
+		effect.setup(plan, kind, direction, reduced, formation_time)
 		effect.set_light_chroma(aether_light_chroma)
-	elif kind not in ["ring", "bolt", "wall"]:
+		effect.set_presentation_budget(_particle_limit() - int(budget.particles), int(budget.lights) < LIGHT_BUDGET)
+	elif formation_time <= 0.0 and kind not in ["ring", "bolt", "wall", "light"]:
 		effect.queue_free()
 	manifested.emit(plan, kind, point, direction)
 	return effect
+
+
+func presentation_budget() -> Dictionary:
+	var particles := 0
+	var lights := 0
+	var accents := 0
+	for effect in get_children():
+		if effect is not FX or effect.is_queued_for_deletion(): continue
+		particles += effect.particle_slots()
+		lights += int(effect.uses_light())
+		accents += int(effect.phase in ACCENT_PHASES)
+	return {"particles": particles, "lights": lights, "accents": accents, "last_id": _effect_sequence}
+
+
+func _particle_limit() -> int:
+	return REDUCED_PARTICLE_BUDGET if reduced else PARTICLE_BUDGET
+
+
+func _rebalance_presentation() -> void:
+	var particles := _particle_limit()
+	var decorative_lights := LIGHT_BUDGET - lights.size()
+	for effect in get_children():
+		if effect is not FX or effect.is_queued_for_deletion(): continue
+		effect.set_reduced(reduced)
+		var authored_light: bool = effect.phase == "light"
+		effect.set_presentation_budget(particles, authored_light or decorative_lights > 0)
+		particles -= effect.particle_slots()
+		if not authored_light:
+			decorative_lights -= int(effect.uses_light())
 
 
 func end_ring(ring: Dictionary) -> void:
@@ -339,7 +429,20 @@ func release() -> void:
 		var ring := rings[index]
 		if is_instance_valid(ring.caster) and ring.caster.get_instance_id() == _primary_id and ring.plan.upkeep > 0.0:
 			end_ring(ring)
-			return
+	for working in lights.duplicate():
+		if is_instance_valid(working.caster) and working.caster.get_instance_id() == _primary_id and working.plan.upkeep > 0.0:
+			_end_light(working)
+
+
+func cancel_caster_projectiles(caster: CharacterBody3D) -> void:
+	for formation in formations.duplicate():
+		if formation.caster == caster:
+			_end_formation_seal(formation, false)
+			formations.erase(formation)
+	for bolt in bolts.duplicate():
+		if bolt.caster == caster:
+			if is_instance_valid(bolt.fx): bolt.fx.queue_free()
+			bolts.erase(bolt)
 
 
 func reset() -> void:
@@ -347,6 +450,7 @@ func reset() -> void:
 		fx.queue_free()
 	bolts.clear()
 	rings.clear()
+	lights.clear()
 	formations.clear()
 	walls.clear()
 	surface.clear()
@@ -380,19 +484,49 @@ func _physics_process(delta: float) -> void:
 			continue
 		account.cooldown = maxf(0.0, account.cooldown - delta)
 		account.regen_delay = maxf(0.0, account.regen_delay - delta)
-		var sustained := false
-		for ring in rings:
-			if ring.plan.upkeep > 0.0 and ring.caster == account.actor.get_ref():
-				sustained = true
-				break
-		if not sustained and account.regen_delay <= 0.0 and account.reserve < account.capacity:
+		if account.regen_delay <= 0.0 and account.reserve < account.capacity and not _has_sustained(account.actor.get_ref()):
 			_change_account(account, regen_rate * delta)
 	_step_formations(delta)
 	_step_bolts(delta)
 	_step_rings(delta)
+	_step_lights(delta)
 	_step_walls(delta)
 	_step_statuses(delta)
 	surface.advance(delta)
+
+
+func _has_sustained(caster: CharacterBody3D) -> bool:
+	for ring in rings:
+		if ring.caster == caster and ring.plan.upkeep > 0.0:
+			return true
+	for working in lights:
+		if working.caster == caster and working.plan.upkeep > 0.0:
+			return true
+	return false
+
+
+func _step_lights(delta: float) -> void:
+	for working in lights.duplicate():
+		var caster: CharacterBody3D = working.caster if is_instance_valid(working.caster) else null
+		if not _alive(caster):
+			_end_light(working)
+			continue
+		var upkeep: float = working.plan.upkeep
+		if upkeep > 0.0:
+			var account := _account(caster)
+			var due := upkeep * delta
+			var exhausted: bool = account.reserve <= due
+			_change_account(account, -due)
+			if exhausted:
+				_end_light(working)
+				notice.emit("Bound light faded as your aether ran out")
+				continue
+		else:
+			working.remaining -= delta
+			if working.remaining <= 0.000001:
+				_end_light(working)
+				continue
+		working.fx.global_position = _light_position(caster)
 
 
 func _step_formations(delta: float) -> void:
@@ -400,34 +534,49 @@ func _step_formations(delta: float) -> void:
 		var caster: CharacterBody3D = formation.caster if is_instance_valid(formation.caster) else null
 		if not _alive(caster):
 			formations.erase(formation)
+			_end_formation_seal(formation, false)
 			continue
 		formation.timer -= delta
 		if formation.timer > 0.0:
 			continue
 		formations.erase(formation)
-		var account := _account(caster)
-		var plan: Dictionary = formation.plan
-		if account.reserve < float(plan.cost):
-			_reject("Insufficient Aether")
-			continue
-		var origin := _casting_origin(caster)
-		if _staff_blocked(caster, origin):
-			_reject("Staff crown blocked by cover")
-			continue
-		var direction := origin.direction_to(formation.point)
-		if direction.is_zero_approx():
-			direction = formation.direction
-		var seeker: Node3D = formation.seeker if is_instance_valid(formation.seeker) else null
-		if plan.seek and not _can_seek(caster, origin, seeker, _center(seeker), plan.range):
-			_reject("Seek lost its visible target")
-			continue
-		_commit(account, plan.cost)
-		var fx := visual(plan, "bolt", origin, direction)
-		bolts.append({
-			"plan": plan, "caster": caster, "fx": fx, "pos": origin,
-			"direction": direction, "remaining": float(plan.range), "seeker": seeker,
-			"distance": 0.0,
-		})
+		_end_formation_seal(formation, _launch_formation(formation, caster))
+
+
+func _end_formation_seal(formation: Dictionary, launched: bool) -> void:
+	var seal: Node3D = formation.get("seal")
+	if is_instance_valid(seal):
+		if seal is FX:
+			seal.finish_formation(launched)
+		else:
+			seal.queue_free()
+
+
+func _launch_formation(formation: Dictionary, caster: CharacterBody3D) -> bool:
+	var account := _account(caster)
+	var plan: Dictionary = formation.plan
+	if account.reserve < float(plan.cost):
+		return _reject("Insufficient Aether")
+	var origin := _casting_origin(caster)
+	if _staff_blocked(caster, origin):
+		return _reject("Staff crown blocked by cover")
+	var direction := origin.direction_to(formation.point)
+	if direction.is_zero_approx():
+		direction = formation.direction
+	var seeker: Node3D = formation.seeker if is_instance_valid(formation.seeker) else null
+	if plan.seek and not _can_seek(caster, origin, seeker, _center(seeker), plan.range):
+		return _reject("Seek lost its visible target")
+	_commit(account, plan.cost)
+	var fx := visual(plan, "bolt", origin, direction)
+	bolts.append({
+		"plan": plan, "caster": caster, "fx": fx, "pos": origin,
+		"direction": direction, "remaining": float(plan.range), "seeker": seeker,
+		"distance": 0.0,
+	})
+	var committed: Callable = formation.committed
+	if committed.is_valid():
+		committed.call()
+	return true
 
 
 func _step_bolts(delta: float) -> void:
@@ -448,12 +597,7 @@ func _step_bolts(delta: float) -> void:
 				if not sweep.is_empty() and (hit.is_empty() or (sweep.position - bolt.pos - offset).dot(bolt.direction) < (hit.position - bolt.pos).dot(bolt.direction)):
 					hit = sweep
 		if not hit.is_empty():
-			var energy := range_energy(float(bolt.distance) + bolt.pos.distance_to(hit.position))
-			contact(bolt.plan, hit.position, bolt.direction, caster, hit.collider, energy)
-			if not (hit.collider is StaticBody3D and (hit.collider.collision_layer & WARD_MASK) != 0):
-				_surface_contact(bolt.plan, hit.position, energy)
-			var normal: Vector3 = hit.normal if not hit.normal.is_zero_approx() else -bolt.direction
-			visual(bolt.plan, "impact", hit.position, normal)
+			_resolve_bolt_hit(bolt, caster, hit)
 		bolt.remaining -= travel
 		if not hit.is_empty() or bolt.remaining <= 0.000001:
 			if is_instance_valid(bolt.fx):
@@ -462,7 +606,22 @@ func _step_bolts(delta: float) -> void:
 		else:
 			bolt.pos = next
 			bolt.distance += travel
-			bolt.fx.global_position = next
+			bolt.fx.global_transform = Transform3D(FX.direction_basis(bolt.direction), next)
+
+
+func _resolve_bolt_hit(bolt: Dictionary, caster: CharacterBody3D, hit: Dictionary) -> void:
+	var in_pond: bool = natural_water_contact.is_valid() and natural_water_contact.call(hit.position, hit.collider)
+	if in_pond and bolt.plan.essence == "heat":
+		visual(bolt.plan, "aftermath", hit.position, Vector3.UP)
+		return
+	if not in_pond:
+		var energy := range_energy(float(bolt.distance) + bolt.pos.distance_to(hit.position))
+		contact(bolt.plan, hit.position, bolt.direction, caster, hit.collider, energy)
+		if not (hit.collider is StaticBody3D and (hit.collider.collision_layer & WARD_MASK) != 0):
+			_surface_contact(bolt.plan, hit.position, energy)
+	var normal: Vector3 = hit.normal if not hit.normal.is_zero_approx() else -bolt.direction
+	var impact := visual(bolt.plan, "impact", hit.position, normal)
+	if impact is FX: impact.align_impact_spray(bolt.direction)
 
 
 func _step_walls(delta: float) -> void:
@@ -496,11 +655,11 @@ func _step_rings(delta: float) -> void:
 	for ring in rings.duplicate():
 		var plan: Dictionary = ring.plan
 		var caster: CharacterBody3D = ring.caster if is_instance_valid(ring.caster) else null
+		if plan.bound and not _alive(caster):
+			end_ring(ring)
+			continue
 		var cycle := delta
 		if plan.upkeep > 0.0:
-			if not _alive(caster):
-				end_ring(ring)
-				continue
 			var account := _account(caster)
 			var due: float = plan.upkeep * delta
 			var exhausted: bool = account.reserve <= due
@@ -512,10 +671,12 @@ func _step_rings(delta: float) -> void:
 		else:
 			cycle = minf(delta, ring.remaining)
 		var previous_center: Vector3 = ring.center
-		if plan.bound and _alive(caster):
+		if plan.bound:
 			ring.center = caster.global_position
 		ring.fx.global_position = ring.center + Vector3.UP * 0.10
-		surface.deposit(ring.center, plan.outer_radius, plan.inner_radius, cycle * .95 * float(plan.magnitude), 0.0)
+		var exposure := cycle * 0.95 * float(plan.magnitude)
+		var liquid: bool = plan.essence == "water"
+		surface.deposit(ring.center, plan.outer_radius, plan.inner_radius, 0.0 if liquid else exposure, exposure if liquid else 0.0)
 		var current := {}
 		for target in targets:
 			if target == caster:
@@ -532,7 +693,11 @@ func _step_rings(delta: float) -> void:
 			if fraction <= 0.0 or not _unblocked(ring.center + Vector3.UP * 0.45, _center(target), caster, target):
 				continue
 			var contact_time := cycle * fraction
-			if not _thermal_contact(target, plan, float(plan.strength) * contact_time, next):
+			if _thermal_contact(target, plan, float(plan.strength) * contact_time, next, contact_time * 0.9 * float(plan.magnitude)):
+				continue
+			if liquid:
+				if target.is_in_group("combatant"): _wet_actor(target, 4.0)
+			else:
 				_combat_contact(target, plan, float(plan.damage) * contact_time, 1.2, Vector3.ZERO)
 		ring.last = current
 		ring.remaining -= cycle
@@ -584,8 +749,8 @@ func _effect_targets() -> Array[Node3D]:
 	return targets
 
 
-func _unblocked(start: Vector3, finish: Vector3, caster: CharacterBody3D, target: Node3D) -> bool:
-	var hit := ray(start, finish, caster, WORLD_MASK)
+func _unblocked(start: Vector3, finish: Vector3, caster: CharacterBody3D, target: Node3D, mask := WORLD_MASK) -> bool:
+	var hit := ray(start, finish, caster, mask)
 	return hit.is_empty() or hit.get("collider") == target
 
 
@@ -608,7 +773,7 @@ func contact(plan: Dictionary, point: Vector3, direction: Vector3, caster: Chara
 		if target == caster or target == direct or not target.is_in_group("combatant"):
 			continue
 		var center := _center(target)
-		if point.distance_to(center) <= float(plan.radius) and _unblocked(start, center, caster, target):
+		if point.distance_to(center) <= float(plan.radius) and _unblocked(start, center, caster, target, WORLD_MASK | WARD_MASK):
 			if detonates:
 				var falloff := 1.0 - smoothstep(0.0, float(plan.radius), point.distance_to(center))
 				_combat_contact(target, plan, float(plan.damage) * falloff * .80 * energy, 1.8 * energy, point.direction_to(center) * falloff * energy)
@@ -661,7 +826,7 @@ func _sync_actor_surface(actor: Node3D) -> void:
 		mesh.set_instance_shader_parameter(&"body_exposure", state)
 
 
-func _thermal_contact(target: Node3D, plan: Dictionary, energy: float, point: Vector3) -> bool:
+func _thermal_contact(target: Node3D, plan: Dictionary, energy: float, point: Vector3, wetting := 0.7) -> bool:
 	if not target.has_meta("thermal_material"):
 		return false
 	_remember_status(target)
@@ -677,11 +842,12 @@ func _thermal_contact(target: Node3D, plan: Dictionary, energy: float, point: Ve
 			burning = true
 			target.set_meta("embers", true)
 	elif plan.essence == "water":
-		if temperature > 95.0:
+		if temperature > 95.0 and moisture <= 0.25 and moisture + wetting > 0.25:
 			visual(plan, "aftermath", point, Vector3.UP)
 		temperature = maxf(18.0, temperature - energy / thermal_capacity)
-		moisture = minf(1.0, moisture + 0.7)
-		burning = false
+		moisture = minf(1.0, moisture + wetting)
+		if moisture > 0.25 or temperature < float(material.get("ignition", 240.0)):
+			burning = false
 	target.set_meta("temperature", temperature)
 	target.set_meta("moisture", moisture)
 	target.set_meta("wet", moisture > 0.25)

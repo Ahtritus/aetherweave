@@ -93,6 +93,14 @@ func disturb_water(at: Vector3) -> void:
 	_water.set_shader_parameter("disturbance",point)
 
 
+func is_natural_water_contact(point: Vector3, body: Object) -> bool:
+	# The pond uses the at-grade terrain collider beneath its visible surface.
+	if body != _terrain or absf(point.y) > 0.03:
+		return false
+	var radial := (Vector2(point.x, point.z) - POND) / SHORE
+	return Shoreline.contains_water(radial) if environment_candidate else radial.length_squared() <= 1.0
+
+
 func set_latent_aether(enabled: bool) -> void:
 	_latent_motes.visible = enabled
 	_water.set_shader_parameter("latent", enabled)
@@ -186,7 +194,8 @@ func _lighting() -> void:
 	sun.light_energy = 0.65
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 32.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if OS.has_feature("web") \
+		else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_fade_start = 0.78
 	sun.shadow_bias = 0.085
 	sun.shadow_normal_bias = 0.93

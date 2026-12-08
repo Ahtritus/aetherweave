@@ -87,6 +87,21 @@ func _run() -> void:
 	_check(player.position.y > 0.85 and not player.try_jump(), "Jump leaves the ground and cannot repeat in air")
 	await create_timer(.74).timeout
 	_check(player.is_on_floor(), "Player lands under gravity")
+	var camera: Camera3D = player.get_node("FollowCamera")
+	var open_view_layers := camera.cull_mask
+	var wall := _solid(Vector3(12, 8, 0.3), Vector3(0, 4, 0.43))
+	arena.add_child(wall)
+	await physics_frame
+	await physics_frame
+	var pivot: Vector3 = player.global_position + Vector3.UP * 1.25
+	var wall_clearance: float = player._clear_camera_distance(pivot, Vector3.BACK)
+	_check(wall_clearance < 0.1, "Camera boom preserves its collision radius against a wall close to the player")
+	_check(camera.global_position.z < 0.28, "Camera center stays in front of the wall")
+	_check(camera.cull_mask != open_view_layers and player._rig.visible,
+		"Close camera clears the player mesh from view while the casting rig stays active")
+	wall.queue_free()
+	await create_timer(.35).timeout
+	_check(camera.cull_mask == open_view_layers, "Player mesh returns to the camera after the boom extends")
 	_check(player.take_damage(100.0) and player.health == 0.0 and not player.try_jump(), "Zero vitality stops jumping")
 	if _failures == 0:
 		print("Actor checks passed (capture, reticle ray, interrupt, cover, damage, dodge, retry)")

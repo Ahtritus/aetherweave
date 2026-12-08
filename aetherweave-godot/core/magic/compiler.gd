@@ -4,8 +4,12 @@ extends RefCounted
 const Lexicon = preload("res://data/aethari.gd")
 const MAGNITUDE := {"min": 0.5, "ghar": 2.0}
 const IMPULSE_COST := {0.25: 2.0, 0.5: 3.0, 1.0: 5.0, 2.0: 9.0, 4.0: 17.0}
-const ESSENCE := {"keth": "force", "vael": "heat", "nyr": "water", "nyris": "ice"}
+const ESSENCE := {"keth": "force", "vael": "heat", "nyr": "water", "nyris": "ice", "luma": "light"}
 const BOLT_PROFILE := {"vael": [1.15, 0.5, 2.8], "nyr": [0.65, 3.5, 1.7], "nyris": [1.20, 0.25, 0.35]}
+const RING_PROFILES := {
+	"vael": {"material": "fire", "strength": 1400.0, "damage": 6.0},
+	"nyr": {"material": "water", "strength": 1800.0, "damage": 0.0},
+}
 const IMPULSE_RECIPIENT := {
 	"selection": "aim", "kind": "object", "requiredProperties": ["movable", "mass", "transform"],
 }
@@ -15,16 +19,22 @@ static func starters() -> Array:
 	return Lexicon.STARTERS.duplicate(true)
 
 
-static func compile(phrase: String, aim_eligible: bool = false, aliases: Dictionary = {}) -> Dictionary:
-	if phrase.length() > 512:
-		return _error("phrase-limit", "Use at most 512 characters.", 0)
+static func expression_tokens(phrase: String) -> PackedStringArray:
 	var comments := RegEx.new()
 	comments.compile("#[^\\n]*")
 	var words := RegEx.new()
 	words.compile("\\([^()]*\\)|\\S+")
-	var tokens: Array[String] = []
+	var tokens := PackedStringArray()
 	for match_result in words.search_all(comments.sub(phrase, "", true)):
-		var raw := match_result.get_string()
+		tokens.append(match_result.get_string())
+	return tokens
+
+
+static func compile(phrase: String, aim_eligible: bool = false, aliases: Dictionary = {}) -> Dictionary:
+	if phrase.length() > 512:
+		return _error("phrase-limit", "Use at most 512 characters.", 0)
+	var tokens: Array[String] = []
+	for raw in expression_tokens(phrase):
 		var lower := raw.to_lower()
 		# Bindings are a property of the author, as in legacy spellSource.
 		if not Lexicon.WORD_FAMILIES.has(lower) and raw == raw.to_upper() and aliases.has(raw):
@@ -45,10 +55,12 @@ static func compile(phrase: String, aim_eligible: bool = false, aliases: Diction
 	var word_ids := tokens.slice(0, index)
 	var result: Dictionary
 	var next := _token(tokens, index)
-	if next == "vard":
+	if essence == "luma":
+		result = _light(tokens, index, word_ids, scale.value)
+	elif next == "vard":
 		result = _wall(tokens, index, word_ids, essence, scale.value)
-	elif next in ["cyr", "thren"] or _group_form(next) == "cyr" or (essence == "vael" and
-			(next == "kaer" or (next == "orbis" and _token(tokens, index + 1) == "thren"))):
+	elif next in ["cyr", "thren"] or _group_form(next) == "cyr" or (RING_PROFILES.has(essence) and next == "kaer") \
+			or (essence == "vael" and next == "orbis" and _token(tokens, index + 1) == "thren"):
 		result = _ring(tokens, index, word_ids, essence, scale.value)
 	elif essence == "keth":
 		result = _push(tokens, index, word_ids, scale.value, aim_eligible)
@@ -82,9 +94,9 @@ static func authorize_authored(phrase: String, attuned: Array, aim_eligible: boo
 
 static func authorize_learned(recipe_id: String, learned_ids: Array, revision: int = 1) -> Dictionary:
 	if learned_ids.has(recipe_id):
-		for recipe in Lexicon.STARTERS + Lexicon.SHOWCASE:
-			if recipe.id == recipe_id and recipe.revision == revision:
-				return compile(recipe.phrase)
+		var recipe := Lexicon.recipe_definition(recipe_id, revision)
+		if not recipe.is_empty():
+			return compile(recipe.phrase)
 	return _error("unlearned-recipe", "Learn this recipe revision first.", -1)
 
 
@@ -190,9 +202,59 @@ static func _wall(tokens: Array[String], index: int, word_ids: Array[String], es
 			operation, {"id": "vard"}, "cast-point", null)}
 
 
+static func _light(tokens: Array[String], index: int, word_ids: Array[String], scale: float) -> Dictionary:
+	var form_scale := 1.0
+	var opening := _token(tokens, index)
+	if opening.begins_with("("):
+		var group := _group_words(opening)
+		var parsed := _magnitude(Array(group), 0)
+		if parsed.has("error"):
+			return _error("conflicting-magnitude", parsed.error, index)
+		if parsed.next == 0 or parsed.next != group.size() - 1 or group[-1] != "orbis":
+			return _error("invalid-form", "Use Orbis, or group its modifier as (Ghar Orbis).", index)
+		form_scale = parsed.value
+		word_ids.append_array(Array(group))
+	else:
+		var diagnostic := _expect_word(tokens, index, "orbis", "form", "Orbis (Sphere)")
+		if not diagnostic.is_empty():
+			return diagnostic
+		word_ids.append("orbis")
+	index += 1
+	if index < tokens.size():
+		var diagnostic := _expect_word(tokens, index, "kaer", "behaviour", "Kaer (Bind)")
+		if not diagnostic.is_empty():
+			return diagnostic
+		diagnostic = _expect_word(tokens, index + 1, "sae", "designation", "Sae (Self)")
+		if not diagnostic.is_empty():
+			return diagnostic
+		word_ids.append_array(["kaer", "sae"])
+		index += 2
+	var sustained := index < tokens.size()
+	if sustained:
+		var diagnostic := _expect_word(tokens, index, "aev", "upkeep", "Aev (Sustain)")
+		if not diagnostic.is_empty():
+			return diagnostic
+		word_ids.append("aev")
+		index += 1
+	if index < tokens.size():
+		return _extra(tokens, index, "End the light after its anchor and upkeep.")
+	var strength := 90.0 * scale
+	var radius := 2.4 * form_scale
+	var duration := 8.0
+	var operation := {"id": "illuminate", "essenceId": "luma",
+		"magnitude": _scope("essence", scale), "sustained": sustained}
+	return {"ok": true, "error": "", "form": "light",
+		"cost": 2.0 * scale + radius * 0.25 if sustained else strength * duration * 0.009 + radius * 0.5,
+		"range": 0.0, "upkeep": 0.65 * scale if sustained else 0.0, "duration": duration,
+		"strength": strength, "radius": radius, "form_magnitude": form_scale, "bound": true,
+		"definition": _definition(word_ids, [], "Create a sphere of light that follows you.", operation,
+			{"id": "orbis", "magnitude": _scope("form", form_scale)}, "self", null)}
+
+
 static func _ring(tokens: Array[String], index: int, word_ids: Array[String], essence: String, scale: float) -> Dictionary:
-	if essence != "vael":
-		return _error("unsupported-form", "The ring lesson supports Vael (Fire).", index)
+	if not RING_PROFILES.has(essence):
+		return _error("unsupported-form", "This ring accepts Vael (Fire) or Nyr (Water).", index)
+	var profile: Dictionary = RING_PROFILES[essence]
 	var next := _token(tokens, index)
 	var filled := next == "orbis"
 	var form_scale := 1.0
@@ -243,10 +305,11 @@ static func _ring(tokens: Array[String], index: int, word_ids: Array[String], es
 		return _extra(tokens, index, "End the ring after its motion, anchor and upkeep.", "incompatible-word")
 	var radius := 2.6 * form_scale
 	var operation := {
-		"id": "revolve", "essenceId": "vael", "resource": "HEAT",
+		"id": "revolve", "essenceId": essence, "resource": String(ESSENCE[essence]).to_upper(),
 		"magnitude": _scope("essence", scale), "sustained": sustained,
 	}
-	var translation := "Revolve a ring of fire that follows you." if bound else "Revolve a ring of fire around your casting position."
+	var location := "that follows you" if bound else "around your casting position"
+	var translation := "Revolve a ring of %s %s." % [profile.material, location]
 	if filled:
 		translation = "Sustain fire across a filled disc %s." % ("that follows you" if bound else "at your casting position")
 	var definition := _definition(word_ids, inferred, translation, operation,
@@ -255,7 +318,7 @@ static func _ring(tokens: Array[String], index: int, word_ids: Array[String], es
 		"ok": true, "error": "", "form": "ring", "cost": 4.0 + scale * 2.0 + form_scale + (1.0 if bound else 0.0) + (3.0 if filled else 0.0),
 		"range": 0.0, "upkeep": 0.55 + scale * 0.35 + form_scale * 0.15 if sustained else 0.0,
 		"duration": 6.0, "radius": radius, "inner_radius": 0.0 if filled else radius - 0.29, "outer_radius": radius + 0.29,
-		"height": 1.6, "bound": bound, "strength": 1400.0 * scale, "damage": 6.0 * scale,
+		"height": 1.6, "bound": bound, "strength": profile.strength * scale, "damage": profile.damage * scale,
 		"form_magnitude": form_scale, "definition": definition,
 	}
 

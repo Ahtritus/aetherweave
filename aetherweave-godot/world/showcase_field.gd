@@ -2,6 +2,10 @@ extends "res://world/clearing.gd"
 ## Optional Stillwater outfield: a level fighting lane framed by windbreaks.
 
 const BOUNDS := Vector2(20.0, 21.0)
+const SPOREWISP_COVER := Vector3(4, 0.89, -7)
+const COVER_SIZE := Vector3(2.5, 1.8, 0.95)
+
+var ranged_cover := false
 
 func _ready() -> void:
 	_random.seed = 6174
@@ -11,6 +15,7 @@ func _ready() -> void:
 	add_child(_terrain)
 	_lighting()
 	_open_ground()
+	if ranged_cover: _ranged_cover()
 	_field_cover()
 	_windbreaks()
 	LibraryScenery.plant_pines(self, 61743, -26.0)
@@ -19,12 +24,35 @@ func _ready() -> void:
 	set_latent_aether(true)
 	_pose_swallows()
 
+
+func _ranged_cover() -> void:
+	var stone := Geometry.ink(0.47, 0.27, 0.0, 0.0, &"stone", &"moss")
+	var cap := Geometry.ink(0.61, 0.20, 0.0, 0.0, &"stone")
+	Geometry.collision(_terrain, COVER_SIZE, SPOREWISP_COVER)
+	for row in 3:
+		var split := -0.16 if row % 2 == 0 else 0.16
+		var edges := [-COVER_SIZE.x * 0.5, split, COVER_SIZE.x * 0.5]
+		for column in 2:
+			var offset := Vector3((edges[column] + edges[column + 1]) * 0.5, (row - 1) * 0.57, 0.0)
+			var course := BoxMesh.new()
+			course.size = Vector3(edges[column + 1] - edges[column] - 0.022, 0.55, COVER_SIZE.z)
+			Geometry.node(self, course, stone, SPOREWISP_COVER + offset)
+	var coping := BoxMesh.new()
+	coping.size = Vector3(2.54, 0.16, 1.0)
+	Geometry.node(self, coping, cap, SPOREWISP_COVER + Vector3.UP * 0.84)
+
+
 func meadow_height(p: Vector2) -> float:
 	var edge := smoothstep(21.0, 38.0, maxf(absf(p.x), absf(p.y)))
 	return -0.009 + edge * (1.8 + 0.6 * sin(p.x * 0.23) + 0.5 * cos(p.y * 0.28))
 
 func disturb_water(_at: Vector3) -> void:
 	pass
+
+
+func is_natural_water_contact(_point: Vector3, _body: Object) -> bool:
+	return false
+
 
 func _update_timber_ink() -> void:
 	pass

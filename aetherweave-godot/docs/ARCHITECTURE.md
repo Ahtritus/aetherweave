@@ -1,6 +1,8 @@
 # Stillwater architecture
 
-The normal project entry is scenes/stillwater.tscn. runtime/session.gd owns one clearing, two actors, one field and one HUD. A field is local to an encounter. Players start with a prepared practice loadout and a small attuned vocabulary. The campaign knowledge graph and character saves are separate later work.
+The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md) governs future contracts. The boundaries below describe the current fixture. Campaign mode, ordered expression handles, a generalized layered cast state and the persistent AW-R narrative ledger are gated future integrations. Maintain a single compiler and cast authority and keep ordinary checkpoint restores independent of the future Return ledger.
+
+The normal project entry is `scenes/stillwater.tscn`. `runtime/session.gd` owns one clearing, two actors, one field and one HUD. A field is local to an encounter. Players start with a prepared practice loadout and a small attuned vocabulary. The opt-in checkpoint study runs the campaign save lifecycle in the same scene with an isolated character and save slot. The campaign and its separate save context are planned.
 
 | Boundary | Owns | Contract |
 |---|---|---|
@@ -8,10 +10,13 @@ The normal project entry is scenes/stillwater.tscn. runtime/session.gd owns one 
 | actors | Kinematic bodies, staff sockets, camera, movement, poses, AI | World uses collision mask 1, actors mask 2. The player emits cast_requested without selecting a target. aim_ray comes from the viewport centre. The independently animated staff supplies the grip and crown. Duskfang exposes directional and snap windups. |
 | runtime/field | Cast validation, reserve, swept collision, contact, upkeep, release | Resolves camera intent against actual world physics, then launches from the caster. An invalid request spends zero. Flight can miss after spending. The field emits manifestation events from actual operations. |
 | presentation | Grimoire, field HUD, per-event mesh/particle/light profiles and audio | Saved user expressions recompile on load. HUD reads actual reserve and entity health. Particles and shaders have no damage authority. |
+| core/campaign and runtime/checkpoint_store | Versioned durable state and platform storage | Validate the schema and recipe permissions before applying state. Native saves replace a staged file and retain a previous valid file. Web saves replace one browser storage record containing the primary and backup. |
 | world | Seed-71 landscape, terrain collision, water, vegetation, architecture and physical props | A movable object is a RigidBody3D in group movable with entity_id metadata. Terrain is static and uses real colliders. Wind is evaluated on GPU. |
 | runtime/benchmark | Repeatable assisted route and timing | F9 resets the practice encounter and measures wall-clock frame intervals. F8 prints a read-only field snapshot for platform smoke tests. |
 
-All simulation distances are metres. Node references are transient. Only versioned editable names, phrases, slot selection and presentation preferences persist in user://grimoire.cfg. A clean browser profile has its own storage. Generated build directories and developer tools have .gdignore markers.
+All simulation distances are metres. Node references are transient. The practice Grimoire stores editable names, phrases, selection and presentation preferences in `user://grimoire.cfg`. Checkpoints serialize stable character, location, slot, word and recipe IDs with durable flags and reward receipts. Loading reconstructs the field at its checkpoint and applies the saved state to the normal Grimoire and equip path. The study, practice and future campaign each use a separate storage key or file.
+
+The player follow camera obeys the world shape sweep when retracting near a solid. It locally culls the player visual layer at close range and restores it as the boom extends. Other cameras can still render that layer. The player models, collision and active staff sockets remain available throughout.
 
 ## Ink rendering
 

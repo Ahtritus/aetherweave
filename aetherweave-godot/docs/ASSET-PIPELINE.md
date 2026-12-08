@@ -18,6 +18,18 @@ python asset_pipeline/update_library_registry.py --check
 
 The oak builder optionally saves a Blend project with `-- --source <file>`. The humanoid builder accepts `-- --editable <file>`. It packs images with a 512 px maximum edge and exports a skinned rig, named in-place clips and attachment bones. [Humanoid source provenance](../asset_pipeline/originals/quaternius_humanoid/provenance.json) · [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
 
+## Village production assets
+
+The playable aunt uses the former herbalist model from `village_witch.blend`. The hill witch has a separate court gown and pointed hat model with its own editable source and animation export. [Aunt's current model](../asset_pipeline/source/characters/village_witch.blend) · [Hill witch](../asset_pipeline/source/characters/village_hill_witch.blend)
+
+The village family and witch use separate Blender models with a shared humanoid animation contract. The protagonist uses the shared movement controller and child-size collider. The NPCs use the imported idle and locomotion clips. The aunt wears a cream apron, russet shawl and woven hair ties. The witch wears a plum shawl and layered olive and slate clothing, with a spellbook, herb satchel and pinned updo. Review each silhouette from gameplay and cinematic cameras. [Childhood Weaver](../asset_pipeline/source/characters/childhood_weaver.blend) · [Aunt](../asset_pipeline/source/characters/village_aunt.blend) · [Sister](../asset_pipeline/source/characters/village_sister.blend) · [Witch](../asset_pipeline/source/characters/village_witch.blend)
+
+The lantern, planter and wooded bank are original procedural Blender models. The lantern's origin sits on its mount and the two ground props use base pivots. Godot places the fixtures and supplies the near-door light. The ground props are decorative. [Prop build recipe](../asset_pipeline/build_village_props.py) · [Editable village props](../asset_pipeline/source/village/) · [Game props](../assets/library/village/)
+
+The Age of Embers atlas is the original Aetherweave story art from the legacy project. Its source art note records how it was generated. Godot shows one quadrant at a time as a timed or player-paced introduction. [Art provenance](../../aetherweave-3js/village/assets/BOOK-I-ART.md) · [Opening reader](../presentation/age_of_embers.gd)
+
+## Traveller variant
+
 Build the Traveller variant with the same separately pinned anatomy and animation inputs. The Traveller recipe fashions its own hair and skin-weighted garments, crops and sculpts the face, and binds the journal and satchel to the shared equipment bone. The exported facial shape key and separate iris material respond to a cast in Godot.
 
 ```powershell

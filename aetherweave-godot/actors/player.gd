@@ -14,15 +14,23 @@ const DODGE_DURATION := 0.24
 const DODGE_COOLDOWN := 0.82
 const DODGE_PROTECTION := 0.38
 const CAMERA_DISTANCE := 4.02
+const CAMERA_HIDE_DISTANCE := 0.65
+const CAMERA_SHOW_DISTANCE := 0.85
 const DEFAULT_PITCH := 0.20
 const CAMERA_FOV := 57.0
 const WORLD_MASK := 1
+const PLAYER_VISUAL_LAYER := 20
 
 @export var max_health := 100.0
 @export_range(0.0004, 0.006, 0.00005) var mouse_sensitivity := 0.00155
 @export var reduced_motion := false
+@export_range(0.6, 1.0) var stature := 1.0
+@export var carries_staff := true
+@export var appearance_model: PackedScene
+var carrying_companion := false
 
 var health := 100.0
+var vitality_floor := 0.0
 var _heading := 0.0
 var _pitch := DEFAULT_PITCH
 var _camera_clearance := CAMERA_DISTANCE
@@ -50,6 +58,16 @@ var _web_pointer
 func _ready() -> void:
 	_rig.name="Traveller"
 	add_child(_rig)
+	_place_player_visuals(_rig)
+	_rig.scale = Vector3.ONE * stature
+	_rig._staff.visible = carries_staff
+	if stature != 1.0:
+		var body: CollisionShape3D = $Body
+		var capsule := body.shape.duplicate() as CapsuleShape3D
+		capsule.height *= stature
+		capsule.radius *= stature
+		body.position.y *= stature
+		body.shape = capsule
 	if OS.has_feature("web"):
 		# Browser pointer lock needs a trusted DOM gesture, before the next game tick.
 		JavaScriptBridge.eval("""
@@ -69,6 +87,8 @@ func _ready() -> void:
 	health = max_health
 	_camera_probe.radius = 0.22
 	_update_camera(0.0)
+	if appearance_model:
+		set_skinned_appearance(true)
 
 
 func _notification(what: int) -> void:
@@ -141,6 +161,8 @@ func _physics_process(delta: float) -> void:
 		_dodge_remaining = maxf(0.0, _dodge_remaining - delta)
 	else:
 		var speed := SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED
+		if carrying_companion:
+			speed = 2.8
 		var response := (18.0 if movement.length_squared() > 0.0 else 25.0) if was_grounded else 3.7
 		velocity.x = lerpf(velocity.x, movement.x * speed, 1.0 - exp(-delta * response))
 		velocity.z = lerpf(velocity.z, movement.z * speed, 1.0 - exp(-delta * response))
@@ -175,6 +197,9 @@ func _physics_process(delta: float) -> void:
 		_skinned.pose(delta, velocity.slide(Vector3.UP).length(), is_on_floor(), _jump_load > 0.0,
 			_landing > 0.05, dodge_weight > 0.0, _cast_pose > 0.0, sustained_pose, health > 0.0, reduced_motion)
 		_skinned.sync_staff(_rig._staff.global_basis)
+		_skinned.rotation.x = -0.10 if carrying_companion else 0.0
+		if carrying_companion:
+			_skinned.support_piggyback_rider()
 	_update_camera(delta)
 
 
@@ -190,7 +215,7 @@ func _movement_vector() -> Vector3:
 
 
 func _start_dodge() -> void:
-	if _dodge_cooldown > 0.0 or not is_on_floor():
+	if carrying_companion or _dodge_cooldown > 0.0 or not is_on_floor():
 		return
 	var direction := _movement_vector()
 	_dodge_direction = direction.normalized() if not direction.is_zero_approx() else Vector3.FORWARD.rotated(Vector3.UP, _heading)
@@ -202,14 +227,14 @@ func _start_dodge() -> void:
 		dodge_started.emit(global_position, _dodge_direction)
 
 func try_jump() -> bool:
-	if health <= 0.0 or _ui_open or not is_on_floor() or _dodge_remaining > 0.0 or _jump_load > 0.0 or velocity.y > 0.1:
+	if carrying_companion or health <= 0.0 or _ui_open or not is_on_floor() or _dodge_remaining > 0.0 or _jump_load > 0.0 or velocity.y > 0.1:
 		return false
 	_jump_load = JUMP_LOAD_TIME
 	return true
 
 
 func _update_camera(delta: float) -> void:
-	var pivot := global_position + Vector3.UP * 1.25
+	var pivot := global_position + Vector3.UP * (1.25 * stature)
 	var forward := Vector3.FORWARD.rotated(Vector3.UP, _heading)
 	var right := Vector3.RIGHT.rotated(Vector3.UP, _heading)
 	var boom_pitch := maxf(0.06, _pitch)
@@ -237,8 +262,13 @@ func _update_camera(delta: float) -> void:
 	else:
 		_camera_clearance = lerpf(_camera_clearance, safe_distance, 1.0 - exp(-12.0 * delta))
 	_camera.global_position = pivot + arm * _camera_clearance
+	var player_visible := _camera.get_cull_mask_value(PLAYER_VISUAL_LAYER)
+	var visibility_distance := CAMERA_HIDE_DISTANCE if player_visible else CAMERA_SHOW_DISTANCE
+	var show_player := _camera_clearance >= visibility_distance
+	if show_player != player_visible:
+		_camera.set_cull_mask_value(PLAYER_VISUAL_LAYER, show_player)
 	var look_down := smoothstep(0.52, 1.12, _pitch)
-	var lead := minf(2.6, _camera_clearance * 0.39) * (1.0 - 0.79 * look_down)
+	var lead := maxf(0.01, minf(2.6, _camera_clearance * 0.39) * (1.0 - 0.79 * look_down))
 	var shoulder := minf(0.91, _camera_clearance * 0.166)
 	var focus := pivot + forward * lead + right * shoulder
 	focus.y += minf(0.37, _camera_clearance * 0.079)
@@ -259,7 +289,8 @@ func _clear_camera_distance(pivot: Vector3, arm: Vector3) -> float:
 	query.motion = arm * CAMERA_DISTANCE
 	query.collision_mask = WORLD_MASK
 	var fractions := get_world_3d().direct_space_state.cast_motion(query)
-	return maxf(0.30, CAMERA_DISTANCE * fractions[0] - 0.02)
+	# A minimum boom length can place the camera past a nearby obstruction.
+	return maxf(0.0, CAMERA_DISTANCE * fractions[0] - 0.02)
 
 
 func aim_ray() -> Dictionary:
@@ -283,17 +314,29 @@ func has_skinned_appearance() -> bool:
 
 
 func toggle_skinned_appearance() -> bool:
-	if _skinned == null:
+	return set_skinned_appearance(not has_skinned_appearance())
+
+
+func set_skinned_appearance(enabled: bool) -> bool:
+	if _skinned == null and enabled:
 		var candidate := preload("res://actors/skinned_weaver.gd").new()
 		add_child(candidate)
-		if not candidate.setup(_rig._staff):
+		if not candidate.setup(_rig._staff, &"weaver", appearance_model):
 			candidate.queue_free()
 			return false
 		_skinned = candidate
-	else:
-		_skinned.set_active(not _skinned.visible)
-	_rig.visible = not _skinned.visible
+		_place_player_visuals(_skinned)
+	if _skinned:
+		_skinned.set_active(enabled)
+		_rig.visible = not enabled
 	return has_skinned_appearance()
+
+
+func _place_player_visuals(rig: Node3D) -> void:
+	# Only the follow camera culls this layer. Rigs and casting sockets remain active.
+	for visual: GeometryInstance3D in rig.find_children("*", "GeometryInstance3D", true, false):
+		visual.layers = 1 << (PLAYER_VISUAL_LAYER - 1)
+
 
 func play_cast() -> void:
 	_cast_pose = 1.0
@@ -332,9 +375,9 @@ func recenter() -> void:
 
 
 func take_damage(amount: float) -> bool:
-	if amount <= 0.0 or health <= 0.0 or _invulnerable > 0.0:
+	if amount <= 0.0 or health <= vitality_floor or _invulnerable > 0.0:
 		return false
-	var dealt := minf(health, amount)
+	var dealt := minf(health - vitality_floor, amount)
 	health -= dealt
 	if has_skinned_appearance():
 		_skinned.reaction = 0.24

@@ -15,6 +15,8 @@ func run() -> void:
 	var player=game.player
 	var enemy=game.enemy
 	for i in 10: await physics_frame
+	check(player.has_skinned_appearance() and not player._rig.visible, "Normal Stillwater launch must show the skinned Weaver")
+	check(game._skinned_keeper == null, "The default Weaver appearance must not load the optional Keeper skin")
 	check(player._rig.has_method("casting_origin") and player._rig.get_child_count()>0,"Missing rendered traveller")
 	if not player.has_method("casting_anchor"):
 		printerr("The Weaver has no staff grip and casting socket")

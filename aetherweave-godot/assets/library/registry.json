@@ -143,6 +143,72 @@
       "usage": "Stillwater and Weavers' Field review",
       "bytes": 3726292,
       "sha256": "486ab9f2a2c2c1d9e6b9b7c4247545b5581c7536ea80d616bf6251087f3faa08"
+    },
+    {
+      "id": "character.humanoid.childhood-weaver.v1",
+      "asset": "assets/library/characters/humanoids/childhood_weaver.glb",
+      "audit": "assets/library/characters/humanoids/childhood_weaver.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Childhood Weaver turnaround with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3550796,
+      "sha256": "7380d10065c5380e20d93d20e27ab31afa3c5af5701aa3e2a6de88406c607789"
+    },
+    {
+      "id": "character.humanoid.village-sister.v1",
+      "asset": "assets/library/characters/humanoids/village_sister.glb",
+      "audit": "assets/library/characters/humanoids/village_sister.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Village sister turnaround with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3622488,
+      "sha256": "474733a5177a84e4eb04d9d80c35474d73b23e77c1082954aa8738d2c0530c6d"
+    },
+    {
+      "id": "character.humanoid.village-aunt.v1",
+      "asset": "assets/library/characters/humanoids/village_aunt.glb",
+      "audit": "assets/library/characters/humanoids/village_aunt.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Village aunt turnaround with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3641132,
+      "sha256": "c9e400cea7e118656892648a57bc10050c269edd9044d732f26d5b1086c63dcd"
+    },
+    {
+      "id": "character.humanoid.village-witch.v1",
+      "asset": "assets/library/characters/humanoids/village_witch.glb",
+      "audit": "assets/library/characters/humanoids/village_witch.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Village witch turnaround with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3632820,
+      "sha256": "e435c9a4f8adaa492f9abc0fc9b96fa3c8d498e8f3c3fba25fe2c560093c59e9"
+    },
+    {
+      "id": "character.humanoid.village-hill-witch.v1",
+      "asset": "assets/library/characters/humanoids/village_hill_witch.glb",
+      "audit": "assets/library/characters/humanoids/village_hill_witch.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Original court dress and pointed hat with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3614036,
+      "sha256": "82cd279233c265e8c3c18cb83628372504b1969f77273012138ce851de865336"
+    },
+    {
+      "id": "character.humanoid.village-miller.v1",
+      "asset": "assets/library/characters/humanoids/village_miller.glb",
+      "audit": "assets/library/characters/humanoids/village_miller.json",
+      "builder": "asset_pipeline/build_humanoid.py",
+      "provenance": "Older village worker turnaround with Quaternius CC0 base anatomy and motion",
+      "license": "Aetherweave original with CC0-1.0 inputs",
+      "usage": "Village prologue",
+      "bytes": 3588844,
+      "sha256": "3e331a067b82d77f60a36e04a0104d8b0d1adee67d9435eb7aa278b7209041ab"
     }
   ]
 }

@@ -14,7 +14,8 @@ func _run() -> void:
 		await _review_roles(args[0], game)
 		return
 	if "--skin-benchmark" in args:
-		if "--procedural" not in args and not game.toggle_humanoid_review():
+		var expected := "--procedural" not in args
+		if game.set_humanoid_review(expected) != expected:
 			_fail("The native benchmark could not activate the skinned roles")
 			return
 		game.bench.start(game)
@@ -22,7 +23,7 @@ func _run() -> void:
 			await process_frame
 		quit()
 		return
-	if not player.toggle_skinned_appearance():
+	if not player.has_skinned_appearance():
 		_fail("The normal Stillwater scene could not activate the Blender rig")
 		return
 	for frame in 24:
@@ -91,12 +92,13 @@ func _review_roles(directory: String, stillwater: Node3D) -> void:
 		camera.fov = 33.0
 		camera.make_current()
 		paused = true
+		game.set_humanoid_review(false)
 		await _role_plate(directory, role + "-before")
 		var health: float = game.player.health
 		var reserve: float = game.field.reserve
 		var original_spawn: Vector3 = actor.global_position
 		var original_staff: Vector3 = actor.casting_origin() if role == "rival" else Vector3.ZERO
-		if not game.toggle_humanoid_review():
+		if not game.set_humanoid_review(true):
 			_fail("Could not activate the skinned review in %s" % role)
 			return
 		var candidate: Node3D = game.player._skinned if role == "weaver" else (

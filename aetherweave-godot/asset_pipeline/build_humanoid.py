@@ -335,7 +335,8 @@ def trim_weights(rig, meshes):
                 group.add([vertex.index], weight / loss, "REPLACE")
 
 
-def export(output, editable, traveller=False):
+def export(output, editable, traveller=False, childhood=False, aunt=False, sister=False, witch=False, miller=False,
+           hill_witch=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
@@ -346,7 +347,38 @@ def export(output, editable, traveller=False):
     base_rig, body = import_gltf(SOURCE / "Body/Superhero_Male_FullBody.gltf")
     attach_head(rig, base_rig, body, "Portrait", crop=True)
     rig_accessories(rig)
-    if traveller:
+    if hill_witch:
+        import village_hill_witch_design
+        rig.name = "VillageHillWitch"
+        bpy.context.view_layer.update()
+        village_hill_witch_design.build(rig, outfit)
+    elif miller:
+        import village_miller_design
+        rig.name = "VillageMiller"
+        bpy.context.view_layer.update()
+        village_miller_design.build(rig, outfit)
+    elif witch:
+        import village_witch_design
+        rig.name = "VillageWitch"
+        rig.data.bones["SocketEquipment"].use_deform = True
+        bpy.context.view_layer.update()
+        village_witch_design.build(rig, outfit)
+    elif sister:
+        import village_sister_design
+        rig.name = "VillageSister"
+        bpy.context.view_layer.update()
+        village_sister_design.build(rig, outfit)
+    elif aunt:
+        import village_aunt_design
+        rig.name = "VillageAunt"
+        bpy.context.view_layer.update()
+        village_aunt_design.build(rig, outfit)
+    elif childhood:
+        import childhood_design
+        rig.name = "ChildhoodWeaver"
+        bpy.context.view_layer.update()
+        childhood_design.build(rig, outfit)
+    elif traveller:
         import traveller_design
         rig.data.bones["SocketEquipment"].use_deform = True
         bpy.context.view_layer.update()
@@ -379,7 +411,10 @@ def export(output, editable, traveller=False):
         # Simplify them before the armature modifier to retain the skin bindings.
         if mesh.name in {"Male_Ranger_Feet_Boots", "Male_Ranger_Arms_Bracer"}:
             lod = mesh.modifiers.new("Accessory silhouette budget", "DECIMATE")
-            lod.ratio = (0.27 if traveller else 0.39) if mesh.name == "Male_Ranger_Feet_Boots" else 0.49
+            if mesh.name == "Male_Ranger_Feet_Boots":
+                lod.ratio = 0.24 if witch or miller or hill_witch else 0.27 if traveller or aunt or sister else 0.39
+            else:
+                lod.ratio = 0.49
             bpy.context.view_layer.objects.active = mesh
             mesh.modifiers.move(mesh.modifiers.find(lod.name), 0)
             bpy.ops.object.modifier_apply(modifier=lod.name)
@@ -390,11 +425,21 @@ def export(output, editable, traveller=False):
     bpy.context.view_layer.objects.active = rig
 
     output.mkdir(parents=True, exist_ok=True)
-    asset = output / ("traveller.glb" if traveller else "weaver_humanoid_pilot.glb")
+    if hill_witch:
+        name = "village_hill_witch"
+    elif miller:
+        name = "village_miller"
+    elif witch:
+        name = "village_witch"
+    elif sister:
+        name = "village_sister"
+    else:
+        name = "village_aunt" if aunt else "childhood_weaver" if childhood else "traveller" if traveller else "weaver_humanoid_pilot"
+    asset = output / f"{name}.glb"
     bpy.ops.export_scene.gltf(
         filepath=str(asset), export_format="GLB", export_animations=True, use_selection=True,
         export_animation_mode="ACTIONS", export_all_influences=False,
-        export_def_bones=False, export_morph=traveller, export_image_format="AUTO",
+        export_def_bones=False, export_morph=traveller or childhood, export_image_format="AUTO",
     )
     data = asset.read_bytes()
     chunk_size = struct.unpack_from("<I", data, 12)[0]
@@ -411,7 +456,7 @@ def export(output, editable, traveller=False):
     if traveller and "Focus" not in morphs:
         raise RuntimeError("The Traveller facial morph did not export")
     report = {
-        "id": "character.humanoid.traveller.v1" if traveller else "character.humanoid.weaver-pilot.v1",
+        "id": "character.humanoid.childhood-weaver.v1" if childhood else "character.humanoid.traveller.v1" if traveller else "character.humanoid.weaver-pilot.v1",
         "status": "playable-review",
         "blender": bpy.app.version_string,
         "source_licenses": ["CC0-1.0"],
@@ -431,6 +476,32 @@ def export(output, editable, traveller=False):
     if traveller:
         report["face_morphs"] = morphs
         report["source"] = "Aetherweave Traveller turnaround with Quaternius CC0 base anatomy and motion"
+    if childhood:
+        report["status"] = "rigged-blockout"
+        report["source"] = "Childhood Weaver turnaround with Quaternius CC0 base anatomy and motion"
+        report["face_morphs"] = morphs
+        report["height_m"] = round(max((mesh.matrix_world @ vert.co).z for mesh in meshes for vert in mesh.data.vertices), 3)
+    if aunt:
+        report["id"] = "character.humanoid.village-aunt.v1"
+        report["status"] = "rigged-blockout"
+        report["source"] = "Village aunt turnaround with Quaternius CC0 base anatomy and motion"
+    if sister:
+        report["id"] = "character.humanoid.village-sister.v1"
+        report["status"] = "rigged-blockout"
+        report["source"] = "Village sister turnaround with Quaternius CC0 base anatomy and motion"
+        report["height_m"] = round(max((mesh.matrix_world @ vert.co).z for mesh in meshes for vert in mesh.data.vertices), 3)
+    if witch:
+        report["id"] = "character.humanoid.village-witch.v1"
+        report["status"] = "rigged-blockout"
+        report["source"] = "Village witch turnaround with Quaternius CC0 base anatomy and motion"
+    if miller:
+        report["id"] = "character.humanoid.village-miller.v1"
+        report["status"] = "rigged-blockout"
+        report["source"] = "Older village worker turnaround with Quaternius CC0 base anatomy and motion"
+    if hill_witch:
+        report["id"] = "character.humanoid.village-hill-witch.v1"
+        report["status"] = "rigged-blockout"
+        report["source"] = "Original court dress and pointed hat with Quaternius CC0 base anatomy and motion"
     asset.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if editable:
         editable.parent.mkdir(parents=True, exist_ok=True)
@@ -444,6 +515,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=RUNTIME)
     parser.add_argument("--editable", type=Path)
-    parser.add_argument("--traveller", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--traveller", action="store_true")
+    variants.add_argument("--childhood", action="store_true")
+    variants.add_argument("--aunt", action="store_true")
+    variants.add_argument("--sister", action="store_true")
+    variants.add_argument("--witch", action="store_true")
+    variants.add_argument("--miller", action="store_true")
+    variants.add_argument("--hill-witch", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    export(args.output.resolve(), args.editable.resolve() if args.editable else None, args.traveller)
+    export(args.output.resolve(), args.editable.resolve() if args.editable else None,
+           args.traveller, args.childhood, args.aunt, args.sister, args.witch, args.miller, args.hill_witch)

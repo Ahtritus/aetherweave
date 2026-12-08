@@ -1,12 +1,22 @@
 # Casting in play
 
-[Magic and grammar](MAGIC.md) · [Spell engine](SPELL-ENGINE.md) · [Presentation](PRESENTATION.md) · [Delivery checklist](../PLAN.md)
+The [Master Bible's casting contract](../docs/Aetherweave_Master_Bible_v2.1.md#411-casting-motion-and-manifestation-architecture-v21) governs the five phases, locomotion layering and release timing. Current sandbox entry points remain authoring and readiness fixtures. The standalone road controls below are proposals for reuse at AW07.
+
+[Magic and grammar](MAGIC.md) · [Spell engine](SPELL-ENGINE.md) · [Presentation](PRESENTATION.md) · [Delivery checklist](../docs/PLAN.md)
 
 At the broken bridge, equip Push, bring the beam under the reticle and click or press Enter. At Veilgate, the same controls let you improvise a fire ring, equip Push again and push a creature through the flames while the ring persists. Every input route uses the same expression, proficiency, targeting, aether, cast time and recovery rules.
 
 In the follow view, a movement key, Enter, or the first scene click captures mouse look. Small mouse movements adjust aim immediately. The chase camera eases toward the new direction and settles when the mouse stops. Use browser Pointer Lock for continuous relative motion. If capture fails, pause and let the player retry with Resume. Primary click or Enter casts at the center of the view. Escape pauses or resumes when no panel is open. Restore capture when a dialogue or panel closes. If the browser needs a fresh gesture, Enter or the next WASD press restores mouse look after returning. Tab reaches the field controls. In the optional angled view and overhead rooms, Q switches the primary click between Select and Cast. An aimed object takes priority over a pinned target in those views.
 
 The field shows one ready working and its prepared slot when assigned. **K** opens the prepared slots for fast selection. **V** and double-tap Shift search the whole Grimoire and accept an attuned phrase for immediate use. **G** is the durable library and place to compose, inscribe and assign slots. Readying a working preserves the player’s selection or casting controls. Equipping leaves the reserve intact until an explicit field cast. A successful temporary working appears in the Grimoire's recent workings. A rejected cast with a low reserve shows the required and available aether and where the player can replenish.
+
+## Campaign progression and disclosure
+
+Open with the physical vitals and techniques the traveller understands. The character panel can show attributes, current and maximum resources, XP and proficiency, active modifiers, known martial techniques and their mastery. Add Aether reserve, spell mastery, discovered Words, saved expressions, reputation and affiliations as the relevant systems become meaningful. Treat display fields and formulas as design candidates. Let the player's reading and experiments express his intuition in play, without a numerical gift rating.
+
+The journal records provenance and distinguishes a sighting or hypothesis from a confirmed meaning. At home the two inherited Words can be read beside notes about the unexplained traces. The tablet supplies the missing targeting tile and leads into the first composer exercise. In an integrated run the player reconstructs and casts, then reuses the expression at the bridge. The standalone road route guides composition from its starting journal state. Label Discovered, Deciphered and Attuned in text as well as with glyph style. Keep recognised higher-Word clues in journal evidence and out of authorable tiles.
+
+Preview shows inferred terms, target, cost and a specific correction for an invalid draft. Retain the draft on failure and offer tile, keyboard and explicit phrase input. Provide non-timed instructions and accessible alternatives for essential tests. As the player reaches Maeron and later the Academy, open the deeper vocabulary and research tools through experience. [Growth model](../docs/GAME-BIBLE.md#character-growth) · [Knowledge model](MAGIC.md#research-and-professions)
 
 ## Choosing a working
 
@@ -55,4 +65,4 @@ All actions are rebindable. Honor existing player bindings during migration and 
 
 ## Veilgate playtest
 
-With three wolves approaching, select and aim a projectile, switch to Push, then select Ice Wall on the wheel and place it between the player and the pack. Use Quick Weave to equip the improvised fire ring, cast, and switch back to Push. Move a wolf through the perimeter, observe the ring's expiry or upkeep, and save the improvised recipe from recents after combat. Check the caster's reserve, world contacts, slot assignments and original saved spells. Repeat one cast through two different input routes and compare cost and recovery. Alternate bindings and low-effects settings must leave these outcomes reproducible.
+Use a development loadout for this stress route. With three wolves approaching, select and aim a projectile, switch to Push, then select Ice Wall on the wheel and place it between the player and the pack. Use Quick Weave to equip the improvised fire ring, cast, and switch back to Push. Move a wolf through the perimeter, observe the ring's expiry or upkeep, and save the improvised recipe from recents after combat. Check the caster's reserve, world contacts, slot assignments and original saved spells. Repeat one cast through two different input routes and compare cost and recovery. Alternate bindings and low-effects settings must leave these outcomes reproducible.

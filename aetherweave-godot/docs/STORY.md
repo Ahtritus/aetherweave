@@ -1,37 +1,95 @@
-# Aetherweave · Book I: The Whisper Beneath
+# Aetherweave · Campaign and quest specification
 
-**Campaign script and quest specification — proposed 4 December 2026**
+**AW00 reconciliation · 8 December 2026**
 
 *What the world remembers is not always what the world needs.*
 
-Read [GAME-BIBLE.md](GAME-BIBLE.md) for canon and mechanics, [PLAN.md](PLAN.md) for delivery. This is an authored target, not shipped content. Alderwick is retained; Rookford's restoration dilemma is merged into it. New character names and lines are proposed. Rewards and timings are tuning targets. Use stable scene/quest IDs and actual gameplay conditions, not a dialogue-only simulation of an encounter. Debug arena can test the mechanics before the campaign exists.
+The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md) governs canon, scope and milestone gates. This specification records the approved campaign sequence and preserves the detailed Alderwick quest draft for AW07. The [clue ledger](CLUE-LEDGER.md) tracks reveals and fallback delivery. See the [plan](PLAN.md) and [status](../STATUS.md) for production and evidence.
 
 ## 1. Chapter shape
 
-The player is a Surveyors' Guild apprentice in western Varen in 684 AS. A flood destroyed the old crossing and homes twelve years earlier. The town rebuilt. Maeron accidentally awakened Veilgate, an ancient preservation construct using a pre-Sundering reference. The recurring pulses disturb the landscape, beasts and records. An independent recovery party wants access; the Crown would claim the discovery. The player becomes a capable Weaver while learning why a machine that repairs structures can be disastrous for people.
+The protagonist is an unnamed commoner raised by his aunt. He notices Aether before he has words for it. His exceptional comprehension helps him see relationships between Words. Vocabulary, control, reserve and physical ability come through discovery, practice and training.
+
+| Campaign stage | Approximate age | Narrative and playable milestone | Production gate |
+|---|---|---|---|
+| Prologue · Home village and first meeting | 8 | Establish his aunt, ordinary village life and a practical errand. A subtle Aether phenomenon leads to the witch, an observation lesson and the return home. | AW04, first chronological playable slice |
+| Prologue · Apprenticeship | 8–13 | Learn observation, physical discipline and incomplete Words across selected episodes. The witch develops from observer to genuine mentor. | AW05 |
+| Prologue · Absence and departure | 13–15 | Explore the empty cottage, compare inconsistent recollections, train independently and prepare to depart. His goals include education, travel and understanding anomalies. | AW05 |
+| Book I · Wilderness | Around 15 | Discover the tablet's targeting Word, build the first valid Force Push and cast it on a movable obstacle. | AW06 |
+| Book I · Alderwick and Veilgate | 15 | Apply the first working, learn foundations from Maeron and investigate a local restoration that introduces Return. | AW07, following any required AW-R integration |
+| Book I · Mereth and admission | Around 16 | Reach the capital, prepare and complete a practical assessment. An examiner notices his approach to Words. Admission closes Book I. | AW08, release validation in AW09 |
+| Book II · Academy and research | After admission | Study, practise, form relationships and compare incompatible accounts through research and expeditions. | AW10 |
+| Book III · Professional Weaver | Young adulthood | Take professional assignments, meet martial orders and engage with regional conflict. A major fracture and rare external awareness deepen the mystery. | AW11 |
+| Book IV · Remnants | Later | Investigate authored discarded realities and the witch's work. Required evidence establishes that restoration happened independently of observed player deaths. | AW12 and owner decisions |
+| Book V · The last word | Later | Confront the consequences of restoration and obligations to people in different states of existence. | AW13 and owner decisions |
+
+Book I's provisional title is *Beyond the Familiar*. *The Whisper Beneath* is available as the working Alderwick arc subtitle. The village-to-Mereth journey takes roughly three to four months in-world, including Alderwick. Use authored stops and clear time transitions. Keep the birthday, calendar, exact route and older draft date of 684 AS provisional.
+
+### Current playable fixtures
+
+| Entry | Role today | Reuse |
+|---|---|---|
+| Stillwater (`scenes/stillwater.tscn`) | Current Godot default. Adult Weaver, practice equipment, field systems, encounters and checkpoint study. | Preserve environment, characters, assets, inputs and verified save/recovery routes. Geographic placement remains open. |
+| Weavers' Field (`scenes/showcase.tscn`) | Adult Weaver sandbox for Grimoire, Quick Weave, practice targets, field fight and rival trial. | Preserve normal input and repeatable routes for combat, rendering and casting comparisons. |
+| Emberhart Trial (`scenes/emberhart_trial.tscn`) | Combat and performance fixture from the Field. | Preserve the three-phase prototype. Choose campaign placement only when earned player capability and pacing support it. |
+
+Future Campaign, Weaver Sandbox and Combat Arena entries have separate progression and save contexts. The current checkpoint study provides implementation evidence for AW-R. Campaign mode and the persistent Return ledger are future work. Practice recipes, editor state, arena retries and benchmark inputs grant no campaign knowledge, rewards or anomaly flags. The sibling Three.js prototype is a read-only reference for earlier scenes and mechanics.
+
+### Alderwick authoring draft
+
+The quest draft below preserves Halden's caravan, the flood and crossing, Maeron's involvement in awakening Veilgate, contradictory surveys, the Open Circle and the preservation dilemma. Sequence, dates, dialogue, rewards, encounter phases, timings and ending variants remain authoring proposals. AW07 targets one complete local loop. Review these branches against pacing, earned abilities and the evidence gate before selecting content. The old caravan-first entry is available as an isolated future authoring setup with seeded state. The integrated campaign begins in the village.
 
 | Section | Target main-path time | Player experience | Major encounter |
 |---|---:|---|---|
-| Prologue / I — Words in the Stone | 8–12 min | Discover magic, bridge, first danger | Hollowfang on the caravan road |
+| I — Words in the Stone | 8–12 min | Apply the first working at the bridge, first danger | Hollowfang on the caravan road |
 | II — A Town of Ordinary Things | 15–25 min | Town, training, job, new spells | Caelan's nonlethal duel |
 | III — The Bell That Rang Twice | 10–15 min | Mystery becomes crisis | East gate defence |
 | IV — Things That Never Were | 20–35 min | Investigation and competing motives | Open Circle confrontation |
 | V — The Last Command | 30–45 min | Forest, dungeon, revelations | Emberhart and Custodian |
 | VI — What We Choose to Keep | 5–10 min | Choice, consequences, leave or stay | No compulsory fight |
 
-Target approximately 90–150 minutes including travel and learning. First meaningful fight within 5–10 minutes in an ordinary run, not a hard timer. Optional quests expand play without blocking main story. The first 10 minutes, duel and two bosses are the key trailer beats. Do not artificially pad travel or require every job.
+The older standalone draft estimated 90–150 minutes including travel and learning, with a first fight 5–10 minutes from the road start. These are historical sizing estimates. Measure the full campaign opening separately. Combine overlapping visits and tie each required investigation to a new finding. Optional quests can expand play while keeping the main path reachable.
 
 ## 2. Direction and story rules
 
-Use the manga presentation: a monochrome living world, selective colour for Free Aether and distinctly coloured effects. The prologue uses illustrated plates, ordinary dialogue uses portraits and short choices, combat is played in-engine, high-stakes sequences use camera framing and short in-world animations. Return control quickly. Avoid dialogue during an enemy windup or a forced camera that makes aiming impossible. Dialogue/cinematics suspend hostile inputs or occur at safe points. Critical evidence must be accessible if captions are skipped or audio is muted. All spectacle works with reduced motion and flash.
+Use the [muted natural-colour baseline](ART-DIRECTION.md) with approximately 50–60% environmental saturation, faint Free Aether and vivid active effects. The illustrated comparison requires owner review of gameplay footage. Illustrated plates are candidates for the optional historical reader. Keep dialogue and authored action brief, with clean handoffs back to player control. Stage dialogue at safe points or suspend hostile input. Preserve critical evidence with captions skipped, audio muted or effects reduced.
 
 Never imply the player is a chosen god. NPCs have learned magic too. A named spell is inherited knowledge; authoring is a separate capability. The same compiled rule generates effects for NPCs, beasts and players where applicable. No scripted invulnerability masquerading as a normal spell; explicit anchors and phase protections are visible. Do not demand an unimplemented Word for any required objective. When a new mechanic is not ready, keep its quest milestone open, do not fake success with dialogue.
 
-Return is localized, not time travel at chapter scale. Keep a pulse ledger with area, onset, altered matter/records, unaffected witnesses and surviving evidence. Living people can be trapped or hurt by the rebuilt structure; they are not arbitrarily erased by a global rewind. Rethael is recognized, not attuned or castable. The command, reference and anchor are device concepts. Repair uses a bounded modern reference to nonliving infrastructure, not uncontrolled restoration of people.
+Veilgate's proposed pulses affect bounded areas and alter structures or records. The [pulse record](CLUE-LEDGER.md#alderwick-pulse-record-proposals) tracks the affected area, surviving records and witnesses. The protagonist records and recognizes the higher Word, provisionally called Rethael. Return remains unavailable to player casting. The proposed repair replaces a device reference for nonliving infrastructure. Veilgate's relationship to larger restorations remains open.
 
-## 3. Prologue — The Age of Embers (S00)
+Campaign retries follow the [Return event contract](Aetherweave_Master_Bible_v2.1.md#17-checkpoint-behavior-and-event-semantics). Ordinary saves and resumes, genuine deaths, committed qualifying restorations, manual rollback, recovery and sandbox retries retain distinct meanings. An additive run ledger records persistent narrative evidence and residual awareness when AW-R is active. Inventory, quest rewards, learned Words and other mechanical progression retain checkpoint rollback semantics. Story phase and the right evidence govern reveals. Required alternate evidence carries even a zero-death run to the full story.
 
-Main menu: New Game, Continue when a valid save exists, Settings, Credits. Player chooses name/appearance, no fixed gender, then an illustrated reader. Next, Previous, timed play, skip, replay and captions. Both skip and watch reach identical character state; replay is non-mutating. Total reading time around 60–90 seconds.
+## 3. Campaign opening
+
+### Home village
+
+Open with a short, skippable illustrated account of the Age of Gods, Aether and the Sundering. Present it as a story passed down in the village and preserve the hidden causes and chronology. At about eight, the boy lives with his aunt and sister. They collect a loaf at the mill, hand it to their aunt and head toward the woods to play. The boy sees a green-gold wisp enter his sister and she becomes ill. She never sees the wisp. He remembers his aunt's directions and carries his sister piggyback up the winding path to the witch's hilltop cottage. The witch treats her, asks the boy what he saw and recognizes his unusual Aether perception. When he offers help in return, she takes him on as an attendant. His first task is a playable observation lesson at the old stone. The nature and motive of the wisp, the witch's name and the village name remain open.
+
+Teach movement, interaction, sprinting and jumping through the childhood route. Later apprenticeship episodes build physical discipline and Aether perception. Optional activities include racing a friend, stream balance, carrying supplies, gathering herbs, dummy drills or supervised sparring. Train only mechanics supported by the active milestone. Later options such as wall kicks, climbing and Aether-assisted movement remain proposals.
+
+The witch teaches him to observe relationships and interpret incomplete **Keth** and **Torr** fragments. He can annotate his notes and recognize faint traces near plants, water or stones. These lessons offer no dependable spell. Around thirteen he finds the witch's cottage empty. Notes, objects and conflicting village recollections leave ordinary explanations plausible. Keep the journal associated with the apprenticeship. Its original owner, any inheritance chain, a possible recommendation and the exact surviving items remain open. Selected episodes cover independent practice, provisions and a farewell to his aunt around fifteen. Establish several reasons to leave and keep the village intact.
+
+### Wilderness and first Force Push
+
+On the route to Alderwick, a weathered tablet by an old structure supplies **Tov**, Selected object. He brushes the tablet clear, compares it with the journal and realises the force needs something to act upon. A short authored in-engine sequence uses the same compiled `Keth Torr Tov` effect the player will use. A nearby loose stone shifts and he reacts with surprise. Return control and guide the player to reconstruct the expression from meaning tiles, preview it, ready it and cast on a safe movable target. The player then clears a small obstruction and can practise or avoid a light encounter. The caravan timber remains the next practical application.
+
+Before discovery, the journal Words allow reading and incomplete drafting. Comparing the tablet and journal provides the explicit first attunement event before the authored cast. The effect confirms his working interpretation. Keep the cinematic and player reproduction checkpoint-safe. Skipping presentation preserves the discovery and opens the same player exercise. Stage sufficient local reserve for the authored demonstration, the player cast and retries. If the demonstration runs in the shared field, use the usual cast transaction and preserve the same handoff state on skip. The required interaction is player construction and a valid cast, with timing-independent instruction and a useful diagnostic on failure. [Magic acquisition contract](../design/MAGIC.md#book-i-acquisition-and-repertoire)
+
+### The Age of Embers reader (S00)
+
+Use illustrated sequences for public history, legends, dreams and time skips. Use in-engine cameras and the gameplay rigs for character scenes such as the illness, cure and departure. Keep brief environmental reveals in gameplay where the player can continue moving. Each major sequence establishes an objective or shows its consequence. Give the player control for the journey to the witch, apprenticeship tasks and the first successful spell.
+
+The opening is replayable from the native menu. Replay is presentation-only. The illness and cure advance their checkpoints on either completion or skip. Future Return-aware scenes can read the narrative ledger when it exists to distinguish events that recur in the restored world from revelations the protagonist remembers.
+
+| Sequence | Trigger | Playback and outcome |
+| --- | --- | --- |
+| S00 · Age of Embers | New Journey or Replay opening | Illustrated, timed and captioned. Completion or skip opens the village on New Journey. Replay returns to the menu. |
+| Forest wisp | Bring the loaf home, agree to play and explore the fallen tree with the sister | In-engine. The boy sees the wisp enter his sister. Completion or skip commits `help_sister_across`. |
+| Carry up the hill | Reach the bend after the encounter | The player carries the sister piggyback at walking speed. Interacting at the bend commits `bring_sister_to_witch`. Completing the cure grants one Strength and one Stamina point once per journey. |
+| Cure and attendant offer | Speak to the witch with the sister in range | In-engine. Completion or skip commits `attendants_first_lesson`. |
+
+Main menu offers New Game, Continue when a valid save exists, Settings and Credits. Character customization boundaries remain open. The optional historical reader supports player-paced navigation, timed play, skip, replay and captions. Watch, skip and replay preserve the same starting character and permissions. Target roughly 60–90 seconds.
 
 **Plate 1 — Before the First Word.** Darkness, delicate currents of colour coalescing into geometry and stars.
 
@@ -47,19 +105,19 @@ Main menu: New Game, Continue when a valid save exists, Settings, Credits. Playe
 
 **Plate 4 — The Age of Mortals.** Grayscale road, a lone traveller, a faint lamp of Free Aether.
 
-> Six hundred and eighty-four years have passed. Kingdoms have risen from the ashes. The gods have not returned. Yet their words remain. Forgotten beneath stone. Preserved in song. Waiting to be spoken again.
+> Kingdoms rose from the ashes. Weavers learned the old Words, and academies grew around what they remembered. The gods were gone. Their cities crumbled, their names faded, and their kingdoms became dust. But the Aether remained. And mankind learned to speak.
 
-Fade to black. Title: **Western Varen · 684 AS — The road to Alderwick.** Wind and birds, wagon noise. Camera settles behind traveller. Control begins. No long explanation of controls; one unobtrusive prompt at a time.
+The reader presents an in-world account with incomplete knowledge of the Firstborn and Sundering. Check its date and wording when adapting the preserved narration. The integrated campaign fades into childhood village life. An isolated road fixture, if useful in AW07, may recap the aunt, apprenticeship, Mereth goal and established first working. Show one control prompt at a time.
 
 ## 4. Act I — Words in the Stone
 
 ### S01 / B01-MAIN-001 — The stranded caravan
 
-**Start:** road spawn. Proposed legacy-compatible start 100 vitality, 10 ae, 18 crowns, 3 tonics, empty hotbar; verify against actual source. Survey letter is a quest item. The roadworkers Nessa and Iven argue near a crossing. Wagon carries Mereth lamp glass and shrine salt. Halden waves the player over; walking and interaction are taught by context.
+**Start.** On the road the traveller encounters Halden's stranded caravan, with Nessa and Iven arguing by the crossing. The wagon carries Mereth lamp glass and shrine salt. For the standalone route, seed journal provenance and the first three attunements, with guided Force Push composition at S02. Seed only the reserve and supplies needed to validate the route. Legacy bridge values of 100 vitality, 10 ae, 18 crowns and three tonics are tuning reference. Integrated saves carry forward the player's valid exercise, recipe and actual resources.
 
 **Halden:** “You're heading to Alderwick too? Afraid you'll be waiting a while.”
 
-**Player choices:** “What happened to the bridge?” / “What are you carrying?” / “I'm with the Surveyors.”
+**Player choices** include “What happened to the bridge?” / “What are you carrying?” / “Can I travel with you when the road opens?”
 
 **Halden:** “That depends on which bridge you're asking about. The one that collapsed last night, or the one that hasn't stood for twelve years.”
 
@@ -67,19 +125,19 @@ Fade to black. Title: **Western Varen · 684 AS — The road to Alderwick.** Win
 
 **Halden:** “Three bell strikes. Then the exact same three again. The old cuts on that stone lit up. Ask the roadwrights if you think I'm losing my mind.”
 
-Survey letter: *Confirm the position of the eastern crossing. Two recent surveys disagree. Record material observations and independent testimony. Do not alter disputed ancient inscriptions without authorization.* The Guild doesn't know of Veilgate.
+Halden has heard of two conflicting reports about the eastern crossing. The Guild's records become independent corroboration later. Halden asks for practical help, and the traveller wants passage, useful work and an explanation for the anomaly.
 
-**Objective:** inspect the crossing and standing stone. Record Halden's testimony if discussed; otherwise offer it later. Inspect first and speak later is valid. Journal retains the letter, witness and location. No payment yet.
+**Objective.** Inspect the crossing and standing stone. Record Halden's testimony and location when discussed, with the topic still available after early inspection. Payment follows the repair.
 
-### S02 — The first Words
+### S02 — Force Push at the crossing
 
-At the moss-covered stone, the player can decipher three carved glyphs, then attune them; visible colour and labels distinguish state. Teach the meaning tiles Force, Push, Selected object and the explicit phrase `Keth Torr Tov`. Preview: 5 ae, 6 m maximum, moves eligible loose target away from caster. The player names, prepares and equips their own recipe, then casts at pebble. Show force seal and pressure, physical movement, settling, short reaction.
+The moss-covered standing stone carries related marks and offers a local practice charge. The earlier tablet supplied the missing Word. Review Force, Push and Selected object on meaning tiles. The standalone route guides composition of `Keth Torr Tov`. The integrated route can reuse the player's own saved expression. Preview shows 5 ae, 6 m and an eligible loose target moved away from the caster. The pebble offers low-risk practice for the beam. Show the seal, movement and settling.
 
 **Halden:** “Where did you learn that working?”
 
-**Player:** “I didn't. I put the words together.” / “From those marks on the stone.” / “I'm still figuring it out.”
+**Player:** “Two words were in my journal. I found the third up the road.” / “I'm still figuring it out.”
 
-**Halden:** “You wrote it yourself? Well, Weaver. Think you can do something about that timber?”
+**Halden:** “Think you can do something about that timber?”
 
 Optional practice may be skipped by moving beam first; success must still trigger recognition after the visible effect. Never punish name choice. Invalid target or reserve failure explains cause and does not spend. Standing stone replenishes road reserve to retry, not a portable infinite charge. Objective points at beam, stakes and actual walkable approach.
 
@@ -89,7 +147,7 @@ Player pushes loose timber within crew reach. Nessa and Iven carry it, lower it 
 
 ### S04 / B01-MAIN-002 — Teeth in the Greywood
 
-**Start:** repaired bridge, crew preparing to leave. Show birds scattering, harness noise and low growl. A Hollowfang emerges on the road beyond cover, pale Aether fractures moving along its fur. One beast first, not a pack. Halden is a practical practitioner with a taught Firebolt; he grants a reusable recipe but not unknown words. He offers a finite encounter cell/charge so bridge spending cannot strand the player. Exact reserve tuned to permit several casts, retry and a miss. A safe short practice target is available without extra story grind.
+**Start.** With the bridge repaired, show birds scattering, harness noise and a low growl. One Hollowfang emerges beyond cover. Halden can teach his exact Firebolt recipe and offer a finite charge. Its underlying Words remain unavailable for authorship until taught. The baseline route supports Push, cover, dodge and crew-assisted retreat. Tune reserve for attempts and misses and offer a safe short practice target.
 
 **Halden:** “Behind the wagon. Keep your eyes on its shoulders.”
 
@@ -97,11 +155,11 @@ Player pushes loose timber within crew reach. Nessa and Iven carry it, lower it 
 
 **Halden:** “Something that should have stayed in the woods. You moved a timber; now try pushing it when it lunges. And here—an old road working. Don't change the words until you know them.”
 
-**Encounter:** initial distance gives time to equip. Beast crouches, growls and marks direction, then lunges, then recovers. Firebolt uses a real collision projectile; Force interrupts if eligible. Teach dodge (C) without freezing combat indefinitely. Crew retreats behind wagon, safe cover. Player may repel through damage/interrupts, protect crew until the beast retreats, or retreat with them and let the watch escort them after retry choice. No instant one-hit death. No scripted target hit independent of aim. Victory or assisted retreat leaves a guaranteed physical clue: crystalline residue at claw marks, not a random drop or mandatory kill reward. Inspect to add journal observation. Repeat defeat resets hostile state at road camp with knowledge retained.
+**Encounter:** initial distance gives time to equip. Beast crouches, growls and marks direction, then lunges and recovers. Firebolt uses a collision projectile. Force interrupts during an eligible window. Teach dodge (C) without freezing combat indefinitely. The crew uses the wagon as cover. The player can repel the beast, protect the crew until it retreats, or retreat with them and accept a Watch escort. Victory or assisted retreat leaves crystalline residue at the claw marks for the player to inspect. Resume from a safe road camp snapshot with the spell lesson already recorded and unfinished hostile state reset.
 
-**Halden after:** “Wolves I know. That was no ordinary wolf. Put that in your survey.”
+**Halden after:** “Wolves I know. Write down what you saw before the rain gets to it.”
 
-**Completion:** caravan reaches town. Record road_encounter_resolution, first offensive learned recipe, residue observation, crew safe. One reward if tuned; no double payout. First playtest should measure actual elapsed time to first cast and fight.
+**Completion.** Caravan reaches town. Record resolution, residue observation, crew safety and the exact recipe revision if learned. Pay once if a reward is included. Measure time to first cast and fight for each entry path separately.
 
 ## 5. Act II — A Town of Ordinary Things
 
@@ -109,7 +167,7 @@ Player pushes loose timber within crew reach. Nessa and Iven carry it, lower it 
 
 Enter by east gate. Watch guards, market, smith hammer, mill and shrine landmarks establish everyday activity. Waystone or map points to inn. Walk across arch to overhead room, not a teleport menu. Elara greets the traveller.
 
-**Elara:** “A surveyor? We had one last spring. Measured the whole square, bought three drinks and declared the well was in the wrong place.”
+**Elara:** “Halden says you helped with the crossing. A surveyor measured this whole square last spring and declared the well was in the wrong place.”
 
 **Player:** “Was it?”
 
@@ -117,7 +175,13 @@ Enter by east gate. Watch guards, market, smith hammer, mill and shrine landmark
 
 Offer room, food, local jobs and question about bell. Paid room not required; free hearth fallback. Her cellar floor carried the repeated sound, but she was not near the bridge. The old bridge and flood are introduced as two distinct historical layers: recent rebuilt settlement atop ancient foundations. She introduces Edric, Anwen, Maeron and the watch.
 
-**Objectives:** finish any one core job; complete or decline Caelan's tutorial duel; rest when ready. Maeron bench, Rowan, other jobs and Steam are optional. Let a player who refuses a duel progress with defensive lesson. No repeated forced menu conversations.
+**Objectives.** Finish any one core job, meet Maeron for the short foundations lesson, resolve or decline Caelan's spar, and rest when ready. Put Maeron on the route between the inn and watch yard. Let job completion and spar resolution set the rest option directly. The magnitude bench, Rowan, extra jobs and Steam are optional. A defensive demonstration supports players who decline the duel.
+
+### Maeron's foundations lesson
+
+Maeron names Aether and Aethari, gives the traveller a way to recognise common currents and teaches the small shared vocabulary for basic fire and water working. The player uses known `Tov` with **Vael**, **Nyr** and **Draev** to preview and construct Firebolt and Waterbolt. A safe target teaches cost, collision and quenching. Early demonstrations or borrowed recipes can precede this lesson. Award attunements only through explicit instruction and practice. The lesson requires neither a duel win nor a paid job reward.
+
+Maeron asks who taught the first expression. “I had the other two. I thought it needed something to act on.” Maeron registers the answer and moves to practical instruction. His interest foreshadows the Academy recognition without giving the protagonist a diagnosis.
 
 ### B01-SIDE-001 / S06A — The Cold Iron
 
@@ -157,7 +221,7 @@ After forge, Edric asks about brass vane. Read gauge; use Quenching Water and an
 
 At watch yard, Roderic offers defensive practice. Caelan Vey, a travelling combat Weaver, is curious about the newcomer. The player is offered a friendly nonlethal match, can train instead or decline. No victory required for main progression. Loan any required recipe, target range and a finite training reserve. Training spell/words granted must respect knowledge rules.
 
-**Caelan:** “You wrote your first working on a roadside stone? Knowing the words is one thing. Knowing which one to use when somebody is trying to hit you is another.”
+**Caelan:** “Halden says you shifted that beam with a working. See if you can aim it while somebody's trying to hit you.”
 
 **Player:** “Show me.” / “I could use the practice.” / “Not today.”
 
@@ -169,13 +233,13 @@ Arena: two low cover objects, escape boundary, clear spectators out of projectil
 
 **Caelan loss for player:** “You're looking at my hands. Look at the seal before the spell leaves them.”
 
-**End of act:** at least one job complete, duel resolved (including declined), inn rest available. No force to finish all side content. If player avoids combat practice, the night defence introduces controls again. Journal can track night separately from jobs.
+**End of act.** At least one job, the short foundations lesson and the duel decision are complete, then inn rest is available. If the player skips combat practice, the night defence reintroduces controls. The journal tracks night independently of jobs.
 
 ## 6. Act III — The Bell That Rang Twice
 
 ### S08 / B01-MAIN-005 — The first night
 
-Rest. Fire dies down, rain begins. Three bell strikes, silence, exact repetition. Player can investigate outside. An affected street segment suspends rain and lantern motion; sound attenuates inside, normal rain beyond boundary. A silver-violet pattern appears on changed masonry, Rethael recognized by the journal. The spell isn't in usable Grimoire. Time resumes locally. Use player-paced checkpoints and short choreography; captions state repetition, boundary visible under reduced effects. Don't trap player in timed cinematic. Save before and after; replay scene safely if interrupted.
+Rest. Fire dies down, rain begins. Three bell strikes, silence, exact repetition. An affected street segment suspends rain and lantern motion, with normal rain beyond the boundary. A silver-violet pattern on changed masonry gives the traveller his first trace of the higher Word. Log the trace as evidence. In Veilgate the repeated pattern and Maeron's interpretation let him recognise it as **Rethael**, Return. Time resumes locally. Use player-paced checkpoints, captions and visible pulse boundaries under reduced effects. Save before and after and support safe replay if interrupted.
 
 **Maeron:** “Did you hear it?”
 
@@ -183,11 +247,11 @@ Rest. Fire dies down, rain begins. Three bell strikes, silence, exact repetition
 
 **Maeron:** “No. Beneath the bell. Something is speaking.”
 
-Reveal title **BOOK I — THE WHISPER BENEATH**. The mystery is now an imminent danger, not a lore lecture.
+An optional **THE WHISPER BENEATH** title card marks the local arc. Let the altered street and the Watch response establish the danger.
 
 ### S09 / B01-MAIN-006 — Hold the eastern gate
 
-A watch horn, dogs and frightened townsfolk. The pulse has opened paths and displaced magical beasts. Captain Roderic calls for help. This is the first team combat spectacle: Edric projects heat, Maeron maintains a local ward if supported, watch uses mundane weapons/cover. NPCs use legal bounded effects; no giant crowd required. Other townsfolk move to shrine.
+A watch horn, dogs and frightened townsfolk. The pulse has opened paths and displaced magical beasts. Captain Roderic coordinates the response and asks bystanders for practical help. Edric projects heat, Maeron maintains a local ward if supported and the Watch holds lanes with weapons and cover. Other townsfolk move to the shrine.
 
 **Roderic:** “Get the people out of that lane. The gate won't hold if the cart stays there.”
 
@@ -203,7 +267,7 @@ Sister Ilyen at shrine confirms bell mechanism now bears unfamiliar cuts. She ke
 
 ## 7. Act IV — Things That Never Were
 
-Any two of the following three investigations open Veilgate route. All three enrich journal and decision context. Each records evidence type, pulse boundary and unaffected witness. No ordering-dependent failure. Rescue remains a separate objective if skipped; Roderic evacuates before finale, with explicit visible confirmation. A clue recorded early can be recognized when lead unlocks.
+Any two of the following three investigations open the Veilgate route. All three enrich journal and decision context. Each records evidence type, pulse boundary and unaffected witness. Recognise previously recorded evidence when its lead unlocks so players can avoid repeating an inspection. The journal groups simultaneous leads and directs the player from the confession to the arch. Rescue remains separate. Roderic evacuates before the finale if needed, with explicit visible confirmation.
 
 ### S11A / B01-INV-001 — Against the Current
 
@@ -211,7 +275,7 @@ Anwen watches water running upstream through a channel that intersects a newer w
 
 **Anwen:** “The river isn't changing its mind. Something is telling it where it used to be.”
 
-**Evidence E-MILL:** Return restores physical relationships; glyph match, gauge and eyewitness survive. Completion: safe wheel state, independent clue, lead to old arch. Reward: journal and optional trade discount/coin tuned separately.
+**Evidence E-MILL.** The gate pulse restores a physical relationship. The glyph match, gauge and eyewitness survive. A safe wheel and independent evidence establish a lead to the old arch. Preserve the journal finding and tune any optional trade reward separately.
 
 ### S11B / B01-INV-002 — The House That Wasn't There
 
@@ -219,7 +283,7 @@ Elara leads player to street where an ancient foundation intersects a post-flood
 
 **Elara:** “I thought it was the house that used to stand here. Look at the stone. It's older than anything I remember.”
 
-**Evidence E-HOUSE:** Return replaces present matter with a historical configuration; reference predates town. Journal records both old account and correction. Completion: survey rubbing and clear exit. No mandatory fighting inside.
+**Evidence E-HOUSE.** The restored wall predates the town. Record the old account and correction, then use the survey rubbing and a safe exit to complete the objective.
 
 ### S11C / B01-INV-003 — A Place for the Missing
 
@@ -237,7 +301,7 @@ Mara waits at shrine; Lysa was drawing near affected lane, not erased from histo
 
 ### S12 / B01-MAIN-007 — The scholar's confession
 
-Any two independent evidence flags allow meeting Maeron (near east gate or inn if first encounter). Reveal old survey and incomplete ancient inscription. He attempted to restore a small crossing after losing wife in flood; the fragment awakened a regional preservation network. He understood local operation but not reference/anchor. He does not know the ultimate truth of Sundering.
+Any two independent evidence flags unlock Maeron's confession at the east gate or inn. Reveal the old survey and incomplete ancient inscription. He attempted to restore a small crossing after losing his wife in the flood. The fragment awakened a regional preservation network. His expertise covered local operation, and the reference, anchor and cause of the Sundering remained beyond what he understood.
 
 **Maeron:** “I thought I had found a way to restore what was lost.”
 
@@ -271,11 +335,13 @@ Use a compact authored route with a safe camp, low walls and alternate forest fo
 
 Encounter A: one Hollowfang with charge and follow-up, second only after readable first. Push interrupt or dodge and Firebolt. Path to retreat visible. Encounter B: Sporewisp on ridge or gap, telegraph and projectile, cover and alternate approach. Strong Light disruption only if ported/verified; else Force/heat or movement. Optional rootbound territorial creature with ground binding and wet regeneration only after supported mechanics. At least one authored route changes actual outcome or difficulty, not just appearance. Provide a safe route around major fights if player favors survey skills. Map tracks main objective independently of Guild jobs.
 
-Camp checkpoint: replenish sufficient reserve and tonic within tuned limits; repeatable fail-safe does not provide unlimited in-combat casts. Defeat returns to safe checkpoint, not town if excessive backtrack. Permanent discovery and completed encounter flags retained; hostile unfinished encounter reset; transient effects cleaned. Clue trail points to grove and sentinel path.
+Camp checkpoint: replenish sufficient reserve and tonic within tuned limits. Restore durable knowledge and completed encounters from the selected snapshot. Reset unfinished hostiles and transient effects. Apply campaign Return eligibility through the separate run ledger when integrated. A clue trail points toward the old arch beyond the grove.
 
 ### S15 / B01-MAIN-010 — Emberhart, the burning grove
 
-**Visual hook:** a huge stag with burning antlers in a detailed monochrome grove. It bends foliage, light travels through its fractures, hooves strike ink dust. Camera briefly frames the beast from safe entry, then returns control. It is a displaced living creature suffering instability, not a malicious god. The final route is accessible through either defeating/repelling the beast, stabilizing it if supported, or a clear optional survey bypass. The ancient gate clue is a fixed landmark rubbing beyond the grove, never a random boss drop.
+**Archived Book I encounter candidate.** The current Emberhart scene remains a benchmark. Allow direct survey passage to the fixed gate rubbing in the AW07 draft. The notes below preserve staging and alternate approaches for later review.
+
+**Visual hook:** a huge stag with burning antlers in a grove. Light travels through its fractures and hoof strikes displace foliage and dust. The old monochrome staging remains a candidate for a later Aether anomaly, subject to art review. Briefly frame the displaced and unstable creature from safe entry, then return control. If placed in campaign, supported routes could include repelling, stabilizing or bypassing it. The gate clue stays on a fixed landmark.
 
 Arena: central open ground, two readable cover rocks, water source or wet area if verified, safe exit and boundary. Keep grass density from obscuring telegraphs. No infinite cover lock. Three phases triggered by health/instability progress and telegraphed transitions, not a hidden cutscene instant kill.
 
@@ -312,7 +378,7 @@ Combat route: damage and break relay protections, finish guardian. Technical rou
 
 ### S18 — The truth beneath
 
-After danger ends, examine central instruction. It is trying to restore a nonliving regional configuration from before the Sundering. Modern town was never included in its reference. Device is operating with obsolete reference and boundaries rather than hatred. Journal compares two or three evidence lines; player gets basic conclusion with two, all three deepen human stakes. Maeron speaks via presence at safe chamber or later note, not remote telepathy unless supported.
+After danger ends, examine the central instruction. It is trying to restore a nonliving regional configuration from before the Sundering. The modern town is absent from its obsolete reference. Compare evidence lines to establish what it is doing. The third clue deepens the human stakes. Maeron's presence or notes help the traveller connect the earlier trace to Rethael. Record recognition as journal evidence. The traveller works the machine's ordinary interfaces with local support and established techniques.
 
 **Maeron:** “It's doing precisely what it was made to do.”
 
@@ -358,7 +424,7 @@ Outside Willow Inn, Rowan practises. If taught, they show a variant of the worki
 
 **Player options:** encourage curiosity / emphasize caution / ask them to write it down.
 
-Halden prepares caravan to Mereth, hands Guild letter: contradictory surveys elsewhere, an old route briefly returning. The outcome informs the letter but does not change essential future access. Player may stay or end chapter. Distant mountain structure briefly illuminates in colour, no proof of divine survival. Fade to black: **The Whisper Beneath — Complete.** Credits and continue exploration. Book II hook: The Broken Road.
+Halden prepares the Mereth caravan and offers passage or directions onward. Contradictory survey reports mention an old route briefly returning. The town outcome colours what he says, while passage and Academy eligibility remain available across endings. The traveller can stay to explore or leave. A distant mountain structure briefly illuminates, leaving an open question. The campaign follows the hook into the working route *The Broken Road*.
 
 ## 10. Optional content and rewards
 
@@ -375,21 +441,28 @@ Prioritize existing authored jobs, duel and Steam before adding new systems. Opt
 | B01-OPT-007 | The Missing Seal | Future adapted Turning Fair | Charter dispute and independent records, not original Sundering canon |
 | B01-OPT-008 | The Lower Sluice | Future adapted river expedition | Water wall/ward and ledger, independent environmental outcome |
 
-No paid random loot, grinding or rare essence drop is needed for main quest. Named offensive recipe on road, defensive training options, Light/Heat/Water/Force and safe recovery are all accessible even when only one town job completed. Each investigation with missing required utility offers a relevant learned recipe or worker/lever assistance. Essential words never exclusive to optional boss reward. Extra mastery unlocks broader solutions, not mandatory damage escalation.
+The main route remains viable through guaranteed knowledge, physical options and safe recovery. Maeron's basic lessons are available even with one town job and a declined duel. Investigations missing optional utility offer a relevant taught recipe or worker/lever assistance. Essential Words come from explicit lessons or discoveries. Extra mastery opens broader solutions.
 
 ## 11. Implementation contract: quest graph and state
 
 Use data IDs for quest definitions and explicit predicates/events in state layer. Dialogue lines have stable speaker/topic IDs; retain read text, offer repeatable services separately. Objective tracking does not implicitly switch due to opening a side quest. Show journal lead and route marker, not permanent floating labels. Each completion records receipt and world change atomically; keep presentation separate from state. Physical changes occur visibly or restore on load. Recovery and retry never duplicate durable reward.
 
 ```text
-S00 -> MAIN-001 -> MAIN-002 -> MAIN-003
-MAIN-003: one core job (SIDE-001/002/003) + MAIN-004 resolved
+Campaign entry: childhood home and first witch encounter -> apprenticeship
+              -> disappearance and independent training -> provisions -> departure
+              -> tablet -> first cast scene -> player reconstruction and cast
+Isolated AW07 fixture, if built: brief context + seeded journal and first three attunements
+Local draft -> MAIN-001 (crossing) -> MAIN-002 -> MAIN-003
+MAIN-003: one core job (SIDE-001/002/003) + Maeron foundations + MAIN-004 resolved
        -> MAIN-005 (rest/pulse) -> MAIN-006 (defence) -> investigation
 INV-001, INV-002, INV-003 in any order; count unique clues >= 2
        -> MAIN-007 (confession) -> MAIN-008 (old arch)
-       -> MAIN-009 (forest) -> MAIN-010 (grove/bypass)
+       -> MAIN-009 (forest) -> survey passage [MAIN-010 reserved for prior draft]
        -> MAIN-011 (entrance) -> MAIN-012 (Custodian)
        -> MAIN-013 (ending choice, evacuation confirmed) -> aftermath
+Campaign continuation: aftermath -> Mereth route -> capital preparation
+                     -> eligible at 16 -> practical assessment -> admission
+                     -> early Academy recognition -> later arcs
 ```
 
 Proposed stable data fields (not a final serialization schema):
@@ -409,26 +482,43 @@ completion:
   receipt_id: B01-INV-001-complete
 ```
 
-Record independent flags: crossing_repaired, road_encounter_resolution, learned_firebolt, inn_introduced, core_jobs_completed (set), duel_result, first_pulse_seen, rethael_recognized, defence_resolution, evidence_ids (set), lysa_safety (pending/player_rescue/watch_evacuated), maeron_confession, open_circle_resolution, emberhart_resolution, custodian_resolution, veilgate_outcome (unset/repair/contain/destroy), reward_receipts (set), aftermath_seen. Stable event IDs and safe checkpoints. Actual source schema names may differ; document mapping. Never store a Node reference as durable ID. Use evidence IDs distinct from quest receipt. Story pacing is not wall-clock based.
+Track first meeting, lessons, disappearance, apprenticeship notes, departure, tablet, optional cinematic and player cast as separate records. Carry Word attunements and learned-recipe revisions independently of quest receipts, prepared slots and practice mastery. Give each shipped local quest, observation, rescue/fallback, resolution and aftermath an independent record. Store the higher Word's trace and recognition as evidence without authoring permission. Track capital arrival, age eligibility, assessment, admission and self-recognition separately. Reuse stable source IDs, safe checkpoints and once-only receipts. Keep a resume test for each transition. An isolated authoring or practice save uses its own context.
 
-### Pulse ledger (minimum)
-
-| Pulse | Affected region | Observable alteration | Outside / surviving evidence |
-|---|---|---|---|
-| P0, before arrival | Crossing segment | repeated mechanical bell signal through network, old stone marks | Halden on wagon approach, Guild surveys outside valley |
-| P1, first night | street strip near shrine/inn approach | repeated bell, local suspended rain, masonry changed | inn witnesses outside strip, normal weather beyond boundary, captions |
-| P2, investigation | mill channel and wheel | reversed flow / old channel geometry | Anwen on platform and gauge log beyond volume |
-| P3, investigation | house foundation | ancient wall intersects newer structure | Elara at inn, survey rubbing and unaffected exterior |
-| P4, investigation | lane/service chamber | doorway replaced, child trapped, local roster altered | Mara outside lane, shrine copy, chalk fragment outside boundary |
-
-P2–P4 occurred during/after P1 disturbance in separate bounded areas; investigations can be visited in any order. Do not run a real-time irreversible timer for discovering them. Debug inspect volumes and evidence. Ensure P1's visible rain effects never imply global rewind.
+See the [Alderwick pulse record](CLUE-LEDGER.md#alderwick-pulse-record-proposals) for authored boundaries and independent witnesses.
 
 ## 12. Acceptance and pacing checks
 
-- Normal launch, skip/watch, first cast and first fight with actual controls; no required debug teleport. Time to first fight target measured with first-time player.
+- Test the fresh chronological campaign route when integrated. If an isolated AW07 entry is built, validate it independently and verify that its seeded repertoire stays isolated. Compare reader skip/watch, first-cast skip and replay, and checkpoint resume before and after the player exercise.
 - Bridge spend leaves player with viable combat reserve. Test miss, failed cast, defeat/retry, safe retreat and completion; no repeated reward.
-- Any one town job, all three jobs, early cellar, empty crowns, no duel, duel loss/win; night unlock coherent. NPCs cast same bounded rules, menus not consuming input.
+- Check any one town job, all three jobs, early cellar, empty crowns, declined or lost duel and Maeron's lesson in valid orders. Confirm the basic fire and water expressions are authorable and night unlocks without optional research. NPCs follow bounded casting rules and menus preserve safe input.
 - Muted/reduced effects night scene, meeting Maeron early or not, save/reload before/after. Compare actual pulse boundaries and evidence.
-- All 6 investigation orders and all 3 two-clue pairs; independent rescue/fallback, confession and route. Open Circle negotiation/fight/evasion, beast fight/bypass (stabilization only if supported). Test resource depletion and ordinary prepared spells.
+- If the AW07 draft's three-investigation branch is selected, test all six orders and all three two-clue pairs, with independent rescue/fallback, confession and route. Exercise the Open Circle alternatives selected for production, resource depletion and ordinary prepared spells.
 - Custodian direct and technical routes, all three endings, one durable state, no required Rethael casting, town visible consequences and free exploration. Save/reload each phase checkpoint and ending.
 - Record first unprompted player reaction to spectacle, combat readability, authorship, character attachment and decision understanding. Compare browser/native; performance targets and new content remain open until verified.
+
+## 13. Campaign continuation: Mereth and beyond
+
+### The Broken Road and Mereth
+
+After Alderwick, the traveller follows trade routes toward the capital. Use distinct stops for rest, lodging, provisions and useful work, with optional contracts, ruins or wildlife encounters. Show how people use Aether in trade, craft, travel and defence. Offer time to refine the early workings, without requiring a new arsenal. The reappearing road and Alderwick's aftermath connect to contested old infrastructure. The route, named settlements and calendar remain open.
+
+Mereth is a recurring open-world hub. Candidate functions include Academy libraries and residence, merchant workshops, Guild contracts, regulated arenas, noble patronage, Crown and Temple institutions, and exploration of the old city or undercity. Group functions into as few physical districts as serve play. Some activities have age or institutional access. Youth practice and spectator routes can precede entry to professional arenas. An inherited letter, if adopted, creates a lead and carries no admission entitlement.
+
+### Entrance at sixteen
+
+The candidate reaches eligibility at sixteen. The assessment needs an attainable route for an unsponsored commoner. Proposed components include theory, history, standard expressions, output and control, with optional martial aptitude. He may lag behind trained entrants in vocabulary, raw output, preparation and casting speed. A practical task lets the player construct a legitimate new solution with known Words. Accept multiple valid effects where feasible, with enough feedback and a retry path for essential progress. An examiner notices his reasoning and may respond with interest, scepticism or scrutiny. Admission and subsequent work help him understand his unusual comprehension. Exact rules, funding and success criteria remain open.
+
+### Academy years and the wider world
+
+The Academy is embedded in Mereth and a larger explorable region. Classes, independent practice, student societies, research, suitable contracts, competitions and expeditions coexist with travel and returns to earlier places. Academic milestones can advance a term without imposing a real-time schedule that punishes exploration. Optional tracks support martial Aether, Aethari linguistics, elemental weaving, runic engineering, alchemy, history and theory. Restricted research comes later and preserves higher-Word limits.
+
+The sequence below gives the Academy arc a shape. Exact quests, course requirements and term lengths remain provisional.
+
+| Period | Story and play |
+|---|---|
+| Early studies | Catch up on formal vocabulary and control. Meet peers through supervised work, sparring or study. Connect the examiner's observation to the protagonist's growing awareness of how he reads Words. |
+| Developing specialism | Pursue a chosen field, compete or collaborate, and apply school knowledge in city work or expeditions. A rival, teacher or institution can disagree with the traveller's methods. |
+| Advanced studies | Compare field evidence with incompatible historical records. Restricted research and faction scrutiny put pressure on friendships and players' choices about what knowledge to share. |
+| Transition to independence | Carry relationships, reputation, research and decisions into the wider world. The extent of formal graduation and the link to later books remain open. |
+
+A recurring peer group grows through shared work and competing priorities. Candidate roles include an aristocratic rival, a commoner peer, a martial specialist, a foreign student, a researcher and an unconventional teacher. Friendship, cooperation, rivalry and age-appropriate romance can develop over time. Skills, reputation and relationships matter alongside XP. Later arcs move toward professional orders, a major continental fracture, discarded realities and the consequences of restoration. Persistent consciousness and older residual learning are author-side hypotheses for the gift. The witch's identity, her fate and culpability, the protagonist's parents, the fate of the Firstborn, the nature of discarded realities and the final conflict and ending are open owner decisions. See the [Master Bible's working titles](Aetherweave_Master_Bible_v2.1.md#20-campaign-structure-and-scope) and [clue ledger](CLUE-LEDGER.md).

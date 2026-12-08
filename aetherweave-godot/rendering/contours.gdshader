@@ -9,6 +9,8 @@ float luma(vec3 v){return dot(v,vec3(.299,.587,.114));}
 void fragment(){
 	vec2 p=SCREEN_PIXEL_SIZE;
 	vec2 uv=SCREEN_UV;
+	vec2 pixel=SCREEN_UV-vec2(.5);
+	float aim_clearance=smoothstep(.025,.095,length(pixel*vec2(p.y/p.x,1.0)));
 	if(aether_fold.w>0.0){
 		vec2 aspect=vec2(p.y/p.x,1.0);
 		vec2 site=(uv-aether_fold.xy)*aspect;
@@ -20,11 +22,10 @@ void fragment(){
 			float angle=atan(site.y,site.x+.0001);
 			float planes=sin(angle*4.0+reach*8.0);
 			float crease=sin(reach*19.0-angle*3.0);
-			uv+=((radial*crease*.66+tangent*planes)*aether_fold.w*influence)/aspect;
+			uv+=((radial*crease*.66+tangent*planes)*aether_fold.w*influence*aim_clearance)/aspect;
 		}
 	}
-	vec2 pixel=SCREEN_UV-vec2(.5);
-	float rush_edge=smoothstep(.12,.64,length(pixel*vec2(.86,1.0)));
+	float rush_edge=smoothstep(.12,.64,length(pixel*vec2(.86,1.0)))*aim_clearance;
 	if(dodge_rush.z>0.0){
 		float stream=sin(length(pixel-dodge_rush.xy*.085)*54.0-dodge_rush.z*7.0);
 		vec2 wake=pixel*(.058+.014*stream)+dodge_rush.xy*.016;

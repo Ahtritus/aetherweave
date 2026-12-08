@@ -1,16 +1,15 @@
-# Stillwater development handoff
+# Aetherweave handoff and historical checkpoints
 
-## Current checkpoint
+Use [Status](../STATUS.md) for the active milestone, exact next action and verification. The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md) and [roadmap](PLAN.md) govern the rebase. The logs below preserve earlier handoffs and commands for their corresponding builds.
 
-The Traveller and regional colour direction received positive player feedback on 6 December 2026. Continue from the normal Stillwater scene on `codex/godot-g01b`. **F1** enables the Blender Traveller, **B** or **F10** cycles the regional studies, **F2–F5** control atmosphere, and **F7** compares the woodland. The launch preset is Full Colour. The 60% Living Ink preset is available for comparison. [Builds and verification](evidence/traveller-colour/README.md) · [Editable asset pipeline](ASSET-PIPELINE.md)
+## Next session · village hillside baseline · 8 December 2026
 
-## Next work
+The owner accepted this as a starting base and requested another refinement pass. The active branch is `codex/godot-g01b`. Start with [project context](../CONTEXT.md), [status](../STATUS.md) and the [campaign specification](STORY.md).
 
-1. Profile the same 1280 × 720 route with procedural actors, Traveller alone and Traveller plus Keeper. Measure first activation and steady frame pacing before choosing how to enable the skin by default. Latest Chrome medians were 36.3 ms procedural and 77.5 ms with both skins.
-2. Refine the G01-C spell phases in Weavers’ Field. Start with formation, moving fire, contact and release using the compiled properties. Compare the same casts in Stillwater and the Eldritch drain. [G01-C](goals/GOAL-01C.md)
-3. Continue G01-D with pose and cloak clipping checks, planted footwork, and distinct Keeper and rival faces and silhouettes. Progression costumes and production biome layouts remain future work. [G01-D](goals/GOAL-01D.md)
-
-The branch tracks source, editable Blender files, runtime assets, review plates, recordings and verification reports for the current checkpoint. Build ZIPs and bulk historical captures remain local. The raw historical evidence includes a file over 3 GB. The source and package hashes are recorded in each review.
+- **Play the current build.** Open `builds/village-hill/windows/Aetherweave.exe` with its adjacent PCK. On a fresh checkout, run `tools/build.ps1 -WindowsOnly` using the pinned Godot executable. Choose New Journey for the complete route. F interacts, WASD moves, Space jumps and the mouse looks. The village cinematics advance with F or Enter and skip with Escape. [Build commands](../README.md)
+- **What to check first.** Play from home through the mill, forest wisp, uphill carry, cure and old stone without jumping directly between checkpoints. Try crossing the village obstacle both ways, taking a wide swing around the forest, and reloading once before the climb and once after the cure. Check story-camera silhouettes, carry contact and follow-camera clearance. Record pacing and any missed prompts.
+- **Current implementation.** The forest encounter reveals the boy's Aether perception. The climb passes a marked bend and ends at the witch's cottage. The former witch model now plays the aunt. The hill witch has a separate court gown and pointed hat rig. Finishing or skipping the cure commits one Strength and one Stamina point. The saved values currently support later attribute work. [Village route](../core/campaign/village_route.gd) · [Hill geometry](../world/village_hill.gd) · [Asset pipeline](ASSET-PIPELINE.md)
+- **Verification and open work.** All 17 Godot suites passed. The Windows executable passed startup, and the rendered game-pack check verified live uphill movement at the bend, staged quest interactions and reward reload. Full manual pacing, polished carry animation, character acting and the first full attendant day remain open. Web work remains deferred.
 
 ## Historical checkpoints
 

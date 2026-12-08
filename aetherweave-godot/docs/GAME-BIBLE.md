@@ -1,18 +1,24 @@
 # Aetherweave · Game bible
 
-**Book I · The Whisper Beneath — Godot design baseline, 4 December 2026**
+**SUPERSEDED as active direction.** Earlier setting and progression notes. The Master Bible governs campaign chronology, identity, art and Return. Historical geography, cast, mechanics and options below may be reused where compatible. The parent-owned journal, older opening and exact Veilgate outcomes remain provisional. [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md)
 
-This is the proposed successor design. It supersedes the older bible for the new project once adopted; it is not a record of implemented features. [STORY.md](STORY.md) owns chapter scripts and quests. [PLAN.md](PLAN.md) owns acceptance. Import the actual legacy magic and presentation contracts at bootstrap; where implementation, older lore and this direction disagree, record the conflict and reconcile rather than silently rewriting tests or inventing vocabulary.
+**Godot campaign canon and game design · 6 December 2026**
+
+This earlier document records historical setting and progression decisions. [STORY](STORY.md) owns chronology, quests and clues. [Magic](../design/MAGIC.md) and the [lexicon](../design/LEXICON.md) own casting and Word semantics. [Art direction](ART-DIRECTION.md) owns visual progression. [PLAN](PLAN.md) owns delivery. [DECISIONS](DECISIONS.md) records the status of the rebase.
 
 ## 1. Player promise and identity
 
-The gods have fallen silent. Their words remain. You arrive as a travelling apprentice with little money, a journal and no authored spell. You discover three Words on a stone, move a beam, and shortly thereafter defend a caravan against something that should not exist. By the end of Book I you can read enough of an ancient working to decide the fate of a town. Eventually you may understand the language that once shaped reality itself.
+The gods have fallen silent. Their Words remain. A boy leaves home with an incomplete journal and hopes to study magic in Mereth. On the road he discovers how to complete his first working. In Alderwick he helps a town threatened by a machine that restores the past. At the Academy he begins to understand why he reads Aethari differently from his peers. The deeper he goes, the harder it becomes to reconcile what he sees with what Elyr believes about its history.
 
-Genre: third-person spellcrafting action RPG, single-player first. The main selling point is expressive real-time magical combat. The story supplies stakes and curiosity, exploration supplies knowledge and opportunities, and spellcrafting supplies new ways to fight and solve problems. Ordinary magic, professions, relationships and local political conflicts give the world texture and permit peaceful specialization. It is not exclusively a mystery game, a sandbox tech demo, or a conventional class-based RPG.
+Aetherweave is a single-player-first, third-person, open-world high-fantasy progression RPG. Its pillars are coming of age, earned physical and magical growth, ordinary life and wonder, gradually escalating eldritch mystery, and player authorship through real-time combat and compositional magic. The player encounters a need, learns a technique or Word, prepares and tests a solution, uses it in play, then learns from the result. Taught expressions give the player useful tools while independent construction opens other solutions. Professions, relationships and nonlethal routes support different playstyles.
 
-Core loop: encounter a need or threat → discover a Word, spell or property → prepare or author a working → test it → use it in battle or the world → observe consequences and learn → pursue a harder problem. A player can use a taught recipe immediately; experimentation remains a genuine advantage, never a mandatory text-entry exercise mid-fight.
+### The protagonist
 
-Pillars: (1) expressive combat and spectacle; (2) discovery and compositional magic; (3) grounded world exploration and professions; (4) character-led narrative and consequences. Each main act should advance at least two pillars. A compelling encounter must exist within the first ten minutes (a playtest target, not a forced timer).
+**Agreed direction.** A commoner boy raised by his aunt in a peaceful rural Varen village. He is roughly fourteen to fifteen at the opening, leaves around fifteen with her knowledge, and seeks Academy admission at sixteen. His parents are absent and presumed dead. He has basic literacy, practical village skills and some physical training. He begins unaffiliated and without formal magical schooling or a class. Curiosity, independence and ambition draw him toward Mereth. Home survives his departure and can become a place to revisit.
+
+His parents left an incomplete handwritten journal containing **Keth** and **Torr**. Years of trying to read and combine them have given him partial insight and no repeatable spell. The tablet on the road supplies **Tov**. A capital letter or keepsake remains optional. His name, birthday, customization boundaries, village name and location, aunt's identity and his parents' actual fate remain open.
+
+**His innate gift is magical comprehension. Everything else must be earned.** He notices faint Aether and can form unusually good hypotheses about a Word and how it relates to others. His interpretations can be incomplete or mistaken. Vocabulary, attunement, practical syntax, reserves, output, control and physical skill require exposure, instruction, research and practice. He assumes his experience is ordinary. Maeron can notice how he reasons in Alderwick. The examination and early Academy years make its significance clear to him. The gift's origin remains a long-term mystery. Other practitioners can also study, invent and improve expressions.
 
 ## 2. Cosmology and historical truth
 
@@ -56,7 +62,7 @@ Varen is the reduced remnant of a former empire. Workshops and farms use late-me
 |---|---|---|
 | Crown / provincial houses | Maintain roads, security, tax and supply | Control strategic old infrastructure. |
 | Surveyors' Guild | Map and reconcile contradictory observations | Evidence must survive political pressure. |
-| Royal Athenaeum | Study inscriptions and teach | Access to dangerous knowledge, competing schools. |
+| Royal Athenaeum | Study inscriptions and teach | Access to dangerous knowledge, competing schools. The Mereth Academy arc uses this existing institution as its working home. |
 | Registry | Account for damage and license high-risk workings | Safety vs monopoly; not all rules are malicious. |
 | Church of Silence | Preserve testimony, ritual and memory | Reverence for the past vs responsibility to the living. |
 | Independent Weavers | Share, teach and invent | Open knowledge vs untested dangerous expressions. |
@@ -64,11 +70,11 @@ Varen is the reduced remnant of a former empire. Workshops and farms use late-me
 
 ## 4. Book I continuity
 
-Alderwick is the canonical starting town in this proposed revision. The old Rookford concept (flood, contradictory surveys, restoration dilemma) is folded into it. The historical Salt March/High River account is not the same Sundering: retain its useful charter disputes, mills, sluices and characters as optional adapted stories, not as contradictory world history. See original `ALDERWICK.md`, `NEXT-MILESTONE.md` and `PLAN-HISTORY.md` in the legacy checkout.
+Alderwick is the first substantial adventure and the first campaign production target. The full campaign begins in the boy's home village. Alderwick retains Rookford's flood, contradictory surveys and restoration dilemma. The distinct historical Salt March/High River account supplies optional charter, mill and sluice stories without changing the Sundering chronology. The original `ALDERWICK.md`, `NEXT-MILESTONE.md` and `PLAN-HISTORY.md` remain legacy references.
 
 Twelve years ago (672 AS) a flood destroyed the old crossing and homes. The town rebuilt. Beneath the valley, a pre-Sundering preservation construct named **Veilgate** has an incomplete or stale historical reference. Maeron Vale, grieving the loss of his wife, reactivated a small apparently local restoration fragment while studying the crossing. He accidentally woke the regional system. It is replacing matter and records in bounded pulses using an obsolete pre-Sundering reference. The world it intends to protect and the present world are incompatible. It does not intend harm. Its Custodian defends the operation. Magical beasts have been displaced or destabilized; a splinter group of Weavers wants to claim the construct for its knowledge. Neither faction needs to be a caricature.
 
-Player: an apprentice of the Surveyors' Guild sent to reconcile conflicting reports, not a chosen god. Flexible name, appearance and dialogue tone. No fixed gender or family history. Initial route retains Halden, stone, Keth Torr Tov, beam, payment, town and first night. Add an authored caravan defence immediately after the first utility working and a training duel in town. Full progression: arrival → local life/training → night disturbance and defence → investigation → Greywood and Emberhart → Veilgate/Custodian → outcome and aftermath. Details in STORY.
+Halden's stranded caravan brings the traveller into town and gives him a practical reason to stay. He gains trust through useful work and observation. The Watch manages defence and evacuation. The Guild's conflicting surveys remain independent evidence. Maeron and local practitioners provide context, instruction and support as the traveller helps investigate and resolve the Veilgate crisis. [Book I quest sequence](STORY.md#1-chapter-shape)
 
 ### Recurring cast
 
@@ -77,7 +83,7 @@ Player: an apprentice of the Surveyors' Guild sent to reconcile conflicting repo
 | Halden Mercer | Caravan master; protect crew and deliver Mereth lamp glass and shrine salt. First witness and practical introduction to combat. |
 | Elara Wren | Willow Inn keeper; hospitality, remembers guests, wants the town safe. |
 | Edric Voss | Blacksmith; craft, heat, Steam, shelter during defence. |
-| Maeron Vale | Retired scholar/artificer; teaches Min/Ghar, incomplete knowledge, responsible for reactivation; seeks restitution without owning the player's choice. |
+| Maeron Vale | Retired scholar and artificer. First sustained magical mentor, teaches foundational vocabulary and offers further magnitude practice. Responsible for reactivation and seeks restitution. Notices the boy's reasoning without identifying the gift. |
 | Captain Roderic | Watch; teaches positioning and duty to civilians. |
 | Sister Ilyen | Shrine keeper; independent records and witnesses, cares about living people and remembrance. |
 | Rowan | Young apprentice; learns from player and embodies teachable knowledge. |
@@ -89,7 +95,7 @@ Player: an apprentice of the Surveyors' Guild sent to reconcile conflicting repo
 | Mara / Lysa | Proposed mother and daughter; present-day lives at stake in local pulse. |
 | Veyra of the Open Circle | Proposed field scholar leading an independent recovery party; wants ancient knowledge available outside the Crown. Can be reasoned with; some followers resort to force. |
 
-Names introduced in this revision are proposed canon choices. All dialogue is adaptable for length and player tone. Avoid exposition dumps. Show a character doing something ordinary before making their fate matter.
+Cast working names and roles carry forward from the existing Book I design. Entries marked proposed are open for development. Dialogue remains draft. Show a character doing something ordinary before making their fate matter.
 
 ## 5. Narrative physics: Return and evidence
 
@@ -119,17 +125,17 @@ Feedback: distinct attack silhouettes, impact sound, brief local hit-stop/camera
 
 ## 7. Aethari and procedural spell engine
 
-The legacy contracts and test fixtures define actual vocabulary and execution. Import `design/MAGIC.md`, `design/LEXICON.md`, `design/SPELL-ENGINE.md`, `design/CASTING.md`, `design/PRESENTATION.md` and other relevant files from the repository, if present. This document specifies invariants, not a replacement 154-entry lexicon or new grammar. Unsupported capabilities must give a clear diagnostic; never silently approximate a spell with a different effect.
+The [design contracts](../design/MAGIC.md) and executable fixtures define vocabulary and execution. Unsupported capabilities require a clear diagnostic. Each supported phrase has a specific, observable result.
 
 ### Knowledge model
 
-1. Discovered glyph: recorded observation. 2. Deciphered: meaning known. 3. Attuned: authoring permitted. 4. Learned spell: permission to use an immutable recipe revision even without all words. 5. Prepared slot: reference to saved recipe or learned working. 6. Mastery: future practice/efficiency progression only after balanced; identical compiled recipe remains identical in equal caster state. Recognition of Rethael is not casting permission.
+Word observation, meaning and authoring permission advance through discovery, deciphering and attunement. Recognised traces or a partly understood inscription may remain journal evidence. A learned recipe grants exact-revision casting permission independently of individual Word attunement. Prepared slots reference a usable expression, and practice and instruction can build expression mastery through a separate track. [Knowledge contract](../design/MAGIC.md#research-and-professions)
 
 ### Compilation and execution
 
 Player input (tiles, text, shortcut, named recipe) → normalize and validate word eligibility/grammar → produce versioned typed compiled definition (Essence, Form, Behaviour, Target/anchor, Logic, parameters, costs and timing) → resolve aim and runtime eligibility → commit transaction → emit simulation events → presentation consumes events. A named and manually authored equivalent share all paths after normalization. Renaming cannot change cost, effect, AI or visuals. Never `eval` input. Use stable IDs, explicit units, deterministic defaults, and bounded instruction/child/spawn/step/energy limits. A failed validation, unsupported form or invalid utility target has no state change or spend; once an actual projectile launches, a miss is valid expenditure. Freeze impact positions for impact children; never trigger them on misses. Terminate sustained effects on release, anchor loss, scene transition or reserve exhaustion, according to the contract.
 
-Initial `Keth Torr Tov` (Force Push, selected movable target): legacy 5 ae, 6 m reach, caster-relative push. Validate exact boundary and reject fixed objects. The old bridge began with 10 ae, 18 crowns and three tonics; practice + beam uses 10 ae, so recharge before mandatory combat. Provide the road charge and a starter offensive spell as a usable inherited recipe, not unexplained free authorship. Other Book I recipes: Firebolt, Waterbolt, Hearth Light, Miller's Turn, Lift, optional Water Wall; exact word sequences/costs from legacy tests or explicitly documented balance proposals. Min and Ghar modify magnitude; preview form size vs essence intensity independently. Vanyr (Steam) attunement via forge experiment. Ice/Magma, ring/revolve/bind, Then/On Impact, advanced logic only when registered and tested. Existing experimental English grammar must not be confused with Aethari aliases; preserve mappings through migration.
+The wilderness discovery establishes Force Push using `Keth Torr Tov`. The road and bridge reuse its bounded 5 ae, 6 m utility contract. Local recharge and crew-assisted defence keep low reserves or missed casts from blocking the route. By Alderwick departure the intended baseline is Force Push, a modest fire projectile and basic water manipulation. The [early repertoire](../design/MAGIC.md#book-i-acquisition-and-repertoire) records supported expressions and the Fireball and Water Sphere decisions. Hearth Light, Miller's Turn, magnitude and Steam retain their local lesson and research roles.
 
 World properties are shared: movable/mass/fixed, temperature, wetness, flammability, vitality, resistance, volume and other registered capabilities. Apply effects through common operations and physics interfaces, not a per-quest spell-name check. Temporary projected water/heat is not conserved inventory resource; conserved transfers have explicit source and sink. Compounds and interactions (water + heat → vapour, wet + electricity, freezing + force, growth + bind) are roadmap features, not automatic promises. Discovery of a compound is distinct from an environmental reaction. Test real property outcomes, visual feedback and failure cases. Bound VFX and simulation independently. Quality settings may omit particles, never collisions or damage.
 
@@ -137,17 +143,44 @@ World properties are shared: movable/mass/fixed, temperature, wetness, flammabil
 
 Hotbar equips instantly; click/Enter casts. Quick Weave searches names or a valid attuned expression, with completion and no spend until cast. Grimoire offers meaning tiles first, explicit advanced wording second; live preview shows cost, range, target, timing, upkeep and actual effects. Editing keeps slot identity, learned originals remain available; temporary expressions are not secretly persisted as learned. Wheel supports one-button/trackpad; pause or slowdown solo only, never future shared time. Teach magnitude through a bench, then give a situation where editing solves a real problem. School names describe expertise, not classes: Elementalism, Kineticism, Vitalism, Artificing, Warding, Divination, Transmutation, later Necromancy, Illusion/Mentalism, Spatialism and Chronomancy.
 
+### Character growth
+
+**Agreed direction.** Classless growth begins with physical training before the first successful working. Quest outcomes and meaningful use both matter. Award values, formulas and user interface details are provisional.
+
+| Layer | What advances it | Result |
+|---|---|---|
+| Character XP | Quests, consequential discoveries and challenging accomplishments | General character progress. Levels and point allocation are open. |
+| Attribute proficiency | Deliberate training and meaningful use such as travel, sparring and controlled casting | Growth related to the activity. Repetition without challenge has diminishing value. |
+| Skill mastery | Practice, applied success and instruction for a particular technique or expression | Potential gains in execution, efficiency, consistency or control. Equal compiled expressions in equal caster state behave identically. |
+| Knowledge | Observation, instruction, experiments, texts and artefacts | Words, grammar, research, techniques and history recorded with provenance. XP alone grants no casting permission. |
+| Character modifiers | Gear, conditions, training rewards and magical effects | Visible temporary or permanent changes to the character, distinct from Aethari Modifier Words. |
+
+| Working attribute | Proposed responsibility |
+|---|---|
+| Strength | Physical force, melee impact and carrying |
+| Magic | Magical output and potency. Aether reserve remains the casting resource pool. |
+| Arcana | Control, efficiency and complexity handling. The protagonist's narrative intuition is experienced through play. |
+| Intelligence | Research, learning, recall and mundane knowledge |
+| Dexterity | Precision, fine manipulation, weapon handling and crafting |
+| Stamina | Available physical exertion, including sprinting and dodging. Current and maximum exertion belong to one resource model. |
+| Endurance | Sustained effort, resilience and resistance to exhaustion or strain |
+| Agility | Balance, evasion, aerial control and movement transitions |
+| Speed | Pace and acceleration within animation and balance limits |
+| Perception | Awareness and hidden details, potentially derived. It grants no automatic access to Veiled phenomena. |
+
+Reuse the existing vitality and Aether models. Decide which attributes warrant independent values through prototypes. Favor meaningful challenges and once-only quest receipts over repetition farming. Offer accessible alternatives to timing-heavy tasks for essential advancement. Let players develop martial, magical, research or hybrid styles through what they practise. [Character panel and journal](../design/CASTING.md#campaign-progression-and-disclosure)
+
 ## 8. Art, camera and sound
 
 Monochromatic Japanese manga/ink-inspired, high-fidelity readable 3D, not voxel or flat blocky placeholders as final art. Surface-anchored brush marks, crosshatching, variable outlines, screentone shading, distinct materials, natural silhouettes and carefully framed depth. Near trees have branching boughs and individual moving leaves; grass consists of fine blades with coherent wind. Architecture uses readable stone relief, roof slates, exposed timbers; people have articulated silhouettes, sleeves, fingers where practical, expressive portraits and readable casting poses. Use actual scene geometry, instancing, LOD, spatial culling and baked far detail; do not generate costly per-leaf Node trees or runtime full-scene CPU meshes. Reference the old Stillwater modules and screenshots. Prioritize silhouettes, motion and close gameplay-scale fidelity over indiscriminate polygon counts.
 
-Colour rule: ordinary world neutral; latent Free Aether faint; active effects saturated by Essence, with geometric seals and brush-like manifestation; ancient workings layered; colour fades after effects settle. Pre-Sundering memories may be fully coloured as deliberate narrative exception. Use shape, timing and sound as well as hue. An ambient toggle may reveal latent traces without exposing essential clues only by colour.
+Colour uses quiet material values, faint latent Free Aether, vivid effects by Essence and layered ancient workings. Pre-Sundering memories can use full colour. Regional pigments and review presets retain the established [Living Ink direction](ART-DIRECTION.md). Perception cues use shape, timing and sound alongside hue and operate independently of palette selection.
 
 Every spell follows a lifecycle: formation (glyph and caster gesture) → manifestation (shape, motion) → release/travel → real contact/impact → aftermath (settle, lingering properties, cleanup). Sustained working adds a loop, anchor feedback and release. Distinguish Force pressure strands, Heat/fire sparks/burn, Water sheets/drops/wet marks, Light radiance; geometry, materials, timing and particle budget derive from compiled capabilities. Magnitude changes composition and dynamics, not just uniform scale. For big impacts use optional hit-stop, localized camera impulse, distorted ink, displaced vegetation and audio. Preserve readable counterplay. Browser fallback avoids compulsory screen-space/compute effects that Compatibility cannot support; use mesh/particle/material equivalents. Shader features validated in both exports.
 
 Camera: elevated third-person follow with visible character; captured relative mouse look unlimited yaw, pitch limits without dead-zone lag, centered reticle, camera collision, immediate fine movement and W-forward independent of pointer travel. Capture-only first click, Esc release, restore after menus safely. Aimed cast from validated target/direction with camera-to-caster occlusion, not through walls. Walk, sprint, dodge, stop, cast and return from overhead interior smoothly. Optional angled camera later. Avoid mandatory right mouse or gestures unavailable to trackpads.
 
-Sound: sparse world ambience (wind, water, wildlife, forge), distinct spell cues, local spatial audio, dialogue text/captions, night silence inside pulse. Web audio begins after user gesture; mute/reduced effects settings remain respected. Major scenes use in-engine staging and illustrated manga readers instead of expensive movie cutscenes. Player can skip/replay prologue without changing starting state. Do not require audio or a fast timed prompt to learn the repeated bell clue.
+Sound uses sparse world ambience, distinct spell cues, captions and night silence inside the pulse. Web audio begins after user gesture. Major scenes use short in-engine staging and illustrated readers. Skipping or replaying the optional Age of Embers reader preserves campaign state. The repeated bell clue remains accessible with muted audio and reduced effects.
 
 ## 9. World simulation, persistence and economy
 
@@ -163,8 +196,8 @@ Goals: 1080p native 60 FPS target on named suitable hardware; web aim for smooth
 
 ## 11. Release and long-term progression
 
-First release candidate is complete solo Book I, with optional local jobs and research, accessible web build and native Windows build, one or more tested quality presets, safe saves, 3 endings, no required network. Target main route 90–150 minutes after pacing validation; shorter vertical slice first. Browser link for instant testing; itch.io web/native alpha; Steam native demo/full version later. No monetization or store integration in the core game until a fun playable chapter. Do not commit to huge open world, PvP, multiplayer or MMO before validation.
+The first story production target is Book I's Alderwick route, beginning at G04 after foundations. The initial standalone Book I candidate retains local jobs, research, accessible web and native Windows builds, safe saves and three endings. Its provisional 90–150 minute target applies to the Alderwick-centered chapter. The full campaign's village and wilderness opening follows as an integration increment. Browser play and itch.io web/native alpha precede any Steam or storefront work. [Delivery sequence](STORY.md#1-chapter-shape)
 
-Future arcs: II The Broken Road (control of ancient infrastructure); III The War of Words (knowledge as state power); IV The Forgotten Empire (lost civilization); V The Last of the Firstborn (divine fate); VI The Second Creation (whether laws should change). Each widens scale with knowledge, not arbitrary stat inflation.
+Future arc themes carry forward as working titles. **The Broken Road** links Alderwick's aftermath to Mereth through contested infrastructure. **The War of Words** develops knowledge as state power through Academy, Crown and faction interests. **The Forgotten Empire**, **The Last of the Firstborn** and **The Second Creation** retain lost civilization, divine fate and the question of changing reality's laws. The exact book breaks and resolution remain open. Academy life is a major open-world period with learning, relationships, research, competition and expeditions. Wider travel and political responsibility grow with the protagonist. [Campaign chronology](STORY.md#13-campaign-continuation-mereth-and-beyond)
 
 Future cooperative progression: serializable cast commands, authoritative server for gameplay and economy, stable entities and receipts, shared rituals combining knowledge, 2-player expedition then 2–8, then persistent town only after measured capacity. Private introductions feed shared town; personal knowledge, attributed research and recipes; public outcomes recorded once; late arrivals use Aetheric Echoes to access essential discoveries. Territorial permissions, Aetheric Resistance and bounded persistent enchantments prevent unrestricted world editing. Cross-platform multiplayer is a future target, not a promise. Retain the solo authored route and avoid building server infrastructure until Book I proves gameplay.

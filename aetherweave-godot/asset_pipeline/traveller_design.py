@@ -264,8 +264,8 @@ def half_cloak(rig, colours):
     cloak.make(rig, 0.007)
 
 
-def travel_kit(rig, colours):
-    belt = TailoredMesh("TravellerBelt", [colours["leather"], colours["edge"]])
+def travel_kit(rig, colours, prefix="Traveller", bevel_segments=3):
+    belt = TailoredMesh(prefix + "Belt", [colours["leather"], colours["edge"]])
     def wrap(u, v):
         angle = u * TAU
         return (math.sin(angle) * 0.178, 0.031 - math.cos(angle) * 0.151, 1.111 + v * 0.048), blend("pelvis", "spine_01", 0.35)
@@ -289,7 +289,7 @@ def travel_kit(rig, colours):
         part.data.materials.append(material)
         rim = part.modifiers.new("Rounded leather and worn corners", "BEVEL")
         rim.width = bevel
-        rim.segments = 3
+        rim.segments = bevel_segments
         bpy.ops.object.modifier_apply(modifier=rim.name)
         for joint, amount in weights.items():
             group = part.vertex_groups.new(name=joint)
@@ -300,12 +300,12 @@ def travel_kit(rig, colours):
     journal = {"SocketEquipment": 1.0}
     # The book rides on the front-left hip and the satchel balances the rear.
     pose = (0.05, -0.19, -0.20)
-    box("TravellerGrimoire", (0.148, -0.121, 0.977), (0.126, 0.051, 0.170), pose, colours["leather"], journal, 0.010)
-    box("TravellerGrimoirePages", (0.163, -0.147, 0.978), (0.109, 0.028, 0.143), pose, colours["linen"], journal, 0.004)
-    box("TravellerGrimoireCover", (0.153, -0.170, 0.979), (0.121, 0.010, 0.162), pose, colours["cloak"], journal, 0.004)
-    box("TravellerSatchel", (-0.172, 0.103, 0.969), (0.123, 0.106, 0.161), (0.12, 0.19, -0.41), colours["leather"], journal, 0.022)
-    box("TravellerBuckle", (0.005, -0.128, 1.138), (0.055, 0.018, 0.038), (0, 0, 0), colours["metal"], blend("pelvis", "spine_01", 0.35), 0.006)
-    box("TravellerCloakClasp", (0.061, -0.073, 1.471), (0.047, 0.019, 0.046), (0.3, 0.6, 0), colours["metal"], {"spine_03": 1.0}, 0.010)
+    box(prefix + "Grimoire", (0.148, -0.121, 0.977), (0.126, 0.051, 0.170), pose, colours["leather"], journal, 0.010)
+    box(prefix + "GrimoirePages", (0.163, -0.147, 0.978), (0.109, 0.028, 0.143), pose, colours["linen"], journal, 0.004)
+    box(prefix + "GrimoireCover", (0.153, -0.170, 0.979), (0.121, 0.010, 0.162), pose, colours["cloak"], journal, 0.004)
+    box(prefix + "Satchel", (-0.172, 0.103, 0.969), (0.123, 0.106, 0.161), (0.12, 0.19, -0.41), colours["leather"], journal, 0.022)
+    box(prefix + "Buckle", (0.005, -0.128, 1.138), (0.055, 0.018, 0.038), (0, 0, 0), colours["metal"], blend("pelvis", "spine_01", 0.35), 0.006)
+    box(prefix + "CloakClasp", (0.061, -0.073, 1.471), (0.047, 0.019, 0.046), (0.3, 0.6, 0), colours["metal"], {"spine_03": 1.0}, 0.010)
 
 
 def build(rig, outfit):

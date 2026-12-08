@@ -1,12 +1,19 @@
 # Goal 01 · The First Weaver
 
+The readiness work carries into [AW01 and AW02](../PLAN.md). The [active ledger](../../STATUS.md) owns closure and next actions.
+
+[Foundations for Book I](STORY-READINESS.md) tracks the superseding pre-story completion goal from this slice through the combat and release decisions.
+
+The single-Hollowfang Stillwater route is the launch fixture. G03.2 exercises Sporewisp in Weavers’ Field, where its locked shot can be interrupted, evaded or intercepted with physical cover. [Combat plan](../PLAN.md#g03--combat-vertical-slice-stillwater-arena)
+
 ## Traveller and regional colour review
 
 - [x] Build an editable, skinned Blender Traveller from the supplied review reference. Retain the shared humanoid skeleton and hand, cloak and equipment attachments.
 - [x] Use Forest, Water, Volcanic and Gravity swatches, with an Eldritch drain that also reaches active magic. Preview each under the same camera in Stillwater.
 - [x] Render the playable protagonist from front, profile and the normal rear gameplay camera. Verify the staff, animation and gameplay contracts and record native and browser results.
 - [x] Record positive player feedback on the Traveller and regional colour direction.
-- [ ] Reach the platform frame-pacing targets and review deformation before making the skin the default.
+- [x] Compare first draw and steady frame pacing on the same Stillwater route with procedural actors, the Traveller alone and both skinned actors on Windows and served Web. [Actor profile](../evidence/actor-profile/README.md)
+- [ ] Reach the platform frame-pacing targets and finish the deformation review with the skinned Weaver as the launch default.
 
 The supplied turnaround describes a proposed young travelling scholar. Keep progression costumes and exposure-driven changes as separate concepts until their own review. [Playable assets and evidence](../evidence/traveller-colour/README.md)
 
@@ -19,6 +26,12 @@ Review the human jump, changing direction, cloak response, Hollowfang gait and l
 ## Field physics pass
 
 Resolve contact, heat, wetness, impulse and sustained area exposure on the physics tick. Compare projectiles and Force at near and far range. Verify a ground jump can clear a low attack, and preserve the original ring alongside an authored filled disc.
+
+## Prepared workings
+
+[G02.6](../PLAN.md#g02--shared-spell-compiler-and-field-runtime) · In Stillwater, K opens the prepared slots with the current working focused. Arrow keys and Enter or a slot number equip through the existing loadout. Escape keeps the previous working. Confirming a choice leaves the Aether reserve and authored expressions intact.
+
+The [headless Stillwater test](../../tests/prepared_tests.gd) sends keyboard events through the normal scene and checks the selected plan, reserve, saved workings, and transition to the Grimoire. It passed against source and the `story-foundations-11` Windows resource pack. Desktop and browser input checks are pending.
 
 ## Spell and combat showcase
 

@@ -1,4 +1,18 @@
-# Aetherweave Living Ink
+# Aetherweave art direction
+
+The [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md#39-visual-identity--approved-baseline-and-bounded-illustrated-rendering-experiment) sets the baseline for Illustrated Fantasy. The childhood village reference calls for richer natural colour, especially teal canopy shade, moss and warm windows. Keep latent Aether restrained and active magic vivid. Use the current Stillwater and Playground scenes for comparison. [Village, character and movement references](REFERENCES.md#village-production-references)
+
+| AW03-V profile | Scope |
+| --- | --- |
+| A · Muted Fantasy | Calibrate natural colour and material contrast, with clear magic silhouettes. |
+| B · Illustrated Fantasy | Add selective contours, restrained hatching, stylised shadows and authored magical accents on the same assets. |
+| C · Living Comic | Test a predominantly grayscale environment with vivid active magic and clear illustrated silhouettes. |
+
+Use matched geometry, rigs, camera, lighting where feasible, spell and movement route, resolution and preset. Review close and gameplay distance, foliage in motion, shadows, reduced effects and overlapping telegraphs. Record matched moving footage and frame pacing on Windows and Web. Owner selection follows footage review. Author youthful silhouettes for childhood around eight, adolescence and later adulthood as their slices become eligible. Keep the adult Weaver and the slate-cloaked Traveller available as development and later production assets. [Preliminary Windows comparison](evidence/aw03-v/README.md) · [Reference register](REFERENCES.md) · [Asset pipeline](ASSET-PIPELINE.md)
+
+## Historical art and palette reviews
+
+The following dated study notes preserve known controls, settings, asset names and comparison evidence. Their proposed literal relationship between ordinary colour and Aether is superseded. Keep drain as a local presentation capability for unusual phenomena, subject to its own review.
 
 ## Full Colour art review
 
@@ -8,7 +22,15 @@ Let outdoor materials, distance haze and directional light establish a region. U
 
 ### The Traveller
 
-The starting design is a young travelling scholar with a lean frame, a calm face, layered charcoal hair and a slate coat. His rear silhouette comes from the asymmetric cloak and split hem. A strapped hip grimoire, satchel, fingerless gloves and modest staff read as practical equipment. Ivory linen and weathered leather keep the costume quiet. His eyes respond briefly to an accepted working using its compiled essence. Later clothes and marks can reflect player choices and exposure. [Playable model and reference notes](evidence/traveller-colour/README.md)
+The campaign begins with a rural boy of fourteen to fifteen. Give him a youthful face and jaw, a slighter build and natural adolescent proportions. His posture and movement convey limited experience and growing confidence. Worn boots, layered rural clothes, a simple travel cloak, a small satchel and his parents' journal explain what he took from home. Keep shoulders, hands and stride consistent with a boy who has done village work and some training. His starting silhouette should read from the existing elevated follow camera.
+
+| Story stage | Visual progression |
+|---|---|
+| Village, wilderness and Alderwick | Practical cloth, an identifiable satchel and journal, restrained gear. The first Force Push uses the gameplay rig and effect language at modest scale. |
+| Mereth and early Academy | The same recognisable face and silhouette with better-fitted travel clothing or student equipment as acquired. Posture and handling grow more assured. |
+| Later Academy and adulthood | Gradual changes in stature, face and build, with equipment and wear reflecting training, choices and reputation. |
+
+The skinned Weaver, procedural variant and existing traveller turnaround remain production references. The older-looking model's charcoal hair, cloak shape, equipment attachment and essence-responsive eye material can inform later appearances or be adapted when scheduled. Reuse compatible skeletons, animations, cloth and attachment points. Start with one teenage concept and review gameplay-scale movement, contact, framing and casting before choosing how many age meshes or animation variants are needed. Current foundation reviews use their existing models and checkpoints. [Playable model and reference notes](evidence/traveller-colour/README.md)
 
 The current review opens at 100%. The mountain meadow reference guides blue-green daylight and pale ridges. The autumn forest guides warm canopy light against coloured shade. The cavern sheets guide teal and indigo depth and light framed by dark silhouettes. Keep the colour differences in the scenery, light and materials so they read in motion. Full Colour softens surface hatching and uses a lighter outline treatment. The older 60% Living Ink palette is available through P for comparison. [Reference board](LIVING-INK-REFERENCE-BOARD.md) · [Matched review plates](evidence/bright-stillwater/README.md)
 

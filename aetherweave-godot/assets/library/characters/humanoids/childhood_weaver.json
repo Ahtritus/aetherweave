@@ -1,0 +1,46 @@
+{
+  "id": "character.humanoid.childhood-weaver.v1",
+  "status": "rigged-blockout",
+  "blender": "5.3.0",
+  "source_licenses": [
+    "CC0-1.0"
+  ],
+  "asset": "childhood_weaver.glb",
+  "sha256": "7380d10065c5380e20d93d20e27ab31afa3c5af5701aa3e2a6de88406c607789",
+  "bytes": 3550796,
+  "triangles": 20993,
+  "materials": 14,
+  "texture_count": 6,
+  "texture_max_edge_budget": 512,
+  "skin_joints": 73,
+  "weight_influences_max": 4,
+  "clips": {
+    "Idle": "Idle_Loop",
+    "Walk": "Walk_Loop",
+    "Run": "Jog_Fwd_Loop",
+    "Sprint": "Sprint_Loop",
+    "JumpAnticipation": "Jump_Start",
+    "Airborne": "Jump_Loop",
+    "Land": "Jump_Land",
+    "Dodge": "Roll",
+    "CastAnticipation": "Spell_Simple_Enter",
+    "CastSustain": "Spell_Simple_Idle_Loop",
+    "CastRelease": "Spell_Simple_Shoot",
+    "Hit": "Hit_Chest",
+    "Death": "Death01"
+  },
+  "sockets": {
+    "SocketStaffGripR": "hand_r",
+    "SocketWeaponGripR": "hand_r",
+    "SocketBookGripL": "hand_l",
+    "SocketEquipment": "pelvis",
+    "SocketCloak": "spine_03",
+    "SocketStaffEmission": "SocketStaffGripR"
+  },
+  "root_motion": "in-place source; pelvis motion retained",
+  "source": "Childhood Weaver turnaround with Quaternius CC0 base anatomy and motion",
+  "face_morphs": [
+    "Focus"
+  ],
+  "height_m": 1.363
+}

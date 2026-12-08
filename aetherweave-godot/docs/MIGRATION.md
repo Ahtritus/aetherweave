@@ -6,7 +6,7 @@ Paths in the first column are relative to the read-only aetherweave-3js sibling.
 |---|---|---|
 | compiler.js, engine.js, field.js, village/live-magic.mjs, adventure.mjs | Port selected executable semantics into core/magic and runtime | Target, cost, magnitude, eligibility, bolt and ring. English legacy projectiles differ from the authored impulse. |
 | village/aethari.test.mjs, magnitude.test.mjs, m04-casting.test.mjs, ring.test.mjs, book-jobs.test.mjs | Generate golden records using tools/fixtures_magic.mjs | Real JS normalization, costs, impulse, no-spend failures, heat/water observations. |
-| design/{MAGIC,LEXICON,SPELL-ENGINE,CASTING,PRESENTATION,INK-PROTOTYPE}.md | Copied verbatim to design/ as historical reference | New docs/ defines campaign and engine scope. The wider lexicon is partly proposed. |
+| design/{MAGIC,LEXICON,SPELL-ENGINE,CASTING,PRESENTATION,INK-PROTOTYPE}.md | Initially imported into design/ | Godot's magic, lexicon, casting and presentation copies include campaign annotations. The sibling preserves the original source. The wider lexicon is partly proposed. |
 | village/manga.mjs, manga-world.mjs, stillwater-plants.mjs, stillwater-masonry.mjs, character-rig.mjs | Rebuild with world/ and actors/ | Branches, reeds, stonework, articulated cape and movement, reference in docs/evidence/reference. |
 | village/road-camera.mjs, walking.mjs, dodge.mjs, game.mjs | Port control and AI intent, use CharacterBody3D and native collision | Captured mouse, separate caster origin, step/dodge rhythm, beast tell. |
 | village/effects.mjs, geometric-seal.mjs, impact-brush.mjs, spell-trail.mjs | Rebuild in presentation/manifestation.gd and weave shader | Seals, layered bolts, cast and true contact, sustained moving rim. |

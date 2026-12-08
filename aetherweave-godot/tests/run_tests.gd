@@ -1,5 +1,5 @@
 extends SceneTree
-const SUITES := ["magic_tests","actor_tests","field_tests","book_tests","encounter_tests","palette_tests"]
+const SUITES := ["magic_tests","actor_tests","field_tests","book_tests","prepared_tests","quick_weave_tests","encounter_tests","palette_tests","checkpoint_tests","spar_tests","emberhart_tests","sporewisp_tests","duel_tests","ring_spell_tests","feedback_tests","production_entry_tests","age_of_embers_tests"]
 
 func _initialize() -> void:
 	var failed := false

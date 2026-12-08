@@ -18,10 +18,20 @@ vec2 current(vec2 p, float t) {
 // Two moving eddies transport the surface, with smaller ripples riding the current.
 void vertex() {
 	float t = elapsed;
-	float surface = current(UV, t).y;
-	VERTEX.z += surface * .31 * smoothstep(.0, .13, UV.y);
-	if (profile > 1.5 && profile < 2.5) {
-		VERTEX.y += surface * .11 * sin(UV.x * 3.14159);
+	if (profile > 4.5) {
+		float angle = UV.x * 6.283185;
+		float swell = .034 * sin(angle * 7.0 - t * 4.1) + .012 * sin(angle * 13.0 - t * 6.6);
+		VERTEX.xz *= 1.0 + swell * UV.y;
+		VERTEX.y *= 1.0 + sin(angle * 5.0 - t * 4.6) * .19;
+	} else {
+		vec2 surface = current(UV, t);
+		VERTEX.z += surface.y * .31 * smoothstep(.0, .13, UV.y);
+		if (profile > .5 && profile < 1.5) {
+			VERTEX.xy += surface * .32 * smoothstep(.24, 1.0, UV.y);
+		}
+		if (profile > 1.5 && profile < 2.5) {
+			VERTEX.y += surface.y * .11 * sin(UV.x * 3.14159);
+		}
 	}
 }
 void fragment() {
@@ -41,8 +51,19 @@ void fragment() {
 	vec3 deep = dye.rgb * mix(.46, .57, wet);
 	vec3 highlight = mix(dye.rgb, vec3(.94, .98, 1.0), wet * .7);
 	vec3 core = mix(vec3(1.0, .93, .66), vec3(.9, 1.0, 1.0), wet);
-	if (profile > .5 && profile < 1.5) { // Boiling fire wake, with gaps in the cooling shell.
-		coverage *= mix(.16, .94, smoothstep(-.90, .23, ridge + (1.0 - p.y) * .68));
+	if (profile > .5 && profile < 1.5) {
+		float head = 1.0 - smoothstep(.18, .56, p.y);
+		float tongue = smoothstep(-.48, .54, ridge + .20 * folded);
+		coverage = mix(coverage * tongue, smoothstep(.0, .04, p.y), head);
+		filament = max(filament, head * (.47 + .42 * folded));
+		core = mix(dye.rgb, vec3(1.0, .91, .58), head * .83);
+	} else if (profile > 4.5) {
+		float angle = p.x * 6.283185;
+		float current_line = .55 + .14 * sin(angle * 8.0 - t * 6.0);
+		float foam = 1.0 - smoothstep(.04, .17, abs(p.y - current_line));
+		float ripples = .5 + .5 * sin(angle * 17.0 - t * 13.0 + sin(p.y * 7.0 + angle * 9.0 - t * 5.0));
+		filament = .48 * ripples + .52 * foam;
+		coverage = coverage * (.53 + .36 * foam);
 	} else if (profile > 3.5) {
 		float radius = length(p - .5) * 2.0;
 		coverage = (1.0 - smoothstep(.91, 1.0, radius)) * (.28 + .49 * filament);

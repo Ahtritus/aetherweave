@@ -4,15 +4,17 @@ const fs = require('node:fs/promises');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const puppeteer = process.env.LEGACY_PUPPETEER_PATH && require(process.env.LEGACY_PUPPETEER_PATH);
+const chromium = puppeteer || require(process.env.PLAYWRIGHT_PATH || 'playwright').chromium;
 
 const legacy = path.resolve(__dirname, '../../aetherweave-3js');
-const evidence = path.resolve(__dirname, '../docs/evidence/legacy');
+const evidence = path.resolve(__dirname, '..', process.env.WEAVER_EVIDENCE_DIR || 'docs/evidence/legacy');
 const chrome = process.env.CHROME_PATH ||
   path.join(process.env.ProgramFiles || 'C:/Program Files', 'Google/Chrome/Application/chrome.exe');
 const rendererModule = 'village/manga.mjs';
 const renderCall = 'renderer.render(scene,follow.camera);';
 const viewport = { width: 1280, height: 720 };
+const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const mime = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp',
@@ -58,6 +60,34 @@ function elapsedStats(frames) {
   };
 }
 
+async function gpuInfo(browser) {
+  if (!puppeteer) {
+    const session = await browser.newBrowserCDPSession();
+    return (await session.send('SystemInfo.getInfo')).gpu;
+  }
+  // The installed Puppeteer release predates Chrome's browser target discovery.
+  const socket = new WebSocket(browser.wsEndpoint());
+  try {
+    return await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('No browser GPU report from Chrome')), 10000);
+      socket.addEventListener('open', () => socket.send(JSON.stringify({ id: 1, method: 'SystemInfo.getInfo' })), { once: true });
+      socket.addEventListener('message', event => {
+        const message = JSON.parse(event.data);
+        if (message.id !== 1) return;
+        clearTimeout(timeout);
+        if (message.error) reject(new Error(message.error.message));
+        else resolve(message.result.gpu);
+      });
+      socket.addEventListener('error', () => {
+        clearTimeout(timeout);
+        reject(new Error('Chrome GPU reporting connection failed'));
+      }, { once: true });
+    });
+  } finally {
+    socket.close();
+  }
+}
+
 async function run() {
   await fs.mkdir(evidence, { recursive: true });
   const moduleSource = await fs.readFile(path.join(legacy, rendererModule), 'utf8');
@@ -98,9 +128,17 @@ async function run() {
       headless: process.env.LEGACY_HEADED !== '1',
       args: ['--enable-unsafe-swiftshader'],
     });
-    const session = await browser.newBrowserCDPSession();
-    const { gpu } = await session.send('SystemInfo.getInfo');
-    const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
+    const gpu = await gpuInfo(browser);
+    const page = puppeteer
+      ? await browser.newPage()
+      : await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
+    if (puppeteer) {
+      await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
+      await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    }
+    const waitFor = (predicate, value, timeout = 30000) => puppeteer
+      ? page.waitForFunction(predicate, { timeout }, value)
+      : page.waitForFunction(predicate, value, { timeout });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
@@ -109,7 +147,7 @@ async function run() {
     const base = `http://127.0.0.1:${server.address().port}`;
     const started = performance.now();
     await page.goto(base + '/manga.html');
-    await page.waitForFunction(() => Boolean(window.stillwaterEvidence?.frame), null, { timeout: 90_000 });
+    await waitFor(() => Boolean(window.stillwaterEvidence?.frame), null, 90_000);
     const firstFrameMs = Math.round(performance.now() - started);
     await page.evaluate(async width => {
       const resolution = document.getElementById('resolution');
@@ -117,14 +155,14 @@ async function run() {
       resolution.value = String(width);
       resolution.dispatchEvent(new Event('change'));
     }, viewport.height);
-    await page.waitForFunction(expected => {
+    await waitFor(expected => {
       const [width, height] = window.stillwaterEvidence.frame.buffer;
       return width === expected.width && height === expected.height;
     }, viewport);
-    await page.waitForTimeout(1500);
+    await delay(1500);
     const beforeCapture = await page.evaluate(() => window.stillwaterEvidence.castCount);
     await page.mouse.click(640, 360);
-    await page.waitForFunction(() => window.stillwaterEvidence.frame.captured);
+    await waitFor(() => window.stillwaterEvidence.frame.captured);
     const captureOnly = await page.evaluate(count => window.stillwaterEvidence.castCount === count &&
       !window.stillwaterEvidence.frame.pending, beforeCapture);
 
@@ -140,43 +178,43 @@ async function run() {
       return { ...elapsedStats(frames), finalFrame: frame, intervalsMs: frames.slice(1).map((stamp, i) => stamp - frames[i]) };
     };
     await beginSamples();
-    await page.waitForTimeout(6000);
+    await delay(6000);
     const idle = await endSamples();
     await page.screenshot({ path: path.join(evidence, 'spawn.png'), animations: 'disabled' });
 
     // Enemy-free path. Aim movement is via relative mouse counts while captured.
     await beginSamples();
-    await page.waitForTimeout(400);
+    await delay(400);
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(550);
-    const mouse = await page.context().newCDPSession(page);
+    await delay(550);
+    const mouse = puppeteer ? await page.target().createCDPSession() : await page.context().newCDPSession(page);
     await mouse.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 870, y: 372 });
-    await page.waitForTimeout(300);
+    await delay(300);
     await page.keyboard.up('KeyW');
     await page.keyboard.press('Digit2');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.stillwaterEvidence.castCount >= 1);
+    await waitFor(() => window.stillwaterEvidence.castCount >= 1);
     const water = await page.evaluate(() => window.stillwaterEvidence.frame);
     await page.keyboard.down('KeyA');
-    await page.waitForTimeout(420);
+    await delay(420);
     await page.keyboard.up('KeyA');
     await mouse.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 680, y: 360 });
     await page.keyboard.press('Digit1');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.stillwaterEvidence.castCount >= 2);
+    await waitFor(() => window.stillwaterEvidence.castCount >= 2);
     const fire = await page.evaluate(() => window.stillwaterEvidence.frame);
-    await page.waitForTimeout(2600);
+    await delay(2600);
     const moving = await endSamples();
     await page.screenshot({ path: path.join(evidence, 'route-end.png'), animations: 'disabled' });
 
     await page.keyboard.press('Digit1');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.stillwaterEvidence.frame.pending);
+    await waitFor(() => window.stillwaterEvidence.frame.pending);
     // Capture after the benchmark, so screenshots cannot alter frame intervals.
     await page.screenshot({ path: path.join(evidence, 'fire-weave.png'), animations: 'disabled' });
     const report = {
       dateUtc: new Date().toISOString(),
-      browser: browser.version(), headed: process.env.LEGACY_HEADED === '1',
+      browser: await browser.version(), headed: process.env.LEGACY_HEADED === '1',
       os: `${os.type()} ${os.release()} ${os.arch()}`, cpu: os.cpus()[0]?.model,
       logicalProcessors: os.cpus().length, memoryBytes: os.totalmem(), gpu: gpu.devices,
       webGL: await page.evaluate(() => ({

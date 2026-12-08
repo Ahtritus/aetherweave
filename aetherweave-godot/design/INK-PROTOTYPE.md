@@ -1,5 +1,7 @@
 # First manga rendering study · Edric’s yard
 
+Historical Three.js rendering trial. The route below describes that prototype. See the [Godot campaign opening](../docs/STORY.md#3-campaign-opening) and [current presentation design](PRESENTATION.md).
+
 Enter Book I through the caravan, finish the crossing and visit Edric. Use the forge lesson to compose and name `Vael Draev Tov` in the Grimoire. Frame only the traveller, the practice bed, the forge corner and a strip of ground in Follow view. The road is smaller overall but teaches Push. This yard supplies Fire, Launch, a valid contact and a wall in the shipped route. Keep the camera boom, orbit, reticle, locomotion, cast cost and contact rules.
 
 ## Rendering options

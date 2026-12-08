@@ -1,5 +1,7 @@
 # Living Ink reference board
 
+**SUPERSEDED as active direction.** Historical visual research. The current three-profile study uses ART-DIRECTION.md and REFERENCES.md. [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md)
+
 The original video and five local stills establish vegetation density, organic forms, scale and value separation. For the current Full Colour review, use the saturated mountain meadow, warm autumn canopy and indigo and green cavern palettes to distinguish environments. Preserve the composition lessons from the monochrome landscape. Use clean highlights and coloured shade on large forms, with quieter texture in the middle distance so active Aether remains readable.
 
 | Reference | What is visible | What to adopt | What to avoid | Assets and rendering | Complexity and browser cost |

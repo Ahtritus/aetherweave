@@ -13,6 +13,17 @@ const WORD_FAMILIES := {
 	"tov": "designation", "sae": "designation", "aev": "upkeep",
 }
 
+const WORD_GLOSSES := {
+	"keth": "Force", "vael": "Fire", "nyr": "Water", "luma": "Light",
+	"veyra": "Life", "vanyr": "Steam", "aeris": "Air", "dhor": "Earth",
+	"nyris": "Ice", "voldhar": "Magma",
+	"orbis": "Sphere", "cyr": "Ring", "vard": "Wall",
+	"torr": "Push", "draev": "Launch", "velis": "Restore", "kaer": "Bind",
+	"roth": "Rotate", "thren": "Revolve", "veyth": "Grow", "kyren": "Seek",
+	"min": "Lesser", "ghar": "Greater", "seth": "Hold",
+	"locus": "World location", "tov": "Selected object", "sae": "Self", "aev": "Sustain",
+}
+
 const STARTERS := [
 	{"id": "bridge_push", "name": "Push", "phrase": "Keth Torr Tov", "revision": 1},
 	{"id": "firebolt", "name": "Firebolt", "phrase": "Vael Draev Tov", "revision": 1},
@@ -29,3 +40,10 @@ const SHOWCASE := [
 	{"id": "showcase_ice", "name": "Ice Spear", "phrase": "Nyris Draev Tov", "revision": 1},
 	{"id": "showcase_disc", "name": "Fire Disc", "phrase": "Vael Orbis Thren", "revision": 1},
 ]
+
+
+static func recipe_definition(recipe_id: String, revision: int) -> Dictionary:
+	for recipe: Dictionary in STARTERS + SHOWCASE:
+		if recipe.id == recipe_id and recipe.revision == revision:
+			return recipe.duplicate(true)
+	return {}

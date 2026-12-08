@@ -1,6 +1,8 @@
 # Initial Codex prompt — Aetherweave Godot reboot
 
-Paste the following into a new Codex session with access to the existing Aetherweave repository and the four new Markdown files. Adjust paths only if needed. This is an implementation request, not just a request for a roadmap.
+**SUPERSEDED as active direction.** Bootstrap record for the original Godot port. Current workflow and milestones are in AGENTS.md and Status. [Master Bible v2.1](Aetherweave_Master_Bible_v2.1.md)
+
+Historical record of the original Godot bootstrap request. For current campaign direction and sequencing, use the [game bible](GAME-BIBLE.md), [story](STORY.md) and [plan](PLAN.md#campaign-sequence-and-scope).
 
 ---
 

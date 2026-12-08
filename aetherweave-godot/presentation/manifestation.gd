@@ -4,6 +4,8 @@ const LivingInk := preload("res://data/living_ink.gd")
 const Sigils := preload("res://presentation/sigil_geometry.gd")
 const SIGIL_INK := preload("res://presentation/sigil_ink.gdshader")
 static var _sigil_materials := {}
+static var _fire_body: ArrayMesh
+static var _water_ribbon_mesh: ArrayMesh
 var plan: Dictionary
 var phase: String
 var age := 0.0
@@ -23,11 +25,17 @@ var full_particle_count := 0
 var elapsed_motion := 0.0
 var fold: MeshInstance3D
 var trace: ShaderMaterial
-var release_opacity := 1.0
+var _ring_intensity := 0.0
 var _caster: WeakRef
+var _formation_time := 0.0
+var _seal_start_scale := 0.15
+var _seal_end_scale := 0.15
 var flow_materials: Array[ShaderMaterial] = []
+var _pressure_wave: MeshInstance3D
+var _particle_budget := 64
+var _light_budget := true
 
-func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void:
+func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool, formation_time := 0.0) -> void:
 	plan = p
 	phase = kind
 	reduced = quiet
@@ -38,8 +46,7 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 	accent = material(palette)
 	add_child(spin)
 	if direction.length_squared() > 0.01 and kind != "ring":
-		var axis := direction.normalized()
-		look_at(global_position + axis, Vector3.RIGHT if absf(axis.dot(Vector3.UP)) > 0.99 else Vector3.UP)
+		global_basis = direction_basis(direction)
 	match kind:
 		"aftermath":
 			life = 0.85
@@ -48,23 +55,32 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 			particles.gravity = Vector3.UP*2.7
 			particles.lifetime=0.8
 		"seal":
-			life = 0.31
-			inscribe(palette, 0.59 * strength_scale, false, not reduced and strength_scale >= 1.4)
+			_formation_time = formation_time
+			life = INF if _formation_time > 0.0 else 0.31
+			var glyph := inscribe(palette, 0.59 * strength_scale, false, not reduced and strength_scale >= 1.4)
+			if _formation_time > 0.0:
+				trace = glyph.material_override.duplicate()
+				glyph.material_override = trace
+				if fold: fold.material_override = trace
+				spin.scale = Vector3.ONE * 0.15
 			sparks(12, 1.0, false)
 		"bolt":
-			life = 4
+			# The field ends the projectile on collision, range expiry or reset.
+			life = INF
 			match str(plan.get("shape", "")):
 				"slash": fluid_crescent(palette)
 				"spear": ice_lance(palette)
 				_:
-					flow_projectile(palette)
-					var core := SphereMesh.new()
-					core.radius = 0.21 if plan.get("shape") == "sphere" else 0.095
-					core.height = core.radius * 2.0
-					core.radial_segments = 16
-					core.rings = 8
-					var body := mesh_node(core, bright)
-					body.scale = Vector3(1.0, 1.0, 1.36) * strength_scale
+					if p.essence == "heat":
+						fire_projectile(palette)
+					else:
+						flow_projectile(palette)
+						var core := SphereMesh.new()
+						core.radius = 0.095
+						core.height = core.radius * 2.0
+						core.radial_segments = 16
+						core.rings = 8
+						mesh_node(core, bright).scale = Vector3(1.0, 1.0, 1.36) * strength_scale
 			sparks(30, 1.2, true)
 		"wall":
 			life = INF
@@ -77,10 +93,26 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 			life = 0.55
 			pressure_front(palette)
 			sparks(24, 3.0, false)
+		"light":
+			life = INF
+			var orb := SphereMesh.new()
+			orb.radius = 0.085
+			orb.height = 2.0 * orb.radius
+			orb.radial_segments = 16
+			orb.rings = 8
+			mesh_node(orb, bright)
+			halo = OmniLight3D.new()
+			_halo_pigment = Color.WHITE.lerp(palette, 0.48)
+			halo.light_color = _halo_pigment
+			halo.light_energy = 0.78 * float(p.strength) / 90.0
+			halo.omni_range = float(p.radius)
+			add_child(halo)
 		"impact":
 			life = 1.15
+			var heavy := is_heavy_contact(p)
 			var impact_size := maxf(strength_scale, float(p.get("radius", 0.0)) * 0.65) if p.essence == "heat" else strength_scale
 			var glyph := inscribe(palette, 0.39 * impact_size, false, false)
+			glyph.position.z = -0.018
 			trace = glyph.material_override.duplicate()
 			trace.set_shader_parameter(&"opacity", 0.48)
 			glyph.material_override = trace
@@ -88,7 +120,16 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 			add_child(contact_root)
 			contact_root.position.z=-0.024
 			contact_mark(p.essence)
-			sparks(26, 4.3 if p.essence != "water" else 3.2, false)
+			sparks(42 if heavy else 23, 4.3 if p.essence != "water" else 3.2, false)
+			if heavy:
+				particles.spread = 83.0
+				var wave_ink := sigil_material(palette).duplicate() as ShaderMaterial
+				wave_ink.set_shader_parameter(&"opacity", 0.0)
+				_pressure_wave = mesh_node(Sigils.ring_trace(p.essence), wave_ink)
+				_pressure_wave.name = "PressureWave"
+				_pressure_wave.reparent(self, false)
+				_pressure_wave.rotation.x = PI * 0.5
+				_pressure_wave.position.z = -0.045
 			if p.essence != "force": mantle(0.28,0.31*strength_scale,palette)
 		"ring":
 			life = INF
@@ -97,14 +138,17 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 			trace.set_shader_parameter(&"opacity", 0.0)
 			var guide := mesh_node(Sigils.ring_trace(p.essence), trace)
 			guide.scale = Vector3.ONE * radius
-			mantle(radius,(0.70 if p.essence == "heat" else 0.48)*strength_scale,palette)
+			if p.essence == "water":
+				water_ribbon(radius, palette)
+			else:
+				mantle(radius, 0.70 * strength_scale, palette)
 			if float(p.get("inner_radius", radius)) == 0.0:
 				var disc := PlaneMesh.new()
 				disc.size = Vector2.ONE * radius * 2.0
 				var wash := flow_surface(palette, 0.0, 4.0)
 				wash.set_shader_parameter("opacity", 0.0)
 				mesh_node(disc, wash).position.y = .022
-			veil.set_shader_parameter(&"opacity", 0.0)
+			if veil: veil.set_shader_parameter(&"opacity", 0.0)
 			sparks(55, 0.7, true)
 			particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 			particles.emission_ring_axis = Vector3.UP
@@ -117,10 +161,23 @@ func setup(p: Dictionary, kind: String, direction: Vector3, quiet: bool) -> void
 		halo.visible=not reduced
 		_halo_pigment = Color.WHITE.lerp(palette, 0.64)
 		halo.light_color = _halo_pigment
-		halo.light_energy=0.0 if phase=="ring" else 1.2
+		halo.light_energy=0.0 if phase=="ring" else (0.90 if phase == "impact" and is_heavy_contact(plan) else 0.58)
 		halo.omni_range=3.0
 		halo.position.y=0.45
 		add_child(halo)
+
+static func is_heavy_contact(working: Dictionary) -> bool:
+	return working.get("shape") == "sphere" or float(working.get("magnitude", 1.0)) >= 2.0
+
+static func direction_basis(direction: Vector3) -> Basis:
+	var axis := direction.normalized()
+	var up := Vector3.RIGHT if absf(axis.dot(Vector3.UP)) > 0.99 else Vector3.UP
+	return Basis.looking_at(axis, up)
+
+func align_impact_spray(incident: Vector3) -> void:
+	var outward := -global_basis.z
+	var rebound := (outward + incident.slide(outward) * 0.90).normalized()
+	particles.direction = global_basis.inverse() * rebound
 
 func set_light_chroma(amount: float) -> void:
 	if halo:
@@ -130,6 +187,21 @@ func set_light_chroma(amount: float) -> void:
 func follow_caster(caster: Node3D) -> void:
 	if caster.has_method("casting_origin"):
 		_caster = weakref(caster)
+
+func finish_formation(launched: bool) -> void:
+	if phase != "seal" or _formation_time <= 0.0:
+		return
+	if _caster:
+		var caster: Node3D = _caster.get_ref()
+		if caster:
+			global_position = caster.call("casting_origin")
+	_caster = null
+	phase = "seal_settle"
+	_seal_start_scale = spin.scale.x
+	_seal_end_scale = maxf(_seal_start_scale, 1.12) if launched else 0.10
+	age = 0.0
+	life = 0.10 if launched else 0.14
+	particles.emitting = false
 
 func sigil_material(colour: Color) -> ShaderMaterial:
 	if not _sigil_materials.has(colour):
@@ -179,6 +251,44 @@ func flow_surface(tint: Color, wet: float, profile := 0.0) -> ShaderMaterial:
 	flow_materials.append(mat)
 	return mat
 
+
+func water_ribbon(radius: float, pigment: Color) -> void:
+	if _water_ribbon_mesh == null:
+		const SIDES := 72
+		var band := SurfaceTool.new()
+		band.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for segment in SIDES:
+			for corner: Vector2 in [Vector2.ZERO, Vector2.DOWN, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.RIGHT]:
+				var around := (segment + corner.x) / SIDES
+				var angle := around * TAU
+				band.set_uv(Vector2(around, corner.y))
+				band.add_vertex(Vector3(cos(angle), corner.y, sin(angle)))
+		_water_ribbon_mesh = band.commit()
+	var ribbon := flow_surface(pigment, 1.0, 5.0)
+	ribbon.set_shader_parameter("opacity", 0.0)
+	mesh_node(_water_ribbon_mesh, ribbon).scale = Vector3(radius, 0.47 * strength_scale, radius)
+
+func fire_projectile(tint: Color) -> void:
+	if _fire_body == null:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const SIDES := 12
+		const SECTIONS := 14
+		for step in SECTIONS:
+			for side in SIDES:
+				for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+					var u := (side + corner.x) / SIDES
+					var v := (step + corner.y) / SECTIONS
+					var angle := TAU * u
+					var radius := 0.20 * pow(sin(PI * v), 0.58) * (1.0 - 0.76 * v)
+					var lift := v * v * 0.17
+					surface.set_uv(Vector2(u, v))
+					surface.add_vertex(Vector3(cos(angle) * radius, sin(angle) * radius + lift, v * 1.36 - 0.20))
+		_fire_body = surface.commit()
+	var body := mesh_node(_fire_body, flow_surface(tint, 0.0, 1.0))
+	var shape_scale := Vector3(1.9, 1.9, 1.18) if plan.get("shape") == "sphere" else Vector3.ONE
+	body.scale = shape_scale * strength_scale
+
 func flow_projectile(tint: Color) -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -193,11 +303,7 @@ func flow_projectile(tint: Color) -> void:
 				var angle := TAU * u
 				surface.set_uv(Vector2(u, v))
 				surface.add_vertex(Vector3(cos(angle) * radius, sin(angle) * radius, v * 1.45) * strength_scale)
-	var hot: bool = plan.essence == "heat"
-	var node := mesh_node(surface.commit(), flow_surface(tint, 0.0 if hot else 1.0, 1.0 if hot else 0.0))
-	if plan.get("shape") == "sphere":
-		node.scale = Vector3(1.8, 1.8, 1.25)
-		node.position.z = -0.14
+	mesh_node(surface.commit(), flow_surface(tint, 1.0))
 
 func fluid_crescent(tint: Color) -> void:
 	var surface := SurfaceTool.new()
@@ -323,10 +429,34 @@ func sparks(amount: int, speed: float, continuous: bool) -> void:
 func set_reduced(value: bool) -> void:
 	if reduced==value: return
 	reduced=value
-	if halo: halo.visible=not reduced
-	if particles:
-		particles.amount=maxi(2,full_particle_count/6) if reduced else full_particle_count
-	if (phase == "ring" and age >= 0.25) or phase == "bolt": particles.emitting = true
+	_apply_presentation_budget()
+
+
+func set_presentation_budget(max_particles: int, allow_light: bool) -> void:
+	_particle_budget = maxi(0, max_particles)
+	_light_budget = allow_light
+	_apply_presentation_budget()
+
+
+func particle_slots() -> int:
+	return particles.amount if particles and particles.visible else 0
+
+
+func uses_light() -> bool:
+	return halo != null and halo.visible
+
+
+func _apply_presentation_budget() -> void:
+	if halo: halo.visible = _light_budget and (phase == "light" or not reduced)
+	if not particles: return
+	var was_visible := particles.visible
+	var requested := maxi(2, full_particle_count / 6) if reduced else full_particle_count
+	particles.visible = _particle_budget > 0
+	particles.amount = maxi(1, mini(requested, _particle_budget))
+	if not particles.visible:
+		particles.emitting = false
+	elif not was_visible and (phase in ["bolt", "wall"] or (phase == "ring" and age >= 0.25)):
+		particles.emitting = true
 
 func release_visual() -> void:
 	if phase == "wall":
@@ -338,11 +468,16 @@ func release_visual() -> void:
 	if phase!="ring":
 		queue_free()
 		return
-	release_opacity = smoothstep(0.22, 0.48, age)
 	phase="release"
 	life=0.65
 	age=0.0
 	particles.emitting=false
+
+func _set_ring_intensity(intensity: float) -> void:
+	if veil: veil.set_shader_parameter(&"opacity", intensity)
+	trace.set_shader_parameter(&"opacity", 0.22 * intensity)
+	for flow in flow_materials: flow.set_shader_parameter("opacity", intensity)
+	if halo: halo.light_energy = 0.7 * intensity
 
 func _process(delta: float) -> void:
 	age += delta
@@ -367,31 +502,34 @@ func _process(delta: float) -> void:
 	match phase:
 		"release":
 			var closing := age/life
-			spin.scale.y = maxf(0.01, 1.0 - closing)
-			var ember := release_opacity * (1.0 - smoothstep(0.0, 0.70, closing))
-			veil.set_shader_parameter(&"opacity", ember)
-			trace.set_shader_parameter(&"opacity", 0.48 * (1.0 - closing))
-			for flow in flow_materials: flow.set_shader_parameter("opacity", ember)
-			if halo: halo.light_energy = 0.7 * ember
+			if not reduced: spin.scale.y = maxf(0.01, 1.0 - closing)
+			_set_ring_intensity(_ring_intensity * (1.0 - smoothstep(0.0, 1.0, closing)))
 		"ring":
-			var opening := smoothstep(0.22, 0.48, age)
-			veil.set_shader_parameter(&"opacity", opening)
-			trace.set_shader_parameter(&"opacity", 0.22 * opening)
-			for flow in flow_materials: flow.set_shader_parameter("opacity", opening)
-			if age >= 0.25 and not particles.emitting: particles.emitting = true
-			if halo: halo.light_energy = 0.7 * opening
+			_ring_intensity = smoothstep(0.22, 0.48, age)
+			_set_ring_intensity(_ring_intensity)
+			if age >= 0.25 and particles.visible and not particles.emitting: particles.emitting = true
 		"impact":
 			var progress := age/life
 			spin.scale = Vector3.ONE*(0.45+minf(progress,0.5)*(1.4 if reduced else 3.4))
 			trace.set_shader_parameter(&"opacity", 0.48 * (1.0 - smoothstep(0.08, 0.64, progress)))
 			contact_root.scale=Vector3.ONE*(1.0-smoothstep(0.62,1.0,progress))
+			if _pressure_wave:
+				var expansion := clampf((age - 0.04) / 0.38, 0.0, 1.0)
+				_pressure_wave.scale = Vector3.ONE * lerpf(0.16, 0.98, 1.0 - pow(1.0 - expansion, 3.0))
+				var opacity := (0.21 if reduced else 0.38) * smoothstep(0.0, 0.16, expansion) * (1.0 - expansion)
+				_pressure_wave.material_override.set_shader_parameter(&"opacity", opacity)
 		"bolt":
-			if plan.get("shape") != "slash":
+			if plan.get("shape") != "slash" and plan.essence != "heat":
 				spin.rotate_z(delta * 2.2 * motion)
 		"push":
 			spin.scale = Vector3.ONE * (0.7 + age / life * 2.4)
 			for flow in flow_materials: flow.set_shader_parameter("opacity", 1.0 - age / life)
 		"seal":
 			spin.rotate_z(delta*4.0*motion)
-			spin.scale = Vector3.ONE*maxf(0.15,sin(age/life*PI))
+			var size := lerpf(0.15, 1.0, smoothstep(0.0, _formation_time, age)) if _formation_time > 0.0 else maxf(0.15, sin(age / life * PI))
+			spin.scale = Vector3.ONE * size
+		"seal_settle":
+			var progress := age / life
+			spin.scale = Vector3.ONE * lerpf(_seal_start_scale, _seal_end_scale, progress)
+			trace.set_shader_parameter(&"opacity", 1.0 - progress)
 

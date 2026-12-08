@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Aetherweave — The First Weaver"
-run/main_scene="res://scenes/stillwater.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]
@@ -54,3 +54,4 @@ jump={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
 interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70)]}
 recenter={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194317)]}
 cast={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194309),Object(InputEventMouseButton,"button_index":1)]}
+quick_weave={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":86)]}

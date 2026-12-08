@@ -1,8 +1,8 @@
 # Procedural spell engine
 
-[Magic and grammar](MAGIC.md) · [Lexicon](LEXICON.md) · [Presentation](PRESENTATION.md) · [Build plan](../PLAN.md)
+[Magic and grammar](MAGIC.md) · [Lexicon](LEXICON.md) · [Presentation](PRESENTATION.md) · [Build plan](../docs/PLAN.md)
 
-A spell name labels an expression. The engine compiles word definitions into operations and executes them against world properties. A scholar's Fireball and a player's newly named fire sphere share the same geometry, motion, contact rules and resource accounting. Ship this contract one capability at a time, starting with Force, Push and Object at M01.1.
+A spell name labels an expression. The engine compiles word definitions into operations and executes them against world properties. Equivalent expressions in equal caster state share geometry, motion, contact rules and resource accounting. The campaign introduces this with Force Push. [Acquisition and early repertoire](MAGIC.md#book-i-acquisition-and-repertoire)
 
 ## Inputs and ownership
 

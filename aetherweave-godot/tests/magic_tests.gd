@@ -35,13 +35,57 @@ static func run() -> Array[String]:
 	_test_knowledge(failures, fixture.knowledge, epsilon)
 	var sphere := Compiler.compile("Vael Orbis Draev Tov")
 	_check(failures, "Sphere feeds the bolt profile", sphere.get("shape"), "sphere", epsilon)
+	var fire_ring := Compiler.compile("Vael Ghar (Min Cyr) Thren Kaer Sae Aev")
+	var water_ring := Compiler.authorize_authored("Nyr Ghar (Min Cyr) Kaer Sae Thren Aev",
+		["nyr", "ghar", "min", "cyr", "kaer", "sae", "thren", "aev"])
+	for key in ["form", "radius", "inner_radius", "outer_radius", "bound", "cost", "upkeep"]:
+		_check(failures, "Water and Fire share ring geometry and pricing for " + key, water_ring.get(key), fire_ring.get(key), epsilon)
+	_check(failures, "Authored Water Ring uses its registered essence", water_ring.get("essence"), "water", epsilon)
+	if water_ring.ok:
+		_check(failures, "Water Ring emits the registered Water operation", water_ring.definition.operations[0].resource, "WATER", epsilon)
+	_check(failures, "Inferred Water Ring still requires Cyr attunement",
+		Compiler.authorize_authored("Nyr Thren", ["nyr", "thren"]).get("code"), "unattuned-word", epsilon)
+	_check(failures, "Force orbit remains outside the arena ring profiles",
+		Compiler.compile("Keth Cyr Thren").get("code"), "unsupported-form", epsilon)
 	var slash := Compiler.compile("Nyr Roth Draev Tov")
 	_check(failures, "Rotating Water has a sweep", slash.get("shape"), "slash", epsilon)
 	var wall := Compiler.compile("Nyr Vard Seth Locus")
 	_check(failures, "Water wall operation", wall.get("form"), "wall", epsilon)
 	_check(failures, "Greater Water wall width", Compiler.compile("Nyr Ghar Vard Seth Locus").get("width"), 5.4, epsilon)
 	_check(failures, "Ice projectile Essence", Compiler.compile("Nyris Draev Tov").get("essence"), "ice", epsilon)
+	_test_light(failures, epsilon)
 	return failures
+
+
+static func _test_light(failures: Array[String], epsilon: float) -> void:
+	var modifiers := ["Min Min ", "Min ", "", "Ghar ", "Ghar Ghar "]
+	var strengths := [22.5, 45.0, 90.0, 180.0, 360.0]
+	var radii := [0.6, 1.2, 2.4, 4.8, 9.6]
+	var cast_costs := [2.82, 4.44, 7.68, 14.16, 27.12]
+	var upkeep_rates := [0.1625, 0.325, 0.65, 1.3, 2.6]
+	for index in modifiers.size():
+		var modifier: String = modifiers[index]
+		var brightness := Compiler.compile("Luma " + modifier + "Orbis")
+		var shape := "Orbis" if modifier.is_empty() else "(" + modifier + "Orbis)"
+		var extent := Compiler.compile("Luma " + shape)
+		var sustained := Compiler.compile("Luma " + modifier + "Orbis Kaer Sae Aev")
+		_check(failures, "Light strength tier", brightness.get("strength"), strengths[index], epsilon)
+		_check(failures, "Essence leaves radius fixed", brightness.get("radius"), 2.4, epsilon)
+		_check(failures, "Light cast cost tier", brightness.get("cost"), cast_costs[index], epsilon)
+		_check(failures, "Light form radius tier", extent.get("radius"), radii[index], epsilon)
+		_check(failures, "Form leaves strength fixed", extent.get("strength"), 90.0, epsilon)
+		_check(failures, "Light form cost tier", extent.get("cost"), 6.48 + 0.5 * radii[index], epsilon)
+		_check(failures, "Sustained light upkeep tier", sustained.get("upkeep"), upkeep_rates[index], epsilon)
+		_check(failures, "Sustained light initial cost tier", sustained.get("cost"), strengths[index] / 45.0 + 0.6, epsilon)
+	var ordinary := Compiler.compile("Luma Orbis Kaer Sae")
+	_check(failures, "Bound light times out without Sustain", ordinary.get("duration"), 8.0, epsilon)
+	_check(failures, "Bound light only pays upfront without Sustain", ordinary.get("upkeep"), 0.0, epsilon)
+	_check(failures, "Sustain requires Bind and Self", Compiler.compile("Luma Orbis Aev").ok, false, epsilon)
+	_check(failures, "Light binds to Self", Compiler.compile("Luma Orbis Kaer Tov Aev").ok, false, epsilon)
+	_check(failures, "Light requires a sphere", Compiler.compile("Luma Cyr").ok, false, epsilon)
+	_check(failures, "Light rejects mixed form modifiers", Compiler.compile("Luma (Min Ghar Orbis)").ok, false, epsilon)
+	_check(failures, "Form words require attunement", Compiler.authorize_authored("Luma (Ghar Orbis)", ["luma", "orbis"]).get("code"),
+		"unattuned-word", epsilon)
 
 
 static func _test_knowledge(failures: Array[String], knowledge: Dictionary, epsilon: float) -> void:

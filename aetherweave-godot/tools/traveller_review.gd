@@ -31,6 +31,7 @@ func run() -> void:
 		await physics_frame
 	paused = true
 	game.clearing.set_reduced_motion(true)
+	player.set_skinned_appearance(false)
 	await plate("rear-before")
 	var portrait := Camera3D.new()
 	game.add_child(portrait)
@@ -41,7 +42,7 @@ func run() -> void:
 	portrait.make_current()
 	game.set_atmosphere(1, true)
 	await plate("front-before")
-	if not player.toggle_skinned_appearance():
+	if not player.set_skinned_appearance(true):
 		fail("The Blender Traveller did not load through the normal player")
 		return
 	var candidate: Node3D = player._skinned
@@ -108,7 +109,7 @@ func plate(label: String) -> void:
 
 func record_motion(game: Node3D) -> void:
 	var player = game.player
-	if not player.toggle_skinned_appearance():
+	if not player.set_skinned_appearance(true):
 		fail("The normal player could not load the Traveller")
 		return
 	player.capture_look()

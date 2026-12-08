@@ -23,7 +23,8 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO,25,0,TAU,72,FAINT,1,true)
 	draw_arc(Vector2.ZERO,21,0.16,TAU-0.16,68,INK,1.3,true)
 	if form.is_empty(): return
-	var pigment: Color={"heat":Color("#ad542f"),"water":Color("#417382"),"force":Color("#6d577c")}.get(essence,INK)
+	var pigment: Color={"heat":Color("#ad542f"),"water":Color("#417382"),"force":Color("#6d577c"),
+		"light":Color("#957335")}.get(essence,INK)
 	for i in 8:
 		var direction := Vector2.from_angle(TAU*i/8.0)
 		draw_line(direction*22,direction*(28.0 if i%2==0 else 25.0),INK,1.3,true)
@@ -34,6 +35,11 @@ func _draw() -> void:
 		"ring":
 			draw_arc(Vector2.ZERO,13,0,TAU,40,pigment,3,true)
 			if sustained: draw_arc(Vector2.ZERO,8,0,TAU,36,pigment,1,true)
+		"light":
+			draw_circle(Vector2.ZERO, 4.5, pigment, true, -1.0, true)
+			for ray in 8:
+				var direction := Vector2.from_angle(TAU * ray / 8.0)
+				draw_line(direction * 8.0, direction * 13.0, pigment, 1.3, true)
 		"impulse":
 			for i in 3:
 				var x := i*6.0-10
